@@ -108,11 +108,46 @@ Mỗi phiên tối đa 50 từ.
 Gõ nghĩa đúng hoặc flashcard "Đã thuộc" thì lên 1 hộp (tối đa hộp 5). Gõ nghĩa sai hoặc flashcard "Chưa nhớ" thì về hộp 0. Flashcard "Cần ôn thêm" giữ nguyên hộp, tối thiểu hộp 1. Từ **đến hạn hôm nay** khi `next_review_at` nằm trong hôm nay theo múi giờ của người dùng.
 
 ### 4.5. Ngữ pháp tiếng Anh (Grammar)
-*   **Hai tab:** *Các thì tiếng Anh* (12 thì) và *Các cấu trúc ngữ pháp* (8 cấu trúc). Số trên tab bằng số thẻ thật.
-*   **Thẻ ngữ pháp:** Tên tiếng Việt và tiếng Anh, công thức (font mono), mô tả, ví dụ tiếng Anh kèm nghĩa tiếng Việt, huy hiệu trạng thái.
-*   **Lọc nhóm thì:** Hiện tại, Quá khứ, Tương lai.
-*   **Trạng thái học:** Người học tự đặt *Chưa học*, *Đang ôn*, *Đã nắm* cho từng thẻ. Tổng quan lấy tiến độ "x/12 thì" từ đây.
-*   **Nội dung:** 12 thì và 8 cấu trúc do dự án soạn sẵn, đúng chuyên môn, có ví dụ.
+Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc** và **Thêm cấu trúc**. Người học xem **12 thì tiếng Anh có sẵn** và tự xây dựng **bộ cấu trúc ngữ pháp cá nhân** của mình.
+
+**Nguồn nội dung**
+*   **12 thì tiếng Anh (hệ thống):** Do dự án soạn sẵn, đúng chuyên môn, có công thức, mô tả và ví dụ. Mọi người dùng đều thấy đủ 12 thì, chỉ xem, không sửa hay xóa được.
+*   **Các cấu trúc ngữ pháp (cá nhân):** Hệ thống **không có sẵn** cấu trúc nào. Tất cả do người dùng tự thêm (ví dụ Câu điều kiện, Câu bị động, Mệnh đề quan hệ). Mỗi người chỉ thấy cấu trúc của chính mình, giống như từ vựng. Người dùng mới bắt đầu với danh sách trống.
+*   **Trạng thái học** luôn riêng theo từng người dùng, áp dụng cho cả 12 thì và các cấu trúc cá nhân.
+
+**Màn hình Danh sách**
+*   **Hai tab:** *Các thì tiếng Anh (12)* và *Các cấu trúc ngữ pháp (N)*. Số ở tab thì luôn là 12. N là số cấu trúc người dùng đã thêm, tính từ dữ liệu thật, không viết cứng.
+*   **Nút thêm:** *Thêm cấu trúc ngữ pháp* nằm cùng hàng với hai tab, mở màn hình Thêm.
+*   **Thẻ ngữ pháp:** Tên tiếng Việt, tên tiếng Anh, công thức (font mono, màu chủ đạo), mô tả ngắn, ví dụ tiếng Anh kèm nghĩa tiếng Việt và huy hiệu trạng thái ở góc trên bên phải.
+*   **Mở chi tiết:** Bấm vào thẻ (hoặc Enter/Space khi đang focus) mở màn hình Chi tiết của đúng thẻ đó.
+*   **Tìm kiếm:** Ô tìm kiếm ở thanh trên cùng lọc các thẻ trong tab đang mở theo tên, công thức và mô tả.
+*   **Trạng thái trống:** Tab *Các cấu trúc ngữ pháp* của người dùng mới hiện "Bạn chưa có cấu trúc ngữ pháp nào" kèm nút *Thêm cấu trúc ngữ pháp*. Tìm không thấy kết quả cũng hiện thông báo tương ứng.
+
+**Màn hình Chi tiết cấu trúc**
+*   **Điều hướng:** Nút quay lại (mũi tên) và liên kết *Quay lại danh sách* về màn hình Danh sách.
+*   **Thông tin hiển thị:** *Phân loại* (Các thì tiếng Anh hoặc Các cấu trúc ngữ pháp), *Trạng thái* (huy hiệu), *Tiêu đề* dạng "Tên tiếng Việt (Tên tiếng Anh)", *Công thức* (font mono), *Mô tả* và *Ví dụ* (câu tiếng Anh, xuống dòng là nghĩa tiếng Việt trong ngoặc đơn).
+*   **Cập nhật trạng thái:** Ba nút *Chưa học*, *Đang ôn*, *Đã học*, nút đang chọn có nền chủ đạo và dấu tích. Chọn xong lưu ngay vào tài khoản và huy hiệu trạng thái đổi theo. Quay lại danh sách thì huy hiệu ở thẻ cũng đã đổi.
+*   **Dữ liệu theo thẻ:** Mọi trường hiển thị đều lấy từ chính thẻ được mở (theo mã định danh), không truyền qua địa chỉ trang.
+*   **Sửa và xóa:** Cấu trúc cá nhân có nút *Sửa* và *Xóa* (xóa có hộp thoại xác nhận). 12 thì hệ thống không có hai nút này.
+
+**Màn hình Thêm cấu trúc ngữ pháp**
+*   **Bố cục:** Biểu mẫu bên trái, thẻ *Xem trước thẻ ngữ pháp* bên phải cập nhật theo thời gian thực khi gõ. Nút quay lại và nút *Hủy* về màn hình Danh sách.
+*   **Chỉ thêm cấu trúc:** Mọi thẻ thêm ở màn hình này đều thuộc tab *Các cấu trúc ngữ pháp*, vì 12 thì là nội dung cố định của hệ thống. Vì vậy ô *Phân loại* trong thiết kế Stitch (có hai lựa chọn) được bỏ khỏi biểu mẫu.
+*   **Các trường:**
+    *   *Tiêu đề* (bắt buộc): một ô nhập theo mẫu "Tên tiếng Việt (Tên tiếng Anh)", ví dụ "Câu điều kiện loại 2 (Second Conditional)". Hệ thống tách phần trong ngoặc cuối làm tên tiếng Anh để hiển thị trên thẻ. Nếu không có ngoặc thì chỉ hiện tên tiếng Việt.
+    *   *Công thức* (bắt buộc): font mono, ví dụ "If + S + V2/ed, S + would/could + V-inf".
+    *   *Mô tả* (bắt buộc): cách dùng, ngữ cảnh giao tiếp hoặc lưu ý ngữ pháp.
+    *   *Ví dụ* (bắt buộc): câu tiếng Anh, xuống dòng rồi nghĩa tiếng Việt trong ngoặc đơn.
+    *   *Trạng thái học*: ba lựa chọn *Chưa học* (mặc định), *Đang ôn*, *Đã học*.
+*   **Biểu mẫu mở ra trống:** Các giá trị điền sẵn trong thiết kế chỉ là dữ liệu mẫu, ứng dụng hiển thị chữ gợi ý (placeholder) thay vì điền sẵn.
+*   **Kiểm tra dữ liệu:** Bốn trường bắt buộc không được để trống (sau khi cắt khoảng trắng). Thiếu thì hiện "Vui lòng nhập đầy đủ tiêu đề, công thức, mô tả và ví dụ." và không gửi. Giới hạn độ dài: tiêu đề 120, công thức 200, mô tả 500, ví dụ 500 ký tự.
+*   **Lưu thành công:** Lưu cấu trúc vào bộ cá nhân, hiện thông báo "Đã lưu cấu trúc ngữ pháp!" rồi về Danh sách, mở sẵn tab *Các cấu trúc ngữ pháp* và thấy thẻ mới.
+
+**Quy ước chung**
+*   **Nhãn trạng thái thống nhất:** *Chưa học*, *Đang ôn*, *Đã học* ở cả ba màn hình. Thiết kế Stitch đang dùng "Đã nắm" ở Danh sách nhưng "Đã học" ở Chi tiết và Thêm, nên lấy "Đã học" (xuất hiện ở hai trong ba màn hình).
+*   **Tiến độ trên Tổng quan:** Thẻ Ngữ pháp hiển thị "12 thì cơ bản & N cấu trúc của bạn" và dòng "Đang học: ... x/12 thì" đếm số thì có trạng thái *Đã học*. Cấu trúc cá nhân không tính vào mẫu số 12.
+*   **Giới hạn:** Tối đa 200 cấu trúc cá nhân mỗi người dùng.
+*   **Ngoài phạm vi v1:** Lọc theo nhóm thì (Hiện tại, Quá khứ, Tương lai), bài tập trắc nghiệm trong thẻ, nhiều ví dụ cho một cấu trúc, ghi chú lỗi thường gặp, nút luyện tập và thêm vào flashcard. Thiết kế Stitch không có giao diện cho các mục này.
 
 ### 4.6. Chat AI (Conversation Practice)
 *   **Bắt đầu:** AI mời người học nêu chủ đề. Có 3 chủ đề gợi ý bấm chọn nhanh, mỗi chủ đề có tiếng Anh và nghĩa tiếng Việt.
@@ -203,7 +238,7 @@ Gõ nghĩa đúng hoặc flashcard "Đã thuộc" thì lên 1 hộp (tối đa h
 4.  Cả 5 chế độ kiểm tra (Flashcard, Theo ngày, Theo tuần, Ngẫu nhiên, Theo danh mục) chạy đúng, chấm bài đúng quy tắc, tự chuyển từ sau 3 giây.
 5.  Trạng thái từ (Chưa nhớ / Cần ôn / Đã thuộc) và lịch ôn thay đổi đúng sau mỗi lần ôn. Mọi số trên Tổng quan khớp với dữ liệu thật.
 6.  Tải lại trang giữa phiên kiểm tra không làm mất tiến độ.
-7.  Ngữ pháp hiển thị đủ 12 thì và 8 cấu trúc, trạng thái lưu theo từng người.
+7.  Ngữ pháp hiển thị đủ 12 thì cho mọi người dùng. Người dùng mới có danh sách cấu trúc trống, tự thêm, xem, sửa, xóa được cấu trúc của mình và không thấy cấu trúc của người khác. Trạng thái học lưu theo từng người.
 8.  Chat AI đóng vai đúng chủ đề, có gợi ý trả lời, hiển thị dần, báo rõ khi hết hạn mức hoặc lỗi. Dịch hoạt động hai chiều trong giới hạn 500 ký tự.
 9.  Shadowing phát đúng tốc độ, ghi âm được và hiển thị điểm. Báo rõ khi từ chối micro hoặc trình duyệt không hỗ trợ.
 10. Mọi màn hình dùng được bằng bàn phím, đạt kiểm tra trợ năng tự động không có lỗi nghiêm trọng, và khớp thiết kế Stitch.
@@ -236,7 +271,7 @@ Gõ nghĩa đúng hoặc flashcard "Đã thuộc" thì lên 1 hộp (tối đa h
 | Q4 | Dùng hộp Leitner hay thuật toán khác (SM-2)? | Leitner, dễ giải thích. |
 | Q5 | Shadowing có cần chấm Ngữ điệu? Chấp nhận chỉ chạy trên Chrome/Edge? | Chỉ chấm Phát âm và Tốc độ, chỉ Chrome/Edge. |
 | Q6 | Ngân sách AI mỗi tháng? | 20 USD, có trần chi phí. |
-| Q7 | Ai soạn nội dung 12 thì, 8 cấu trúc và các bài Shadowing? | Claude soạn bản đầu, chủ dự án duyệt. |
+| Q7 | Ai soạn nội dung 12 thì và các bài Shadowing? | Claude soạn bản đầu, chủ dự án duyệt. |
 | Q8 | Có cần chế độ tối ngay từ v1? | Có, vì token màu đã có sẵn. |
 | Q9 | Có cần nhập/xuất từ vựng bằng CSV? | Không có ở v1. |
 | Q10 | Chat AI có cho chọn trình độ (A2 đến C1)? | Không ở v1, AI tự điều chỉnh theo cách người dùng viết. |
