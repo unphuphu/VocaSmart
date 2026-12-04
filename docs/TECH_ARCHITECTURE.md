@@ -26,7 +26,10 @@
 | AI | Anthropic Java SDK (`com.anthropic:anthropic-java`) | Bọc sau interface `AiGateway` |
 | API docs | springdoc-openapi | Sinh kiểu TypeScript cho FE |
 | Frontend | **React 18**, **Vite**, **TypeScript** | Desktop-only (≥ 1280px) |
-| UI | Tailwind CSS, shadcn/ui (Radix) | Token màu theo Stitch / `DESIGN.md` |
+| UI | Tailwind CSS v4, shadcn/ui (Radix) | Token màu theo `docs/DESIGN.md` (xuất từ Stitch) |
+| Icon | Material Symbols Outlined (gói npm `material-symbols`, tự host) | Đúng bộ icon thiết kế Stitch dùng |
+| Font | `@fontsource` Outfit, Inter, JetBrains Mono (tự host) | Không tải font từ CDN ở production |
+| Thông báo (toast) | `sonner` (qua shadcn/ui) | "Đã lưu từ mới vào danh mục!", "Đã lưu cấu trúc ngữ pháp!" |
 | State server | TanStack Query | |
 | Router | React Router | |
 | Form | React Hook Form + Zod | |
@@ -46,6 +49,7 @@ VocaSmart/
 ├── frontend/                    # React + Vite SPA
 ├── database/                    # Migration Flyway, seed, tài liệu schema
 ├── docs/                        # PRD.md, TECH_ARCHITECTURE.md, PLAN.md, DESIGN.md
+├── .stitch/designs/             # 19 màn hình HTML xuất từ Stitch (chỉ để tham chiếu, không build)
 ├── .agents/                     # Quy tắc & skills cho AI agent
 ├── .github/workflows/           # CI
 ├── docker-compose.yml           # Postgres cho dev (+ toàn bộ stack khi chạy profile full)
@@ -166,7 +170,7 @@ frontend/
     ├── app/
     │   ├── router.tsx           # Định nghĩa route, RequireAuth
     │   ├── providers.tsx        # QueryClientProvider, ThemeProvider
-    │   └── layout/              # AppShell: Sidebar 240px, Topbar (search, streak, Thêm từ mới)
+    │   └── layout/              # AppShell, Sidebar, Topbar (2 biến thể), QuickAddWordDialog
     ├── features/                # Chia theo tính năng, khớp với backend
     │   ├── auth/
     │   ├── dashboard/
@@ -179,7 +183,9 @@ frontend/
     │   ├── search/
     │   └── settings/
     │       └── (mỗi feature gồm: pages/, components/, api.ts, hooks.ts, schemas.ts)
-    ├── components/ui/           # Component shadcn/ui (Button, Dialog, Input, ...)
+    ├── components/
+    │   ├── ui/                  # Component shadcn/ui (Button, Dialog, Input, Select, Tabs, ...)
+    │   └── shared/              # Component dùng chung theo Stitch (xem mục 9.6)
     ├── lib/
     │   ├── api/
     │   │   ├── client.ts        # fetch wrapper: credentials, CSRF header, ProblemDetail
@@ -279,7 +285,7 @@ erDiagram
 | `category` | `id`, `user_id`, `name`, `description`, `created_at` | Unique `(user_id, lower(name))`. Tối đa 100/người |
 | `word` | `id`, `user_id`, `category_id`, `term`, `part_of_speech`, `example`, `example_meaning`, `box` (0–5), `next_review_at`, `last_reviewed_at`, `created_at` | `part_of_speech`: `VERB, NOUN, ADJECTIVE, ADVERB, PHRASAL_VERB, PHRASE`. Tối đa 5.000/người. Index `(user_id, next_review_at)` |
 | `word_meaning` | `id`, `word_id`, `meaning`, `position` | Nhiều nghĩa chấp nhận (tách theo dấu phẩy khi nhập) |
-| `review_session` | `id`, `user_id`, `mode`, `scope_category_id`, `status` (`IN_PROGRESS`/`COMPLETED`), `current_index`, `started_at`, `completed_at`, `parent_session_id` | `mode`: `FLASHCARD, DAILY, WEEKLY, RANDOM, CATEGORY`. `parent_session_id` dùng cho "Ôn lại N từ sai" |
+| `review_session` | `id`, `user_id`, `mode`, `scope`, `scope_category_id`, `status` (`IN_PROGRESS`/`COMPLETED`), `current_index`, `started_at`, `completed_at`, `parent_session_id` | `mode`: `FLASHCARD, DAILY, WEEKLY, RANDOM, CATEGORY`. `scope`: `DUE_TODAY, LEARNED_TODAY, ALL, CATEGORY` (ô "Phạm vi" trên thiết kế). `parent_session_id` dùng cho "Ôn lại N từ sai" |
 | `review_session_item` | `id`, `session_id`, `word_id`, `position`, `answer_text`, `flashcard_rating`, `is_correct`, `answered_at`, `box_before`, `box_after` | Lưu từng câu ⇒ tải lại trang không mất tiến độ |
 | `study_day` | `user_id`, `day` (date), `words_reviewed`, `words_added` | PK `(user_id, day)`. Dùng cho streak, lịch học, tiến độ ngày |
 
@@ -294,12 +300,12 @@ erDiagram
 
 | Bảng | Cột chính | Ghi chú |
 |---|---|---|
-| `conversation` | `id`, `user_id`, `topic`, `character_name`, `created_at`, `updated_at` | |
+| `conversation` | `id`, `user_id`, `topic_input`, `topic_en`, `topic_vi`, `character_name`, `created_at`, `updated_at` | `topic_input` là chữ người dùng gõ; AI chuẩn hóa thành `topic_en`/`topic_vi` và chọn `character_name` (phụ đề "Nhân vật: Barista tại quán cà phê • Chủ đề: Ordering Coffee") |
 | `chat_message` | `id`, `conversation_id`, `role` (`USER`/`ASSISTANT`), `content`, `suggestions` (`jsonb`), `created_at` | `suggestions`: 3 câu gợi ý kèm nghĩa |
 | `ai_usage_daily` | `user_id`, `day`, `chat_count`, `translate_count` | Hạn mức 100/ngày mỗi loại |
 | `ai_cost_daily` | `day`, `input_tokens`, `output_tokens`, `estimated_cost_usd` | Trần chi phí toàn hệ thống |
-| `shadowing_lesson` | `id`, `topic` (`OFFICE`/`IELTS`/`DAILY`), `title`, `level`, `sort_order` | Nội dung hệ thống, seed bằng migration |
-| `shadowing_sentence` | `id`, `lesson_id`, `position`, `text_en`, `text_vi` | |
+| `shadowing_lesson` | `id`, `topic` (`OFFICE`/`IELTS`/`DAILY`), `title`, `accent` (`en-US`), `sort_order` | Nội dung hệ thống, seed bằng migration. Thời lượng bài = tổng `duration_ms` các câu (PRD 8.1 #6) |
+| `shadowing_sentence` | `id`, `lesson_id`, `position`, `text_en`, `text_vi`, `duration_ms`, `audio_url` (NULL ở v1) | `duration_ms` là thời lượng chuẩn ở tốc độ 1.0x, dùng cho thanh thời gian "00:14 / 00:48" và điểm Tốc độ. `audio_url` để dành khi chuyển sang file âm thanh thật |
 | `shadowing_attempt` | `id`, `user_id`, `lesson_id`, `pronunciation_score`, `speed_score`, `total_score`, `created_at` | Không lưu file ghi âm ở v1 |
 
 > Lịch sử dịch **không lưu** ở v1 (PRD không yêu cầu), chỉ đếm hạn mức.
@@ -326,17 +332,20 @@ erDiagram
 | User | `GET/PATCH /users/me/settings` | Tên hiển thị, mục tiêu ngày, múi giờ, giao diện |
 | | `POST /users/me/password` | Đổi mật khẩu |
 | | `DELETE /users/me` | Xóa tài khoản & toàn bộ dữ liệu (yêu cầu nhập lại mật khẩu) |
-| Dashboard | `GET /dashboard` | Lời chào, số từ cần ôn, tiến độ ngày, trạng thái kỹ năng, streak |
-| | `GET /dashboard/calendar?month=2026-12` | Ngày đã học trong tháng |
-| Category | `GET /categories?filter=ALL\|DUE_TODAY\|MASTERED` | Kèm số từ, số cần ôn, % đã thuộc |
+| Layout | `GET /me/header` | Dữ liệu dùng chung cho Sidebar/Topbar: tên, chữ viết tắt avatar, mục tiêu ngày, streak |
+| Dashboard | `GET /dashboard` | Lời chào, số từ cần ôn, tiến độ ngày (`reviewedToday/dailyGoal`), 1 từ mẫu cho thẻ flashcard, trạng thái 4 kỹ năng, 3 danh mục nhiều từ cần ôn nhất |
+| | `GET /dashboard/calendar?month=2026-12` | Ngày đã học trong tháng + "Ngày đã vào học X / Y ngày" |
+| Category | `GET /categories?filter=ALL\|DUE_TODAY\|MASTERED` | `items[]` (số từ, số cần ôn, % đã thuộc, `completedToday`) + `summary` (`totalWords`, `dueToday`, `mastered`) cho 3 chip lọc |
+| | `GET /categories/options` | Danh sách gọn `{id, name, wordCount}` cho các ô chọn danh mục |
 | | `POST /categories`, `GET/PUT/DELETE /categories/{id}` | |
-| Word | `GET /categories/{id}/words?page=&size=10` | |
-| | `GET /words/recent` | "Vừa thêm gần đây" |
+| Word | `GET /categories/{id}/words?page=&size=10&q=` | Bảng từ của danh mục đang chọn, `q` cho ô "Tìm từ vựng hoặc nghĩa..." |
+| | `GET /words/recent?limit=5` | "Vừa thêm gần đây" (kèm `createdAt` để hiện "2 phút trước") |
 | | `POST /words`, `GET/PUT/DELETE /words/{id}` | |
-| Review | `POST /review-sessions` | Body: `mode`, `categoryId?` ⇒ tạo phiên (≤ 50 từ) |
+| Review | `GET /review-sessions/scopes?mode=` | Các lựa chọn ô "Phạm vi" kèm số từ, ví dụ "Từ học hôm nay (4 từ)", "Giao tiếp công sở (6 từ)" |
+| | `POST /review-sessions` | Body: `mode`, `scope`, `categoryId?` ⇒ tạo phiên (≤ 50 từ) |
 | | `GET /review-sessions/active` | Lấy phiên đang dở (khôi phục khi tải lại trang) |
-| | `GET /review-sessions/{id}` | Trạng thái phiên, từ hiện tại, thống kê |
-| | `POST /review-sessions/{id}/answers` | Body: `itemId`, `answerText` **hoặc** `flashcardRating` ⇒ trả kết quả chấm |
+| | `GET /review-sessions/{id}` | Từ hiện tại, tiến độ `k / N`, thống kê realtime, hàng đợi "Từ tiếp theo" (3 từ) |
+| | `POST /review-sessions/{id}/answers` | Body: `itemId`, `answerText` **hoặc** `flashcardRating` ⇒ kết quả chấm, nghĩa đúng, thống kê mới |
 | | `GET /review-sessions/{id}/summary` | Bảng tổng hợp |
 | | `POST /review-sessions/{id}/retry-wrong` | Tạo phiên mới từ các từ sai |
 | Grammar | `GET /grammar?kind=TENSE\|CUSTOM` | Kèm trạng thái học của người dùng |
@@ -346,14 +355,19 @@ erDiagram
 | Search | `GET /search?q=` | Gợi ý từ vựng + ngữ pháp, tối đa 10 kết quả |
 | Translation | `POST /translations` | Body: `text`, `direction` (`EN_VI`/`VI_EN`) ⇒ `translation`, `highlights[]` |
 | Chat | `GET /conversations`, `GET /conversations/{id}` | Lịch sử |
-| | `POST /conversations` | Bắt đầu hội thoại theo chủ đề |
+| | `POST /conversations` | Body: `topicInput` ⇒ AI chọn nhân vật, chuẩn hóa chủ đề, trả lời chào đầu tiên + 3 gợi ý |
 | | `POST /conversations/{id}/messages` | **SSE stream** câu trả lời |
 | | `GET /chat/suggested-topics` | 3 chủ đề gợi ý |
 | Shadowing | `GET /shadowing/lessons?topic=`, `GET /shadowing/lessons/{id}` | |
 | | `POST /shadowing/lessons/{id}/attempts` | Lưu điểm do trình duyệt tính |
 | Hệ thống | `GET /actuator/health` | Health check (không public chi tiết) |
 
-### 5.3. Hợp đồng FE–BE
+### 5.3. Quy tắc dữ liệu trả về cho màn kiểm tra
+- Chế độ **gõ nghĩa**: `GET /review-sessions/{id}` **không** trả nghĩa của từ hiện tại, chỉ trả `term`, `partOfSpeech`, `categoryName`, `example` (cho nút *Gợi ý*). Nghĩa đúng chỉ trả về trong response của `POST /answers`. Chấm bài **luôn ở backend**.
+- Chế độ **Flashcard**: trả kèm nghĩa và câu ví dụ để lật thẻ ngay, không cần gọi thêm API.
+- Thống kê "Kết quả phiên học" (`% đúng`, `Đã thuộc / Cần ôn / Chưa nhớ`) đếm theo **trạng thái của từ sau khi chấm** (`box_after` ⇒ nhãn ở mục 7.2), backend tính sẵn để FE chỉ hiển thị.
+
+### 5.4. Hợp đồng FE–BE
 - Backend xuất OpenAPI tại `/v3/api-docs` (chỉ bật ở dev).
 - Frontend chạy `npm run gen:api` (dùng `openapi-typescript`) để sinh `src/lib/api/schema.d.ts`. Không viết tay kiểu dữ liệu API.
 
@@ -447,12 +461,17 @@ public static int currentStreak(Set<LocalDate> studyDays, LocalDate today) { ...
 | `RANDOM` | Toàn bộ kho | Ngẫu nhiên, lấy 10 |
 | `CATEGORY` | Mọi từ của danh mục đã chọn | Ngẫu nhiên |
 
+- Ô **Phạm vi** trên thiết kế (`GET /review-sessions/scopes`) thu hẹp tập từ ở trên:
+  - `FLASHCARD`: "Tất cả danh mục (N từ)" hoặc từng danh mục; N = số từ **đến hạn** trong phạm vi đó.
+  - `DAILY`: "Từ học hôm nay (N từ)" (`LEARNED_TODAY`), "Tất cả danh mục" hoặc từng danh mục (`DUE_TODAY`, có thể lọc danh mục).
+  - `CATEGORY`: bắt buộc chọn danh mục rồi bấm *Đồng ý* mới tạo phiên.
 - Giới hạn tối đa **50 từ/phiên**. Danh sách từ được "chụp" vào `review_session_item` khi tạo phiên.
 - Mỗi người chỉ có **1 phiên `IN_PROGRESS`** tại một thời điểm; tạo phiên mới thì phiên cũ được đóng.
 - Đếm ngược 3 giây tự chuyển từ là logic **frontend**; backend chỉ nhận câu trả lời.
 
 ### 7.5. `GrammarTitleParser`
 - `"Câu điều kiện loại 2 (Second Conditional)"` ⇒ `titleVi = "Câu điều kiện loại 2"`, `titleEn = "Second Conditional"` (lấy cặp ngoặc **cuối cùng**). Không có ngoặc ⇒ `titleEn = null`.
+- Trường *Ví dụ* lưu nguyên một chuỗi như người dùng nhập. API trả thêm `exampleEn` và `exampleVi` đã tách sẵn (dòng đầu là câu tiếng Anh, phần trong ngoặc đơn ở dòng sau là nghĩa), vì thẻ ở màn Danh sách hiển thị hai phần này thành 2 dòng riêng. Không tách được ⇒ `exampleVi = null`, hiển thị nguyên chuỗi.
 
 ---
 
@@ -502,6 +521,8 @@ sequenceDiagram
 - Vì cần `POST` và header CSRF, FE **không dùng `EventSource`** mà đọc `response.body` bằng `ReadableStream` (`lib/api/sse.ts`).
 - Prompt yêu cầu model trả lời hội thoại, sau đó một khối `<suggestions>[{ "en": "...", "vi": "..." }]</suggestions>`. Backend không stream phần khối này cho FE mà parse và gửi qua event `suggestions`.
 - Tin nhắn lỗi: FE giữ nguyên nội dung đã nhập, hiện nút *Gửi lại*.
+- **Mở đầu hội thoại** (`POST /conversations`, không stream): model trả JSON `{ characterName, topicEn, topicVi, greeting, suggestions[3] }`. Backend lưu `conversation` và tin nhắn chào đầu tiên. Màn *Chat AI* ban đầu hiện 3 chủ đề gợi ý (EN + VI) lấy từ `GET /chat/suggested-topics` (danh sách cố định trong cấu hình, không gọi AI).
+- Panel *Gợi ý* bên phải luôn hiển thị `suggestions` của tin nhắn AI mới nhất. Bấm một gợi ý chỉ điền vào ô chat.
 
 ### 8.5. Dịch
 - Non-streaming. Model trả JSON `{ "translation": "...", "highlights": [{ "term": "...", "meaning": "..." }] }`. Backend validate JSON, lỗi parse ⇒ `502 AI_UNAVAILABLE`.
@@ -519,30 +540,72 @@ sequenceDiagram
 
 ### 9.2. Định tuyến
 
-| Đường dẫn | Màn hình |
-|---|---|
-| `/login`, `/register` | Đăng nhập, đăng ký (public) |
-| `/` | Tổng quan |
-| `/categories`, `/categories/new`, `/categories/:id` | Danh mục từ mới |
-| `/words/new` | Thêm từ mới |
-| `/review`, `/review/session` | Kiểm tra & Flashcard |
-| `/grammar`, `/grammar/new`, `/grammar/:id`, `/grammar/:id/edit` | Ngữ pháp |
-| `/translate` | Dịch tiếng Anh |
-| `/shadowing`, `/shadowing/:lessonId` | Shadowing |
-| `/chat`, `/chat/:conversationId` | Chat AI |
-| `/settings` | Cài đặt |
+Bảng dưới ánh xạ **19 màn hình Stitch** (lưu tại `.stitch/designs/`) sang route. Một số file Stitch chỉ là **trạng thái** của cùng một màn hình, không phải route riêng.
+
+| Route | Màn hình | File thiết kế | Topbar |
+|---|---|---|---|
+| `/login` | Đăng nhập | `login.html` | Không có (trang public, căn giữa) |
+| `/register` | Đăng ký | `register.html` | Không có |
+| `/` | Tổng quan | `dashboard.html` | Đầy đủ |
+| `/categories` | Quản lý danh mục (bố cục 2 cột: danh sách danh mục + bảng từ của danh mục đang chọn) | `categories.html` | Đầy đủ |
+| `/categories/:id` | Như trên, chọn sẵn danh mục `:id` (giữ lựa chọn khi tải lại trang) | `categories.html` | Đầy đủ |
+| `/categories/new` | Tạo danh mục (form + xem trước) | `category-create.html` | Quay lại |
+| `/words/new?categoryId=` | Thêm từ mới (form + xem trước + vừa thêm gần đây) | `word-create.html` | Quay lại |
+| `/review?mode=flashcard\|daily\|weekly\|random\|category` | Kiểm tra & Flashcard: chip chọn chế độ, ô Phạm vi, làm bài, panel kết quả + hàng đợi | `review-flashcard.html`, `review-daily.html`, `review-by-category.html`, `review-answer-correct.html`, `review-answer-wrong.html` | Đầy đủ |
+| `/review/sessions/:id/summary` | Tổng hợp kết quả | `review-summary.html` | Quay lại |
+| `/grammar?tab=tenses\|structures` | Danh sách ngữ pháp (2 tab) | `grammar-list.html` | Đầy đủ |
+| `/grammar/:id` | Chi tiết cấu trúc | `grammar-detail.html` | Quay lại |
+| `/grammar/new`, `/grammar/:id/edit` | Thêm / sửa cấu trúc | `grammar-create.html` | Quay lại |
+| `/translate` | Dịch tiếng Anh | `translation.html` | Đầy đủ |
+| `/shadowing?topic=&lesson=` | Shadowing | `shadowing.html` | Đầy đủ |
+| `/chat`, `/chat/:conversationId` | Chat AI (chưa chọn chủ đề / đang hội thoại) | `chat-start.html`, `chat-conversation.html` | Đầy đủ |
+| `/settings` | Cài đặt | *Chưa có thiết kế* (PRD 8.1 #8) | Quay lại |
+
+- Màn hình Kiểm tra là **một trang có máy trạng thái** (`useReducer`): `chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây) → hết phiên`. Hết phiên thì chuyển sang route Tổng hợp. Phiên đang dở được khôi phục từ `GET /review-sessions/active`.
+- "Thêm từ mới" và "Tạo danh mục mới" có **cả hai dạng**: hộp thoại nhanh (từ Topbar, Tổng quan, Quản lý danh mục) và trang đầy đủ. Hai dạng dùng chung schema Zod và hook `useCreateWord` / `useCreateCategory`.
 
 - `RequireAuth` gọi `GET /auth/me`; `401` ⇒ chuyển về `/login` (tiêu chí nghiệm thu 1).
 - Chi tiết ngữ pháp lấy dữ liệu theo `:id` từ API, không truyền dữ liệu qua URL/state (PRD 4.5).
 
 ### 9.3. Design system
-- `styles/tokens.css` định nghĩa CSS variables theo PRD mục 5 và `DESIGN.md` (trích từ Stitch):
-  - Màu: `--color-primary: #006948` / tối `#68DBA9`; nền `#F5FBF5` / tối `#0F1511`; accent `#F59E0B`; success `#059669`.
-  - Font: Outfit (tiêu đề), Inter (nội dung), JetBrains Mono (phiên âm, công thức, số liệu, `tabular-nums`).
-  - Bo góc: thẻ 16px, ô nhập 12px, nút/chip `9999px`.
-  - Motion: `120ms` đổi trạng thái, `220ms` lớp phủ; tắt khi `prefers-reduced-motion`.
-- Chế độ tối: class `dark` trên `<html>`, lưu lựa chọn vào cài đặt người dùng.
-- Tailwind đọc các token này; component shadcn/ui tùy biến theo token, không dùng màu mặc định.
+Nguồn token: `docs/DESIGN.md` (file `lexiflow_design_system.md` xuất từ Stitch). Đây là bảng màu Material 3 đầy đủ cho cả sáng và tối.
+
+**Đặt tên token theo ngữ nghĩa, không theo chế độ.** HTML Stitch dùng class kiểu `bg-light-primary`, `text-light-on-surface` (gắn chữ `light-` vào tên). Khi chuyển sang React, **bỏ tiền tố `light-`/`dark-`**:
+
+```css
+/* styles/tokens.css (Tailwind v4) */
+@theme {
+  --color-primary: #006948;
+  --color-on-primary: #FFFFFF;
+  --color-surface: #F5FBF5;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-on-surface: #171D19;
+  --color-outline-variant: #BCCAC0;
+  --color-accent: #F59E0B;
+  --color-success: #059669;
+  /* ... đủ các token trong DESIGN.md ... */
+  --font-headline: "Outfit", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+.dark {
+  --color-primary: #68DBA9;
+  --color-on-primary: #003825;
+  --color-surface: #0F1511;
+  /* ... bảng màu dark trong DESIGN.md ... */
+}
+```
+
+⇒ Class `bg-light-primary` trong Stitch thành `bg-primary` trong React và tự đổi màu khi bật chế độ tối. Không viết `dark:` lặp lại ở từng component.
+
+- Typography: tạo class tiện ích theo thang chữ trong `DESIGN.md` (`text-display-lg`, `text-headline-md`, `text-title-lg`, `text-body-md`, `text-label-sm`, `text-mono-md`...). Số liệu luôn có `tabular-nums`.
+- Bo góc: thẻ 16px (`rounded-lg`), ô nhập 12px (`rounded-md`), nút/chip `rounded-full`.
+- Motion: `120ms ease-out` đổi trạng thái; `220ms cubic-bezier(0.2,0,0,1)` mở lớp phủ; `150ms` đóng. Tắt khi `prefers-reduced-motion`.
+- Chế độ tối: class `dark` trên `<html>`, lưu lựa chọn trong cài đặt người dùng (`theme`).
+- Sidebar: thiết kế Stitch đang dùng `w-64` (256px), PRD và `DESIGN.md` ghi **240px** ⇒ dùng **240px**.
+- Component shadcn/ui được chỉnh theo token trên, không dùng bảng màu mặc định của shadcn.
 
 ### 9.4. Trợ năng (WCAG 2.2 AA)
 - Mọi tương tác dùng được bằng bàn phím; thẻ bấm được là `<button>`/`<a>` hoặc có `role`, `tabIndex`, xử lý Enter/Space.
@@ -552,13 +615,70 @@ sequenceDiagram
 - Playwright + `@axe-core/playwright` chạy trên mọi trang trong CI.
 
 ### 9.5. Web Speech API (`lib/speech`)
-- **Phát âm / Shadowing**: `speechSynthesis` với giọng `en-US`, `rate` = 0.75 / 1.0 / 1.25.
-- **Ghi âm**: `getUserMedia` + `MediaRecorder` (xử lý từ chối micro).
+- **Phát âm từ** (nút loa ở thẻ từ, flashcard, ô dịch): `speechSynthesis` với giọng `en-US`.
+- **Trình phát Shadowing**: thiết kế có nút Play, chọn tốc độ 0.75x / 1.0x / 1.25x, thanh thời gian "00:14 / 00:48" và làm nổi câu đang phát. Ở v1:
+  - Phát **từng câu** bằng `SpeechSynthesisUtterance` (`lang = en-US`, `rate` = tốc độ đã chọn). Hết câu thì tự phát câu sau và đổi câu được làm nổi.
+  - Thời gian hiển thị tính từ `duration_ms` của các câu (chia cho tốc độ), vì `speechSynthesis` không cho biết thời lượng thật.
+  - Chọn giọng: ưu tiên giọng `en-US` của Google/Microsoft nếu trình duyệt có, để giọng ổn định giữa các lần nghe.
+  - Nếu sau này có file âm thanh (`audio_url`), dùng `<audio>` với `playbackRate`, giao diện không phải đổi.
+- **Ghi âm**: `getUserMedia` + `MediaRecorder`, hiện "Đang ghi âm..." (xử lý trường hợp người dùng từ chối micro).
 - **Chấm điểm Shadowing** (chỉ Chrome/Edge): `SpeechRecognition` lấy transcript, so khớp với câu gốc:
   - *Phát âm* = tỷ lệ từ khớp (so sánh theo từ sau chuẩn hóa).
-  - *Tốc độ* = so sánh thời lượng nói với thời lượng chuẩn của câu.
+  - *Tốc độ* = so sánh thời lượng nói với `duration_ms` của câu.
   - *Tổng* = trung bình có trọng số. Công thức đặt trong `features/shadowing/scoring.ts`, có unit test.
+  - Thiết kế có ô **Ngữ điệu (85%)** nhưng PRD để sau v1 ⇒ **ẩn ô này**, chỉ hiện Phát âm, Tốc độ và Tổng.
 - Trình duyệt không hỗ trợ ⇒ hiện thông báo rõ ràng, vẫn cho nghe.
+
+### 9.6. Component dùng chung (rút ra từ thiết kế Stitch)
+`DESIGN.md` nhắc tới sticker sheet `components/*.html` nhưng file zip không có, nên danh sách dưới đây được rút ra từ 19 màn hình.
+
+| Component | Dùng ở | Ghi chú |
+|---|---|---|
+| `AppShell` | Mọi trang sau đăng nhập | Sidebar trái + Topbar + vùng nội dung tối đa 1200px |
+| `Sidebar` | | Logo, 7 mục điều hướng (icon Material Symbols), `aria-current="page"` ở mục đang mở, cuối là avatar chữ viết tắt + tên + "Mục tiêu: 25 từ/ngày" |
+| `Topbar` (biến thể đầy đủ) | Tổng quan, Danh mục, Kiểm tra, Ngữ pháp, Dịch, Shadowing, Chat | Tiêu đề + mô tả trang, ô tìm kiếm, `StreakBadge`, nút *Thêm từ mới* |
+| `Topbar` (biến thể quay lại) | Tạo danh mục, Thêm từ, Thêm/Chi tiết ngữ pháp, Tổng hợp | Nút mũi tên quay lại, tiêu đề + mô tả, `StreakBadge` |
+| `StreakBadge` | Topbar | Icon `local_fire_department` màu accent + "14 ngày" |
+| `GlobalSearch` | Topbar | Combobox có gợi ý, dùng bàn phím (`role="combobox"`) |
+| `ChipGroup` | Chế độ ôn tập, bộ lọc danh mục, từ loại, chủ đề Shadowing, tốc độ, trạng thái ngữ pháp | Chip dạng viên thuốc, `aria-pressed` |
+| `StatusBadge` | Từ (*Chưa nhớ / Cần ôn / Đã thuộc*), ngữ pháp (*Chưa học / Đang ôn / Đã học*) | Có icon + chữ, không chỉ dùng màu |
+| `WordCard` / `FlashCard` | Tổng quan, Flashcard, xem trước Thêm từ | Lật thẻ bằng `transform` 220ms |
+| `GrammarCard` | Danh sách ngữ pháp, xem trước Thêm cấu trúc | Công thức dùng font mono màu primary |
+| `PreviewPanel` | Tạo danh mục, Thêm từ, Thêm cấu trúc | Cập nhật realtime theo `watch()` của React Hook Form |
+| `SessionStatsPanel` | Kiểm tra, Tổng hợp | % đúng + 3 số đếm |
+| `UpNextQueue` | Kiểm tra | "Từ tiếp theo" (3 từ) |
+| `SpeakButton` | Mọi nơi có nút loa | Gọi `lib/speech`, có `aria-label` |
+| `StudyCalendar` | Tổng quan | Lưới tháng T2–CN, đánh dấu ngày đã học |
+| `ConfirmDialog` | Xóa danh mục, từ, cấu trúc, tài khoản | |
+| `EmptyState`, `ErrorState`, `Skeleton` | Mọi màn hình | Thiết kế Stitch chưa có, tự thiết kế theo token |
+
+### 9.7. Cách dùng file thiết kế khi code
+- File trong `.stitch/designs/` là **bản tham chiếu**: xem bố cục, khoảng cách, class Tailwind và chữ trên giao diện. Không copy nguyên file vào `frontend/`.
+- Khi chuyển một màn hình sang React:
+  1. Tách thành component theo mục 9.6.
+  2. Đổi class `*-light-*` thành token ngữ nghĩa (mục 9.3).
+  3. Thay dữ liệu mẫu (Minh Anh, 18 từ, 14 ngày, 142 từ...) bằng dữ liệu từ API.
+  4. Giữ nguyên `aria-*` mà Stitch đã có, bổ sung chỗ còn thiếu.
+- Chữ trên giao diện lấy theo **PRD** khi hai bên khác nhau (mục 9.8).
+
+### 9.8. Điểm khác nhau giữa thiết kế Stitch và PRD (ưu tiên PRD)
+
+| # | Thiết kế Stitch | Cách làm |
+|---|---|---|
+| 1 | 19 file HTML (PRD ghi 17 màn hình) | Một số file là trạng thái của cùng màn hình (bảng 9.2). Cập nhật PRD sau |
+| 2 | Thêm cấu trúc ngữ pháp có ô *Phân loại* | Bỏ ô này (PRD 4.5) |
+| 3 | Danh sách ngữ pháp dùng nhãn "Đã nắm" | Dùng "Đã học" |
+| 4 | Thêm từ chỉ có 5 từ loại, thiếu *Cụm động từ* | Đủ 6 từ loại |
+| 5 | Shadowing có điểm *Ngữ điệu* | Ẩn ở v1 |
+| 6 | Màn Dịch thiếu nút lưu từ nổi bật | Thêm nút *Lưu vào danh mục* cho mỗi từ nổi bật (mở `QuickAddWordDialog` điền sẵn) |
+| 7 | Phụ đề Dịch "phân tích ... cấu trúc câu", Chat "sửa lỗi câu" | Sửa phụ đề cho khớp tính năng thật |
+| 8 | Chat AI chưa có danh sách lịch sử hội thoại | Thêm danh sách hội thoại + nút *Hội thoại mới* (PRD 4.6) |
+| 9 | Màn Chi tiết ngữ pháp chưa có nút *Sửa*, *Xóa* | Thêm cho cấu trúc cá nhân |
+| 10 | Logo khác nhau: `menu_book` (đăng nhập) và `auto_stories` (sidebar) | Thống nhất dùng `auto_stories` |
+| 11 | "Chưa có tài khoản ?", "Sai rồi ! Nghĩa của từ là :" | Sửa thành "Chưa có tài khoản?", "Sai rồi! Nghĩa của từ là:" |
+| 12 | Form nhập sẵn giá trị mẫu (Tiếng Anh du lịch, collaborate...) | Form mở ra trống, chỉ có placeholder |
+| 13 | Sidebar 256px | 240px |
+| 14 | Chưa có màn Cài đặt, trạng thái trống/lỗi, hộp thoại xác nhận xóa | Tự thiết kế theo token |
 
 ---
 
@@ -651,6 +771,11 @@ cd frontend && npm install && npm run dev
 | 6 | Leitner 6 hộp | PRD Q4, dễ giải thích | SM-2 |
 | 7 | Shadowing chấm trên trình duyệt | Miễn phí, không gửi âm thanh ra ngoài | Dịch vụ chấm phát âm trả phí |
 | 8 | UUID làm khóa chính | Không lộ quy mô, khó đoán | `bigint identity` |
+| 9 | Token màu đặt tên theo ngữ nghĩa (`primary`), đổi giá trị bằng class `.dark` | Bảng màu sáng/tối trong `DESIGN.md` đầy đủ; component không cần viết `dark:` | Giữ class `light-*`/`dark-*` của Stitch |
+| 10 | Material Symbols + font tự host | Đúng thiết kế, không phụ thuộc CDN, CSP chặt hơn | lucide-react (mặc định của shadcn) |
+| 11 | Shadowing v1 phát bằng `speechSynthesis` theo từng câu | Không cần soạn và lưu file âm thanh; có `audio_url` để nâng cấp sau | Sinh sẵn file mp3 bằng dịch vụ TTS |
+| 12 | Màn Kiểm tra là 1 trang có máy trạng thái | Thiết kế gom 5 chế độ và các trạng thái vào cùng khung | Mỗi chế độ một route |
+| 13 | Chấm bài gõ nghĩa ở backend, không gửi nghĩa trước khi trả lời | Kết quả và lịch ôn đáng tin cậy | Chấm ở frontend |
 
 ---
 
@@ -658,5 +783,6 @@ cd frontend && npm install && npm run dev
 - Quên mật khẩu qua email, đăng nhập OAuth.
 - Ứng dụng di động / responsive.
 - Nhập/xuất CSV, chấm ngữ điệu, chọn trình độ AI.
-- Lưu lịch sử dịch, lưu file ghi âm Shadowing.
+- Lưu lịch sử dịch, lưu file ghi âm Shadowing, file âm thanh Shadowing thu sẵn.
+- Giao diện di động (HTML Stitch có sẵn nút menu và breakpoint `lg:` nhưng v1 chỉ làm desktop).
 - Cache phân tán (Redis), triển khai nhiều instance (khi đó chuyển rate-limit sang Redis).
