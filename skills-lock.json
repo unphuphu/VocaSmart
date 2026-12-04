@@ -125,6 +125,13 @@
       "skillPath": "plugins/stitch-utilities/skills/taste-design/SKILL.md",
       "source": "google-labs-code/stitch-skills",
       "sourceType": "github"
+    },
+    "using-agent-skills": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "741fa4facdd7970231184d621f4c5eaa5c52dedc3cf53e87b25f9daf4873d2cc",
+      "skillPath": "skills/using-agent-skills/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
     }
   },
   "version": 2
