@@ -44,8 +44,9 @@ Sau khi hoàn thành:
 
 Luôn luôn:
 
-- Mọi truy vấn dữ liệu người dùng phải đi qua `lib/data` và nhận `userId` từ phiên đăng nhập, không bao giờ từ client.
-- Viết logic nghiệp vụ (chấm bài, lịch ôn, streak) thành hàm thuần trong `lib/domain`, có test.
+- Backend: mọi truy vấn dữ liệu người dùng đi qua `*Service` → `*Repository` kế thừa `UserOwnedRepository` (không kế thừa `JpaRepository`, mọi method có `userId`). `userId` chỉ lấy từ `@CurrentUser`, không bao giờ từ client. Tài nguyên của người khác trả 404.
+- Frontend: component không gọi `fetch` trực tiếp; mọi lời gọi API đi qua `features/<feature>/api.ts` + `hooks.ts` (TanStack Query) và `lib/api/client.ts`.
+- Viết logic nghiệp vụ (chấm bài, lịch ôn, streak, parser ngữ pháp) thành hàm thuần trong package `com.vocasmart.domain` (không phụ thuộc Spring/JPA, thời gian truyền qua tham số), có unit test.
 - Giao diện bằng tiếng Việt, viết hoa kiểu câu, đúng design system Stitch.
 - Mọi màn hình có trạng thái trống, đang tải, lỗi và dùng được bằng bàn phím.
 

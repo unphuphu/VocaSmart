@@ -12,6 +12,19 @@ Mỗi người học có một **tài khoản riêng**, tạo các **danh mục 
 - **Người đi làm:** Cần tiếng Anh giao tiếp công sở, họp, phỏng vấn, viết email.
 - **Người tự học:** Muốn một công cụ nhẹ, không áp lực, giúp duy trì thói quen học mỗi ngày (streak, mục tiêu 25 từ/ngày).
 
+Ở v1, ứng dụng dành cho **một nhóm nhỏ (dưới 50 người)**, đăng ký bằng mã mời. Đây là dự án cá nhân, phi thương mại.
+
+---
+
+## 2a. Phân kỳ phát hành
+
+| Mốc | Tính năng |
+|---|---|
+| **v1.0 (lõi)** | Tài khoản (4.1), Tổng quan (4.2), Danh mục & từ vựng (4.3), Kiểm tra & Flashcard (4.4), Ngữ pháp (4.5), Tìm kiếm (4.9), Mục tiêu ngày, Streak & Cài đặt (4.10), chế độ sáng/tối |
+| **v1.1** | Chat AI (4.6), Dịch tiếng Anh (4.7), Shadowing (4.8) |
+
+Trong v1.0, ba mục *Dịch tiếng Anh*, *Shadowing*, *Chat AI* vẫn có trên thanh điều hướng và trên Tổng quan để bố cục khớp thiết kế, nhưng hiện nhãn **"Sắp ra mắt"** và không bấm được.
+
 ---
 
 ## 3. Trải nghiệm người dùng & Vòng lặp học tập cốt lõi (Core Loop)
@@ -51,25 +64,30 @@ Thanh điều hướng bên trái gồm 7 mục theo thứ tự: **Tổng quan**
 ## 4. Các tính năng chính (Key Features)
 
 ### 4.1. Tài khoản người dùng (Authentication)
-*   **Đăng ký:** Nhập *Họ và tên*, *Tên đăng nhập*, *Mật khẩu*. Có nút hiện/ẩn mật khẩu. Thiếu trường nào thì báo lỗi bằng chữ rõ ràng. Đăng ký xong vào thẳng Tổng quan.
+*   **Đăng ký:** Nhập *Họ và tên*, *Tên đăng nhập*, *Mật khẩu* và *Mã mời* (khi hệ thống bật mã mời). Có nút hiện/ẩn mật khẩu. Thiếu trường nào thì báo lỗi bằng chữ rõ ràng. Đăng ký xong vào thẳng Tổng quan.
 *   **Đăng nhập:** Bằng *Tên đăng nhập* và *Mật khẩu*. Sai thì báo chung "Tên đăng nhập hoặc mật khẩu không đúng", không tiết lộ sai trường nào.
 *   **Nhiều người dùng:** Dữ liệu của mỗi người hoàn toàn riêng biệt. Người này không bao giờ thấy từ vựng, hội thoại hay kết quả của người khác.
-*   **Quy tắc bổ sung:** Tên đăng nhập duy nhất, không phân biệt hoa thường. Mật khẩu tối thiểu 8 ký tự. Giới hạn số lần đăng nhập sai. Chưa có "Quên mật khẩu" ở v1.
+*   **Quy tắc bổ sung:**
+    *   Tên đăng nhập duy nhất, không phân biệt hoa thường, dài 3–30 ký tự, chỉ gồm chữ thường không dấu, số, dấu chấm và gạch dưới (`a-z 0-9 . _`).
+    *   Họ và tên 1–60 ký tự. Mật khẩu 8–128 ký tự.
+    *   Sai mật khẩu 5 lần trong 15 phút thì tạm khóa đăng nhập tên đó 15 phút.
+    *   **Mã mời:** Quản trị viên đặt một mã mời chung. Sai mã thì báo "Mã mời không đúng". Khi không đặt mã thì ai cũng đăng ký được.
+    *   Chưa có "Quên mật khẩu" ở v1.
 
 ### 4.2. Trang tổng quan học tập (Dashboard)
 *   **Lời chào:** "Chào {tên}, hôm nay có {N} từ cần ôn" kèm ngày hiện tại.
 *   **Tiến độ ngày:** "{đã ôn} / {mục tiêu} từ hôm nay", mục tiêu mặc định 25 từ.
-*   **Khối Kiểm tra từ mới:** Chip chế độ (Flashcard, Theo ngày, Theo tuần, Ngẫu nhiên, Theo danh mục), thẻ flashcard mẫu, nút *Bắt đầu ôn Flashcard* và *Làm bài trắc nghiệm*.
-*   **Khối Luyện tập kỹ năng:** 4 thẻ dẫn tới Ngữ pháp, Dịch, Shadowing, Chat AI, mỗi thẻ có một dòng trạng thái thật (ví dụ "Đang học: Hiện tại hoàn thành 8/12 thì").
+*   **Khối Kiểm tra từ mới:** Chip chế độ (Flashcard, Theo ngày, Theo tuần, Ngẫu nhiên, Theo danh mục), thẻ flashcard mẫu, nút *Bắt đầu ôn Flashcard* và *Làm bài kiểm tra* (mở chế độ gõ nghĩa *Theo ngày*; ứng dụng không có dạng trắc nghiệm nhiều lựa chọn).
+*   **Khối Luyện tập kỹ năng:** 4 thẻ dẫn tới Ngữ pháp, Dịch, Shadowing, Chat AI, mỗi thẻ có một dòng trạng thái thật (ví dụ "Đang học: Hiện tại hoàn thành 8/12 thì"). Ở v1.0, thẻ Dịch, Shadowing, Chat AI hiện "Sắp ra mắt".
 *   **Danh mục từ mới:** Danh sách danh mục kèm số từ cần ôn và tổng số từ, link *Quản lý* và nút *Tạo danh mục mới*.
 *   **Lịch học tập:** Lịch tháng đánh dấu ngày đã học, hiển thị "Ngày đã vào học X / Y ngày".
 *   **Streak:** Số ngày học liên tiếp, hiển thị biểu tượng ngọn lửa ở thanh trên cùng.
 
 ### 4.3. Quản lý danh mục & từ vựng (Vocabulary)
-*   **Danh mục:** Mỗi danh mục có *Tên* (bắt buộc) và *Mô tả ngắn* (tùy chọn). Khi tạo có thẻ xem trước theo thời gian thực. Tên không trùng trong cùng một người dùng. Sửa và xóa danh mục có hộp thoại xác nhận.
-*   **Danh sách danh mục:** Hiển thị số từ, số từ cần ôn hôm nay và phần trăm đã thuộc. Bộ lọc **Tất cả**, **Cần ôn hôm nay**, **Đã thuộc**. Danh mục đã ôn xong hiện "Đã hoàn thành hôm nay". Nút **Ôn danh mục này** mở kiểm tra theo danh mục.
+*   **Danh mục:** Mỗi danh mục có *Tên* (bắt buộc) và *Mô tả ngắn* (tùy chọn). Khi tạo có thẻ xem trước theo thời gian thực. Tên không trùng trong cùng một người dùng. Sửa và xóa danh mục có hộp thoại xác nhận. **Xóa danh mục sẽ xóa luôn mọi từ bên trong**; hộp thoại ghi rõ "Danh mục này có N từ, xóa sẽ mất cả N từ".
+*   **Danh sách danh mục:** Hiển thị số từ, số từ cần ôn hôm nay và phần trăm đã thuộc (số từ ở trạng thái *Đã thuộc* / tổng số từ). Bộ lọc **Tất cả**, **Cần ôn hôm nay**, **Đã thuộc**; số trên mỗi chip là **số danh mục** khớp bộ lọc. Danh mục thuộc nhóm *Cần ôn hôm nay* khi còn ít nhất 1 từ đến hạn; thuộc nhóm *Đã thuộc* khi có ít nhất 1 từ và mọi từ đều ở trạng thái *Đã thuộc*. Danh mục đã ôn xong hiện "Đã hoàn thành hôm nay". Nút **Ôn danh mục này** mở kiểm tra theo danh mục.
 *   **Từ trong danh mục:** Mỗi dòng gồm nút loa phát âm, từ, từ loại kèm nghĩa, câu ví dụ, huy hiệu *Cần ôn* hoặc *Đã thuộc*, nút sửa. Phân trang 10 từ mỗi trang.
-*   **Thêm từ mới:** Gồm *Danh mục*, *Từ tiếng Anh* (bắt buộc), *Từ loại* (Động từ, Danh từ, Tính từ, Trạng từ, Cụm động từ, Cụm từ), *Nghĩa tiếng Việt* (bắt buộc), *Câu ví dụ* và *Nghĩa câu ví dụ* (tùy chọn). Có thẻ xem trước từ, nút nghe phát âm và mục *Vừa thêm gần đây*. Có thể thêm nhanh bằng hộp thoại từ thanh trên cùng.
+*   **Thêm từ mới:** Gồm *Danh mục*, *Từ tiếng Anh* (bắt buộc), *Từ loại* (tùy chọn: Động từ, Danh từ, Tính từ, Trạng từ, Cụm động từ, Cụm từ), *Nghĩa tiếng Việt* (bắt buộc), *Câu ví dụ* và *Nghĩa câu ví dụ* (tùy chọn). Không cho thêm từ đã có trong **cùng danh mục** (so không phân biệt hoa thường); báo "Từ này đã có trong danh mục". Hai danh mục khác nhau được chứa cùng một từ. Sửa từ hoặc nghĩa không làm thay đổi lịch ôn. Có thẻ xem trước từ, nút nghe phát âm và mục *Vừa thêm gần đây*. Có thể thêm nhanh bằng hộp thoại từ thanh trên cùng.
 *   **Nhiều nghĩa chấp nhận:** Một từ có thể có nhiều nghĩa tiếng Việt (nhập cách nhau bằng dấu phẩy) để chấm bài gõ nghĩa công bằng hơn.
 
 ### 4.4. Kiểm tra từ mới & Flashcard (Review & Test)
@@ -85,14 +103,14 @@ Năm chế độ dùng chung một khung: chọn chế độ, chọn phạm vi, 
 
 Mỗi phiên tối đa 50 từ.
 
-*   **Flashcard:** Mặt trước hiện từ, từ loại, danh mục và nút loa. Nhấn *Lật thẻ* để xem nghĩa và câu ví dụ. Người học tự chấm 3 mức: **Chưa nhớ**, **Cần ôn thêm**, **Đã thuộc**. Có tiến độ "k / N" và hàng đợi "Từ tiếp theo".
+*   **Flashcard:** Mặt trước hiện từ, từ loại, danh mục và nút loa. Nhấn *Lật thẻ* để xem nghĩa và câu ví dụ. Người học tự chấm 3 mức: **Chưa nhớ**, **Cần ôn thêm**, **Đã thuộc**. Có tiến độ "k / N" và hàng đợi "Từ tiếp theo". Trong phần trăm đúng và nút *Ôn lại N từ sai*, chỉ **Đã thuộc** được tính là đúng; *Cần ôn thêm* và *Chưa nhớ* tính là chưa đúng.
 *   **Gõ nghĩa:** Hiện từ tiếng Anh, người học gõ nghĩa tiếng Việt rồi bấm *Kiểm tra*. Nút *Gợi ý* hiện câu ví dụ.
 *   **Phản hồi:** Đúng thì hiện "Chính xác", sai thì hiện "Sai rồi! Nghĩa của từ là: ...". Khóa ô nhập, tự chuyển từ sau **3 giây** có bộ đếm ngược, hoặc bấm *Từ tiếp theo* để qua ngay.
 *   **Kết quả phiên học:** Phần trăm đúng và số lượng Đã thuộc / Cần ôn / Chưa nhớ cập nhật theo thời gian thực.
 *   **Tổng hợp kết quả:** Bảng gồm Từ, Nghĩa của từ, Nghĩa đã điền, Trạng thái (Đúng/Sai), phần trăm đúng và lời động viên. Nút *Ôn lại N từ sai* và *Bắt đầu lượt mới*.
 *   **Trạng thái trống:** Khi không có từ trong phạm vi, hiện hướng dẫn "Thêm từ mới" hoặc "Chọn phạm vi khác".
 
-**Quy tắc chấm bài gõ nghĩa:** Chuẩn hóa cả đáp án và câu trả lời (chữ thường, bỏ dấu tiếng Việt, bỏ dấu câu, gộp khoảng trắng). Đúng khi câu trả lời bằng một nghĩa chấp nhận, hoặc chứa trọn nghĩa đó. Chiều ngược lại (đáp án chứa câu trả lời) chỉ đúng khi câu trả lời dài từ 3 ký tự và chiếm từ 60% độ dài đáp án. Ô nhập rỗng là sai.
+**Quy tắc chấm bài gõ nghĩa:** Chuẩn hóa cả đáp án và câu trả lời (chữ thường, bỏ dấu tiếng Việt, bỏ dấu câu, gộp khoảng trắng). Đúng khi câu trả lời bằng một nghĩa chấp nhận, hoặc chứa trọn nghĩa đó. Chiều ngược lại (đáp án chứa câu trả lời) chỉ đúng khi câu trả lời dài từ 3 ký tự và chiếm từ 60% độ dài đáp án. Ô nhập rỗng là sai. **Ngoại lệ phủ định:** câu trả lời chứa trọn đáp án nhưng phần thừa có từ phủ định (*không, chẳng, chưa, đừng*) thì là sai; ví dụ đáp án "khả thi", gõ "không khả thi" là sai.
 
 **Lịch ôn tập (hộp Leitner):**
 
@@ -105,7 +123,15 @@ Mỗi phiên tối đa 50 từ.
 | 4 | 14 ngày | Đã thuộc |
 | 5 | 30 ngày | Đã thuộc |
 
-Gõ nghĩa đúng hoặc flashcard "Đã thuộc" thì lên 1 hộp (tối đa hộp 5). Gõ nghĩa sai hoặc flashcard "Chưa nhớ" thì về hộp 0. Flashcard "Cần ôn thêm" giữ nguyên hộp, tối thiểu hộp 1. Từ **đến hạn hôm nay** khi `next_review_at` nằm trong hôm nay theo múi giờ của người dùng.
+Từ **đến hạn hôm nay** khi `next_review_at` nằm trong hôm nay hoặc trước đó, theo múi giờ của người dùng.
+
+| Kết quả | Từ đã đến hạn | Từ chưa đến hạn |
+|---|---|---|
+| Gõ nghĩa đúng / Flashcard "Đã thuộc" | Lên 1 hộp (tối đa hộp 5) | Giữ nguyên hộp và lịch ôn |
+| Flashcard "Cần ôn thêm" | Giữ nguyên hộp, tối thiểu hộp 1 | Giữ nguyên hộp và lịch ôn |
+| Gõ nghĩa sai / Flashcard "Chưa nhớ" | Về hộp 0 | Về hộp 0 |
+
+Lý do: ôn một từ chưa đến hạn nhiều lần trong ngày (chế độ Ngẫu nhiên, Theo danh mục, Theo tuần) không được đẩy từ lên hộp cao khi người học chưa thật sự nhớ lâu. Trả lời sai thì luôn đưa từ về ôn lại.
 
 ### 4.5. Ngữ pháp tiếng Anh (Grammar)
 Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc** và **Thêm cấu trúc**. Người học xem **12 thì tiếng Anh có sẵn** và tự xây dựng **bộ cấu trúc ngữ pháp cá nhân** của mình.
@@ -155,21 +181,23 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 *   **Gợi ý trả lời:** Sau mỗi lượt AI có 3 câu gợi ý kèm nghĩa tiếng Việt. Bấm gợi ý chỉ điền vào ô chat, không tự gửi.
 *   **Trải nghiệm:** Trả lời hiển thị dần (streaming). Bong bóng người dùng bên phải, AI bên trái.
 *   **Lịch sử:** Lưu hội thoại theo người dùng, xem lại và bắt đầu hội thoại mới.
-*   **Giới hạn:** Tin nhắn tối đa 500 ký tự, 100 tin mỗi ngày mỗi người. Khi AI lỗi có nút gửi lại, không mất tin đã nhập.
+*   **Lịch sử:** Người dùng xóa được từng hội thoại (có hộp thoại xác nhận). Mỗi hội thoại tối đa 100 tin nhắn; đến giới hạn thì báo "Hội thoại đã dài, hãy bắt đầu hội thoại mới".
+*   **Giới hạn:** Tin nhắn tối đa 500 ký tự, 100 lượt mỗi ngày mỗi người. Mỗi tin nhắn gửi đi và mỗi lần bắt đầu hội thoại mới tính 1 lượt. Lượt tính theo ngày của người dùng. Khi AI lỗi: không trừ lượt, có nút gửi lại, không mất tin đã nhập.
 
 ### 4.7. Dịch tiếng Anh (Translation)
 *   **Hai chiều:** Anh sang Việt và Việt sang Anh, nút *Đảo chiều ngôn ngữ* đổi nhãn hai khung.
 *   **Ô nhập:** Tối đa 500 ký tự có bộ đếm "x / 500", nút *Xóa văn bản* và nút nghe phát âm cho tiếng Anh.
 *   **Kết quả:** Bấm *Dịch ngay*, bản dịch hiện ở khung bên phải, nút *Sao chép* đổi thành "Đã sao chép" trong 1,5 giây.
 *   **Từ vựng nổi bật:** Các cặp từ và nghĩa rút ra từ câu dịch, có nút lưu vào danh mục.
-*   **Hạn mức:** 100 lượt dịch mỗi ngày mỗi người.
+*   **Hạn mức:** 100 lượt dịch mỗi ngày mỗi người, tính theo ngày của người dùng. Dịch lỗi thì không trừ lượt.
 
 ### 4.8. Shadowing (Speaking Practice)
-*   **Bài luyện:** Chọn chủ đề *Giao tiếp công sở*, *IELTS Speaking*, *Hội thoại hàng ngày*. Có danh sách *Bài luyện khác*.
-*   **Trình phát:** Nghe từng câu với giọng Mỹ, tốc độ **0.75x / 1.0x / 1.25x**. Câu đang phát được làm nổi.
+*   **Bài luyện:** Chọn chủ đề *Giao tiếp công sở*, *IELTS Speaking*, *Hội thoại hàng ngày*. Có danh sách *Bài luyện khác*. Nội dung v1.1 gồm **9 bài** (3 chủ đề × 3 bài), mỗi bài 4–8 câu kèm nghĩa tiếng Việt, do dự án soạn sẵn; người dùng không tự thêm bài.
+*   **Trình phát:** Nghe từng câu bằng giọng Mỹ có sẵn của trình duyệt, tốc độ **0.75x / 1.0x / 1.25x**. Câu đang phát được làm nổi. Giọng đọc có thể khác nhau tùy máy và trình duyệt.
 *   **Transcript:** Mỗi câu có nghĩa tiếng Việt, nút ẩn/hiện nghĩa.
-*   **Ghi âm nhại lại:** Xin quyền micro, hiển thị "Đang ghi âm...".
-*   **Đánh giá:** Điểm **Phát âm**, **Tốc độ** và tổng phần trăm. Chấm điểm ở mức xấp xỉ bằng công nghệ nhận dạng giọng nói của trình duyệt (chỉ Chrome và Edge). Điểm Ngữ điệu chưa có ở v1.
+*   **Luyện từng câu:** Chọn một câu, nghe, bấm *Ghi âm nhại lại* (xin quyền micro, hiển thị "Đang ghi âm..."), nói theo và nhận điểm của câu đó. Bấm *Hoàn thành bài* để lưu điểm bài.
+*   **Đánh giá:** Điểm **Phát âm**, **Tốc độ** và tổng phần trăm cho từng câu; điểm bài là trung bình các câu đã luyện. Chấm điểm ở mức xấp xỉ bằng công nghệ nhận dạng giọng nói của trình duyệt (chỉ Chrome và Edge). Điểm Ngữ điệu chưa có ở v1.
+*   **Quyền riêng tư:** Trước lần ghi âm đầu tiên, hiện thông báo: âm thanh được xử lý bởi dịch vụ nhận dạng giọng nói của trình duyệt (Google hoặc Microsoft), Voca Smart không lưu bản ghi.
 
 ### 4.9. Tìm kiếm toàn cục (Search)
 *   Ô tìm kiếm ở thanh trên cùng, placeholder "Tìm từ vựng, thì hoặc cấu trúc...".
@@ -177,10 +205,10 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 *   Chỉ tìm trong từ vựng của chính người dùng và nội dung ngữ pháp.
 
 ### 4.10. Mục tiêu ngày, Streak & Cài đặt
-*   **Mục tiêu ngày:** Mặc định 25 từ, người dùng đổi được.
+*   **Mục tiêu ngày:** Mặc định 25 từ, người dùng đổi được trong khoảng 1–200. "Đã ôn" là số **từ khác nhau** được ôn trong ngày; một từ ôn nhiều lần chỉ tính 1.
 *   **Ngày học:** Ngày có ít nhất một từ được ôn hoặc được thêm.
 *   **Streak:** Số ngày học liên tiếp tính đến hôm nay (hoặc hôm qua nếu hôm nay chưa học). Ngày tính theo múi giờ người dùng, mặc định `Asia/Ho_Chi_Minh`.
-*   **Cài đặt:** Tên hiển thị, mục tiêu ngày, múi giờ, chế độ sáng/tối, đổi mật khẩu, xóa tài khoản và toàn bộ dữ liệu.
+*   **Cài đặt:** Tên hiển thị, mục tiêu ngày, múi giờ, chế độ sáng/tối, đổi mật khẩu (nhập mật khẩu cũ; các phiên đăng nhập khác bị đăng xuất), xóa tài khoản và toàn bộ dữ liệu (phải nhập lại mật khẩu).
 
 ---
 
@@ -195,7 +223,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 *   **Bố cục:** Thanh điều hướng trái 240px, vùng nội dung tối đa 1200px, lưới 12 cột, khoảng cách 24px.
 *   **Chuyển động:** 120 ms cho đổi trạng thái, 220 ms cho mở lớp phủ. Tôn trọng `prefers-reduced-motion`.
 *   **Giọng văn:** Thân thiện, rõ ràng, khích lệ nhưng không sáo rỗng. Viết hoa kiểu câu. Nhãn nút bắt đầu bằng động từ ("Ôn tập ngay", "Thêm từ mới").
-*   **Nguồn thiết kế:** 17 màn hình trong Stitch project `10672138087271458775`.
+*   **Nguồn thiết kế:** Stitch project `10672138087271458775`, xuất thành 19 file HTML trong `.stitch/designs/` (một số file là trạng thái khác nhau của cùng một màn hình) và design system trong `docs/DESIGN.md`.
 
 ---
 
@@ -210,6 +238,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 - Mật khẩu băm bằng argon2id. Phiên đăng nhập qua cookie `HttpOnly`, `Secure`, `SameSite=Lax`. Chống CSRF.
 - Mọi truy vấn dữ liệu lọc theo người dùng đang đăng nhập, không có cách truy cập chéo dữ liệu bằng cách đoán ID.
 - Văn bản gửi sang dịch vụ AI không kèm tên hay tên đăng nhập. Người dùng xóa được tài khoản và toàn bộ dữ liệu.
+- Shadowing dùng nhận dạng giọng nói của trình duyệt; người dùng được thông báo trước khi ghi âm lần đầu (mục 4.8).
 
 ### 6.3. Trợ năng (Accessibility)
 - Đạt WCAG 2.2 AA: dùng toàn bộ bằng bàn phím, nhãn `aria-label` đầy đủ, tương phản đủ, trạng thái không chỉ dựa vào màu.
@@ -228,10 +257,20 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 | Câu ví dụ và nghĩa | Tối đa 300 ký tự |
 | Số danh mục mỗi người | 100 |
 | Số từ mỗi người | 5.000 |
+| Tên đăng nhập | 3 đến 30 ký tự, `a-z 0-9 . _` |
+| Họ và tên | 1 đến 60 ký tự |
+| Mật khẩu | 8 đến 128 ký tự |
+| Mục tiêu ngày | 1 đến 200 từ |
+| Ô tìm kiếm | Gợi ý từ 2 ký tự, tối đa 10 kết quả |
+| Số cấu trúc ngữ pháp mỗi người | 200 |
+| Tin nhắn mỗi hội thoại Chat AI | 100 |
 
 ---
 
 ## 7. Tiêu chí nghiệm thu (Acceptance Criteria)
+
+Tiêu chí 1–7, 10 và 11 áp dụng cho v1.0. Tiêu chí 8 và 9 áp dụng cho v1.1.
+
 1.  Người dùng có thể đăng ký, đăng nhập, đăng xuất. Chưa đăng nhập thì mọi trang trong ứng dụng đều chuyển về màn hình Đăng nhập.
 2.  Hai người dùng khác nhau không thấy dữ liệu của nhau, kể cả khi đoán ID trong URL hoặc API.
 3.  Người mới có thể tạo danh mục, thêm 10 từ và hoàn thành một phiên kiểm tra mà không cần hướng dẫn.
@@ -262,16 +301,20 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 | 9 | Chuỗi UI có khoảng trắng thừa: "Chưa có tài khoản ?", "Sai rồi ! Nghĩa của từ là :" | Sửa theo chính tả tiếng Việt. |
 | 10 | Icon thương hiệu khác nhau giữa sidebar và màn đăng nhập | Thống nhất một icon. |
 
-### 8.2. Câu hỏi mở (cần chủ dự án xác nhận)
-| # | Câu hỏi | Mặc định nếu không trả lời |
+### 8.2. Các câu hỏi đã quyết định
+
+Các câu hỏi mở của bản PRD trước đã được chủ dự án trả lời. Chi tiết kỹ thuật và nhật ký đầy đủ các quyết định nằm trong `docs/TECH_ARCHITECTURE.md`.
+
+| # | Câu hỏi | Quyết định |
 |---|---|---|
-| Q1 | Có cần "Quên mật khẩu"? Nếu có phải thu email. | Không có ở v1. Người dùng đổi mật khẩu khi đã đăng nhập. |
-| Q2 | Ứng dụng công khai hay chỉ cho nhóm nhỏ? | Công khai, có giới hạn mạnh. |
-| Q3 | Phạm vi "Theo ngày" và "Theo tuần" đúng như mục 4.4? | Như bảng ở mục 4.4. |
-| Q4 | Dùng hộp Leitner hay thuật toán khác (SM-2)? | Leitner, dễ giải thích. |
-| Q5 | Shadowing có cần chấm Ngữ điệu? Chấp nhận chỉ chạy trên Chrome/Edge? | Chỉ chấm Phát âm và Tốc độ, chỉ Chrome/Edge. |
-| Q6 | Ngân sách AI mỗi tháng? | 20 USD, có trần chi phí. |
+| Q1 | Có cần "Quên mật khẩu"? | Không có ở v1. Người dùng đổi mật khẩu khi đã đăng nhập. |
+| Q2 | Ứng dụng công khai hay chỉ cho nhóm nhỏ? | Nhóm nhỏ (dưới 50 người), đăng ký bằng mã mời; dự án cá nhân, phi thương mại. |
+| Q3 | Phạm vi "Theo ngày" và "Theo tuần"? | Như bảng ở mục 4.4. |
+| Q4 | Leitner hay SM-2? | Leitner, chỉ lên hộp khi từ đã đến hạn (mục 4.4). |
+| Q5 | Shadowing có chấm Ngữ điệu? Chỉ Chrome/Edge? | Chỉ chấm Phát âm và Tốc độ, chỉ Chrome/Edge, luyện theo từng câu. |
+| Q6 | Ngân sách AI mỗi tháng? | Tối đa 20 USD, có trần chi phí. Nhà cung cấp AI (Anthropic, OpenAI, Gemini) đổi được bằng cấu hình tùy ngân sách từng giai đoạn. |
 | Q7 | Ai soạn nội dung 12 thì và các bài Shadowing? | Claude soạn bản đầu, chủ dự án duyệt. |
-| Q8 | Có cần chế độ tối ngay từ v1? | Có, vì token màu đã có sẵn. |
-| Q9 | Có cần nhập/xuất từ vựng bằng CSV? | Không có ở v1. |
-| Q10 | Chat AI có cho chọn trình độ (A2 đến C1)? | Không ở v1, AI tự điều chỉnh theo cách người dùng viết. |
+| Q8 | Có chế độ tối ngay từ v1? | Có, ở v1.0. |
+| Q9 | Có nhập/xuất từ vựng bằng CSV? | Không có ở v1. |
+| Q10 | Chat AI có cho chọn trình độ? | Không ở v1, AI tự điều chỉnh theo cách người dùng viết. |
+| Q11 | Phát hành một lần hay chia giai đoạn? | Chia v1.0 (lõi) và v1.1 (Chat AI, Dịch, Shadowing), xem mục 2a. |

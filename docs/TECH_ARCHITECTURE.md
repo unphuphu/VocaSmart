@@ -1,52 +1,58 @@
 # Voca Smart - Kiến trúc kỹ thuật (Technical Architecture)
 
 > Tài liệu này là **nguồn sự thật cao nhất về kỹ thuật** của dự án (thứ tự ưu tiên: `TECH_ARCHITECTURE.md` → `PRD.md` → `PLAN.md`).
-> Tài liệu kỹ thuật **không tự ý đổi quy tắc nghiệp vụ** của PRD. Chỗ nào PRD chưa rõ, tài liệu ghi cách làm mặc định và đưa vào mục 18 *Câu hỏi mở* để chủ dự án xác nhận.
-> Mọi thay đổi kiến trúc, thêm thư viện hoặc đổi quy ước phải cập nhật tài liệu này trước.
+> Quy tắc nghiệp vụ nằm ở `PRD.md`; tài liệu này mô tả **cách hiện thực** chúng và không tự đặt ra quy tắc nghiệp vụ mới.
+> Mọi thay đổi kiến trúc, thêm thư viện hoặc đổi quy ước phải cập nhật tài liệu này trước. Mỗi quyết định có mã `Qn` trỏ về nhật ký ở mục 18.
 
-Tài liệu liên quan: `docs/PRD.md` (yêu cầu), `docs/DESIGN.md` (design system từ Stitch), `.stitch/designs/*.html` (19 màn hình), `.agents/rules/agent-rules.md` (quy tắc cho AI agent).
+Tài liệu liên quan: `docs/PRD.md` (yêu cầu), `docs/DESIGN.md` (design system từ Stitch), `.stitch/designs/*.html` (19 màn hình tham chiếu), `.agents/rules/agent-rules.md` (quy tắc cho AI agent).
 
 ---
 
 ## 1. Tổng quan
 
-### 1.1. Mục tiêu kỹ thuật
-- Hiện thực đầy đủ PRD v1: tài khoản, từ vựng, ôn tập Leitner, ngữ pháp, dịch, chat AI, shadowing, tìm kiếm, streak, cài đặt.
+### 1.1. Bối cảnh
+- **Đội ngũ:** một kỹ sư (Java Spring backend) làm cùng AI, mục tiêu khoảng 2–3 tháng cho v1 (Q1).
+- **Người dùng:** nhóm nhỏ dưới 50 người, đăng ký bằng mã mời. Dự án cá nhân, phi thương mại (Q3, Q22, Q45).
+- **Phân kỳ** (PRD 2a, Q2):
+  - **v1.0 (lõi):** tài khoản, danh mục & từ vựng, kiểm tra & flashcard, tổng quan, streak, ngữ pháp, tìm kiếm, cài đặt, chế độ tối.
+  - **v1.1:** Chat AI, Dịch, Shadowing.
+- Hệ quả: mọi lựa chọn kỹ thuật ưu tiên **một người vận hành được, chi phí gần 0**. Không microservice, không cache phân tán, không hạ tầng tự quản.
+
+### 1.2. Mục tiêu kỹ thuật
 - **Cách ly dữ liệu tuyệt đối** giữa người dùng (PRD 6.2, tiêu chí nghiệm thu 2).
 - Logic nghiệp vụ (chấm bài, lịch ôn, streak) là **hàm thuần có test**.
-- Phần từ vựng và kiểm tra **vẫn chạy khi dịch vụ AI lỗi** (PRD 6.4).
-- Đơn giản để vận hành: 1 backend, 1 database, 1 frontend tĩnh. Không dùng microservice, không dùng cache phân tán ở v1.
+- Phần từ vựng và kiểm tra **vẫn chạy khi dịch vụ AI lỗi hoặc bị tắt** (PRD 6.4).
+- **Đổi nhà cung cấp AI chỉ bằng cấu hình**, tùy ngân sách từng giai đoạn (Q7).
 
-### 1.2. Công nghệ chính
+### 1.3. Công nghệ
 
 | Tầng | Công nghệ | Ghi chú |
 |---|---|---|
-| Backend | **Java 21 (LTS)**, **Spring Boot 4.0.x**, Maven Wrapper | Bật virtual threads |
-| Bảo mật | Spring Security 7, Spring Session JDBC | Phiên qua cookie, CSRF, argon2id (cần `bcprov` của BouncyCastle) |
+| Backend | **Java 21**, **Spring Boot 4.1.x**, Maven Wrapper | Bật virtual threads (Q5) |
+| Bảo mật | Spring Security 7, Spring Session JDBC | Session cookie, CSRF, argon2id (cần `bcprov` của BouncyCastle) (Q6) |
 | Truy cập dữ liệu | Spring Data JPA (Hibernate), native SQL cho truy vấn thống kê | |
-| Migration | **Flyway** | Script SQL nằm ở `database/migrations/` |
-| Database | **PostgreSQL 17** | Extension `unaccent`, `pg_trgm` |
-| AI | Anthropic Java SDK (`com.anthropic:anthropic-java`) | Bọc sau interface `AiGateway` |
-| API docs | springdoc-openapi (bản hỗ trợ Spring Boot 4) | Nguồn để sinh kiểu TypeScript cho FE |
-| Frontend | **React 19**, **Vite**, **TypeScript** (strict) | Desktop-only (≥ 1280px) |
+| Migration | Flyway | Script SQL ở `database/migrations/` |
+| Database | PostgreSQL (major version **trùng với project Supabase**) | Extension `unaccent`, `pg_trgm` (Q40, Q43) |
+| AI | **Spring AI 2.0.3** (BOM `spring-ai-bom`) | Starter: Anthropic, OpenAI, Google GenAI (Gemini), Ollama (dev) (Q8, Q11) |
+| API docs | springdoc-openapi (bản hỗ trợ Spring Boot 4) | Nguồn sinh kiểu TypeScript cho FE |
+| Frontend | React 19, Vite, TypeScript (strict) | Desktop-only (≥ 1280px) |
 | UI | Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Radix) | Token theo `docs/DESIGN.md` |
-| Icon | Material Symbols Outlined (gói npm `material-symbols`, tự host) | Đúng bộ icon thiết kế Stitch dùng |
-| Font | `@fontsource` Outfit, Inter, JetBrains Mono (tự host) | Không tải font từ CDN ở production |
-| Thông báo (toast) | `sonner` (qua shadcn/ui) | "Đã lưu từ mới vào danh mục!", "Đã lưu cấu trúc ngữ pháp!" |
-| Server state | TanStack Query v5 | |
-| Router | React Router | |
-| Form | React Hook Form + Zod | |
-| Test BE | JUnit 5, AssertJ, Mockito, Testcontainers, MockMvc | |
+| Icon / font | Material Symbols Outlined (`material-symbols`), `@fontsource` Outfit, Inter, JetBrains Mono | Tự host, không dùng CDN |
+| Toast | `sonner` (qua shadcn/ui) | |
+| Server state / router / form | TanStack Query v5, React Router, React Hook Form + Zod | |
+| Test BE | JUnit 5, AssertJ, Mockito, Testcontainers | |
 | Test FE | Vitest, React Testing Library, MSW, Playwright, `@axe-core/playwright` | |
-| Hạ tầng | Docker, Docker Compose, Nginx | |
+| Hosting | **Vercel** (FE), **Render** (BE, Docker), **Supabase** (PostgreSQL) | Q36–Q45 |
 
-> Khi khởi tạo dự án, dùng bản patch mới nhất của từng phiên bản ở trên. Không tự ý đổi phiên bản major hoặc thêm thư viện ngoài bảng này.
+> Dùng bản patch mới nhất của các phiên bản trên. Không tự ý đổi phiên bản major hoặc thêm thư viện ngoài bảng này.
+> Spring AI 2.1 yêu cầu Spring Boot 4.2. Chỉ nâng cả hai cùng lúc, khi springdoc và các thư viện khác đã hỗ trợ Boot 4.2.
 
-### 1.3. Nguyên tắc thiết kế
+### 1.4. Nguyên tắc thiết kế
 1. **Backend là nguồn sự thật.** Chấm bài, lịch ôn, streak, hạn mức đều tính ở backend; frontend chỉ hiển thị.
-2. **Mọi con số trên giao diện tính từ dữ liệu thật** (PRD 8.1 #1). Không viết cứng số liệu mẫu của Stitch.
-3. **"Hôm nay" luôn theo múi giờ của người dùng**, không theo múi giờ máy chủ hay trình duyệt (mục 10).
-4. **Chọn cách đơn giản nhất đáp ứng PRD.** Thêm lớp trừu tượng chỉ khi có lý do cụ thể (dễ test, dễ thay nhà cung cấp AI).
+2. **Mọi con số trên giao diện tính từ dữ liệu thật** (PRD 8.1 #1), không viết cứng số liệu mẫu của Stitch.
+3. **"Hôm nay" luôn theo múi giờ của người dùng**, không theo máy chủ hay trình duyệt (mục 10).
+4. **Trình duyệt chỉ thấy một origin.** FE và API cùng nằm dưới tên miền của Vercel (mục 3.2).
+5. **Chọn cách đơn giản nhất đáp ứng PRD.** Thêm lớp trừu tượng chỉ khi có lý do cụ thể: dễ test, đổi được nhà cung cấp AI.
 
 ---
 
@@ -54,37 +60,33 @@ Tài liệu liên quan: `docs/PRD.md` (yêu cầu), `docs/DESIGN.md` (design sys
 
 ```
 VocaSmart/
-├── backend/                     # Spring Boot API (Java 21, Maven)
-├── frontend/                    # React + Vite SPA
-├── database/                    # Migration Flyway, seed, tài liệu schema
+├── backend/                     # Spring Boot API (Java 21, Maven) + Dockerfile cho Render
+├── frontend/                    # React + Vite SPA + vercel.json
+├── database/                    # Migration Flyway, seed dev, tài liệu schema
 ├── docs/                        # PRD.md, TECH_ARCHITECTURE.md, PLAN.md, DESIGN.md
-├── .stitch/designs/             # 19 màn hình HTML xuất từ Stitch (chỉ để tham chiếu, không build)
+├── .stitch/designs/             # 19 màn hình HTML xuất từ Stitch (chỉ tham chiếu, không build)
 ├── .agents/                     # Quy tắc & skills cho AI agent
-├── .github/workflows/           # CI
-├── docker-compose.yml           # Postgres cho dev (+ toàn bộ stack khi chạy profile full)
+├── .github/workflows/           # ci.yml (test), backup.yml (pg_dump hằng tuần)
+├── docker-compose.yml           # PostgreSQL cho dev local
 ├── .env.example                 # Mẫu biến môi trường (không chứa bí mật thật)
 └── README.md
 ```
-
-Tên thư mục dùng chữ thường: `backend`, `frontend`, `database`.
 
 ### 2.1. `database/`
 
 ```
 database/
 ├── migrations/
-│   ├── V1__init_schema.sql              # Bảng nghiệp vụ + bảng Spring Session
+│   ├── V1__init_schema.sql              # Extension, hàm immutable_unaccent, bảng nghiệp vụ, bảng Spring Session
 │   ├── V2__seed_grammar_tenses.sql      # 12 thì hệ thống
-│   ├── V3__seed_shadowing_lessons.sql   # Bài shadowing
+│   ├── V3__seed_shadowing_lessons.sql   # 9 bài Shadowing (v1.1)
 │   └── ...
 ├── seed/
-│   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho môi trường dev, không chạy ở prod
-├── docker/
-│   └── init.sql                         # Tạo extension unaccent, pg_trgm
+│   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho dev, không bao giờ chạy trên Supabase
 └── README.md                            # ERD, quy ước đặt tên, cách chạy
 ```
 
-**Nguồn sự thật của schema là `database/migrations/`.** Maven copy thư mục này vào classpath `db/migration` khi build, nên Flyway trong Spring Boot tự chạy migration lúc khởi động:
+**Nguồn sự thật của schema là `database/migrations/`.** Maven copy thư mục này vào classpath `db/migration` khi build, Flyway chạy migration lúc backend khởi động (Q38):
 
 ```xml
 <!-- backend/pom.xml -->
@@ -99,139 +101,133 @@ database/
 </build>
 ```
 
+Render build từ thư mục gốc repo (Docker context là gốc repo) để thấy được `database/`.
+
 Quy tắc migration:
-- Không bao giờ sửa file migration đã merge. Muốn đổi thì tạo file `V{n+1}__...sql` mới.
-- `spring.jpa.hibernate.ddl-auto=validate`: Hibernate chỉ kiểm tra, không tự tạo bảng.
-- Bảng của Spring Session cũng tạo bằng Flyway (copy script `schema-postgresql.sql` của Spring Session vào `V1`), đặt `spring.session.jdbc.initialize-schema=never`.
+- Không sửa file migration đã merge. Muốn đổi thì tạo file `V{n+1}__...sql` mới.
+- `spring.jpa.hibernate.ddl-auto=validate`.
+- Bảng Spring Session tạo bằng Flyway (copy `schema-postgresql.sql` của Spring Session vào `V1`), đặt `spring.session.jdbc.initialize-schema=never`.
+- Extension tạo theo quy ước của Supabase: `create extension if not exists unaccent with schema extensions;` (tương tự `pg_trgm`). Code SQL gọi hàm qua tên đầy đủ `extensions.unaccent(...)`.
+- `unaccent` không phải hàm `IMMUTABLE` nên không dùng trực tiếp trong index được. `V1` tạo hàm bọc `public.immutable_unaccent(text)` khai báo `IMMUTABLE` để dùng cho index tìm kiếm (mục 15).
 
 ### 2.2. `backend/`
 
-Tổ chức **theo tính năng (package-by-feature)**, mỗi tính năng có các lớp `controller → service → repository`. Logic nghiệp vụ thuần nằm riêng trong `domain`.
+Tổ chức **theo tính năng (package-by-feature)**, mỗi tính năng có `controller → service → repository`. Logic thuần nằm riêng trong `domain`.
 
 ```
 backend/
 ├── pom.xml
 ├── mvnw
+├── Dockerfile                   # Multi-stage: build bằng Maven, chạy bằng eclipse-temurin:21-jre
 └── src/
     ├── main/java/com/vocasmart/
     │   ├── VocaSmartApplication.java
     │   ├── common/
-    │   │   ├── config/          # SecurityConfig, WebConfig, ClockConfig, OpenApiConfig
-    │   │   ├── security/        # @CurrentUser, UserPrincipal, LoginRateLimiter
+    │   │   ├── config/          # SecurityConfig, WebConfig, ClockConfig, OpenApiConfig, FeatureProperties
+    │   │   ├── security/        # @CurrentUser, UserPrincipal, LoginAttemptService
     │   │   ├── error/           # GlobalExceptionHandler (ProblemDetail), ErrorCode
     │   │   ├── persistence/     # UserOwnedRepository (mục 6.3)
-    │   │   └── time/            # UserTimeService: "hôm nay" theo múi giờ người dùng
+    │   │   └── time/            # UserTimeService
     │   ├── domain/              # ★ Hàm thuần, KHÔNG phụ thuộc Spring/JPA
     │   │   ├── review/          # LeitnerScheduler, ReviewResult, WordStatus
     │   │   ├── grading/         # AnswerGrader, VietnameseNormalizer
     │   │   ├── streak/          # StreakCalculator
     │   │   └── grammar/         # GrammarTitleParser, GrammarExampleParser
-    │   ├── auth/                # Đăng ký, đăng nhập, đăng xuất, /auth/me
+    │   ├── auth/                # Đăng ký (mã mời), đăng nhập, đăng xuất, /auth/me
     │   ├── user/                # Cài đặt, đổi mật khẩu, xóa tài khoản
     │   ├── vocabulary/          # Category, Word
-    │   ├── review/              # Phiên ôn tập (5 chế độ), flashcard, gõ nghĩa
+    │   ├── review/              # Phiên ôn tập (5 chế độ)
     │   ├── grammar/             # 12 thì + cấu trúc cá nhân + trạng thái học
-    │   ├── dashboard/           # Số liệu trang Tổng quan, lịch học
-    │   ├── activity/            # Ngày học (study_day), streak, tiến độ ngày
+    │   ├── dashboard/           # Số liệu Tổng quan, lịch học
+    │   ├── activity/            # study_day, streak, tiến độ ngày
     │   ├── search/              # Tìm kiếm toàn cục
-    │   ├── translation/         # Dịch 2 chiều + từ nổi bật
-    │   ├── chat/                # Hội thoại AI, streaming SSE
-    │   ├── shadowing/           # Bài luyện, lưu điểm
-    │   └── ai/                  # AiGateway, AnthropicAiGateway, AiQuotaService, AiCostGuard
+    │   ├── ai/                  # (v1.1) AiGateway, SpringAiGateway, AiProperties, AiQuotaService, AiCostGuard
+    │   ├── translation/         # (v1.1) Dịch 2 chiều
+    │   ├── chat/                # (v1.1) Hội thoại AI, SSE
+    │   └── shadowing/           # (v1.1) Bài luyện, lưu điểm
     ├── main/resources/
     │   ├── application.yml
-    │   ├── application-dev.yml
-    │   ├── application-prod.yml
+    │   ├── application-dev.yml  # Local: Docker Postgres, Ollama
+    │   ├── application-prod.yml # Render + Supabase
     │   └── prompts/             # Prompt template cho chat, dịch
     └── test/java/com/vocasmart/
-        ├── domain/              # Unit test hàm thuần (bắt buộc)
-        ├── <feature>/           # Test service + controller (MockMvc)
-        └── it/                  # Integration test với Testcontainers PostgreSQL
+        ├── domain/              # Unit test hàm thuần
+        ├── <feature>/           # Unit test service
+        └── it/                  # Integration test Testcontainers (gọi API thật qua MockMvc)
 ```
 
-Cấu trúc bên trong một tính năng (ví dụ `vocabulary`):
+Cấu trúc một tính năng (ví dụ `vocabulary`):
 
 ```
 vocabulary/
-├── CategoryController.java      # REST, chỉ map request/response, không chứa logic
+├── CategoryController.java      # REST, chỉ map request/response
 ├── CategoryService.java         # Nghiệp vụ, @Transactional, kiểm tra giới hạn
 ├── CategoryRepository.java      # Kế thừa UserOwnedRepository, mọi method có userId
 ├── Category.java                # @Entity
-└── dto/                         # CreateCategoryRequest, CategoryResponse (Java record)
+└── dto/                         # Java record
 ```
 
-#### Ánh xạ quy tắc agent sang Java
-
-File `.agents/rules/agent-rules.md` dùng tên thư mục kiểu JavaScript. Trong backend Java, áp dụng như sau:
-
-| Quy tắc | Hiện thực trong backend |
-|---|---|
-| `lib/data`: mọi truy vấn dữ liệu người dùng nhận `userId` từ phiên | Lớp `*Repository` + `*Service`. `userId` chỉ lấy từ `@CurrentUser` (Spring Security), **không bao giờ** từ path/body/query |
-| `lib/domain`: logic nghiệp vụ là hàm thuần có test | Package `com.vocasmart.domain`, không import Spring/JPA, có test JUnit |
+Ánh xạ quy tắc agent: `.agents/rules/agent-rules.md` gọi tầng dữ liệu là `*Repository` + `*Service` (nhận `userId` từ `@CurrentUser`), và logic thuần là package `com.vocasmart.domain`.
 
 ### 2.3. `frontend/`
 
 ```
 frontend/
 ├── package.json
-├── vite.config.ts               # plugin @tailwindcss/vite; proxy /api -> http://localhost:8080 khi dev
+├── vercel.json                  # Rewrite /api/* sang Render, SPA fallback, header bảo mật (mục 13.2)
+├── vite.config.ts               # @tailwindcss/vite; proxy /api -> http://localhost:8080 khi dev
 ├── index.html
 └── src/
     ├── main.tsx
     ├── app/
-    │   ├── router.tsx           # Định nghĩa route, RequireAuth
+    │   ├── router.tsx           # Route, RequireAuth, chặn route v1.1 khi tính năng chưa bật
     │   ├── providers.tsx        # QueryClientProvider, ThemeProvider
     │   └── layout/              # AppShell, Sidebar, Topbar (2 biến thể), QuickAddWordDialog
-    ├── features/                # Chia theo tính năng, khớp với backend
-    │   ├── auth/
-    │   ├── dashboard/
-    │   ├── vocabulary/
-    │   ├── review/
-    │   ├── grammar/
-    │   ├── translation/
-    │   ├── chat/
-    │   ├── shadowing/
-    │   ├── search/
-    │   └── settings/
-    │       └── (mỗi feature gồm: pages/, components/, api.ts, hooks.ts, schemas.ts)
+    ├── features/                # auth, dashboard, vocabulary, review, grammar, search, settings,
+    │   │                        # translation, chat, shadowing (v1.1)
+    │   └── <feature>/           # pages/, components/, api.ts, hooks.ts, schemas.ts, messages.ts
     ├── components/
-    │   ├── ui/                  # Component shadcn/ui (Button, Dialog, Input, Select, Tabs, ...)
+    │   ├── ui/                  # shadcn/ui
     │   └── shared/              # Component dùng chung theo Stitch (mục 9.6)
     ├── lib/
-    │   ├── api/
-    │   │   ├── client.ts        # fetch wrapper: credentials, CSRF header, ProblemDetail
-    │   │   ├── sse.ts           # Đọc stream SSE qua fetch (POST)
-    │   │   └── schema.d.ts      # Sinh tự động từ OpenAPI
-    │   ├── speech/              # Web Speech API: TTS, SpeechRecognition
-    │   └── format/              # Định dạng ngày theo múi giờ người dùng, số (tabular-nums)
-    ├── styles/
-    │   └── tokens.css           # @theme Tailwind v4: màu, font, bo góc, motion (mục 9.3)
+    │   ├── api/                 # client.ts (CSRF, ProblemDetail), sse.ts, schema.d.ts (sinh từ OpenAPI)
+    │   ├── speech/              # (v1.1) speechSynthesis, SpeechRecognition
+    │   ├── format/              # Ngày theo múi giờ người dùng, số tabular-nums
+    │   └── errors.ts            # Thông báo tiếng Việt theo mã lỗi (mục 5.4)
+    ├── styles/tokens.css        # @theme Tailwind v4 (mục 9.3)
     └── test/                    # MSW handlers, test utils
 ```
 
-Tailwind v4 cấu hình bằng CSS (`@theme` trong `tokens.css`), **không có `tailwind.config.ts`**.
+- Tailwind v4 cấu hình bằng CSS (`@theme`), **không có `tailwind.config.ts`**.
+- **Không dùng thư viện i18n** (Q30). Chữ hiển thị gom vào `messages.ts` của từng feature; thông báo lỗi gom ở `lib/errors.ts`.
 
 ---
 
 ## 3. Kiến trúc hệ thống
 
-### 3.1. Sơ đồ tổng thể
+### 3.1. Sơ đồ triển khai
 
 ```mermaid
 graph LR
-    U[Trình duyệt<br/>React SPA] -- "HTTPS, cookie phiên<br/>/api/v1/*" --> N[Nginx]
-    N -- "File tĩnh" --> U
-    N -- "Reverse proxy /api" --> B[Spring Boot API]
-    B -- JDBC --> P[(PostgreSQL)]
-    B -- "HTTPS (chỉ chat & dịch)" --> A[Anthropic API]
-    U -. "Web Speech API<br/>(TTS, nhận dạng giọng nói)" .-> W[Dịch vụ giọng nói<br/>của trình duyệt]
+    U[Trình duyệt] -- "HTTPS<br/>app.vercel.app" --> V[Vercel<br/>file tĩnh React]
+    V -- "rewrite /api/*<br/>(proxy phía server)" --> R[Render<br/>Spring Boot - Docker]
+    R -- "JDBC, IPv4<br/>session pooler :5432" --> S[(Supabase<br/>PostgreSQL)]
+    R -- "HTTPS (v1.1)" --> AI[Anthropic / OpenAI / Gemini]
+    U -. "(v1.1) Web Speech API" .-> W[Dịch vụ giọng nói<br/>của trình duyệt]
+    GH[GitHub Actions] -- "pg_dump hằng tuần" --> S
 ```
 
-- **Cùng một origin** cho FE và API (Nginx khi prod, Vite proxy khi dev) ⇒ cookie `SameSite=Lax` hoạt động, không cần CORS.
-- Phát âm (TTS) và chấm Shadowing chạy **trên trình duyệt** bằng Web Speech API. Backend chỉ lưu điểm. Lưu ý: Chrome/Edge có thể gửi âm thanh tới máy chủ nhận dạng giọng nói của nhà cung cấp trình duyệt (mục 9.5).
-- Chỉ **Chat AI** và **Dịch** gọi ra Anthropic. Mọi tính năng khác không phụ thuộc AI.
+### 3.2. Một origin duy nhất (Q41)
+- `*.vercel.app` và `*.onrender.com` đều nằm trong danh sách Public Suffix. Nếu frontend gọi thẳng Render, trình duyệt coi cookie phiên là **cookie bên thứ ba**. Safari và mọi trình duyệt iOS chặn loại cookie này, nên đăng nhập sẽ hỏng.
+- Vì vậy frontend **chỉ gọi `/api/...` trên chính tên miền Vercel**. `vercel.json` rewrite `/api/:path*` sang `https://<render-service>.onrender.com/api/:path*`. Vercel chuyển tiếp request phía server, nên trình duyệt chỉ thấy một origin.
+- Hệ quả tốt: cookie `SameSite=Lax` hoạt động, không cần CORS, cấu hình CSRF như ứng dụng cùng origin.
+- Ràng buộc của Vercel:
+  - **120 giây chờ byte đầu tiên** cho request được chuyển tiếp. Render free khởi động lạnh có thể gần mức này (mục 13.3). Chat SSE phải gửi event đầu tiên ngay lập tức.
+  - Project tạo sau 06/04/2026 mặc định **cache response của rewrite ra ngoài**. Phải tắt bằng header `x-vercel-enable-rewrite-caching: 0` cho `/api/*`, và backend luôn trả `Cache-Control: no-store`.
+- Backend đặt `server.forward-headers-strategy=framework` để hiểu header `X-Forwarded-*` từ Vercel và Render.
+- **Spike kỹ thuật bắt buộc (task đầu tiên của PLAN):** trên Safari và Chrome, kiểm tra đăng nhập, giữ phiên, gửi CSRF, `Set-Cookie` đi qua rewrite, stream SSE không bị gom lại, không có cache. Hỏng ở bước nào thì phải sửa mục này trước khi viết tính năng.
 
-### 3.2. Phân lớp backend
+### 3.3. Phân lớp backend
 
 ```mermaid
 graph TD
@@ -242,24 +238,29 @@ graph TD
     R --> DB[(PostgreSQL)]
 ```
 
-Quy tắc phụ thuộc:
-- `controller` → `service` → `repository` / `domain` / `ai`. Không gọi ngược chiều. Service của tính năng này được gọi service của tính năng khác (ví dụ `review` gọi `activity` để ghi ngày học), không gọi thẳng repository của tính năng khác.
-- `domain` không phụ thuộc gì ngoài JDK (`java.time`, `java.util`). Thời gian truyền vào qua tham số, không gọi `LocalDate.now()` trực tiếp.
-- Controller không trả `@Entity`, luôn trả DTO (Java `record`).
+- `controller` → `service` → `repository` / `domain` / `ai`, không gọi ngược chiều. Tính năng này dùng tính năng khác qua **service** (ví dụ `review` gọi `activity` để ghi ngày học), không gọi thẳng repository của nhau.
+- `domain` chỉ dùng JDK (`java.time`, `java.util`); thời gian truyền qua tham số.
+- Controller trả DTO (Java `record`), không trả `@Entity`.
+
+### 3.4. Bật/tắt tính năng v1.1 (Q21)
+- Cấu hình `vocasmart.features.translation`, `vocasmart.features.chat`, `vocasmart.features.shadowing` (mặc định `false` ở v1.0).
+- `GET /auth/me` trả object `features`. FE dùng nó để hiện "Sắp ra mắt" ở Sidebar và trên Tổng quan, và chặn route tương ứng.
+- Endpoint của tính năng đang tắt trả `404`.
 
 ---
 
 ## 4. Thiết kế cơ sở dữ liệu
 
 ### 4.1. Quy ước
-- Tên bảng, cột: `snake_case`, bảng số ít (`word`, `category`).
-- Khóa chính: `uuid` (sinh bằng `gen_random_uuid()`). Không dùng ID tăng dần để không lộ quy mô.
-- Thời điểm: `timestamptz` (lưu UTC). Ngày theo người dùng: `date`.
-- Giá trị liệt kê (enum) lưu bằng `varchar` + `CHECK (col IN (...))`, map bằng `@Enumerated(EnumType.STRING)`. Không dùng kiểu `ENUM` của PostgreSQL vì khó thêm giá trị qua migration.
-- Mọi bảng dữ liệu người dùng có `user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE CASCADE` ⇒ xóa tài khoản xóa sạch dữ liệu.
-- Giới hạn độ dài (mục 11) được ràng buộc **ở cả 2 nơi**: Bean Validation (DTO) và `CHECK` trong DB.
+- `snake_case`, tên bảng số ít.
+- Khóa chính `uuid` (`gen_random_uuid()`).
+- Thời điểm `timestamptz` (UTC); ngày theo người dùng `date`.
+- Enum lưu `varchar` + `CHECK (col IN (...))`, map bằng `@Enumerated(EnumType.STRING)`. Không dùng kiểu `ENUM` của PostgreSQL.
+- Bảng dữ liệu người dùng có `user_id uuid NOT NULL REFERENCES app_user(id) ON DELETE CASCADE`.
+- Giới hạn độ dài (mục 11) ràng buộc ở Zod, Bean Validation và `CHECK`.
+- Supabase free giới hạn **500 MB**. Với dưới 50 người, mỗi người tối đa 5.000 từ, dung lượng còn dư rất nhiều; vẫn theo dõi theo mục 14.
 
-### 4.2. Sơ đồ quan hệ (ERD)
+### 4.2. ERD
 
 ```mermaid
 erDiagram
@@ -270,401 +271,419 @@ erDiagram
     review_session ||--o{ review_session_item : contains
     word ||--o{ review_session_item : "is tested in"
     app_user ||--o{ study_day : "learns on"
+    app_user ||--o{ login_attempt : "tried by"
     app_user ||--o{ grammar_topic : "owns (custom)"
     grammar_topic ||--o{ grammar_progress : tracked
     app_user ||--o{ grammar_progress : tracks
-    app_user ||--o{ conversation : has
+    app_user ||--o{ conversation : "has (v1.1)"
     conversation ||--o{ chat_message : contains
+    app_user ||--o{ ai_usage_daily : "consumes (v1.1)"
     shadowing_lesson ||--o{ shadowing_sentence : contains
-    app_user ||--o{ shadowing_attempt : records
+    app_user ||--o{ shadowing_attempt : "records (v1.1)"
     shadowing_lesson ||--o{ shadowing_attempt : "attempted in"
-    app_user ||--o{ ai_usage_daily : consumes
 ```
 
-### 4.3. Các bảng chính
-
-**Tài khoản**
+### 4.3. Bảng v1.0
 
 | Bảng | Cột chính | Ghi chú |
 |---|---|---|
-| `app_user` | `id`, `username`, `display_name`, `password_hash`, `daily_goal` (mặc định 25), `timezone` (mặc định `Asia/Ho_Chi_Minh`), `theme` (`LIGHT`/`DARK`/`SYSTEM`), `created_at` | Unique index trên `lower(username)` ⇒ không phân biệt hoa thường |
-| `spring_session`, `spring_session_attributes` | Do Spring Session JDBC quản lý | Phiên lưu ở DB, khởi động lại server không mất phiên |
-| `login_attempt` | `id`, `username_key`, `ip`, `attempted_at`, `success` | Giới hạn đăng nhập sai và đăng ký (mục 6.1). Dọn bản ghi > 7 ngày bằng job hằng ngày |
-
-**Từ vựng & ôn tập**
-
-| Bảng | Cột chính | Ghi chú |
-|---|---|---|
+| `app_user` | `id`, `username`, `display_name`, `password_hash`, `daily_goal` (25), `timezone` (`Asia/Ho_Chi_Minh`), `theme` (`LIGHT`/`DARK`/`SYSTEM`), `created_at` | Unique index `lower(username)` |
+| `spring_session`, `spring_session_attributes` | Theo Spring Session JDBC | |
+| `login_attempt` | `id`, `username_key`, `attempted_at`, `success` | Giới hạn đăng nhập sai theo tên đăng nhập. Xóa bản ghi cũ hơn 7 ngày bằng `@Scheduled` |
 | `category` | `id`, `user_id`, `name`, `description`, `created_at`, `updated_at` | Unique `(user_id, lower(name))` |
-| `word` | `id`, `user_id`, `category_id`, `term`, `part_of_speech` (NULL được), `meaning_text`, `example`, `example_meaning`, `box` (0–5), `next_review_at`, `last_reviewed_at`, `created_at`, `updated_at` | `part_of_speech`: `VERB, NOUN, ADJECTIVE, ADVERB, PHRASAL_VERB, PHRASE` (PRD không bắt buộc trường này). `meaning_text` lưu nguyên chuỗi người dùng nhập, ví dụ `"Tinh gọn, tối ưu hóa quy trình"`; các nghĩa chấp nhận được tách theo dấu phẩy khi chấm (mục 7.1). `category_id` `ON DELETE CASCADE` (xem Q3 mục 18) |
-| `review_session` | `id`, `user_id`, `mode`, `scope`, `scope_category_id`, `status`, `current_index`, `started_at`, `completed_at`, `parent_session_id` | `mode`: `FLASHCARD, DAILY, WEEKLY, RANDOM, CATEGORY`. `scope`: `DUE_TODAY, LEARNED_TODAY, ALL, CATEGORY` (ô "Phạm vi" trên thiết kế). `status`: `IN_PROGRESS, COMPLETED, ABANDONED`. `parent_session_id` dùng cho "Ôn lại N từ sai". Partial unique index `(user_id) WHERE status='IN_PROGRESS'` |
-| `review_session_item` | `id`, `session_id`, `word_id`, `position`, `answer_text`, `flashcard_rating`, `is_correct`, `answered_at`, `box_before`, `box_after` | Lưu từng câu ⇒ tải lại trang không mất tiến độ. `word_id` `ON DELETE CASCADE` |
-| `study_day` | `user_id`, `day` (date), `words_reviewed`, `words_added` | PK `(user_id, day)`. Dùng cho streak, lịch học, tiến độ ngày (mục 7.5) |
+| `word` | `id`, `user_id`, `category_id`, `term`, `part_of_speech` (NULL được), `meaning_text`, `example`, `example_meaning`, `box` (0–5), `next_review_at`, `last_reviewed_at`, `created_at`, `updated_at` | `category_id` `ON DELETE CASCADE` (Q17). Unique `(category_id, lower(term))` (Q18). `meaning_text` lưu nguyên chuỗi người dùng nhập; nghĩa chấp nhận được tách theo dấu phẩy khi chấm |
+| `review_session` | `id`, `user_id`, `mode`, `scope`, `scope_category_id`, `status`, `current_index`, `started_at`, `completed_at`, `parent_session_id` | `mode`: `FLASHCARD, DAILY, WEEKLY, RANDOM, CATEGORY`. `scope`: `DUE_TODAY, LEARNED_TODAY, ALL, CATEGORY`. `status`: `IN_PROGRESS, COMPLETED, ABANDONED`. Partial unique index `(user_id) WHERE status='IN_PROGRESS'` |
+| `review_session_item` | `id`, `session_id`, `word_id`, `position`, `answer_text`, `flashcard_rating`, `is_correct`, `answered_at`, `box_before`, `box_after`, `was_due` | `word_id` `ON DELETE CASCADE`. Lưu từng câu ⇒ tải lại trang không mất tiến độ |
+| `study_day` | `user_id`, `day`, `words_reviewed`, `words_added` | PK `(user_id, day)` |
+| `grammar_topic` | `id`, `kind` (`TENSE`/`CUSTOM`), `owner_user_id` (NULL với thì), `title_vi`, `title_en`, `formula`, `description`, `example`, `sort_order`, `created_at`, `updated_at` | `CHECK`: `kind='TENSE'` ⇔ `owner_user_id IS NULL` |
+| `grammar_progress` | `user_id`, `topic_id`, `status` (`NOT_STARTED`/`REVIEWING`/`LEARNED`), `updated_at` | PK `(user_id, topic_id)`. Không có dòng ⇒ `NOT_STARTED` |
 
-**Ngữ pháp**
-
-| Bảng | Cột chính | Ghi chú |
-|---|---|---|
-| `grammar_topic` | `id`, `kind` (`TENSE`/`CUSTOM`), `owner_user_id` (NULL với 12 thì), `title_vi`, `title_en`, `formula`, `description`, `example`, `sort_order`, `created_at`, `updated_at` | `CHECK`: `kind='TENSE'` ⇔ `owner_user_id IS NULL`. 12 thì seed bằng migration |
-| `grammar_progress` | `user_id`, `topic_id`, `status` (`NOT_STARTED`/`REVIEWING`/`LEARNED`), `updated_at` | PK `(user_id, topic_id)`. Không có dòng ⇒ `NOT_STARTED`. `topic_id` `ON DELETE CASCADE` |
-
-**AI, dịch, shadowing**
+### 4.4. Bảng v1.1
 
 | Bảng | Cột chính | Ghi chú |
 |---|---|---|
-| `conversation` | `id`, `user_id`, `topic_input`, `topic_en`, `topic_vi`, `character_name`, `created_at`, `updated_at` | `topic_input` là chữ người dùng gõ; AI chuẩn hóa thành `topic_en`/`topic_vi` và chọn `character_name` (phụ đề "Nhân vật: Barista tại quán cà phê • Chủ đề: Ordering Coffee") |
-| `chat_message` | `id`, `conversation_id`, `role` (`USER`/`ASSISTANT`), `content`, `suggestions` (`jsonb`), `created_at` | `suggestions`: 3 câu gợi ý `{en, vi}` của tin nhắn AI |
-| `ai_usage_daily` | `user_id`, `day`, `chat_count`, `translate_count` | PK `(user_id, day)`, `day` theo múi giờ người dùng |
-| `ai_cost_daily` | `day` (UTC), `input_tokens`, `output_tokens`, `estimated_cost_usd` | Trần chi phí toàn hệ thống |
-| `shadowing_lesson` | `id`, `topic` (`OFFICE`/`IELTS`/`DAILY`), `title`, `accent` (`en-US`), `sort_order` | Nội dung hệ thống, seed bằng migration. Thời lượng bài = tổng `duration_ms` các câu (PRD 8.1 #6) |
-| `shadowing_sentence` | `id`, `lesson_id`, `position`, `text_en`, `text_vi`, `duration_ms`, `audio_url` (NULL ở v1) | `duration_ms`: thời lượng chuẩn ở tốc độ 1.0x, dùng cho thanh thời gian và điểm Tốc độ |
-| `shadowing_attempt` | `id`, `user_id`, `lesson_id`, `pronunciation_score`, `speed_score`, `total_score`, `created_at` | Không lưu âm thanh |
+| `conversation` | `id`, `user_id`, `topic_input`, `topic_en`, `topic_vi`, `character_name`, `message_count`, `created_at`, `updated_at` | `message_count` dùng để chặn ở 100 tin (Q32) |
+| `chat_message` | `id`, `conversation_id` (`ON DELETE CASCADE`), `role` (`USER`/`ASSISTANT`), `content`, `suggestions` (`jsonb`), `created_at` | |
+| `ai_usage_daily` | `user_id`, `day` (theo múi giờ người dùng), `chat_count`, `translate_count` | PK `(user_id, day)` |
+| `ai_cost_daily` | `day` (UTC), `provider`, `model`, `input_tokens`, `output_tokens`, `estimated_cost_usd` | PK `(day, provider, model)`. Trần tính trên tổng mọi dòng trong ngày |
+| `shadowing_lesson` | `id`, `topic` (`OFFICE`/`IELTS`/`DAILY`), `title`, `accent` (`en-US`), `sort_order` | 9 bài seed bằng migration (Q33) |
+| `shadowing_sentence` | `id`, `lesson_id`, `position`, `text_en`, `text_vi`, `duration_ms`, `audio_url` (NULL) | `duration_ms` ở tốc độ 1.0x |
+| `shadowing_attempt` | `id`, `user_id`, `lesson_id`, `pronunciation_score`, `speed_score`, `total_score`, `sentences_practiced`, `created_at` | Điểm bài = trung bình các câu đã luyện (Q34). Không lưu âm thanh |
 
-> Lịch sử dịch **không lưu** ở v1 (PRD không yêu cầu), chỉ đếm hạn mức.
-
-### 4.4. Định nghĩa các trạng thái suy ra (không lưu cột riêng)
+### 4.5. Trạng thái suy ra (không lưu cột riêng)
 
 | Khái niệm | Định nghĩa |
 |---|---|
 | Trạng thái từ | Hộp 0 ⇒ *Chưa nhớ*; hộp 1–2 ⇒ *Cần ôn*; hộp 3–5 ⇒ *Đã thuộc* (PRD 4.4) |
-| Huy hiệu ở danh sách từ | Hộp 0–2 ⇒ *Cần ôn*; hộp 3–5 ⇒ *Đã thuộc* (PRD 4.3 chỉ có 2 huy hiệu) |
-| Từ đến hạn hôm nay | `next_review_at < đầu ngày mai` theo múi giờ người dùng (gồm cả từ quá hạn) |
-| % đã thuộc của danh mục | Số từ hộp ≥ 3 / tổng số từ, làm tròn xuống. Danh mục rỗng ⇒ 0% |
-| Danh mục "Đã hoàn thành hôm nay" | Có ≥ 1 từ được ôn hôm nay **và** không còn từ đến hạn |
+| Huy hiệu ở danh sách từ | Hộp 0–2 ⇒ *Cần ôn*; hộp 3–5 ⇒ *Đã thuộc* (PRD 4.3) |
+| Từ đến hạn hôm nay | `next_review_at < đầu ngày mai` theo múi giờ người dùng |
+| % đã thuộc của danh mục | Số từ hộp ≥ 3 / tổng số từ, làm tròn xuống; danh mục rỗng ⇒ 0% |
+| Danh mục *Cần ôn hôm nay* | Còn ≥ 1 từ đến hạn |
+| Danh mục *Đã thuộc* | Có ≥ 1 từ và mọi từ hộp ≥ 3 (Q19) |
+| Danh mục "Đã hoàn thành hôm nay" | Có ≥ 1 từ được ôn hôm nay và không còn từ đến hạn |
 
 ---
 
 ## 5. Thiết kế API
 
-### 5.1. Quy ước chung
-- Tiền tố: `/api/v1`. JSON, tên trường `camelCase`, thời điểm dạng ISO-8601 UTC, ngày dạng `yyyy-MM-dd`.
-- Lỗi theo chuẩn **RFC 9457 `ProblemDetail`**, thêm trường `code` (mục 5.4) và `errors` (lỗi theo từng trường). Câu thông báo tiếng Việt do **frontend** hiển thị dựa trên `code`.
-- Phân trang: `?page=0&size=10`, trả `{ items, page, size, totalItems, totalPages }`.
-- Không bao giờ nhận `userId` từ client. Tài nguyên không tồn tại hoặc thuộc người khác ⇒ **404** (không trả 403, tránh lộ sự tồn tại).
+### 5.1. Quy ước
+- Tiền tố `/api/v1`. JSON `camelCase`. Thời điểm ISO-8601 UTC; ngày `yyyy-MM-dd`.
+- Lỗi theo RFC 9457 `ProblemDetail`, thêm `code` (mục 5.4) và `errors` (theo trường). Câu tiếng Việt do frontend hiển thị theo `code`.
+- Phân trang `?page=0&size=10` ⇒ `{ items, page, size, totalItems, totalPages }`.
+- Không nhận `userId` từ client. Không tồn tại hoặc thuộc người khác ⇒ **404**.
+- Mọi response có `Cache-Control: no-store` (mục 3.2).
 
-### 5.2. Danh sách endpoint
+### 5.2. Endpoint v1.0
 
 | Nhóm | Method & đường dẫn | Mô tả |
 |---|---|---|
 | Auth | `GET /auth/csrf` | Khởi tạo cookie CSRF |
-| | `POST /auth/register` | Đăng ký, tự đăng nhập |
-| | `POST /auth/login` | Đăng nhập |
-| | `POST /auth/logout` | Đăng xuất |
-| | `GET /auth/me` | Người dùng hiện tại + dữ liệu cho Sidebar/Topbar: `displayName`, `initials`, `dailyGoal`, `timezone`, `theme`, `streak`, `today` (ngày hiện tại theo múi giờ người dùng) |
+| | `POST /auth/register` | `displayName`, `username`, `password`, `inviteCode` ⇒ tạo tài khoản và đăng nhập |
+| | `POST /auth/login`, `POST /auth/logout` | |
+| | `GET /auth/me` | `displayName`, `initials`, `dailyGoal`, `timezone`, `theme`, `streak`, `today`, `features`, `inviteRequired` |
 | User | `PATCH /users/me/settings` | Tên hiển thị, mục tiêu ngày, múi giờ, giao diện |
-| | `POST /users/me/password` | Đổi mật khẩu (nhập mật khẩu cũ) |
-| | `DELETE /users/me` | Xóa tài khoản & toàn bộ dữ liệu (nhập lại mật khẩu) |
-| Dashboard | `GET /dashboard` | Số liệu trang Tổng quan (mục 7.6) |
-| | `GET /dashboard/calendar?month=2026-12` | Ngày đã học trong tháng + "Ngày đã vào học X / Y ngày" |
-| Category | `GET /categories?filter=ALL\|DUE_TODAY\|MASTERED` | `items[]` (số từ, số cần ôn, % đã thuộc, `completedToday`) + `counts` cho 3 chip lọc |
-| | `GET /categories/options` | Danh sách gọn `{id, name, wordCount, dueCount}` cho các ô chọn danh mục |
-| | `POST /categories`, `GET/PUT/DELETE /categories/{id}` | `DELETE` trả về số từ đã xóa theo |
-| Word | `GET /categories/{id}/words?page=&size=10&q=` | Từ của danh mục, mới nhất trước; `q` lọc theo từ hoặc nghĩa |
-| | `GET /words/recent?limit=5` | "Vừa thêm gần đây" (kèm `createdAt`) |
-| | `POST /words`, `GET/PUT/DELETE /words/{id}` | Sửa từ/nghĩa **không** đặt lại lịch ôn |
-| Review | `GET /review-sessions/scopes?mode=` | Các lựa chọn ô "Phạm vi" kèm số từ |
-| | `POST /review-sessions` | Body: `mode`, `scope`, `categoryId?` ⇒ tạo phiên (≤ 50 từ). Phiên `IN_PROGRESS` cũ chuyển `ABANDONED` |
+| | `POST /users/me/password` | Mật khẩu cũ + mới; hủy các phiên khác |
+| | `DELETE /users/me` | Nhập lại mật khẩu; xóa mọi dữ liệu và mọi phiên |
+| Dashboard | `GET /dashboard` | Mục 7.6 |
+| | `GET /dashboard/calendar?month=2026-12` | Ngày đã học + "X / Y ngày" (Y = số ngày của tháng) |
+| Category | `GET /categories?filter=ALL\|DUE_TODAY\|MASTERED` | `items[]` + `counts` (số **danh mục** cho 3 chip, Q19) |
+| | `GET /categories/options` | `{id, name, wordCount, dueCount}` cho ô chọn |
+| | `POST /categories`, `GET/PUT/DELETE /categories/{id}` | `DELETE` xóa luôn các từ, trả `deletedWords` (Q17). FE lấy số từ từ `GET` để hiện trong hộp thoại |
+| Word | `GET /categories/{id}/words?page=&size=10&q=` | Mới nhất trước; `q` lọc theo từ hoặc nghĩa |
+| | `GET /words/recent?limit=5` | "Vừa thêm gần đây" |
+| | `POST /words`, `GET/PUT/DELETE /words/{id}` | Trùng trong danh mục ⇒ `409 WORD_DUPLICATED`. Sửa không đổi lịch ôn |
+| Review | `GET /review-sessions/scopes?mode=` | Lựa chọn ô "Phạm vi" kèm số từ |
+| | `POST /review-sessions` | `mode`, `scope`, `categoryId?` ⇒ phiên ≤ 50 từ; phiên dở cũ ⇒ `ABANDONED` |
 | | `GET /review-sessions/active` | Phiên đang dở (204 nếu không có) |
-| | `GET /review-sessions/{id}` | Từ hiện tại, tiến độ `k / N`, thống kê, hàng đợi "Từ tiếp theo" (3 từ) |
-| | `POST /review-sessions/{id}/answers` | Body: `itemId`, `answerText` **hoặc** `flashcardRating` ⇒ kết quả chấm, nghĩa đúng, thống kê mới |
+| | `GET /review-sessions/{id}` | Từ hiện tại, `k / N`, thống kê, 3 từ tiếp theo |
+| | `POST /review-sessions/{id}/answers` | `itemId` + `answerText` **hoặc** `flashcardRating` ⇒ kết quả, nghĩa đúng, thống kê |
 | | `GET /review-sessions/{id}/summary` | Bảng tổng hợp |
-| | `POST /review-sessions/{id}/retry-wrong` | Tạo phiên mới từ các từ sai |
-| Grammar | `GET /grammar?kind=TENSE\|CUSTOM` | Kèm trạng thái học của người dùng và `counts` cho 2 tab |
-| | `GET /grammar/{id}` | Chi tiết |
-| | `POST /grammar`, `PUT/DELETE /grammar/{id}` | Chỉ với `CUSTOM` của chính mình. Sửa/xóa `TENSE` ⇒ 403 `GRAMMAR_READONLY` |
-| | `PUT /grammar/{id}/progress` | Body: `status` |
-| Search | `GET /search?q=` | Gợi ý từ vựng của người dùng + ngữ pháp (12 thì + cấu trúc của người dùng), tối đa 10 |
-| Translation | `POST /translations` | Body: `text`, `direction` (`EN_VI`/`VI_EN`) ⇒ `translation`, `highlights[]`, `remainingToday` |
-| Chat | `GET /chat/suggested-topics` | 3 chủ đề gợi ý `{en, vi}` (danh sách cố định trong cấu hình) |
-| | `GET /conversations`, `GET /conversations/{id}` | Lịch sử hội thoại / tin nhắn |
-| | `POST /conversations` | Body: `topicInput` ⇒ AI chọn nhân vật, chuẩn hóa chủ đề, lời chào + 3 gợi ý |
-| | `POST /conversations/{id}/messages` | **SSE stream** câu trả lời (mục 8.4) |
+| | `POST /review-sessions/{id}/retry-wrong` | Phiên mới từ các item `is_correct = false` |
+| Grammar | `GET /grammar?kind=TENSE\|CUSTOM` | Kèm trạng thái học và `counts` cho 2 tab |
+| | `GET /grammar/{id}` | Chi tiết, có `exampleEn`, `exampleVi` |
+| | `POST /grammar`, `PUT/DELETE /grammar/{id}` | Chỉ `CUSTOM` của mình; sửa/xóa `TENSE` ⇒ `403 GRAMMAR_READONLY` |
+| | `PUT /grammar/{id}/progress` | `status` |
+| Search | `GET /search?q=` | Từ vựng của người dùng + ngữ pháp (12 thì + cấu trúc của mình), ≤ 10 |
+| Hệ thống | `GET /actuator/health` | Health check cho Render |
+
+### 5.3. Endpoint v1.1
+
+| Nhóm | Method & đường dẫn | Mô tả |
+|---|---|---|
+| Translation | `POST /translations` | `text`, `direction` (`EN_VI`/`VI_EN`) ⇒ `translation`, `highlights[]`, `remainingToday` |
+| Chat | `GET /chat/suggested-topics` | 3 chủ đề `{en, vi}` cố định trong cấu hình |
+| | `GET /conversations`, `GET /conversations/{id}` | Danh sách / tin nhắn |
+| | `POST /conversations` | `topicInput` ⇒ nhân vật, chủ đề chuẩn hóa, lời chào, 3 gợi ý |
+| | `DELETE /conversations/{id}` | Xóa hội thoại (Q32) |
+| | `POST /conversations/{id}/messages` | **SSE** (mục 8.4) |
 | Shadowing | `GET /shadowing/lessons?topic=`, `GET /shadowing/lessons/{id}` | |
-| | `POST /shadowing/lessons/{id}/attempts` | Lưu điểm do trình duyệt tính (backend kiểm tra 0–100) |
-| Hệ thống | `GET /actuator/health` | Health check (không public chi tiết) |
+| | `POST /shadowing/lessons/{id}/attempts` | Điểm từng câu đã luyện; backend tính trung bình và lưu |
 
-### 5.3. Quy tắc riêng cho màn Kiểm tra
-- Chế độ **gõ nghĩa**: `GET /review-sessions/{id}` **không** trả nghĩa của từ hiện tại, chỉ trả `term`, `partOfSpeech`, `categoryName`, `example` (cho nút *Gợi ý*). Nghĩa đúng chỉ có trong response của `POST /answers`. Chấm bài **luôn ở backend**.
-- Chế độ **Flashcard**: trả kèm nghĩa và câu ví dụ để lật thẻ ngay.
-- `POST /answers` chỉ nhận đúng `itemId` hiện tại. Gửi lại item đã trả lời ⇒ 409 `ITEM_ALREADY_ANSWERED` (chống bấm 2 lần).
-- Thống kê "Kết quả phiên học" (`% đúng`, `Đã thuộc / Cần ôn / Chưa nhớ`) đếm theo **trạng thái của từ sau khi chấm** (`box_after`), backend tính sẵn.
-- Từ bị xóa giữa phiên: item bị xóa theo, phiên tự bỏ qua và `N` giảm tương ứng.
+### 5.4. Quy tắc riêng cho màn Kiểm tra
+- **Gõ nghĩa:** `GET /review-sessions/{id}` không trả nghĩa của từ hiện tại, chỉ trả `term`, `partOfSpeech`, `categoryName`, `example` (nút *Gợi ý*). Nghĩa đúng chỉ có trong response của `POST /answers`. Chấm bài luôn ở backend.
+- **Flashcard:** trả kèm nghĩa và câu ví dụ để lật thẻ ngay.
+- `POST /answers` chỉ nhận đúng `itemId` hiện tại; trả lời lại ⇒ `409 ITEM_ALREADY_ANSWERED`.
+- Thống kê đếm theo trạng thái của từ **sau khi chấm** (`box_after`). % đúng = số item `is_correct` / số item đã trả lời. Flashcard: chỉ "Đã thuộc" là `is_correct = true` (Q16).
+- Từ bị xóa giữa phiên: item bị xóa theo, `N` giảm tương ứng.
 
-### 5.4. Mã lỗi
+### 5.5. Mã lỗi
 
-| `code` | HTTP | Khi nào | Thông báo FE (gợi ý) |
-|---|---|---|---|
-| `VALIDATION_ERROR` | 400 | Dữ liệu không hợp lệ, kèm `errors` theo trường | Theo từng trường |
-| `UNAUTHENTICATED` | 401 | Chưa đăng nhập / hết phiên | Chuyển về `/login` |
-| `INVALID_CREDENTIALS` | 401 | Sai tên đăng nhập hoặc mật khẩu | "Tên đăng nhập hoặc mật khẩu không đúng" |
-| `CSRF_INVALID` | 403 | Thiếu/sai CSRF token | Tải lại token rồi thử lại 1 lần |
-| `GRAMMAR_READONLY` | 403 | Sửa/xóa 12 thì hệ thống | |
-| `NOT_FOUND` | 404 | Không có hoặc không thuộc người dùng | |
-| `USERNAME_TAKEN` | 409 | Trùng tên đăng nhập | "Tên đăng nhập đã được sử dụng" |
-| `CATEGORY_NAME_DUPLICATED` | 409 | Trùng tên danh mục | |
-| `WORD_DUPLICATED` | 409 | Trùng từ trong cùng danh mục (Q4) | |
-| `ITEM_ALREADY_ANSWERED` | 409 | Trả lời lại một câu | Tải lại phiên |
-| `LIMIT_EXCEEDED` | 422 | Vượt giới hạn số lượng (mục 11), kèm `limit` | "Bạn đã đạt tối đa N ..." |
-| `TOO_MANY_ATTEMPTS` | 429 | Đăng nhập sai / đăng ký quá nhiều, kèm `Retry-After` | |
-| `AI_QUOTA_EXCEEDED` | 429 | Hết lượt chat/dịch trong ngày | |
-| `AI_UNAVAILABLE` | 502 | AI lỗi, timeout, trả sai định dạng | Hiện nút *Gửi lại* / *Thử lại* |
-| `AI_DISABLED` | 503 | Vượt trần chi phí hệ thống hoặc chưa cấu hình AI | Thông báo thân thiện, ẩn nút gửi |
+| `code` | HTTP | Khi nào |
+|---|---|---|
+| `VALIDATION_ERROR` | 400 | Dữ liệu không hợp lệ, kèm `errors` |
+| `UNAUTHENTICATED` | 401 | Chưa đăng nhập / hết phiên |
+| `INVALID_CREDENTIALS` | 401 | Sai tên đăng nhập hoặc mật khẩu |
+| `INVITE_CODE_INVALID` | 403 | Sai mã mời |
+| `CSRF_INVALID` | 403 | Thiếu/sai CSRF token (FE lấy lại token và thử lại 1 lần) |
+| `GRAMMAR_READONLY` | 403 | Sửa/xóa thì hệ thống |
+| `NOT_FOUND` | 404 | Không có, không thuộc người dùng, hoặc tính năng đang tắt |
+| `USERNAME_TAKEN` | 409 | Trùng tên đăng nhập |
+| `CATEGORY_NAME_DUPLICATED` | 409 | Trùng tên danh mục |
+| `WORD_DUPLICATED` | 409 | Trùng từ trong danh mục |
+| `ITEM_ALREADY_ANSWERED` | 409 | Trả lời lại một câu |
+| `LIMIT_EXCEEDED` | 422 | Vượt giới hạn số lượng (mục 11), kèm `limit` |
+| `CONVERSATION_FULL` | 422 | Hội thoại đủ 100 tin |
+| `TOO_MANY_ATTEMPTS` | 429 | Sai mật khẩu quá nhiều, kèm `Retry-After` |
+| `AI_QUOTA_EXCEEDED` | 429 | Hết lượt chat/dịch trong ngày |
+| `AI_UNAVAILABLE` | 502 | AI lỗi, timeout, sai định dạng (đã hoàn lượt) |
+| `AI_DISABLED` | 503 | Vượt trần chi phí hoặc chưa cấu hình AI |
 
-### 5.5. Tìm kiếm
-- Ô tìm kiếm ở Topbar **đổi hành vi theo trang**, giống PRD và thiết kế:
-  - Trang *Ngữ pháp*: lọc các thẻ trong tab đang mở **ở frontend** (theo tên, công thức, mô tả), không gọi API (PRD 4.5).
-  - Trang *Quản lý danh mục*: placeholder "Tìm từ vựng hoặc nghĩa...", lọc từ của danh mục đang chọn qua `GET /categories/{id}/words?q=`.
-  - Các trang khác: tìm toàn cục `GET /search?q=` với gợi ý dạng "resilient - Kiên cường", "Present Perfect - Thì hiện tại hoàn thành" (PRD 4.9).
-- `q` từ 2 đến 50 ký tự. So khớp không phân biệt hoa thường và không dấu (`unaccent` + `pg_trgm`). Thứ tự: khớp đầu chuỗi trước, rồi theo độ tương đồng. Gọi API sau khi ngừng gõ 250 ms.
+### 5.6. Tìm kiếm
+- Ô tìm kiếm ở Topbar **đổi hành vi theo trang** (PRD 4.5, 4.9):
+  - *Ngữ pháp*: lọc thẻ trong tab đang mở ở frontend, không gọi API.
+  - *Quản lý danh mục*: placeholder "Tìm từ vựng hoặc nghĩa...", lọc từ của danh mục đang chọn qua `?q=`.
+  - Các trang khác: `GET /search?q=`, gợi ý dạng "resilient - Kiên cường".
+- `q` 2–50 ký tự, không phân biệt hoa thường và dấu (`immutable_unaccent` + `pg_trgm`). Khớp đầu chuỗi xếp trước, sau đó theo độ tương đồng. FE gọi sau khi ngừng gõ 250 ms.
 
-### 5.6. Hợp đồng FE–BE
-- Backend xuất OpenAPI tại `/v3/api-docs` (chỉ bật ở dev).
-- Frontend chạy `npm run gen:api` (`openapi-typescript`) để sinh `src/lib/api/schema.d.ts`. Không viết tay kiểu dữ liệu API. CI kiểm tra file sinh ra khớp với backend.
+### 5.7. Hợp đồng FE–BE
+- Backend xuất OpenAPI tại `/v3/api-docs` (chỉ bật ở profile dev).
+- FE chạy `npm run gen:api` (`openapi-typescript`) sinh `src/lib/api/schema.d.ts`; không viết tay kiểu dữ liệu API.
 
 ---
 
 ## 6. Bảo mật
 
-### 6.1. Xác thực & phiên
-- **Spring Security**, endpoint `POST /auth/login` nhận JSON và gọi `AuthenticationManager`, lưu `SecurityContext` vào phiên.
-- **Phiên server-side** bằng Spring Session JDBC. Cookie `SESSION`: `HttpOnly`, `Secure` (prod), `SameSite=Lax`, hết hạn sau 30 ngày không hoạt động.
-- Đổi session ID sau khi đăng nhập (chống session fixation, mặc định của Spring Security).
-- **Đổi mật khẩu** ⇒ hủy mọi phiên khác của người dùng. **Xóa tài khoản** ⇒ hủy mọi phiên (dùng `FindByIndexNameSessionRepository` của Spring Session).
-- Mật khẩu băm bằng **argon2id**: `Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8()`. Giới hạn mật khẩu tối đa 128 ký tự để tránh tốn CPU khi băm chuỗi quá dài.
-- Đăng nhập sai: chỉ trả 1 thông báo chung (`INVALID_CREDENTIALS`), thời gian phản hồi như nhau dù tên đăng nhập có tồn tại hay không. Giới hạn **5 lần sai / 15 phút** theo `lower(username)` và **20 lần sai / 15 phút** theo IP ⇒ `429` kèm `Retry-After`.
-- Đăng ký: tối đa **5 tài khoản / giờ / IP** (ứng dụng công khai, PRD Q2).
+### 6.1. Xác thực & phiên (Q6, Q22)
+- Spring Security; `POST /auth/login` nhận JSON, gọi `AuthenticationManager`, lưu `SecurityContext` vào phiên.
+- **Spring Session JDBC** trên Supabase. Cookie `SESSION`: `HttpOnly`, `Secure` (prod), `SameSite=Lax`, `Path=/`, **không đặt `Domain`** (để cookie thuộc tên miền Vercel). Hết hạn sau 30 ngày không hoạt động.
+- Đổi session ID sau đăng nhập. Đổi mật khẩu ⇒ hủy các phiên khác; xóa tài khoản ⇒ hủy mọi phiên (`FindByIndexNameSessionRepository`).
+- Mật khẩu: argon2id `Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8()`, tối đa 128 ký tự.
+- **Mã mời:** `REGISTRATION_INVITE_CODE`. Có giá trị ⇒ bắt buộc và so khớp bằng `MessageDigest.isEqual` (thời gian so sánh không đổi). Để trống ⇒ mở đăng ký.
+- **Đăng nhập sai:** thông báo chung `INVALID_CREDENTIALS`, thời gian phản hồi như nhau dù tên đăng nhập có tồn tại hay không. Sai **5 lần / 15 phút** theo `lower(username)` ⇒ `429`. Không giới hạn theo IP: sau hai lớp proxy, IP dễ bị giả, và mã mời đã chặn người lạ.
 
 ### 6.2. CSRF
-- Dùng cấu hình CSRF cho SPA của Spring Security: cookie `XSRF-TOKEN` (không `HttpOnly`), FE gửi header `X-XSRF-TOKEN` cho mọi request `POST/PUT/PATCH/DELETE`, kể cả `/auth/login` và `/auth/register`.
-- FE gọi `GET /auth/csrf` khi khởi động app và **đọc lại cookie trước mỗi request** (không cache token), vì Spring Security đổi token sau đăng nhập/đăng xuất.
+- Cấu hình CSRF cho SPA của Spring Security: cookie `XSRF-TOKEN` (không `HttpOnly`), FE gửi header `X-XSRF-TOKEN` cho mọi request thay đổi dữ liệu, kể cả `/auth/login` và `/auth/register`.
+- FE gọi `GET /auth/csrf` khi khởi động và **đọc lại cookie trước mỗi request**, vì token đổi sau đăng nhập/đăng xuất.
 
 ### 6.3. Cách ly dữ liệu người dùng
-1. `userId` **chỉ** lấy từ `SecurityContext` qua `@CurrentUser UUID userId` (custom `HandlerMethodArgumentResolver`).
-2. Repository của dữ liệu người dùng kế thừa `UserOwnedRepository<T>` (mở rộng `org.springframework.data.repository.Repository`, **không** kế thừa `JpaRepository`). Nhờ vậy không có sẵn `findById(id)`; chỉ khai báo các method có `userId`:
-   ```java
-   Optional<Word> findByIdAndUserId(UUID id, UUID userId);
-   Page<Word> findByCategoryIdAndUserId(UUID categoryId, UUID userId, Pageable pageable);
-   ```
-   Code nào lấy dữ liệu người dùng mà quên `userId` sẽ **không biên dịch được**.
-3. Không tìm thấy (hoặc của người khác) ⇒ `ResourceNotFoundException` ⇒ HTTP 404.
-4. Integration test bắt buộc: người dùng A gọi mọi endpoint với ID của người dùng B ⇒ luôn 404 (tiêu chí nghiệm thu 2).
-5. Kiểm tra giới hạn số lượng (100 danh mục, 5.000 từ, 200 cấu trúc) trong cùng transaction với lệnh `INSERT`, khóa dòng `app_user` (`SELECT ... FOR UPDATE`) để 2 request song song không vượt giới hạn.
+1. `userId` chỉ lấy từ `SecurityContext` qua `@CurrentUser UUID userId` (custom `HandlerMethodArgumentResolver`).
+2. Repository dữ liệu người dùng kế thừa `UserOwnedRepository<T>` (mở rộng `org.springframework.data.repository.Repository`, **không** kế thừa `JpaRepository`). Vì vậy không có sẵn `findById(id)`; chỉ khai báo method có `userId`, ví dụ `findByIdAndUserId(UUID id, UUID userId)`. Quên lọc `userId` thì **không biên dịch được**.
+3. Không tìm thấy ⇒ `ResourceNotFoundException` ⇒ 404.
+4. Integration test bắt buộc: người dùng A gọi mọi endpoint với ID của B ⇒ luôn 404.
+5. Giới hạn số lượng (100 danh mục, 5.000 từ, 200 cấu trúc) kiểm tra trong cùng transaction với `INSERT`, khóa dòng `app_user` (`SELECT ... FOR UPDATE`).
 
-### 6.4. Nội dung do người dùng và AI tạo ra
-- Mọi nội dung (từ, nghĩa, ví dụ, tin nhắn chat, bản dịch) hiển thị dưới dạng **văn bản thuần** qua JSX. Không dùng `dangerouslySetInnerHTML`, không render Markdown/HTML từ AI.
-- Prompt đặt nội dung người dùng trong khối phân tách rõ ràng và dặn model chỉ coi đó là dữ liệu. Output của AI luôn được validate trước khi lưu (mục 8).
+### 6.4. Nội dung người dùng và AI
+- Mọi nội dung hiển thị dưới dạng **văn bản thuần** qua JSX. Không dùng `dangerouslySetInnerHTML`, không render Markdown/HTML từ AI.
+- Prompt đặt nội dung người dùng trong khối phân tách rõ ràng. Output AI luôn được validate trước khi lưu.
+- Request gửi tới AI không chứa `username`, `displayName`, `userId` (PRD 6.2). Có test kiểm tra.
 
-### 6.5. Khác
-- Bí mật (khóa API, mật khẩu DB) chỉ qua **biến môi trường**. Có `.env.example`, `.env` nằm trong `.gitignore`.
+### 6.5. Bí mật và header
+- Bí mật chỉ qua biến môi trường của Render/Vercel/GitHub. `.env` nằm trong `.gitignore`; có `.env.example`.
 - Không log mật khẩu, nội dung chat, bản dịch, tên đăng nhập ở mức INFO.
-- Nginx: header `Content-Security-Policy` (`default-src 'self'`; font và icon tự host nên không cần domain ngoài), `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`; `limit_req` theo IP cho `/api/` (ví dụ 20 request/giây, burst 40).
-- `Permissions-Policy: microphone=(self)` để chỉ trang của ứng dụng được xin quyền micro.
+- Header bảo mật đặt trong `vercel.json`:
+  - `Content-Security-Policy` (`default-src 'self'`; font và icon tự host)
+  - `X-Content-Type-Options`
+  - `Referrer-Policy`
+  - `Permissions-Policy: microphone=(self)`
+  - HSTS do Vercel bật sẵn.
 
 ---
 
 ## 7. Logic nghiệp vụ cốt lõi
 
-Các mục 7.1–7.4 nằm trong package `domain` (hàm thuần, unit test bao phủ mọi quy tắc PRD). Mục 7.5–7.7 là truy vấn trong service.
+Mục 7.1–7.4 nằm trong package `domain` (hàm thuần, unit test đủ mọi quy tắc PRD). Mục 7.5–7.7 là truy vấn trong service.
 
-### 7.1. `AnswerGrader` - chấm bài gõ nghĩa (PRD 4.4)
+### 7.1. `AnswerGrader` (PRD 4.4, Q15)
 ```java
-public final class AnswerGrader {
-    /** meaningText: chuỗi nghĩa gốc, ví dụ "Tinh gọn, tối ưu hóa quy trình". */
-    public static boolean isCorrect(String answer, String meaningText) { ... }
-}
+public static boolean isCorrect(String answer, String meaningText)
 ```
-Thuật toán:
-1. Tách `meaningText` theo dấu phẩy ⇒ danh sách nghĩa chấp nhận (bỏ phần rỗng).
-2. `normalize(s)`: chữ thường → bỏ dấu tiếng Việt (`Normalizer` NFD + bỏ dấu kết hợp, `đ`→`d`) → bỏ dấu câu → gộp khoảng trắng → `trim`.
-3. Câu trả lời rỗng sau chuẩn hóa ⇒ sai.
-4. Với mỗi nghĩa `m` (đã chuẩn hóa), đúng nếu một trong các điều kiện:
+1. Tách `meaningText` theo dấu phẩy ⇒ danh sách nghĩa chấp nhận.
+2. `normalize(s)`: chữ thường → bỏ dấu tiếng Việt (NFD + bỏ dấu kết hợp, `đ`→`d`) → bỏ dấu câu → gộp khoảng trắng → `trim`. Kết quả là dãy từ (token).
+3. Câu trả lời rỗng ⇒ sai.
+4. Với mỗi nghĩa `m`, câu trả lời `a` đúng nếu một trong các điều kiện:
    - `a` bằng `m`.
-   - `a` chứa trọn `m`.
-   - `m` chứa trọn `a` **và** `a` dài ≥ 3 ký tự **và** `a` dài ≥ 60% độ dài `m`.
-5. "Chứa trọn" so theo **ranh giới từ** (dãy từ liên tiếp), không so chuỗi ký tự thô, để "hop" không khớp nhầm bên trong "hoptac".
+   - `a` chứa trọn `m` (so theo dãy từ liên tiếp) **và** phần thừa không có từ phủ định.
+   - `m` chứa trọn `a`, `a` dài ≥ 3 ký tự **và** ≥ 60% độ dài `m`.
+5. **Từ phủ định** (`không`, `chẳng`, `chưa`, `đừng`) được nhận diện **trước khi bỏ dấu**, trên chữ thường còn dấu. Sau khi bỏ dấu, `đừng` thành `dung`, trùng với `dùng`/`đúng`, nên không thể kiểm tra ở bước sau.
 
-Test bắt buộc có các ví dụ: đúng hoàn toàn, khác dấu, thừa dấu câu, trả lời dài hơn, trả lời ngắn hơn ở ngưỡng 60%, câu trả lời 2 ký tự, nhiều nghĩa, ô rỗng, và trường hợp phủ định "không khả thi" (xem Q7 mục 18).
+Test bắt buộc:
+- Đúng hoàn toàn; khác dấu; thừa dấu câu.
+- Dài hơn đáp án; ngắn hơn ở ngưỡng 59% và 60%; câu trả lời 2 ký tự.
+- Nhiều nghĩa; ô rỗng.
+- "không khả thi" với đáp án "khả thi" ⇒ sai.
+- "dùng được" với đáp án "dùng" ⇒ đúng (không bị coi nhầm là phủ định).
 
-### 7.2. `LeitnerScheduler` - lịch ôn tập
+### 7.2. `LeitnerScheduler` (PRD 4.4, Q14)
 ```java
 public enum ReviewResult { TYPED_CORRECT, TYPED_WRONG, FLASH_MASTERED, FLASH_NEED_REVIEW, FLASH_NOT_REMEMBERED }
-public record ReviewOutcome(int newBox, LocalDate nextReviewDate) {}
+public record ReviewOutcome(int newBox, LocalDate nextReviewDate, boolean scheduleChanged) {}
 
-public final class LeitnerScheduler {
-    static final int[] INTERVAL_DAYS = {0, 1, 3, 7, 14, 30};
-    public static ReviewOutcome apply(int currentBox, ReviewResult result, LocalDate today) { ... }
-}
+public static ReviewOutcome apply(int box, ReviewResult result, boolean isDue, LocalDate today)
 ```
 
-| Kết quả | Hộp mới |
-|---|---|
-| Gõ đúng / Flashcard "Đã thuộc" | `min(box + 1, 5)` |
-| Gõ sai / Flashcard "Chưa nhớ" | `0` |
-| Flashcard "Cần ôn thêm" | `max(box, 1)` |
+| Kết quả | `isDue = true` | `isDue = false` |
+|---|---|---|
+| `TYPED_CORRECT`, `FLASH_MASTERED` | `min(box + 1, 5)` | Giữ nguyên hộp và lịch |
+| `FLASH_NEED_REVIEW` | `max(box, 1)` | Giữ nguyên hộp và lịch |
+| `TYPED_WRONG`, `FLASH_NOT_REMEMBERED` | `0` | `0` |
 
-- `nextReviewDate = today + INTERVAL_DAYS[newBox]`. Service đổi sang `next_review_at` = 00:00 của ngày đó theo múi giờ người dùng.
-- Hộp 0 ⇒ `next_review_at` = đầu hôm nay ⇒ từ vẫn đến hạn trong ngày (PRD: "Cùng ngày").
-- Từ mới: `box = 0`, `next_review_at = thời điểm tạo` ⇒ đến hạn ngay.
-- Lịch ôn được cập nhật ở **mọi chế độ** (kể cả Ngẫu nhiên, Theo danh mục), đúng như PRD. Xem Q1 mục 18.
+- Khi lịch thay đổi: `nextReviewDate = today + {0,1,3,7,14,30}[newBox]`. Service đổi thành `next_review_at` = 00:00 ngày đó theo múi giờ người dùng.
+- Hộp 0 luôn đến hạn trong ngày, nên `FLASH_NEED_REVIEW` với hộp 0 luôn rơi vào cột `isDue = true`.
+- `isDue` được xác định **tại thời điểm trả lời** và lưu vào `review_session_item.was_due`.
+- `last_reviewed_at` luôn cập nhật (kể cả khi lịch không đổi) để tính "đã ôn hôm nay".
 
-### 7.3. `StreakCalculator`
+### 7.3. `StreakCalculator` (PRD 4.10)
 ```java
-public static int currentStreak(SortedSet<LocalDate> studyDays, LocalDate today) { ... }
+public static int currentStreak(SortedSet<LocalDate> studyDays, LocalDate today)
 ```
-- `today` có học ⇒ đếm lùi từ `today`. Nếu không nhưng `today - 1` có học ⇒ đếm lùi từ hôm qua. Ngược lại ⇒ 0 (PRD 4.10).
-- Service chỉ nạp `study_day` của tối đa 400 ngày gần nhất.
+`today` có học ⇒ đếm lùi từ `today`; nếu không mà hôm qua có học ⇒ đếm lùi từ hôm qua; ngược lại ⇒ 0. Service nạp tối đa 400 ngày gần nhất.
 
-### 7.4. `GrammarTitleParser` & `GrammarExampleParser`
-- `"Câu điều kiện loại 2 (Second Conditional)"` ⇒ `titleVi = "Câu điều kiện loại 2"`, `titleEn = "Second Conditional"` (lấy cặp ngoặc **cuối cùng**). Không có ngoặc ⇒ `titleEn = null`.
-- Trường *Ví dụ* lưu nguyên chuỗi người dùng nhập. API trả thêm `exampleEn` và `exampleVi` đã tách sẵn: dòng đầu là câu tiếng Anh, phần trong ngoặc đơn ở dòng sau là nghĩa. Thẻ ở màn Danh sách hiển thị hai phần này thành 2 dòng riêng. Không tách được ⇒ `exampleVi = null`, hiển thị nguyên chuỗi.
+### 7.4. `GrammarTitleParser` & `GrammarExampleParser` (PRD 4.5)
+- `"Câu điều kiện loại 2 (Second Conditional)"` ⇒ `titleVi`, `titleEn` (cặp ngoặc **cuối cùng**). Không có ngoặc ⇒ `titleEn = null`.
+- *Ví dụ* lưu nguyên chuỗi. API trả thêm `exampleEn` (dòng đầu) và `exampleVi` (phần trong ngoặc đơn ở dòng sau). Không tách được ⇒ `exampleVi = null`.
 
-### 7.5. Ngày học, tiến độ ngày
-Trong **cùng transaction** với thao tác thêm từ hoặc trả lời câu ôn, service `activity` chạy `INSERT ... ON CONFLICT (user_id, day) DO UPDATE` vào `study_day`:
+### 7.5. Ngày học và tiến độ ngày
+Trong **cùng transaction** với thêm từ hoặc trả lời câu ôn, service `activity` chạy `INSERT ... ON CONFLICT (user_id, day) DO UPDATE` vào `study_day`:
 - Thêm từ ⇒ `words_added + 1`.
-- Trả lời câu ôn ⇒ `words_reviewed + 1` **chỉ khi đây là lần đầu từ đó được ôn trong ngày** (kiểm tra `last_reviewed_at` trước khi cập nhật). Một từ ôn nhiều lần trong ngày chỉ tính 1.
-- "{đã ôn} / {mục tiêu} từ hôm nay" = `words_reviewed` của hôm nay / `daily_goal`.
-- Ngày học = có dòng `study_day` (PRD 4.10). Đổi múi giờ không tính lại các ngày đã ghi.
+- Trả lời câu ôn ⇒ `words_reviewed + 1` chỉ khi `last_reviewed_at` của từ chưa nằm trong hôm nay (một từ chỉ tính 1 lần mỗi ngày).
+- Tiến độ ngày = `words_reviewed` hôm nay / `daily_goal`. Ngày học = có dòng `study_day`.
 
-### 7.6. Số liệu trang Tổng quan (`GET /dashboard`)
+### 7.6. Số liệu Tổng quan (`GET /dashboard`)
 
 | Khối | Dữ liệu |
 |---|---|
-| Lời chào | `displayName`, `dueToday` (số từ đến hạn), `today` |
+| Lời chào | `displayName`, `dueToday`, `today` |
 | Tiến độ ngày | `reviewedToday`, `dailyGoal` |
-| Thẻ flashcard mẫu | 1 từ đến hạn sớm nhất (`term`, `partOfSpeech`, `categoryName`, `meaningText`, `example`); không có ⇒ `null` |
+| Thẻ flashcard mẫu | Từ đến hạn sớm nhất; không có ⇒ `null` (FE hiện trạng thái trống) |
+| Nút | *Bắt đầu ôn Flashcard* ⇒ `/review?mode=flashcard`; *Làm bài kiểm tra* ⇒ `/review?mode=daily` (Q20) |
 | Thẻ Ngữ pháp | "12 thì cơ bản & N cấu trúc của bạn"; "Đang học: {thì `REVIEWING` cập nhật gần nhất, nếu không có thì thì `NOT_STARTED` đầu tiên} · {số thì `LEARNED`}/12 thì" |
-| Thẻ Dịch | "Còn {X}/100 lượt dịch hôm nay" |
-| Thẻ Shadowing | Bài luyện gần nhất kèm điểm, nếu chưa có thì bài đầu tiên kèm thời lượng thật |
-| Thẻ Chat AI | Chủ đề hội thoại gần nhất, nếu chưa có thì "Chưa có hội thoại" |
-| Danh mục | 3 danh mục có nhiều từ cần ôn nhất (rồi mới tạo gần nhất): tên, số cần ôn, tổng số từ |
-| Streak | Lấy từ `GET /auth/me` |
+| Thẻ Dịch, Shadowing, Chat | v1.0: "Sắp ra mắt". v1.1: còn X/100 lượt dịch; bài Shadowing gần nhất kèm điểm; chủ đề hội thoại gần nhất. AI bị tắt ⇒ "Tạm ngưng" |
+| Danh mục | 3 danh mục nhiều từ cần ôn nhất: tên, số cần ôn, tổng số từ |
 
-Khi AI bị tắt, thẻ Dịch và Chat hiện trạng thái "Tạm ngưng", các khối khác không đổi.
+### 7.7. Chọn từ cho phiên ôn tập
 
-### 7.7. Chọn từ cho phiên ôn tập (`review` service)
-
-| Chế độ | Truy vấn (luôn kèm `user_id`) | Thứ tự |
+| Chế độ | Tập từ (luôn kèm `user_id`) | Thứ tự |
 |---|---|---|
-| `FLASHCARD` | Đến hạn hôm nay, tùy chọn lọc `category_id` | `next_review_at` tăng dần |
-| `DAILY` | `LEARNED_TODAY`: `created_at` hoặc `last_reviewed_at` trong hôm nay. `DUE_TODAY`: đến hạn hôm nay, có thể lọc danh mục | Ngẫu nhiên |
-| `WEEKLY` | Thêm trong 7 ngày qua **hoặc** có `review_session_item.is_correct = false` trong 7 ngày qua | Ngẫu nhiên |
+| `FLASHCARD` | Đến hạn hôm nay; lọc danh mục nếu chọn | `next_review_at` tăng dần |
+| `DAILY` | `LEARNED_TODAY`: thêm hoặc ôn hôm nay. `DUE_TODAY`: đến hạn, lọc danh mục nếu chọn | Ngẫu nhiên |
+| `WEEKLY` | Thêm trong 7 ngày qua **hoặc** có item sai trong 7 ngày qua | Ngẫu nhiên |
 | `RANDOM` | Toàn bộ kho | Ngẫu nhiên, lấy 10 |
-| `CATEGORY` | Mọi từ của danh mục đã chọn (bắt buộc chọn rồi bấm *Đồng ý*) | Ngẫu nhiên |
+| `CATEGORY` | Mọi từ của danh mục đã chọn | Ngẫu nhiên |
 
-- Giới hạn **50 từ/phiên**. Danh sách từ được "chụp" vào `review_session_item` khi tạo phiên.
-- Mỗi người chỉ có **1 phiên `IN_PROGRESS`**.
-- Phạm vi không có từ nào ⇒ `POST /review-sessions` trả `items: []`, FE hiện trạng thái trống "Thêm từ mới" / "Chọn phạm vi khác" (PRD 4.4).
-- Flashcard: `is_correct = true` chỉ khi chọn "Đã thuộc" (xem Q2 mục 18).
-- "Ôn lại N từ sai" = các item có `is_correct = false`.
-- Đếm ngược 3 giây tự chuyển từ là logic **frontend**.
+- Tối đa **50 từ/phiên**, "chụp" vào `review_session_item` khi tạo. Mỗi người tối đa 1 phiên `IN_PROGRESS`.
+- Phạm vi rỗng ⇒ `items: []`, FE hiện "Thêm từ mới" / "Chọn phạm vi khác".
+- "Ôn lại N từ sai" = item `is_correct = false`. Đếm ngược 3 giây là logic frontend.
 
 ---
 
-## 8. Tích hợp AI
+## 8. Tích hợp AI (v1.1)
 
-### 8.1. Thiết kế
+### 8.1. Kiến trúc (Q8, Q9)
+
+```mermaid
+graph LR
+    S[TranslationService<br/>ChatService] --> G[AiGateway<br/>interface của dự án]
+    G --> I[SpringAiGateway]
+    I --> CC1[ChatClient 'chat']
+    I --> CC2[ChatClient 'translation']
+    CC1 --> M1[ChatModel theo cấu hình<br/>Anthropic / OpenAI / Gemini / Ollama]
+    CC2 --> M2[ChatModel theo cấu hình]
+```
+
 ```java
 public interface AiGateway {
     ConversationOpening openConversation(String topicInput);
     TranslationResult translate(String text, Direction direction);
-    void streamChat(ChatContext context, ChatStreamListener listener); // onDelta, onComplete(fullText, suggestions), onError
+    void streamChat(ChatContext context, ChatStreamListener listener); // onDelta, onComplete, onError
 }
 ```
-- Hiện thực mặc định: `AnthropicAiGateway` dùng Anthropic Java SDK. Model cấu hình qua `AI_MODEL` (mặc định dòng Haiku để rẻ và nhanh, đáp ứng token đầu tiên < 3 giây).
-- Khi cần JSON (mở đầu hội thoại, dịch), dùng **tool use** của Anthropic API với JSON schema để ép đúng định dạng, rồi validate lại ở backend.
-- Test dùng `FakeAiGateway`, không gọi API thật.
-- Prompt template đặt trong `resources/prompts/`, không viết cứng trong Java.
 
-### 8.2. Quyền riêng tư
-- `ChatContext` chỉ chứa chủ đề, nhân vật và lịch sử tin nhắn của hội thoại; **không** chứa `username`, `displayName` hay `userId` (PRD 6.2). Có test kiểm tra request gửi đi không chứa 2 giá trị này.
+- Service chỉ biết `AiGateway`; không import class nào của Spring AI. Test dùng `FakeAiGateway`.
+- `SpringAiGateway` tạo **một `ChatClient` cho mỗi tính năng**, gắn với `ChatModel` của nhà cung cấp được cấu hình. Đặt `spring.ai.chat.client.enabled=false` và tự khai báo bean `ChatClient` có `@Qualifier`, theo hướng dẫn "multiple chat models" của Spring AI 2.0.
+- Cách bật đúng starter cần dùng (không bắt khai báo API key của nhà cung cấp không dùng) được chốt trong **spike AI** đầu v1.1, rồi cập nhật lại mục này.
+- Prompt template ở `resources/prompts/`. Output cần cấu trúc (mở đầu hội thoại, dịch) dùng `.call().entity(...)` của Spring AI, sau đó validate lại.
+- Token sử dụng lấy từ `ChatResponse.getMetadata().getUsage()`, cả khi streaming.
 
-### 8.3. Hạn mức & trần chi phí (PRD 4.6, 4.7, 6.4)
-1. **Hạn mức theo người dùng** (`AiQuotaService`): trước khi gọi AI, tăng `ai_usage_daily` bằng `UPDATE ... SET chat_count = chat_count + 1 WHERE chat_count < :limit RETURNING`, không có dòng trả về ⇒ `429 AI_QUOTA_EXCEEDED`. Nếu lần gọi AI **lỗi**, hoàn lại 1 lượt. Mỗi tin nhắn người dùng gửi tính 1 lượt chat; tạo hội thoại mới cũng tính 1 lượt.
-2. **Trần chi phí hệ thống** (`AiCostGuard`): sau mỗi lần gọi, cộng token vào `ai_cost_daily` và tính `estimated_cost_usd` theo giá cấu hình (`AI_PRICE_INPUT_PER_MTOK`, `AI_PRICE_OUTPUT_PER_MTOK`). Trước khi gọi, nếu chi phí hôm nay (UTC) ≥ `AI_DAILY_COST_CAP_USD` (mặc định `0.66` ≈ 20 USD/tháng, PRD Q6) ⇒ `503 AI_DISABLED`.
-3. Lỗi/timeout từ Anthropic ⇒ `502 AI_UNAVAILABLE`. Timeout 30 giây. Không ảnh hưởng tới các module khác.
-4. Giới hạn ngữ cảnh: chỉ gửi **20 tin nhắn gần nhất** của hội thoại để chi phí mỗi lượt không tăng mãi.
+### 8.2. Cấu hình (Q9–Q12)
+
+```yaml
+vocasmart:
+  ai:
+    chat:
+      provider: ${AI_CHAT_PROVIDER:anthropic}          # anthropic | openai | google-genai | ollama
+      model: ${AI_CHAT_MODEL:claude-haiku-5-5}
+    translation:
+      provider: ${AI_TRANSLATION_PROVIDER:google-genai}
+      model: ${AI_TRANSLATION_MODEL:}
+    daily-cost-cap-usd: ${AI_DAILY_COST_CAP_USD:0.66}  # ≈ 20 USD/tháng
+    request-timeout: 30s
+    chat-history-window: 20
+    pricing:                                           # USD / 1 triệu token
+      claude-haiku-5-5: { input: ..., output: ... }
+      # mỗi model đang dùng phải có một dòng
+```
+
+- Đổi nhà cung cấp/model: sửa biến môi trường trên Render rồi deploy lại (Q10).
+- Khi khởi động, nếu một tính năng AI đang bật mà model của nó **không có đơn giá trong `pricing`** ⇒ ứng dụng **dừng khởi động** với thông báo rõ ràng (Q12).
+- Không tự chuyển sang nhà cung cấp dự phòng khi lỗi (Q13).
+- Ollama chỉ dùng ở profile dev, chi phí bằng 0.
+
+### 8.3. Hạn mức & trần chi phí (Q31)
+1. **Hạn mức người dùng** (`AiQuotaService`): trước khi gọi AI, tăng `ai_usage_daily` bằng `UPDATE ... SET chat_count = chat_count + 1 WHERE chat_count < 100 RETURNING`. Không có dòng trả về ⇒ `429 AI_QUOTA_EXCEEDED`. `day` theo múi giờ người dùng.
+   - Mỗi tin nhắn gửi đi = 1 lượt chat; tạo hội thoại = 1 lượt chat; mỗi lần dịch = 1 lượt dịch.
+   - AI lỗi ⇒ **hoàn lại lượt** (trừ 1).
+2. **Trần chi phí hệ thống** (`AiCostGuard`): sau mỗi lần gọi, cộng token và chi phí ước tính vào `ai_cost_daily`. Trước khi gọi, nếu tổng hôm nay (UTC, mọi nhà cung cấp) ≥ trần ⇒ `503 AI_DISABLED`.
+3. Lỗi hoặc timeout 30 giây ⇒ `502 AI_UNAVAILABLE`. Không ảnh hưởng tới module khác.
 
 ### 8.4. Chat AI
 
-**Mở đầu hội thoại** (`POST /conversations`, không stream): model trả `{ characterName, topicEn, topicVi, greeting, suggestions[3] }`. Backend lưu `conversation` và tin nhắn chào đầu tiên.
+**Mở đầu** (`POST /conversations`, không stream): model trả `{ characterName, topicEn, topicVi, greeting, suggestions[3] }`, backend lưu hội thoại và lời chào.
 
-**Gửi tin nhắn** (`POST /conversations/{id}/messages`, SSE):
+**Gửi tin** (`POST /conversations/{id}/messages`, SSE):
 
 ```mermaid
 sequenceDiagram
     participant FE as React
+    participant V as Vercel (rewrite)
     participant BE as Spring Boot
-    participant AI as Anthropic
-    FE->>BE: POST /conversations/{id}/messages (X-XSRF-TOKEN)
-    BE->>BE: Kiểm tra quyền sở hữu, độ dài, hạn mức, trần chi phí
-    BE->>AI: messages.stream(20 tin gần nhất + tin mới)
+    participant AI as Nhà cung cấp AI
+    FE->>V: POST /api/v1/conversations/{id}/messages
+    V->>BE: chuyển tiếp
+    BE->>BE: Quyền sở hữu, độ dài, < 100 tin, hạn mức, trần chi phí
+    BE-->>FE: event: ready (gửi ngay, tránh timeout 120s của Vercel)
+    BE->>AI: stream(20 tin gần nhất + tin mới)
     loop Từng đoạn
-        AI-->>BE: text delta
+        AI-->>BE: delta
         BE-->>FE: event: delta
     end
-    BE->>BE: Tách khối gợi ý ở cuối câu trả lời
-    BE->>BE: Lưu tin USER + tin ASSISTANT (cùng transaction)
+    BE->>BE: Tách khối gợi ý, lưu tin USER + ASSISTANT (cùng transaction)
     BE-->>FE: event: suggestions
     BE-->>FE: event: done
     Note over BE,FE: Lỗi giữa chừng ⇒ event: error, không lưu gì, hoàn lượt
 ```
 
-- Backend trả `SseEmitter` (Spring MVC + virtual threads), timeout 60 giây. Nginx tắt buffering cho đường dẫn này.
-- FE **không dùng `EventSource`** (chỉ hỗ trợ GET, không gửi được header CSRF) mà đọc `response.body` bằng `ReadableStream` (`lib/api/sse.ts`).
-- **Chỉ lưu khi hoàn tất**: tin của người dùng và của AI được lưu cùng lúc khi stream xong. Nếu lỗi, không lưu gì; FE giữ nguyên nội dung đã nhập và hiện nút *Gửi lại* (PRD 4.6).
-- Người dùng rời trang giữa chừng ⇒ backend hủy stream tới Anthropic để không tốn thêm token.
-- **Gợi ý trả lời**: prompt yêu cầu model kết thúc bằng khối `<suggestions>[{"en":"...","vi":"..."}]</suggestions>`. Backend giữ lại phần văn bản từ khi gặp `<suggestions` (không stream phần này cho FE), parse ở cuối và gửi qua event `suggestions`. Parse lỗi ⇒ gửi danh sách rỗng, câu trả lời vẫn được lưu.
-- Panel *Gợi ý* luôn hiển thị `suggestions` của tin nhắn AI mới nhất. Bấm gợi ý chỉ điền vào ô chat.
+- Backend dùng `SseEmitter` (Spring MVC + virtual threads), timeout 60 giây.
+- FE đọc stream bằng `fetch` + `ReadableStream` (`lib/api/sse.ts`), không dùng `EventSource` vì cần POST và header CSRF.
+- **Chỉ lưu khi hoàn tất.** Lỗi ⇒ FE giữ nội dung đã nhập và hiện nút *Gửi lại*.
+- Người dùng rời trang ⇒ hủy stream tới nhà cung cấp.
+- Prompt yêu cầu kết thúc bằng `<suggestions>[{"en":"...","vi":"..."}]</suggestions>`. Backend không stream phần này cho FE; parse ở cuối và gửi qua event `suggestions`. Parse lỗi ⇒ danh sách rỗng, câu trả lời vẫn được lưu.
+- Hội thoại đủ 100 tin ⇒ `422 CONVERSATION_FULL`. Chỉ gửi kèm 20 tin gần nhất (Q32).
 
 ### 8.5. Dịch
-- Không stream. Model trả `{ translation, highlights: [{ term, meaning, partOfSpeech? }] }`. Validate độ dài từng trường; sai định dạng ⇒ `502 AI_UNAVAILABLE` và hoàn lượt.
-- Nút *Lưu vào danh mục* ở mỗi từ nổi bật mở `QuickAddWordDialog` điền sẵn từ, nghĩa, từ loại; lưu qua `POST /words` như bình thường.
+- Không stream. Model trả `{ translation, highlights: [{ term, meaning, partOfSpeech? }] }`, validate độ dài; sai định dạng ⇒ `502` và hoàn lượt.
+- Nút *Lưu vào danh mục* mở `QuickAddWordDialog` điền sẵn, lưu qua `POST /words`.
 
 ---
 
 ## 9. Frontend
 
 ### 9.1. Nguyên tắc
-- **Server state** quản lý bằng TanStack Query. **UI state** cục bộ dùng `useState`/`useReducer`. Không dùng Redux ở v1.
-- Mỗi feature có `api.ts` (hàm gọi API) và `hooks.ts` (`useCategories`, `useCreateWord`...). Component không gọi `fetch` trực tiếp.
-- Sau mutation, `invalidateQueries` các key liên quan (ví dụ thêm từ ⇒ `me`, `dashboard`, `categories`, `words`).
-- Form: React Hook Form + Zod, schema Zod khớp giới hạn ở mục 11. Backend vẫn validate lại.
-- **Ngày giờ hiển thị theo `timezone` của người dùng** (từ `GET /auth/me`), dùng `Intl.DateTimeFormat` với `timeZone`. Không dùng múi giờ của trình duyệt. "Thứ Tư, 02/12" lấy từ `today` do backend trả về.
+- Server state: TanStack Query. UI state: `useState`/`useReducer`. Không dùng Redux.
+- Mỗi feature có `api.ts`, `hooks.ts`; component không gọi `fetch` trực tiếp.
+- Sau mutation ⇒ `invalidateQueries` các key liên quan (thêm từ ⇒ `me`, `dashboard`, `categories`, `words`).
+- Form: React Hook Form + Zod theo mục 11; backend vẫn validate lại.
+- Ngày giờ hiển thị theo `timezone` của người dùng (từ `/auth/me`) bằng `Intl.DateTimeFormat`. Không dùng múi giờ trình duyệt.
+- Render free có thể ngủ (mục 13.3): request đầu tiên sau khi ngủ có thể mất tới khoảng 1 phút. FE hiện trạng thái "Đang kết nối máy chủ..." khi request chờ quá 3 giây.
 
 ### 9.2. Định tuyến
 
-Bảng dưới ánh xạ **19 màn hình Stitch** (lưu tại `.stitch/designs/`) sang route. Một số file Stitch chỉ là **trạng thái** của cùng một màn hình.
+| Route | Màn hình | File thiết kế | Topbar | Mốc |
+|---|---|---|---|---|
+| `/login`, `/register` | Đăng nhập, đăng ký (đăng ký có ô *Mã mời* khi `inviteRequired`) | `login.html`, `register.html` | Không | v1.0 |
+| `/` | Tổng quan | `dashboard.html` | Đầy đủ | v1.0 |
+| `/categories`, `/categories/:id` | Quản lý danh mục (2 cột) | `categories.html` | Đầy đủ | v1.0 |
+| `/categories/new` | Tạo danh mục | `category-create.html` | Quay lại | v1.0 |
+| `/words/new?categoryId=` | Thêm từ mới | `word-create.html` | Quay lại | v1.0 |
+| `/review?mode=...` | Kiểm tra & Flashcard | `review-*.html` (5 file) | Đầy đủ | v1.0 |
+| `/review/sessions/:id/summary` | Tổng hợp kết quả | `review-summary.html` | Quay lại | v1.0 |
+| `/grammar?tab=tenses\|structures` | Danh sách ngữ pháp | `grammar-list.html` | Đầy đủ | v1.0 |
+| `/grammar/:id` | Chi tiết | `grammar-detail.html` | Quay lại | v1.0 |
+| `/grammar/new`, `/grammar/:id/edit` | Thêm / sửa cấu trúc | `grammar-create.html` | Quay lại | v1.0 |
+| `/settings` | Cài đặt | *Chưa có thiết kế* | Quay lại | v1.0 |
+| `/translate` | Dịch | `translation.html` | Đầy đủ | v1.1 |
+| `/shadowing?topic=&lesson=` | Shadowing | `shadowing.html` | Đầy đủ | v1.1 |
+| `/chat`, `/chat/:conversationId` | Chat AI | `chat-start.html`, `chat-conversation.html` | Đầy đủ | v1.1 |
 
-| Route | Màn hình | File thiết kế | Topbar |
-|---|---|---|---|
-| `/login` | Đăng nhập | `login.html` | Không có (trang public, căn giữa) |
-| `/register` | Đăng ký | `register.html` | Không có |
-| `/` | Tổng quan | `dashboard.html` | Đầy đủ |
-| `/categories`, `/categories/:id` | Quản lý danh mục (2 cột: danh sách danh mục + bảng từ của danh mục đang chọn; `:id` giữ lựa chọn khi tải lại trang) | `categories.html` | Đầy đủ |
-| `/categories/new` | Tạo danh mục (form + xem trước) | `category-create.html` | Quay lại |
-| `/words/new?categoryId=` | Thêm từ mới (form + xem trước + vừa thêm gần đây) | `word-create.html` | Quay lại |
-| `/review?mode=flashcard\|daily\|weekly\|random\|category` | Kiểm tra & Flashcard | `review-flashcard.html`, `review-daily.html`, `review-by-category.html`, `review-answer-correct.html`, `review-answer-wrong.html` | Đầy đủ |
-| `/review/sessions/:id/summary` | Tổng hợp kết quả | `review-summary.html` | Quay lại |
-| `/grammar?tab=tenses\|structures` | Danh sách ngữ pháp (2 tab) | `grammar-list.html` | Đầy đủ |
-| `/grammar/:id` | Chi tiết cấu trúc | `grammar-detail.html` | Quay lại |
-| `/grammar/new`, `/grammar/:id/edit` | Thêm / sửa cấu trúc | `grammar-create.html` | Quay lại |
-| `/translate` | Dịch tiếng Anh | `translation.html` | Đầy đủ |
-| `/shadowing?topic=&lesson=` | Shadowing | `shadowing.html` | Đầy đủ |
-| `/chat`, `/chat/:conversationId` | Chat AI (chưa chọn chủ đề / đang hội thoại) | `chat-start.html`, `chat-conversation.html` | Đầy đủ |
-| `/settings` | Cài đặt | *Chưa có thiết kế* (PRD 8.1 #8) | Quay lại |
-
-- `RequireAuth` gọi `GET /auth/me`; `401` ⇒ chuyển về `/login?next=...`, đăng nhập xong quay lại trang cũ (tiêu chí nghiệm thu 1). Đã đăng nhập mà vào `/login`, `/register` ⇒ chuyển về `/`.
-- Màn hình Kiểm tra là **một trang có máy trạng thái** (`useReducer`): `chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây) → hết phiên`. Hết phiên thì chuyển sang route Tổng hợp. Vào trang mà có phiên đang dở (`GET /review-sessions/active`) ⇒ tiếp tục phiên đó (tiêu chí nghiệm thu 6).
-- "Thêm từ mới" và "Tạo danh mục mới" có **cả hai dạng**: hộp thoại nhanh (từ Topbar, Tổng quan, Quản lý danh mục, màn Dịch) và trang đầy đủ. Hai dạng dùng chung schema Zod và hook.
-- Chi tiết ngữ pháp lấy dữ liệu theo `:id` từ API, không truyền dữ liệu qua URL/state (PRD 4.5). Lưu cấu trúc xong ⇒ toast + về `/grammar?tab=structures`.
+- `RequireAuth` gọi `/auth/me`; `401` ⇒ `/login?next=...`. Đã đăng nhập mà vào `/login` ⇒ `/`.
+- Màn Kiểm tra là **một trang có máy trạng thái** (`useReducer`): `chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây) → hết phiên` ⇒ route Tổng hợp. Có phiên dở ⇒ tiếp tục phiên đó.
+- "Thêm từ mới" và "Tạo danh mục" có cả **hộp thoại nhanh** và **trang đầy đủ**, dùng chung schema và hook.
+- Chi tiết ngữ pháp lấy theo `:id` từ API. Lưu cấu trúc xong ⇒ toast + `/grammar?tab=structures`.
 
 ### 9.3. Design system
-Nguồn token: `docs/DESIGN.md` (file `lexiflow_design_system.md` xuất từ Stitch), gồm bảng màu Material 3 đầy đủ cho cả sáng và tối.
-
-**Đặt tên token theo ngữ nghĩa, không theo chế độ.** HTML Stitch dùng class kiểu `bg-light-primary`, `text-light-on-surface`. Khi chuyển sang React, **bỏ tiền tố `light-`/`dark-`**:
+Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đặt tên token theo ngữ nghĩa**: bỏ tiền tố `light-`/`dark-` của Stitch, giá trị đổi theo class `.dark`.
 
 ```css
-/* styles/tokens.css (Tailwind v4) */
+/* styles/tokens.css */
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -672,12 +691,10 @@ Nguồn token: `docs/DESIGN.md` (file `lexiflow_design_system.md` xuất từ St
   --color-primary: #006948;
   --color-on-primary: #FFFFFF;
   --color-surface: #F5FBF5;
-  --color-surface-container-lowest: #FFFFFF;
   --color-on-surface: #171D19;
-  --color-outline-variant: #BCCAC0;
   --color-accent: #F59E0B;
   --color-success: #059669;
-  /* ... đủ các token trong DESIGN.md ... */
+  /* ... đủ token trong DESIGN.md ... */
   --font-headline: "Outfit", sans-serif;
   --font-body: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
@@ -692,286 +709,319 @@ Nguồn token: `docs/DESIGN.md` (file `lexiflow_design_system.md` xuất từ St
 }
 ```
 
-⇒ Class `bg-light-primary` trong Stitch thành `bg-primary` trong React và tự đổi màu khi bật chế độ tối. Không viết `dark:` lặp lại ở từng component.
-
-- Typography: class tiện ích theo thang chữ trong `DESIGN.md` (`text-display-lg`, `text-headline-md`, `text-title-lg`, `text-body-md`, `text-label-sm`, `text-mono-md`...). Số liệu luôn có `tabular-nums`.
-- Bo góc: thẻ 16px (`rounded-lg`), ô nhập 12px (`rounded-md`), nút/chip `rounded-full`.
-- Motion: `120ms ease-out` đổi trạng thái; `220ms cubic-bezier(0.2,0,0,1)` mở lớp phủ; `150ms` đóng. Tắt khi `prefers-reduced-motion`.
-- Chế độ tối: class `dark` trên `<html>`. Lựa chọn lưu ở cài đặt người dùng (`theme`) và bản sao trong `localStorage` để trang đăng nhập và lúc tải trang không bị nháy màu.
-- Sidebar: thiết kế Stitch dùng `w-64` (256px), PRD và `DESIGN.md` ghi **240px** ⇒ dùng **240px**.
-- Component shadcn/ui được chỉnh theo token trên, không dùng bảng màu mặc định của shadcn.
+- `bg-light-primary` (Stitch) ⇒ `bg-primary` (React), tự đổi màu khi bật chế độ tối.
+- Thang chữ theo `DESIGN.md` (`text-display-lg`, `text-headline-md`, `text-body-md`, `text-mono-md`...). Số liệu `tabular-nums`.
+- Bo góc: thẻ 16px, ô nhập 12px, nút/chip `rounded-full`.
+- Motion: 120ms đổi trạng thái; 220ms mở lớp phủ; 150ms đóng. Tắt khi `prefers-reduced-motion`.
+- **Chế độ tối có ở v1.0** (Q29): class `dark` trên `<html>`, lưu trong cài đặt người dùng và bản sao ở `localStorage` để không nháy màu lúc tải.
+- Sidebar **240px** (Stitch dùng 256px, PRD và DESIGN.md ghi 240px).
 
 ### 9.4. Trợ năng (WCAG 2.2 AA)
-- Mọi tương tác dùng được bằng bàn phím; thẻ bấm được là `<button>`/`<a>`; thẻ ngữ pháp mở bằng Enter/Space (PRD 4.5).
-- Ô nhập có `<label>`, lỗi gắn `aria-describedby`. Kết quả chấm bài và đếm ngược thông báo qua `aria-live="polite"`.
-- Trạng thái không chỉ dựa vào màu (có icon + chữ).
-- Hộp thoại giữ focus bên trong, `Esc` để đóng, trả focus về nút đã mở.
-- Mỗi màn hình có trạng thái **trống, đang tải, lỗi**.
-- Playwright + `@axe-core/playwright` chạy trên mọi trang trong CI, không cho phép lỗi mức `serious` hoặc `critical` (tiêu chí nghiệm thu 10).
+- Mọi tương tác dùng được bằng bàn phím; thẻ ngữ pháp mở bằng Enter/Space.
+- Ô nhập có `<label>`, lỗi gắn `aria-describedby`. Kết quả chấm và đếm ngược qua `aria-live="polite"`.
+- Trạng thái không chỉ dựa vào màu. Hộp thoại giữ focus, `Esc` để đóng, trả focus về nút đã mở.
+- Mỗi màn hình có trạng thái trống, đang tải, lỗi.
 
-### 9.5. Web Speech API (`lib/speech`)
-- **Phát âm từ** (nút loa ở thẻ từ, flashcard, ô dịch): `speechSynthesis` với giọng `en-US`.
-- **Trình phát Shadowing** (thiết kế có nút Play, tốc độ 0.75x / 1.0x / 1.25x, thanh thời gian và làm nổi câu đang phát):
-  - Phát **từng câu** bằng `SpeechSynthesisUtterance` (`lang = en-US`, `rate` = tốc độ đã chọn). Hết câu thì tự phát câu sau và đổi câu được làm nổi.
-  - Thời gian hiển thị tính từ `duration_ms` của các câu (chia cho tốc độ), vì `speechSynthesis` không cho biết thời lượng thật.
-  - Chọn giọng: ưu tiên giọng `en-US` của Google/Microsoft nếu có, để giọng ổn định giữa các lần nghe.
-  - Khi có `audio_url`, dùng `<audio>` với `playbackRate`, giao diện không phải đổi.
-- **Ghi âm nhại lại và chấm điểm** (chỉ Chrome/Edge): dùng `SpeechRecognition` (tự xin quyền micro, hiện "Đang ghi âm..."). Không dùng `MediaRecorder` vì v1 không lưu hay phát lại bản ghi.
-  - *Phát âm* = tỷ lệ từ khớp giữa transcript và câu gốc (so theo từ sau chuẩn hóa).
-  - *Tốc độ* = so thời gian nói (từ lúc bắt đầu tới kết quả cuối) với `duration_ms` của câu.
-  - *Tổng* = trung bình có trọng số. Công thức đặt trong `features/shadowing/scoring.ts`, có unit test.
-  - Thiết kế có ô **Ngữ điệu** nhưng PRD để sau v1 ⇒ **ẩn ô này**.
-  - Chrome/Edge xử lý giọng nói trên máy chủ của nhà cung cấp trình duyệt ⇒ trước lần ghi âm đầu tiên hiện thông báo ngắn cho người dùng (xem Q8 mục 18).
-- Từ chối micro hoặc trình duyệt không hỗ trợ ⇒ thông báo rõ ràng, vẫn cho nghe (tiêu chí nghiệm thu 9).
+### 9.5. Web Speech API (v1.1, Q34, Q35)
+- **Phát âm từ** (v1.0, nút loa): `speechSynthesis`, giọng `en-US`.
+- **Trình phát Shadowing:** phát **từng câu** bằng `SpeechSynthesisUtterance` (`rate` 0.75/1.0/1.25), tự sang câu sau và đổi câu được làm nổi. Thời gian hiển thị tính từ `duration_ms` chia cho tốc độ. Ưu tiên giọng `en-US` của Google/Microsoft nếu có.
+- **Luyện từng câu:** chọn câu ⇒ nghe ⇒ *Ghi âm nhại lại* ⇒ `SpeechRecognition` (tự xin quyền micro) ⇒ điểm câu:
+  - *Phát âm* = tỷ lệ từ khớp giữa transcript và câu gốc sau chuẩn hóa.
+  - *Tốc độ* = so thời gian nói với `duration_ms`.
+  - *Tổng* = trung bình có trọng số.
+  - Công thức đặt ở `features/shadowing/scoring.ts`, có unit test.
+- *Hoàn thành bài* ⇒ gửi điểm các câu đã luyện; backend tính trung bình và lưu.
+- Không dùng `MediaRecorder`, không lưu âm thanh. Ẩn ô *Ngữ điệu*.
+- Trước lần ghi âm đầu tiên, hiện thông báo quyền riêng tư (PRD 4.8); lưu trạng thái "đã xem" ở `localStorage`.
+- Từ chối micro hoặc trình duyệt không hỗ trợ ⇒ thông báo rõ, vẫn cho nghe.
 
-### 9.6. Component dùng chung (rút ra từ thiết kế Stitch)
-`DESIGN.md` nhắc tới sticker sheet `components/*.html` nhưng file xuất từ Stitch không có, nên danh sách dưới đây rút ra từ 19 màn hình.
+### 9.6. Component dùng chung (rút ra từ Stitch)
 
-| Component | Dùng ở | Ghi chú |
-|---|---|---|
-| `AppShell` | Mọi trang sau đăng nhập | Sidebar trái + Topbar + vùng nội dung tối đa 1200px, lưới 12 cột, khoảng cách 24px |
-| `Sidebar` | | Logo, 7 mục điều hướng (icon Material Symbols), `aria-current="page"`, cuối là avatar chữ viết tắt + tên + "Mục tiêu: N từ/ngày" |
-| `Topbar` (đầy đủ) | Tổng quan, Danh mục, Kiểm tra, Ngữ pháp, Dịch, Shadowing, Chat | Tiêu đề + mô tả trang, ô tìm kiếm (mục 5.5), `StreakBadge`, nút *Thêm từ mới* |
-| `Topbar` (quay lại) | Tạo danh mục, Thêm từ, Thêm/Chi tiết ngữ pháp, Tổng hợp, Cài đặt | Nút quay lại, tiêu đề + mô tả, `StreakBadge` |
-| `StreakBadge` | Topbar | Icon `local_fire_department` màu accent + "N ngày" |
-| `GlobalSearch` | Topbar | Combobox có gợi ý, dùng bàn phím (`role="combobox"`) |
-| `ChipGroup` | Chế độ ôn tập, bộ lọc danh mục, từ loại, chủ đề Shadowing, tốc độ, trạng thái ngữ pháp | Chip dạng viên thuốc, `aria-pressed` |
-| `StatusBadge` | Từ, ngữ pháp | Có icon + chữ |
-| `WordCard` / `FlashCard` | Tổng quan, Flashcard, xem trước Thêm từ | Lật thẻ bằng `transform` 220ms |
-| `GrammarCard` | Danh sách ngữ pháp, xem trước Thêm cấu trúc | Công thức dùng font mono màu primary |
-| `PreviewPanel` | Tạo danh mục, Thêm từ, Thêm cấu trúc | Cập nhật realtime theo `watch()` của React Hook Form |
-| `SessionStatsPanel` | Kiểm tra, Tổng hợp | % đúng + 3 số đếm |
-| `UpNextQueue` | Kiểm tra | "Từ tiếp theo" (3 từ) |
-| `SpeakButton` | Mọi nơi có nút loa | Gọi `lib/speech`, có `aria-label` |
-| `StudyCalendar` | Tổng quan | Lưới tháng T2–CN, đánh dấu ngày đã học |
-| `ConfirmDialog` | Xóa danh mục (ghi rõ số từ sẽ bị xóa), từ, cấu trúc, tài khoản | |
-| `EmptyState`, `ErrorState`, `Skeleton` | Mọi màn hình | Stitch chưa có thiết kế, tự làm theo token |
+| Component | Ghi chú |
+|---|---|
+| `AppShell`, `Sidebar`, `Topbar` (đầy đủ / quay lại) | Sidebar 7 mục, mục v1.1 hiện "Sắp ra mắt" khi tắt; cuối Sidebar là avatar + tên + mục tiêu ngày |
+| `StreakBadge`, `GlobalSearch` | Topbar; tìm kiếm đổi hành vi theo trang (5.6) |
+| `ChipGroup`, `StatusBadge` | Chip viên thuốc `aria-pressed`; huy hiệu có icon + chữ |
+| `WordCard` / `FlashCard`, `GrammarCard`, `PreviewPanel` | Lật thẻ 220ms; xem trước cập nhật theo `watch()` |
+| `SessionStatsPanel`, `UpNextQueue` | Màn Kiểm tra, Tổng hợp |
+| `SpeakButton`, `StudyCalendar`, `ConfirmDialog` | Hộp thoại xóa danh mục ghi rõ số từ |
+| `ComingSoon`, `ServerWakingNotice` | "Sắp ra mắt" (v1.0) và "Đang kết nối máy chủ..." |
+| `EmptyState`, `ErrorState`, `Skeleton` | Stitch chưa có thiết kế, tự làm theo token |
 
-### 9.7. Cách dùng file thiết kế khi code
-- File trong `.stitch/designs/` là **bản tham chiếu** về bố cục, khoảng cách, class Tailwind và chữ trên giao diện. Không copy nguyên file vào `frontend/`.
-- Khi chuyển một màn hình sang React:
-  1. Tách thành component theo mục 9.6.
-  2. Đổi class `*-light-*` thành token ngữ nghĩa (mục 9.3).
-  3. Thay dữ liệu mẫu (Minh Anh, 18 từ, 14 ngày, 142 từ...) bằng dữ liệu từ API.
-  4. Giữ nguyên `aria-*` mà Stitch đã có, bổ sung chỗ còn thiếu.
-- Chữ trên giao diện lấy theo **PRD** khi hai bên khác nhau (mục 9.8).
+### 9.7. Dùng file thiết kế khi code
+- `.stitch/designs/` là bản tham chiếu về bố cục, khoảng cách, class và chữ. Không copy nguyên file vào `frontend/`.
+- Chuyển màn hình sang React:
+  1. Tách component theo 9.6.
+  2. Đổi class `*-light-*` thành token ngữ nghĩa.
+  3. Thay dữ liệu mẫu bằng dữ liệu API.
+  4. Giữ và bổ sung `aria-*`.
 
-### 9.8. Điểm khác nhau giữa thiết kế Stitch và PRD (ưu tiên PRD)
+### 9.8. Điểm khác giữa Stitch và PRD (ưu tiên PRD)
 
 | # | Thiết kế Stitch | Cách làm |
 |---|---|---|
-| 1 | 19 file HTML (PRD ghi 17 màn hình) | Một số file là trạng thái của cùng màn hình (bảng 9.2). Cập nhật PRD sau |
-| 2 | Thêm cấu trúc ngữ pháp có ô *Phân loại* | Bỏ ô này (PRD 4.5) |
-| 3 | Danh sách ngữ pháp dùng nhãn "Đã nắm" | Dùng "Đã học" |
-| 4 | Thêm từ chỉ có 5 từ loại, thiếu *Cụm động từ* | Đủ 6 từ loại |
-| 5 | Shadowing có điểm *Ngữ điệu* | Ẩn ở v1 |
-| 6 | Màn Dịch thiếu nút lưu từ nổi bật | Thêm nút *Lưu vào danh mục* cho mỗi từ nổi bật |
-| 7 | Phụ đề Dịch "phân tích ... cấu trúc câu", Chat "sửa lỗi câu" | Sửa phụ đề cho khớp tính năng thật |
-| 8 | Chat AI chưa có danh sách lịch sử hội thoại | Thêm danh sách hội thoại + nút *Hội thoại mới* (PRD 4.6) |
-| 9 | Màn Chi tiết ngữ pháp chưa có nút *Sửa*, *Xóa* | Thêm cho cấu trúc cá nhân |
-| 10 | Logo khác nhau: `menu_book` (đăng nhập) và `auto_stories` (sidebar) | Thống nhất dùng `auto_stories` |
-| 11 | "Chưa có tài khoản ?", "Sai rồi ! Nghĩa của từ là :" | "Chưa có tài khoản?", "Sai rồi! Nghĩa của từ là:" |
-| 12 | Form nhập sẵn giá trị mẫu (Tiếng Anh du lịch, collaborate...) | Form mở ra trống, chỉ có placeholder |
-| 13 | Sidebar 256px | 240px |
-| 14 | Chưa có màn Cài đặt, trạng thái trống/lỗi, hộp thoại xác nhận xóa | Tự thiết kế theo token |
-| 15 | Chip lọc danh mục hiện số **từ** ("Tất cả (370)"), nhưng bộ lọc lọc **danh mục** | Hiện số danh mục (xem Q6) |
-| 16 | Nút "Làm bài trắc nghiệm" ở Tổng quan, nhưng ứng dụng không có bài trắc nghiệm | Đổi thành "Làm bài kiểm tra", mở chế độ *Theo ngày* (xem Q9) |
-| 17 | Thẻ Shadowing ở Tổng quan ghi "3 phút", bài thật 48 giây | Lấy thời lượng thật (PRD 8.1 #6) |
-| 18 | Dashboard ghi "45 cấu trúc câu thông dụng" | "N cấu trúc của bạn", N là số thật (PRD 4.5) |
+| 1 | Ô *Phân loại* ở form thêm ngữ pháp | Bỏ |
+| 2 | Nhãn "Đã nắm" | "Đã học" |
+| 3 | Thêm từ thiếu *Cụm động từ* | Đủ 6 từ loại, từ loại không bắt buộc |
+| 4 | Điểm *Ngữ điệu* ở Shadowing | Ẩn |
+| 5 | Màn Dịch thiếu nút lưu từ nổi bật | Thêm *Lưu vào danh mục* |
+| 6 | Phụ đề Dịch "phân tích cấu trúc câu", Chat "sửa lỗi câu" | Sửa cho khớp tính năng thật |
+| 7 | Chat chưa có lịch sử hội thoại | Thêm danh sách + *Hội thoại mới* + xóa |
+| 8 | Chi tiết ngữ pháp thiếu *Sửa*, *Xóa* | Thêm cho cấu trúc cá nhân |
+| 9 | Logo `menu_book` và `auto_stories` | Thống nhất `auto_stories` |
+| 10 | "Chưa có tài khoản ?", "Sai rồi ! Nghĩa của từ là :" | Sửa chính tả |
+| 11 | Form điền sẵn dữ liệu mẫu | Form trống, chỉ có placeholder |
+| 12 | Sidebar 256px | 240px |
+| 13 | Chip lọc danh mục hiện số từ | Số danh mục (Q19) |
+| 14 | Nút "Làm bài trắc nghiệm" | "Làm bài kiểm tra" (Q20) |
+| 15 | "3 phút", "45 cấu trúc câu thông dụng" | Số liệu thật |
+| 16 | Đăng ký không có ô mã mời | Thêm ô *Mã mời* (Q22) |
+| 17 | Chưa có Cài đặt, trạng thái trống/lỗi, xác nhận xóa, "Sắp ra mắt" | Tự thiết kế theo token |
 
 ---
 
 ## 10. Thời gian & múi giờ
-- Server chạy UTC. DB lưu `timestamptz`.
-- Một bean `Clock` dùng chung toàn ứng dụng; test thay bằng `Clock.fixed`. Không gọi `LocalDate.now()` / `Instant.now()` không tham số trong service hoặc domain.
-- `UserTimeService` cung cấp `today(user)`, `startOfDay(date, zone)`, `startOfTomorrow(user)` dựa trên `app_user.timezone`.
-- `timezone` chỉ nhận ID hợp lệ của IANA (`ZoneId.of`), mặc định `Asia/Ho_Chi_Minh`.
+- Server chạy UTC, DB lưu `timestamptz`.
+- Một bean `Clock` dùng chung; test dùng `Clock.fixed`. Không gọi `LocalDate.now()` / `Instant.now()` không tham số trong service và domain.
+- `UserTimeService`: `today(user)`, `startOfDay(date, zone)`, `startOfTomorrow(user)` theo `app_user.timezone` (ID IANA hợp lệ, mặc định `Asia/Ho_Chi_Minh`).
 
 ---
 
 ## 11. Giới hạn dữ liệu & hạn mức
 
-Bảng tổng hợp mọi giới hạn. Áp dụng ở Zod (FE), Bean Validation (BE) và `CHECK` (DB). Độ dài tính sau khi cắt khoảng trắng hai đầu.
+Áp dụng ở Zod, Bean Validation và `CHECK`. Độ dài tính sau khi cắt khoảng trắng hai đầu.
 
 | Mục | Giới hạn | Nguồn |
 |---|---|---|
-| Họ và tên | 1–60 ký tự | Đề xuất |
-| Tên đăng nhập | 3–30 ký tự, chỉ `a-z 0-9 . _`, không phân biệt hoa thường | Đề xuất (Q5) |
-| Mật khẩu | 8–128 ký tự | PRD 4.1 + đề xuất mức trên |
-| Mục tiêu ngày | 1–200 từ, mặc định 25 | Đề xuất |
-| Tên danh mục | 1–60 ký tự, không trùng trong cùng người dùng | PRD 6.5, 4.3 |
-| Mô tả danh mục | ≤ 200 ký tự | PRD 6.5 |
-| Số danh mục mỗi người | 100 | PRD 6.5 |
-| Từ tiếng Anh | 1–80 ký tự | PRD 6.5 |
-| Nghĩa tiếng Việt | 1–200 ký tự (cả chuỗi, gồm nhiều nghĩa cách nhau dấu phẩy) | PRD 6.5 |
-| Câu ví dụ / nghĩa câu ví dụ | ≤ 300 ký tự mỗi trường | PRD 6.5 |
-| Số từ mỗi người | 5.000 | PRD 6.5 |
-| Từ mỗi trang | 10 | PRD 4.3 |
-| Từ mỗi phiên ôn | ≤ 50; chế độ Ngẫu nhiên 10 | PRD 4.4 |
-| Tiêu đề / công thức / mô tả / ví dụ ngữ pháp | 120 / 200 / 500 / 500 ký tự | PRD 4.5 |
-| Số cấu trúc ngữ pháp mỗi người | 200 | PRD 4.5 |
-| Tin nhắn chat | ≤ 500 ký tự; 100 tin/ngày/người | PRD 4.6 |
-| Chủ đề hội thoại nhập tay | ≤ 100 ký tự | Đề xuất |
-| Văn bản dịch | ≤ 500 ký tự; 100 lượt/ngày/người | PRD 4.7 |
-| Chuỗi tìm kiếm | 2–50 ký tự, tối đa 10 kết quả | Đề xuất |
-| Đăng nhập sai | 5 lần / 15 phút / tên đăng nhập; 20 lần / 15 phút / IP | PRD 4.1 + đề xuất |
-| Đăng ký | 5 tài khoản / giờ / IP | Đề xuất (PRD Q2) |
+| Tên đăng nhập | 3–30, `a-z 0-9 . _`, không phân biệt hoa thường | PRD 4.1 (Q28) |
+| Họ và tên / mật khẩu | 1–60 / 8–128 | PRD 4.1 (Q28) |
+| Đăng nhập sai | 5 lần / 15 phút / tên đăng nhập | PRD 4.1 |
+| Mục tiêu ngày | 1–200, mặc định 25 | PRD 4.10 (Q28) |
+| Tên / mô tả danh mục | 1–60 / ≤ 200 | PRD 6.5 |
+| Danh mục / từ mỗi người | 100 / 5.000 | PRD 6.5 |
+| Từ / nghĩa / ví dụ / nghĩa ví dụ | 1–80 / 1–200 / ≤ 300 / ≤ 300 | PRD 6.5 |
+| Từ mỗi trang / mỗi phiên / Ngẫu nhiên | 10 / 50 / 10 | PRD 4.3, 4.4 |
+| Ngữ pháp: tiêu đề / công thức / mô tả / ví dụ | 120 / 200 / 500 / 500 | PRD 4.5 |
+| Cấu trúc ngữ pháp mỗi người | 200 | PRD 4.5 |
+| Tìm kiếm | 2–50 ký tự, ≤ 10 kết quả | PRD 6.5 (Q28) |
+| Tin nhắn chat / chủ đề nhập tay | ≤ 500 / ≤ 100 ký tự | PRD 4.6 |
+| Lượt chat / dịch | 100 / 100 mỗi ngày mỗi người | PRD 4.6, 4.7 (Q31) |
+| Tin mỗi hội thoại / gửi kèm cho AI | 100 / 20 gần nhất | PRD 4.6 (Q32) |
+| Văn bản dịch | ≤ 500 ký tự | PRD 4.7 |
 | Chi phí AI toàn hệ thống | 0,66 USD/ngày (≈ 20 USD/tháng) | PRD Q6 |
 
 ---
 
-## 12. Kiểm thử
+## 12. Kiểm thử (Q26)
 
-| Loại | Công cụ | Phạm vi bắt buộc |
+| Mức | Loại | Phạm vi |
 |---|---|---|
-| Unit (domain) | JUnit 5, AssertJ (+ `@ParameterizedTest`) | `AnswerGrader`, `LeitnerScheduler`, `StreakCalculator`, `GrammarTitleParser`, `GrammarExampleParser`: mọi quy tắc PRD và các ví dụ ở mục 7 |
-| Service | JUnit + Mockito | Giới hạn dữ liệu, luồng phiên ôn tập, hạn mức AI (kể cả hoàn lượt) |
-| Controller | `@WebMvcTest` + MockMvc | Validate, mã lỗi (mục 5.4), CSRF, 401 |
-| Integration | `@SpringBootTest` + **Testcontainers PostgreSQL** | Migration, truy vấn chọn từ theo múi giờ, giới hạn khi request song song, **cách ly dữ liệu A/B trên mọi endpoint** |
-| AI | `FakeAiGateway` | Stream thành công, lỗi giữa chừng, JSON sai định dạng, không gửi tên người dùng |
-| FE unit/component | Vitest + RTL + MSW | Form, hook, máy trạng thái màn Kiểm tra, công thức chấm Shadowing |
-| E2E | Playwright + axe | Luồng chính PRD 3.2, tải lại trang giữa phiên, kiểm tra trợ năng |
+| **Bắt buộc** | Unit test `domain` (JUnit 5 + AssertJ, `@ParameterizedTest`) | `AnswerGrader`, `LeitnerScheduler`, `StreakCalculator`, các parser: mọi quy tắc và ví dụ ở mục 7 |
+| **Bắt buộc** | Integration test (`@SpringBootTest` + Testcontainers PostgreSQL, gọi API qua MockMvc) | Mọi endpoint: validate, mã lỗi, CSRF, 401; truy vấn chọn từ theo múi giờ; giới hạn khi request song song; **cách ly dữ liệu A/B trên mọi endpoint** |
+| **Bắt buộc** (v1.1) | Test AI với `FakeAiGateway` | Stream thành công, lỗi giữa chừng, JSON sai, hoàn lượt, không gửi tên người dùng |
+| **Bắt buộc** | Unit test FE (Vitest + RTL + MSW) | Máy trạng thái màn Kiểm tra, form và schema Zod, `scoring.ts` (v1.1) |
+| **Tối thiểu** | Playwright + axe, khoảng 5 kịch bản | Đăng ký → tạo danh mục → thêm từ → làm phiên → tổng hợp; tải lại giữa phiên; flashcard; ngữ pháp; không có lỗi axe mức `serious`/`critical` |
+| **Bỏ ở v1** | `@WebMvcTest` riêng | Integration test đã bao phủ |
 
-- Lệnh: `./mvnw verify` (backend), `npm run test`, `npm run test:e2e` (frontend).
-- Ánh xạ tiêu chí nghiệm thu PRD sang test ở mục 17.
-- Task chỉ được đánh dấu hoàn thành khi test tương ứng chạy xanh (theo quy tắc agent). Không được tắt hay bỏ qua test để CI xanh.
+- Unit test service chỉ viết cho logic phức tạp (luồng phiên ôn tập, hạn mức AI), không viết cho CRUD đơn giản.
+- Task chỉ hoàn thành khi test tương ứng xanh. Không tắt hay bỏ qua test để CI xanh.
 
 ---
 
-## 13. Môi trường & cấu hình
+## 13. Môi trường, deploy & vận hành
 
 ### 13.1. Chạy local
 ```bash
-# 1. Khởi động PostgreSQL
-docker compose up -d postgres
-
-# 2. Backend (cổng 8080, profile dev) - Flyway tự chạy migration
+docker compose up -d postgres            # image postgres:<major version của Supabase>
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-
-# 3. Frontend (cổng 5173, proxy /api -> 8080)
-cd frontend && npm install && npm run dev
+cd frontend && npm install && npm run dev   # proxy /api -> 8080, giống rewrite của Vercel
 ```
+Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không thì dùng API key thật với hạn mức thấp.
 
-### 13.2. Biến môi trường
+### 13.2. Frontend trên Vercel (gói Hobby)
+- Project Vercel trỏ vào thư mục `frontend/`, tự deploy khi merge `main` (Q39).
+- `frontend/vercel.json`:
+  - Rewrite `/api/:path*` ⇒ `https://<render-service>.onrender.com/api/:path*`. URL Render không phải bí mật nên ghi thẳng trong file.
+  - Header `x-vercel-enable-rewrite-caching: 0` cho `/api/(.*)`.
+  - SPA fallback: mọi đường dẫn khác ⇒ `/index.html`.
+  - Header bảo mật (mục 6.5).
+- Gói Hobby chỉ cho dự án **cá nhân, phi thương mại** (Q45). Thu tiền hoặc phục vụ doanh nghiệp ⇒ lên Pro.
 
-| Biến | Ví dụ | Ghi chú |
+### 13.3. Backend trên Render (Q42)
+- Web service loại Docker, build từ `backend/Dockerfile` với context là gốc repo, tự deploy khi merge `main`. Health check `/actuator/health`.
+- **Gói:** Free khi đang phát triển ⇒ **Starter (7 USD/tháng, 0.5 CPU, không ngủ)** khi bắt đầu mời nhóm dùng thật.
+- Đặc điểm gói Free:
+  - 512 MB RAM, 0.1 CPU.
+  - Ngủ sau 15 phút không có request; thức dậy mất tới khoảng 1 phút (JVM trên 0.1 CPU có thể lâu hơn, có nguy cơ chạm giới hạn 120 giây của Vercel).
+  - 750 giờ chạy/tháng; có thể bị khởi động lại bất cứ lúc nào.
+- JVM cho máy 512 MB: `JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"`. Thời gian khởi động thực tế được đo trong spike kỹ thuật.
+- Render **không gọi được địa chỉ IPv6** ⇒ không dùng kết nối trực tiếp của Supabase (mục 13.4).
+
+### 13.4. Database trên Supabase (Q38, Q43)
+- Supabase **chỉ làm PostgreSQL**. Không dùng Supabase Auth, Storage, Realtime; frontend không bao giờ kết nối database.
+- Kết nối qua **Supavisor session pooler**, IPv4, cổng **5432**:
+  ```
+  DB_URL=jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+  DB_USERNAME=postgres.<project-ref>
+  ```
+  Không dùng transaction pooler (cổng 6543), vì nó không hỗ trợ prepared statement của JDBC.
+- HikariCP `maximum-pool-size: 5`. Flyway dùng cùng kết nối.
+- Gói Free: 500 MB, **không có sao lưu tự động**, project bị tạm dừng sau 1 tuần ít hoạt động (khôi phục được từ dashboard trong 90 ngày).
+- Bản PostgreSQL ở local và Testcontainers phải **cùng major version** với project Supabase (xem trong dashboard khi tạo project, ghi vào `docker-compose.yml` và cấu hình Testcontainers).
+
+### 13.5. Sao lưu (Q44)
+- `.github/workflows/backup.yml`: chạy mỗi tuần (cron) và chạy tay khi cần.
+  - Cài `postgresql-client` **cùng hoặc mới hơn** version của Supabase, chạy `pg_dump --format=custom` với secret `SUPABASE_DB_URL`.
+  - Lưu thành artifact riêng tư của repo, giữ 90 ngày.
+- Lợi ích phụ: truy cập database hằng tuần giúp project Supabase không bị tạm dừng.
+- Khôi phục: tải artifact rồi chạy `pg_restore` vào project Supabase mới. Thử khôi phục một lần sau khi thiết lập.
+
+### 13.6. CI (GitHub Actions)
+- `ci.yml` chạy khi có PR hoặc push vào `main`:
+  - Backend: `./mvnw verify` (gồm Testcontainers).
+  - Frontend: `npm ci`, `lint`, `typecheck`, `test`, `build`.
+  - Playwright: chạy khoảng 5 kịch bản trên backend + Postgres khởi động trong job.
+- Bảo vệ nhánh `main`: chỉ merge khi CI xanh. Vercel và Render chỉ deploy từ `main`.
+
+### 13.7. Biến môi trường
+
+| Biến | Nơi đặt | Ghi chú |
 |---|---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/vocasmart` | |
-| `DB_USERNAME` / `DB_PASSWORD` | `vocasmart` / *(bí mật)* | |
-| `ANTHROPIC_API_KEY` | *(bí mật)* | Không có ⇒ AI tắt (`AI_DISABLED`), app vẫn chạy |
-| `AI_MODEL` | `claude-haiku-5-5` | |
-| `AI_PRICE_INPUT_PER_MTOK` / `AI_PRICE_OUTPUT_PER_MTOK` | theo bảng giá hiện hành | Dùng để ước tính chi phí |
-| `AI_DAILY_COST_CAP_USD` | `0.66` | |
-| `AI_CHAT_DAILY_LIMIT` / `AI_TRANSLATE_DAILY_LIMIT` | `100` / `100` | |
-| `SESSION_COOKIE_SECURE` | `true` (prod) | `false` khi dev HTTP |
+| `SPRING_PROFILES_ACTIVE` | Render | `prod` |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Render | Session pooler Supabase |
+| `REGISTRATION_INVITE_CODE` | Render | Để trống ⇒ mở đăng ký |
+| `SESSION_COOKIE_SECURE` | Render | `true` |
+| `JAVA_TOOL_OPTIONS` | Render | Mục 13.3 |
+| `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | Render | `false` ở v1.0 |
+| `AI_CHAT_PROVIDER`, `AI_CHAT_MODEL`, `AI_TRANSLATION_PROVIDER`, `AI_TRANSLATION_MODEL` | Render | v1.1 |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_GENAI_API_KEY` | Render | Chỉ cần key của nhà cung cấp đang dùng |
+| `AI_DAILY_COST_CAP_USD` | Render | `0.66` |
+| `SUPABASE_DB_URL` | GitHub Secrets | Cho `backup.yml` |
 
-### 13.3. Triển khai
-- **Backend**: build jar ⇒ Docker image `eclipse-temurin:21-jre`, chạy bằng user không phải root.
-- **Frontend**: `npm run build` ⇒ file tĩnh phục vụ bởi **Nginx**. Nginx reverse proxy `/api/` sang backend, tắt buffering cho đường dẫn SSE (`proxy_buffering off`, `proxy_read_timeout 75s`).
-- **Database**: PostgreSQL managed hoặc container có volume + backup hằng ngày, giữ 7 bản.
-- `docker-compose.yml` profile `full` chạy đủ `postgres`, `backend`, `nginx` để demo.
-
-### 13.4. CI (GitHub Actions)
-- `backend.yml`: `./mvnw verify` (bao gồm Testcontainers) khi thay đổi `backend/**` hoặc `database/**`.
-- `frontend.yml`: `npm ci`, `lint`, `typecheck`, `test`, `build` khi thay đổi `frontend/**`.
-- `e2e.yml`: chạy Playwright trên stack docker compose cho PR vào `main`.
+### 13.8. Quan sát
+- Actuator: chỉ public `health`. Log JSON ra stdout (Render lưu và cho xem), có `requestId`, không có dữ liệu cá nhân hay nội dung chat/dịch.
+- Ghi log mức WARN khi chi phí AI trong ngày đạt 80% trần.
+- Theo dõi thủ công hằng tuần: dung lượng database trên Supabase (giới hạn 500 MB), số giờ đã dùng trên Render, kết quả job sao lưu.
 
 ---
 
-## 14. Quan sát & vận hành
-- Spring Boot Actuator: `health`, `info`, `metrics` (chỉ `health` public).
-- Log JSON có `requestId` (MDC), không chứa dữ liệu cá nhân hay nội dung chat/dịch.
-- Metric quan trọng: số lần gọi AI, token, chi phí ước tính/ngày, tỷ lệ lỗi AI, độ trễ token đầu tiên của chat (mục tiêu < 3 giây), số lần đăng nhập sai.
-- Cảnh báo khi chi phí AI trong ngày đạt 80% trần.
+## 14. Hiệu năng
+- Index:
+  - `word(user_id, next_review_at)`, `word(user_id, category_id, created_at)`, `word(user_id, created_at)`, `study_day(user_id, day)`.
+  - GIN `pg_trgm` trên `immutable_unaccent(lower(term))` và `immutable_unaccent(lower(meaning_text))`.
+- Dashboard và danh sách danh mục tính bằng ít truy vấn `COUNT ... FILTER (WHERE ...)`, không N+1.
+- FE: code-split theo route, `font-display: swap`; mục tiêu LCP < 2,5 giây (PRD 6.1).
+- API mục tiêu < 200 ms (p95) khi Render đang chạy. Cold start của gói Free nằm ngoài mục tiêu này; là lý do lên Starter khi có người dùng thật.
 
 ---
 
-## 15. Hiệu năng
-- Index: `word(user_id, next_review_at)`, `word(user_id, category_id, created_at)`, `word(user_id, created_at)`, `study_day(user_id, day)`, GIN `pg_trgm` trên `unaccent(lower(term))` và `unaccent(lower(meaning_text))` cho tìm kiếm.
-- Dashboard và danh sách danh mục tổng hợp bằng ít truy vấn `COUNT ... FILTER (WHERE ...)` thay vì N+1.
-- FE: code-split theo route (`React.lazy`), font `font-display: swap`, mục tiêu LCP < 2,5 giây trên 4G (PRD 6.1).
-- API thông thường mục tiêu < 200 ms (p95).
+## 15. Quyết định kiến trúc (ADR)
 
----
-
-## 16. Quyết định kiến trúc (ADR tóm tắt)
-
-| # | Quyết định | Lý do | Phương án đã cân nhắc |
+| # | Quyết định | Lý do | Phương án đã loại |
 |---|---|---|---|
-| 1 | Monolith Spring Boot, chia package theo tính năng | Nhóm nhỏ, phạm vi v1 vừa phải, dễ vận hành | Microservices (quá phức tạp cho v1) |
-| 2 | Session cookie + Spring Session JDBC | PRD yêu cầu cookie HttpOnly + CSRF; thu hồi phiên dễ | JWT (khó thu hồi, dễ lưu sai chỗ ở FE) |
-| 3 | Migration SQL đặt ở `database/`, Maven copy vào classpath | Đúng cấu trúc monorepo mong muốn, 1 nguồn sự thật | Để trong `backend/src/main/resources` |
-| 4 | Spring MVC + virtual threads + `SseEmitter` | Quen thuộc với Spring dev, đủ cho streaming | WebFlux (phức tạp hơn, phải dùng R2DBC) |
-| 5 | Anthropic Java SDK sau interface `AiGateway` | Ít phụ thuộc, dễ thay model/nhà cung cấp, dễ test | Spring AI (thêm tầng trừu tượng, phụ thuộc lịch phát hành) |
-| 6 | Leitner 6 hộp | PRD Q4, dễ giải thích | SM-2 |
-| 7 | Shadowing chấm trên trình duyệt | Miễn phí, không cần backend xử lý âm thanh. Đổi lại: chỉ chạy trên Chrome/Edge và âm thanh do nhà cung cấp trình duyệt xử lý | Dịch vụ chấm phát âm trả phí |
-| 8 | UUID làm khóa chính | Không lộ quy mô, khó đoán | `bigint identity` |
-| 9 | Token màu đặt tên theo ngữ nghĩa, đổi giá trị bằng class `.dark` | Bảng màu sáng/tối trong `DESIGN.md` đầy đủ; component không cần viết `dark:` | Giữ class `light-*`/`dark-*` của Stitch |
-| 10 | Material Symbols + font tự host | Đúng thiết kế, không phụ thuộc CDN, CSP chặt hơn | lucide-react (mặc định của shadcn) |
-| 11 | Shadowing v1 phát bằng `speechSynthesis` theo từng câu | Không cần soạn và lưu file âm thanh; có `audio_url` để nâng cấp sau | Sinh sẵn file mp3 bằng dịch vụ TTS |
-| 12 | Màn Kiểm tra là 1 trang có máy trạng thái | Thiết kế gom 5 chế độ và các trạng thái vào cùng khung | Mỗi chế độ một route |
-| 13 | Chấm bài gõ nghĩa ở backend, không gửi nghĩa trước khi trả lời | Kết quả và lịch ôn đáng tin cậy | Chấm ở frontend |
-| 14 | Nghĩa lưu 1 cột `meaning_text`, tách theo dấu phẩy khi chấm | Bỏ được 1 bảng và 1 phép join; tìm kiếm theo nghĩa dùng index trigram trên cùng cột | Bảng `word_meaning` riêng |
-| 15 | Repository dữ liệu người dùng không kế thừa `JpaRepository` | Quên lọc `userId` thì không biên dịch được, thay vì chỉ dựa vào review code | Chỉ quy ước + review |
-| 16 | Tin nhắn chat chỉ lưu khi stream hoàn tất | Không có tin "mồ côi" khi AI lỗi, gửi lại không bị trùng | Lưu tin người dùng trước khi gọi AI |
+| 1 | Monolith Spring Boot, package theo tính năng | Một người làm, phạm vi vừa | Microservices |
+| 2 | Session cookie + Spring Session JDBC | PRD yêu cầu HttpOnly + CSRF; thu hồi phiên dễ | JWT, Supabase Auth |
+| 3 | Vercel rewrite `/api/*` sang Render (một origin) | Cookie bên thứ ba bị Safari/iOS chặn | Gọi thẳng `onrender.com` với `SameSite=None`; mua tên miền riêng |
+| 4 | Vercel + Render + Supabase | Gần như miễn phí, không phải tự quản server | VPS + Docker Compose + Caddy |
+| 5 | Supabase session pooler cổng 5432 | Render không gọi được IPv6; transaction pooler hỏng prepared statement | Kết nối trực tiếp; cổng 6543 |
+| 6 | Migration ở `database/`, Maven copy vào classpath | Một nguồn sự thật đúng cấu trúc monorepo | Để trong `backend/` |
+| 7 | Spring MVC + virtual threads + `SseEmitter` | Quen thuộc, đủ cho streaming | WebFlux + R2DBC |
+| 8 | Spring AI 2.0.3 đặt sau interface `AiGateway` | Đổi nhà cung cấp bằng cấu hình (Q7); service không phụ thuộc thư viện AI | Tự gọi SDK từng hãng |
+| 9 | Spring Boot 4.1 (chưa lên 4.2) | Spring AI 2.1 cần Boot 4.2, mới ra; ưu tiên ổn định | Boot 4.2 + Spring AI 2.1 |
+| 10 | Leitner, chỉ lên hộp khi đến hạn | Tránh ôn Ngẫu nhiên nhiều lần đẩy từ lên hộp 5 (Q14) | Lên hộp ở mọi chế độ; SM-2 |
+| 11 | Chấm bài ở backend, không gửi nghĩa trước khi trả lời | Kết quả và lịch ôn đáng tin | Chấm ở frontend |
+| 12 | Nghĩa lưu một cột `meaning_text` | Bỏ một bảng và một phép join; tìm kiếm dùng index trên cùng cột | Bảng `word_meaning` |
+| 13 | Repository dữ liệu người dùng không kế thừa `JpaRepository` | Quên lọc `userId` thì không biên dịch được | Chỉ dựa vào quy ước + review |
+| 14 | Tin nhắn chat chỉ lưu khi stream hoàn tất | Không có tin "mồ côi", gửi lại không trùng | Lưu tin người dùng trước |
+| 15 | Token màu theo ngữ nghĩa, chế độ tối bằng `.dark` | Component không phải viết `dark:` | Giữ class `light-*` của Stitch |
+| 16 | Material Symbols + font tự host | Đúng thiết kế, CSP chặt | lucide-react, Google Fonts CDN |
+| 17 | Shadowing dùng giọng và nhận dạng của trình duyệt | Miễn phí, không xử lý âm thanh ở backend | TTS/chấm điểm trả phí |
+| 18 | Mã mời thay cho rate limit đăng ký | Nhóm nhỏ; IP sau hai lớp proxy không tin cậy | Giới hạn theo IP |
+| 19 | Sao lưu bằng `pg_dump` trên GitHub Actions | Supabase free không sao lưu; giữ project không bị tạm dừng | Không sao lưu; Supabase Pro |
 
 ---
 
-## 17. Truy vết yêu cầu PRD
+## 16. Truy vết yêu cầu PRD
 
-| PRD | Nội dung | Mục trong tài liệu này | Kiểm chứng |
-|---|---|---|---|
-| 4.1 | Tài khoản | 4.3, 5.2 (Auth), 6.1–6.3, 11 | Controller test + E2E đăng ký/đăng nhập |
-| 4.2 | Tổng quan | 7.5, 7.6, 5.2 (Dashboard) | Integration test số liệu dashboard |
-| 4.3 | Danh mục & từ vựng | 4.3, 4.4, 5.2 (Category, Word), 11 | Integration test giới hạn, trùng tên |
-| 4.4 | Kiểm tra & Flashcard | 5.3, 7.1, 7.2, 7.7 | Unit test domain + E2E 5 chế độ |
-| 4.5 | Ngữ pháp | 4.3, 5.2 (Grammar), 7.4, 9.2 | Integration test 12 thì + cấu trúc cá nhân |
-| 4.6 | Chat AI | 8.1–8.4 | Test với `FakeAiGateway` |
-| 4.7 | Dịch | 8.5 | Test với `FakeAiGateway` |
-| 4.8 | Shadowing | 4.3, 9.5 | Unit test `scoring.ts` + E2E từ chối micro |
-| 4.9 | Tìm kiếm | 5.5 | Integration test tìm không dấu |
-| 4.10 | Mục tiêu ngày, streak, cài đặt | 7.3, 7.5, 10, 5.2 (User) | Unit test streak theo múi giờ |
-| 5 | Thiết kế | 9.3, 9.6–9.8 | Đối chiếu `.stitch/designs/` |
-| 6.1 | Hiệu năng | 15 | Lighthouse ở CI (tùy chọn) |
-| 6.2 | Bảo mật | 6, 8.2 | Test cách ly A/B, test không gửi tên sang AI |
-| 6.3 | Trợ năng | 9.4 | axe trong Playwright |
-| 6.4 | AI lỗi & chi phí | 8.3, 7.6 | Test tắt AI, phần từ vựng vẫn chạy |
-| 6.5 | Giới hạn dữ liệu | 11 | Controller + integration test |
-| AC 1 | Chưa đăng nhập ⇒ về `/login` | 9.2 | E2E |
-| AC 2 | Không thấy dữ liệu người khác | 6.3 | Integration test A/B mọi endpoint |
-| AC 3 | Người mới tự làm được phiên đầu | 9.2, 9.6 (trạng thái trống) | E2E luồng PRD 3.2 |
-| AC 4–5 | 5 chế độ, chấm đúng, lịch ôn đúng | 7.1, 7.2, 7.7 | Unit + integration + E2E |
-| AC 6 | Tải lại trang không mất tiến độ | 4.3 (`review_session_item`), 9.2 | E2E |
-| AC 7 | Ngữ pháp | 4.3, 5.2 | Integration test |
-| AC 8 | Chat, dịch | 8 | Test với `FakeAiGateway` |
-| AC 9 | Shadowing | 9.5 | E2E (Chrome) |
-| AC 10 | Bàn phím, trợ năng, khớp Stitch | 9.4, 9.7 | axe + review giao diện |
-| AC 11 | AI lỗi vẫn dùng được phần từ vựng | 3.1, 8.3 | Integration test khi `AiGateway` lỗi |
+| PRD | Mục trong tài liệu này | Kiểm chứng |
+|---|---|---|
+| 2a Phân kỳ | 1.1, 3.4, 9.2 | Integration test endpoint v1.1 trả 404 khi tắt |
+| 4.1 Tài khoản | 4.3, 5.2, 6.1–6.3, 11 | Integration test + Playwright |
+| 4.2 Tổng quan | 7.5, 7.6 | Integration test số liệu |
+| 4.3 Danh mục & từ | 4.3, 4.5, 5.2, 11 | Integration test trùng, xóa, giới hạn |
+| 4.4 Kiểm tra | 5.4, 7.1, 7.2, 7.7 | Unit test domain + Playwright |
+| 4.5 Ngữ pháp | 4.3, 5.2, 7.4, 9.2 | Integration test |
+| 4.6, 4.7 Chat, Dịch | 8 | Test với `FakeAiGateway` |
+| 4.8 Shadowing | 4.4, 9.5 | Unit test `scoring.ts` |
+| 4.9 Tìm kiếm | 5.6 | Integration test tìm không dấu |
+| 4.10 Streak, cài đặt | 7.3, 7.5, 10 | Unit test streak theo múi giờ |
+| 5 Thiết kế | 9.3, 9.6–9.8 | Đối chiếu `.stitch/designs/` |
+| 6.1 Hiệu năng | 13.3, 14 | Đo trong spike kỹ thuật |
+| 6.2 Bảo mật | 3.2, 6, 8 | Test cách ly A/B, test không gửi tên sang AI |
+| 6.3 Trợ năng | 9.4, 12 | axe trong Playwright |
+| 6.4 AI lỗi & chi phí | 8.3 | Test AI bị tắt, phần từ vựng vẫn chạy |
+| 6.5 Giới hạn | 11 | Integration test |
+| AC 1–7, 10, 11 (v1.0) | 6, 7, 9 | Integration + Playwright |
+| AC 8, 9 (v1.1) | 8, 9.5 | Test AI + kiểm tra tay trên Chrome/Edge |
 
 ---
 
-## 18. Câu hỏi mở (cần chủ dự án xác nhận)
-
-Các điểm PRD chưa quy định hoặc quy định có rủi ro. Cột *Mặc định* là cách sẽ làm nếu chưa có trả lời; xác nhận xong thì cập nhật PRD và xóa dòng tương ứng ở đây.
-
-| # | Câu hỏi | Mặc định | Ghi chú của Tech Lead / BA |
-|---|---|---|---|
-| Q1 | Ôn một từ **chưa đến hạn** (chế độ Ngẫu nhiên, Theo danh mục, Theo tuần) và trả lời đúng thì có lên hộp không? | Có, đúng như PRD 4.4 | Rủi ro: ôn Ngẫu nhiên nhiều lần trong một ngày có thể đẩy từ lên hộp 5 (30 ngày) dù chưa thật sự nhớ. **Khuyến nghị:** chỉ lên hộp khi từ đến hạn, còn trả lời sai thì luôn về hộp 0 |
-| Q2 | Flashcard "Cần ôn thêm" tính là đúng hay sai trong % đúng và "Ôn lại từ sai"? | Sai (chỉ "Đã thuộc" là đúng) | Người học tự nhận chưa chắc thì nên được ôn lại |
-| Q3 | Xóa danh mục còn từ thì xử lý thế nào? | Xóa luôn các từ, hộp thoại ghi rõ "Sẽ xóa N từ" | Phương án khác: bắt chuyển từ sang danh mục khác trước khi xóa |
-| Q4 | Có cho trùng từ tiếng Anh trong cùng danh mục? | Không (không phân biệt hoa thường) | Khác danh mục thì cho trùng |
-| Q5 | Quy tắc tên đăng nhập? | 3–30 ký tự, `a-z 0-9 . _` | PRD chỉ nói "duy nhất, không phân biệt hoa thường" |
-| Q6 | Số trên chip lọc danh mục là số danh mục hay số từ? Thế nào là danh mục "Đã thuộc"? | Số danh mục. "Đã thuộc" = có ≥ 1 từ và mọi từ ở hộp ≥ 3 | Thiết kế đang hiện số từ, chưa khớp với ý nghĩa bộ lọc |
-| Q7 | Quy tắc "câu trả lời chứa trọn đáp án là đúng" khiến "không khả thi" được chấm đúng cho đáp án "khả thi". Có xử lý từ phủ định không? | Giữ đúng quy tắc PRD | **Khuyến nghị:** coi là sai nếu phần thừa có từ phủ định (`không`, `chẳng`, `chưa`) |
-| Q8 | Shadowing: Chrome/Edge gửi giọng nói tới máy chủ của nhà cung cấp trình duyệt. Có chấp nhận? | Chấp nhận, hiện thông báo trước lần ghi âm đầu tiên | Ảnh hưởng tới cam kết quyền riêng tư (PRD 6.2) |
-| Q9 | Nút "Làm bài trắc nghiệm" ở Tổng quan mở bài gì? | Đổi nhãn thành "Làm bài kiểm tra", mở chế độ *Theo ngày* | v1 không có dạng trắc nghiệm nhiều lựa chọn |
-| Q10 | Lần gọi AI bị lỗi có trừ lượt trong ngày không? | Không, hoàn lại lượt | |
+## 17. Ngoài phạm vi v1
+- Quên mật khẩu, đăng nhập OAuth, giao diện di động.
+- Nhập/xuất CSV, chấm ngữ điệu, chọn trình độ AI, tự chuyển nhà cung cấp AI khi lỗi, trang quản trị đổi AI lúc đang chạy.
+- Lưu lịch sử dịch, lưu/phát lại bản ghi Shadowing, file âm thanh thu sẵn, người dùng tự thêm bài Shadowing.
+- Tên miền riêng, cache phân tán, nhiều instance backend.
 
 ---
 
-## 19. Ngoài phạm vi v1
-- Quên mật khẩu qua email, đăng nhập OAuth.
-- Giao diện di động / responsive (HTML Stitch có sẵn nút menu và breakpoint `lg:` nhưng v1 chỉ làm desktop).
-- Nhập/xuất CSV, chấm ngữ điệu, chọn trình độ cho AI.
-- Lưu lịch sử dịch, lưu hoặc phát lại bản ghi Shadowing, file âm thanh Shadowing thu sẵn.
-- Cache phân tán (Redis), triển khai nhiều instance (khi đó chuyển rate-limit sang Redis).
+## 18. Nhật ký quyết định
+
+Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
+
+| # | Quyết định |
+|---|---|
+| Q1 | Một người làm cùng AI, khoảng 2–3 tháng |
+| Q2 | v1.0 lõi; v1.1 Chat AI, Dịch, Shadowing |
+| Q3 | Nhóm nhỏ dưới 50 người |
+| Q4 | ~~Một VPS + Docker Compose~~, thay bằng Q36 |
+| Q5 | Java 21 + Spring Boot 4.1 + Spring AI 2.0.3 |
+| Q6 | Session cookie + Spring Session JDBC, không JWT |
+| Q7 | Đổi nhà cung cấp AI bằng cấu hình tùy ngân sách |
+| Q8 | Spring AI đặt sau interface `AiGateway` |
+| Q9 | Mỗi tính năng AI cấu hình nhà cung cấp và model riêng |
+| Q10 | Đổi bằng biến môi trường rồi khởi động lại |
+| Q11 | Anthropic, OpenAI, Gemini; Ollama cho dev |
+| Q12 | Bảng giá theo model, trần chi phí tính chung, thiếu giá thì không khởi động |
+| Q13 | Không tự chuyển nhà cung cấp dự phòng |
+| Q14 | Chỉ lên hộp Leitner khi từ đến hạn; sai luôn về hộp 0 |
+| Q15 | Phần thừa có từ phủ định ⇒ chấm sai |
+| Q16 | Flashcard: chỉ "Đã thuộc" là đúng |
+| Q17 | Xóa danh mục xóa luôn các từ, cảnh báo số từ |
+| Q18 | Chặn từ trùng trong cùng danh mục |
+| Q19 | Chip lọc đếm số danh mục; định nghĩa danh mục "Đã thuộc" |
+| Q20 | "Làm bài trắc nghiệm" ⇒ "Làm bài kiểm tra" |
+| Q21 | Mục v1.1 hiện "Sắp ra mắt" ở v1.0 |
+| Q22 | Đăng ký bằng mã mời; bỏ giới hạn theo IP |
+| Q23 | ~~Caddy~~, không còn áp dụng sau Q36 |
+| Q24 | ~~Build image lên GHCR~~, thay bằng Q39 |
+| Q25 | Không viết script sao lưu riêng cho VPS (xét lại ở Q44) |
+| Q26 | Mức test: bắt buộc / tối thiểu / bỏ như mục 12 |
+| Q27 | ~~Snapshot VPS~~, không còn áp dụng sau Q36 |
+| Q28 | Các giới hạn tên đăng nhập, họ tên, mật khẩu, mục tiêu ngày, tìm kiếm; xóa tài khoản nhập lại mật khẩu |
+| Q29 | Chế độ tối ở v1.0 |
+| Q30 | Không dùng thư viện i18n |
+| Q31 | Cách đếm lượt AI, hoàn lượt khi lỗi, reset theo ngày người dùng |
+| Q32 | Xóa hội thoại; 100 tin/hội thoại; gửi 20 tin gần nhất |
+| Q33 | 9 bài Shadowing do Claude soạn, chủ dự án duyệt |
+| Q34 | Luyện từng câu, điểm bài là trung bình |
+| Q35 | Giọng trình duyệt + thông báo quyền riêng tư |
+| Q36 | FE trên Vercel, BE trên Render, DB trên Supabase, dùng tên miền miễn phí |
+| Q37 | Cập nhật PRD, TECH_ARCHITECTURE, agent-rules |
+| Q38 | Supabase chỉ làm PostgreSQL |
+| Q39 | Vercel và Render tự deploy từ `main`; GitHub Actions chỉ chạy test |
+| Q40 | Local/test dùng PostgreSQL Docker, Supabase chỉ cho prod |
+| Q41 | Vercel rewrite `/api/*` sang Render; spike kỹ thuật là task đầu tiên |
+| Q42 | Render Free khi dev, Starter 7 USD/tháng khi có người dùng thật |
+| Q43 | Session pooler 5432, Hikari 5, cùng major version |
+| Q44 | `pg_dump` hằng tuần bằng GitHub Actions |
+| Q45 | Dự án cá nhân, phi thương mại (gói Vercel Hobby) |
