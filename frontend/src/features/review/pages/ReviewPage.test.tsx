@@ -195,6 +195,8 @@ describe('ReviewPage', () => {
     await user.keyboard('{Enter}')
     expect(screen.getByTestId('flashcard-face')).toHaveClass('min-h-44')
     expect(screen.getByText('tinh gọn')).toBeVisible()
+    // Mặt sau không lặp lại dòng từ như Stitch (UI-C): từ đã có ở mặt trước.
+    expect(within(screen.getByTestId('flashcard-face')).queryByText('streamline')).not.toBeInTheDocument()
     expect(screen.getByText('“We need to streamline the workflow.”')).toBeVisible()
     expect(screen.getByText('Chúng ta cần tinh gọn quy trình.')).toBeVisible()
 

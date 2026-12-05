@@ -41,6 +41,19 @@ describe('WordCreatePage', () => {
     expect(screen.getByRole('button', { name: 'Động từ' })).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('Topbar có phụ đề và ô Danh mục dùng mũi tên icon Material thay mũi tên hệ điều hành', async () => {
+    setup()
+    renderApp('/words/new')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Thêm từ mới theo danh mục' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Lưu từ vựng mới kèm nghĩa tiếng Việt, câu ví dụ và nghĩa câu ví dụ vào đúng chủ đề'),
+    ).toBeInTheDocument()
+    const select = await screen.findByLabelText('Danh mục lưu trữ')
+    expect(select).toHaveClass('appearance-none')
+    expect(within(select.parentElement!).getByText('expand_more')).toHaveAttribute('aria-hidden', 'true')
+  })
+
   it('có đủ 6 từ loại, gồm Cụm động từ', async () => {
     setup()
     renderApp('/words/new')

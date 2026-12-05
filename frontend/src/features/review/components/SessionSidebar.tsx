@@ -1,7 +1,7 @@
 import type { SessionStats } from '@/features/review/api'
 import { reviewMessages as m } from '@/features/review/messages'
 
-const card = 'flex flex-col gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm'
+const card = 'flex flex-col gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs'
 
 /** "Kết quả phiên học": % đúng và số Đã thuộc / Cần ôn / Chưa nhớ, cập nhật sau mỗi câu (PRD 4.4). */
 export function SessionStatsPanel({ stats }: { stats: SessionStats }) {

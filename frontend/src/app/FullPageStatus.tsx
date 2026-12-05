@@ -21,7 +21,7 @@ export function FullPageError({ error, onRetry }: { error: unknown; onRetry: () 
     <main className="flex min-h-screen items-center justify-center bg-surface p-page-margin">
       <div
         role="alert"
-        className="flex max-w-md flex-col items-center gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-8 text-center shadow-sm"
+        className="flex max-w-md flex-col items-center gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-8 text-center shadow-xs"
       >
         <span className="material-symbols-outlined text-[40px] text-error" aria-hidden="true">
           cloud_off

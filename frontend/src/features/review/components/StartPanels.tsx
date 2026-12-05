@@ -1,9 +1,10 @@
+import { SelectChevron } from '@/components/form/SelectChevron'
 import type { ReviewMode, ScopeOption } from '@/features/review/api'
 import { reviewMessages as m } from '@/features/review/messages'
 import { optionKey, optionLabel } from '@/features/review/scopeOptions'
 
 const primaryButton =
-  'inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60'
 
 interface StartPanelProps {
   mode: ReviewMode
@@ -58,18 +59,21 @@ export function CategoryPicker({ options, value, onChange, pending, onStart }: C
             onStart()
           }}
         >
-          <select
-            aria-label={m.start.categorySelect}
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            className="flex-1 rounded-md border border-outline-variant bg-surface-container-lowest px-4 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          >
-            {options.map((option) => (
-              <option key={optionKey(option)} value={optionKey(option)}>
-                {optionLabel(option)}
-              </option>
-            ))}
-          </select>
+          <div className="relative flex-1">
+            <select
+              aria-label={m.start.categorySelect}
+              value={value}
+              onChange={(event) => onChange(event.target.value)}
+              className="w-full appearance-none rounded-md border border-outline-variant bg-surface-container-lowest py-2.5 pr-10 pl-4 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              {options.map((option) => (
+                <option key={optionKey(option)} value={optionKey(option)}>
+                  {optionLabel(option)}
+                </option>
+              ))}
+            </select>
+            <SelectChevron />
+          </div>
           <button type="submit" disabled={pending} className={primaryButton}>
             {pending ? m.start.starting : m.start.confirm}
           </button>

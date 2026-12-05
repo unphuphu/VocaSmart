@@ -75,7 +75,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 24: Màn Danh sách và Chi tiết ngữ pháp
 - [x] Task 25: Màn Thêm / Sửa cấu trúc ngữ pháp
 
-**Checkpoint 4:** đạt tiêu chí nghiệm thu PRD 7. **Phase 4 đã xong (05/12/2026):** đủ Task 22–25; còn chạy tay với backend thật trước khi chốt checkpoint.
+**Checkpoint 4:** đạt tiêu chí nghiệm thu PRD 7. **Phase 4 đã xong (05/12/2026):** đủ Task 22–25; đã chạy tay với backend thật ngày 05/12/2026 (đăng ký, 12 thì, đổi trạng thái ở Chi tiết rồi thấy huy hiệu ở danh sách, tab cấu trúc trống, tạo cấu trúc có báo thiếu trường và toast, tìm không thấy; console sạch). Checkpoint 4 đạt.
 
 ### Phase 5 — Tổng quan, streak & lịch học
 - [ ] Task 26: `StreakCalculator` + streak trong `/auth/me` + `StreakBadge`

@@ -145,7 +145,7 @@ export function TypingCard({ item, hintShown, onToggleHint, feedback, pending, e
             className={cn(
               'inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 font-label text-label-lg transition-colors duration-state-change',
               feedback === null
-                ? 'bg-primary text-on-primary shadow-sm hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary'
+                ? 'bg-primary text-on-primary shadow-xs hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary'
                 : 'cursor-not-allowed border border-outline-variant/60 bg-surface-container text-on-surface-variant',
             )}
           >

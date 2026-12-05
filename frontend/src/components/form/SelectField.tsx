@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react'
 
+import { SelectChevron } from '@/components/form/SelectChevron'
 import { cn } from '@/lib/utils'
 
 export interface SelectFieldProps extends Omit<ComponentPropsWithRef<'select'>, 'id'> {
@@ -18,30 +19,33 @@ export function SelectField({ id, label, error, options, placeholder, className,
       <label htmlFor={id} className="font-label text-label-lg text-on-surface">
         {label}
       </label>
-      <select
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={errorId}
-        className={cn(
-          'w-full rounded-md border bg-surface-container-lowest px-4 py-2.5 font-body text-body-md text-on-surface outline-none transition-colors duration-state-change focus:ring-1 disabled:opacity-60',
-          error
-            ? 'border-error focus:border-error focus:ring-error'
-            : 'border-outline-variant focus:border-primary focus:ring-primary',
-          className,
-        )}
-        {...props}
-      >
-        {placeholder !== undefined && (
-          <option value="" disabled>
-            {placeholder}
-          </option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errorId}
+          className={cn(
+            'w-full appearance-none rounded-md border bg-surface-container-lowest py-2.5 pr-10 pl-4 font-body text-body-md text-on-surface outline-none transition-colors duration-state-change focus:ring-1 disabled:opacity-60',
+            error
+              ? 'border-error focus:border-error focus:ring-error'
+              : 'border-outline-variant focus:border-primary focus:ring-primary',
+            className,
+          )}
+          {...props}
+        >
+          {placeholder !== undefined && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <SelectChevron />
+      </div>
       {error && (
         <p id={errorId} className="flex items-start gap-1.5 font-body text-label-sm text-error">
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">

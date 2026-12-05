@@ -16,7 +16,7 @@ export function AuthLayout({ title, subtitle, children, footerText, footerLinkTo
     <main className="flex min-h-screen flex-col items-center justify-center bg-surface p-6">
       <div className="flex w-full max-w-md flex-col gap-8">
         <div className="flex items-center justify-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-md bg-primary text-on-primary shadow-sm">
+          <div className="flex size-10 items-center justify-center rounded-md bg-primary text-on-primary shadow-xs">
             <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
               auto_stories
             </span>
@@ -24,7 +24,7 @@ export function AuthLayout({ title, subtitle, children, footerText, footerLinkTo
           <span className="font-headline text-headline-md text-on-surface">Voca Smart</span>
         </div>
 
-        <section className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-8 shadow-sm">
+        <section className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-8 shadow-xs">
           <header className="flex flex-col gap-1.5 text-center">
             <h1 className="font-headline text-headline-lg text-on-surface">{title}</h1>
             <p className="text-pretty font-body text-body-md text-on-surface-variant">{subtitle}</p>

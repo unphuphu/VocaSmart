@@ -86,7 +86,7 @@ function TopicDetail({ topic }: { topic: GrammarTopic }) {
   const progress = useUpdateGrammarProgress(topic.id)
 
   return (
-    <article className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-8 shadow-sm">
+    <article className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-8 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-2">
           <span className="font-label text-label-sm text-on-surface-variant">{m.kindLabel}</span>
@@ -155,7 +155,7 @@ function TopicDetail({ topic }: { topic: GrammarTopic }) {
                   }}
                   className={
                     selected
-                      ? 'inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+                      ? 'inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
                       : 'inline-flex items-center gap-1.5 rounded-full border border-outline-variant/70 bg-surface-container-low px-4 py-2 text-on-surface transition-colors duration-state-change hover:bg-secondary-container hover:text-on-secondary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
                   }
                 >
@@ -246,7 +246,7 @@ function DetailSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-8 shadow-sm"
+      className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-8 shadow-xs"
     >
       <span className="sr-only">{m.loading}</span>
       <div className="flex justify-between">

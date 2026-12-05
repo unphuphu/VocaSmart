@@ -24,7 +24,7 @@ const RATINGS: { rating: FlashcardRating; className: string }[] = [
     rating: 'NEED_REVIEW',
     className: 'border border-outline-variant bg-surface-container-low px-5 text-on-surface hover:bg-surface-container',
   },
-  { rating: 'MASTERED', className: 'bg-primary px-6 text-on-primary shadow-sm hover:bg-primary-container' },
+  { rating: 'MASTERED', className: 'bg-primary px-6 text-on-primary shadow-xs hover:bg-primary-container' },
 ]
 
 /**
@@ -61,9 +61,6 @@ export function FlashCard({ item, flipped, onFlip, pending, error, onRate }: Fla
         >
           {flipped ? (
             <div className="flex flex-col items-center gap-2.5 py-2 text-center">
-              <p lang="en" className="font-title text-title-md text-on-surface-variant">
-                {item.term}
-              </p>
               <p className="text-pretty font-headline text-headline-md text-primary">{item.meaning}</p>
               {item.example && (
                 <p lang="en" className="max-w-prose text-pretty font-body text-body-md text-on-surface">

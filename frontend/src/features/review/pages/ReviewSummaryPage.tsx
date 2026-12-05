@@ -50,7 +50,7 @@ function SummaryContent({ summary }: { summary: SessionSummary }) {
     <div className="grid grid-cols-12 items-start gap-6">
       <section
         aria-labelledby="table-heading"
-        className="col-span-8 flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm"
+        className="col-span-8 flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs"
       >
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -110,7 +110,7 @@ function SummaryContent({ summary }: { summary: SessionSummary }) {
           )}
           <Link
             to={reviewPath}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               refresh
@@ -122,7 +122,7 @@ function SummaryContent({ summary }: { summary: SessionSummary }) {
 
       <aside
         aria-labelledby="result-heading"
-        className="col-span-4 flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm"
+        className="col-span-4 flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs"
       >
         <header className="flex items-center justify-between gap-2">
           <h2 id="result-heading" className="font-headline text-title-lg text-on-surface">

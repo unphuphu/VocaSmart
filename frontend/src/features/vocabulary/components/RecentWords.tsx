@@ -12,7 +12,7 @@ export function RecentWords() {
   return (
     <article
       aria-labelledby="recent-words-heading"
-      className="flex flex-col gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm"
+      className="flex flex-col gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs"
     >
       <header className="flex items-center justify-between gap-2">
         <h2 id="recent-words-heading" className="font-headline text-title-lg text-on-surface">

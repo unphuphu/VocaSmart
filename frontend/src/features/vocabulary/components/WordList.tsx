@@ -58,7 +58,7 @@ export function WordList({ category }: { category: CategorySummary }) {
         action={
           <Link
             to={`/words/new?categoryId=${category.id}`}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label text-label-lg text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container"
           >
             {m.wordForm.quickOpen}
           </Link>

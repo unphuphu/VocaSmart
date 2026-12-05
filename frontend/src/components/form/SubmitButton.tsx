@@ -13,7 +13,7 @@ export function SubmitButton({ pending, pendingLabel, children }: SubmitButtonPr
       type="submit"
       disabled={pending}
       aria-busy={pending || undefined}
-      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
     >
       {pending && (
         <span className="material-symbols-outlined animate-spin text-[20px]" aria-hidden="true">

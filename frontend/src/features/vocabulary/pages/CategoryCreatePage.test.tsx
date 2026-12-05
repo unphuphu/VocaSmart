@@ -21,6 +21,14 @@ describe('CategoryCreatePage', () => {
     expect(preview).toHaveTextContent('Tiếng Anh du lịch0 từSân bay, khách sạn')
   })
 
+  it('Topbar có phụ đề theo category-create.html', async () => {
+    server.use(...signedInHandlers(), ...categoryHandlers().handlers)
+    renderApp('/categories/new')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tạo danh mục mới' })).toBeInTheDocument()
+    expect(screen.getByText('Tạo chủ đề từ vựng mới để lưu trữ và lên lịch ôn tập')).toBeInTheDocument()
+  })
+
   it('ô tên không nhận ký tự thứ 61, có bộ đếm n/60 và thẻ xem trước tự xuống dòng', async () => {
     server.use(...signedInHandlers(), ...categoryHandlers().handlers)
     renderApp('/categories/new')
