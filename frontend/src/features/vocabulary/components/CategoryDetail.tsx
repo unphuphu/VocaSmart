@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/shared/Skeleton'
 import { sharedMessages } from '@/components/shared/messages'
 import type { CategorySummary } from '@/features/vocabulary/api'
 import { CategoryFormDialog } from '@/features/vocabulary/components/CategoryFormDialog'
+import { WordList } from '@/features/vocabulary/components/WordList'
 import { useCategory, useDeleteCategory } from '@/features/vocabulary/hooks'
 import { vocabularyMessages as m } from '@/features/vocabulary/messages'
 import { ApiError } from '@/lib/api/client'
@@ -16,7 +17,7 @@ import { errorMessage } from '@/lib/errors'
 const iconButton =
   'inline-flex size-10 items-center justify-center rounded-full text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low'
 
-/** Cột phải của categories.html: thông tin danh mục đang chọn. Danh sách từ được thêm ở Task 13. */
+/** Cột phải của categories.html: thông tin danh mục đang chọn và danh sách từ. */
 export function CategoryDetail({ categoryId }: { categoryId: string }) {
   const query = useCategory(categoryId)
 
@@ -151,15 +152,7 @@ function CategoryCard({ category }: { category: CategorySummary }) {
           )}
         </div>
       </header>
-      {category.wordCount === 0 ? (
-        <EmptyState icon="note_add" title={m.detail.wordsEmptyTitle} description={m.detail.wordsEmptyDescription} />
-      ) : (
-        <EmptyState
-          icon="list_alt"
-          title={m.detail.wordsComingTitle}
-          description={m.detail.wordsComingDescription(category.wordCount)}
-        />
-      )}
+      <WordList category={category} />
       <CategoryFormDialog
         open={editOpen}
         onOpenChange={setEditOpen}

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
   createCategory,
@@ -6,6 +6,7 @@ import {
   fetchCategories,
   fetchCategory,
   fetchCategoryOptions,
+  fetchWords,
   updateCategory,
   type CategoryFilter,
   type CategoryRequest,
@@ -16,6 +17,11 @@ export const categoryKeys = {
   list: (filter: CategoryFilter) => ['categories', 'list', filter] as const,
   options: ['categories', 'options'] as const,
   detail: (id: string) => ['categories', 'detail', id] as const,
+}
+
+export const wordKeys = {
+  all: ['words'] as const,
+  inCategory: (categoryId: string, page: number, q: string) => ['words', 'category', categoryId, { page, q }] as const,
 }
 
 export function useCategories(filter: CategoryFilter) {
@@ -64,5 +70,14 @@ export function useDeleteCategory() {
       queryClient.removeQueries({ queryKey: categoryKeys.detail(id) })
       return queryClient.invalidateQueries({ queryKey: categoryKeys.all })
     },
+  })
+}
+
+/** Một trang từ trong danh mục; giữ trang cũ trên màn hình trong lúc tải trang mới. */
+export function useWords(categoryId: string, page: number, q: string) {
+  return useQuery({
+    queryKey: wordKeys.inCategory(categoryId, page, q),
+    queryFn: ({ signal }) => fetchWords(categoryId, { page, q }, signal),
+    placeholderData: keepPreviousData,
   })
 }

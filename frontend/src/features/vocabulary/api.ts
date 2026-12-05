@@ -21,6 +21,24 @@ export interface DeleteCategoryResponse {
   deletedWords: number
 }
 
+type NullableWordFields = 'partOfSpeech' | 'example' | 'exampleMeaning' | 'lastReviewedAt'
+/** Các trường không bắt buộc backend trả `null` khi trống. */
+export type Word = Omit<Required<Schemas['WordResponse']>, NullableWordFields> & {
+  partOfSpeech: PartOfSpeech | null
+  example: string | null
+  exampleMeaning: string | null
+  lastReviewedAt: string | null
+}
+export type PartOfSpeech = NonNullable<Schemas['WordResponse']['partOfSpeech']>
+export interface WordPage {
+  items: Word[]
+  page: number
+  size: number
+  totalItems: number
+  totalPages: number
+}
+export const WORDS_PAGE_SIZE = 10
+
 export function fetchCategories(filter: CategoryFilter, signal?: AbortSignal): Promise<CategoryList> {
   return apiRequest<CategoryList>(`/categories?filter=${filter}`, { signal })
 }
@@ -43,4 +61,14 @@ export function updateCategory(id: string, body: CategoryRequest): Promise<Categ
 
 export function deleteCategory(id: string): Promise<DeleteCategoryResponse> {
   return apiRequest<DeleteCategoryResponse>(`/categories/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export function fetchWords(
+  categoryId: string,
+  { page, q }: { page: number; q: string },
+  signal?: AbortSignal,
+): Promise<WordPage> {
+  const params = new URLSearchParams({ page: String(page), size: String(WORDS_PAGE_SIZE) })
+  if (q) params.set('q', q)
+  return apiRequest<WordPage>(`/categories/${encodeURIComponent(categoryId)}/words?${params}`, { signal })
 }

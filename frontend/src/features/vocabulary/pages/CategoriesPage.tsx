@@ -10,6 +10,7 @@ import type { CategoryFilter } from '@/features/vocabulary/api'
 import { CategoryDetail } from '@/features/vocabulary/components/CategoryDetail'
 import { CategoryFormDialog } from '@/features/vocabulary/components/CategoryFormDialog'
 import { CategoryListItem } from '@/features/vocabulary/components/CategoryListItem'
+import { WordSearch } from '@/features/vocabulary/components/WordSearch'
 import { useCategories } from '@/features/vocabulary/hooks'
 import { vocabularyMessages as m } from '@/features/vocabulary/messages'
 
@@ -35,7 +36,7 @@ export function CategoriesPage() {
   }
 
   return (
-    <Page title={m.categories.title} subtitle={m.categories.subtitle}>
+    <Page title={m.categories.title} subtitle={m.categories.subtitle} actions={<WordSearch />}>
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <ChipGroup

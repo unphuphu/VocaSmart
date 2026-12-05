@@ -53,7 +53,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 10: API danh mục + `UserOwnedRepository`
 - [x] Task 11: Màn Quản lý danh mục và Tạo danh mục
 - [x] Task 12: API từ vựng + ghi ngày học khi thêm từ
-- [ ] Task 13: Danh sách từ trong danh mục + nút phát âm
+- [x] Task 13: Danh sách từ trong danh mục + nút phát âm
 - [ ] Task 14: Màn Thêm từ mới và hộp thoại thêm nhanh
 
 **Checkpoint 2:** người dùng mới đăng ký, tạo danh mục, thêm 10 từ, sửa/xóa được; test A/B xanh cho mọi endpoint danh mục và từ.
@@ -351,10 +351,12 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Cột chi tiết của `categories.html` (`/categories/:id`): dòng từ gồm nút loa (`SpeakButton` dùng `speechSynthesis` giọng `en-US`), từ, từ loại kèm nghĩa, ví dụ, huy hiệu *Cần ôn* / *Đã thuộc* (hộp 0–2 / 3–5), nút sửa; phân trang 10 từ. Topbar trên trang này lọc từ qua `?q=` (kiến trúc 5.6).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Phân trang và lọc đúng; huy hiệu có icon + chữ.
-- [ ] Trình duyệt không hỗ trợ giọng đọc thì nút loa bị ẩn hoặc báo rõ, không lỗi.
+- [x] Phân trang và lọc đúng; huy hiệu có icon + chữ.
+- [x] Trình duyệt không hỗ trợ giọng đọc thì nút loa bị ẩn hoặc báo rõ, không lỗi.
 
 **Kiểm chứng:** `npx vitest run src/features/vocabulary`; chạy tay.
+
+**Kết quả (05/12/2026):** FE 89/89 xanh (mới: `WordList.test.tsx` 5, `SpeakButton.test.tsx` 2, `pagination.test.ts` 2); lint/typecheck/build sạch. Trang và từ khóa nằm trên URL (`?page=` đếm từ 1, `?q=`), đổi từ khóa thì về trang 1, ô tìm chờ 250 ms. Nút loa ẩn khi không có `speechSynthesis`. Nút sửa dẫn tới `/words/:id/edit` (màn sửa làm ở Task 14). `Pagination`, `SpeakButton` đặt ở `components/shared` để dùng lại.
 **Phụ thuộc:** Task 11, Task 12.
 **File chính:** `frontend/src/features/vocabulary/components/WordList.tsx`, `src/components/shared/SpeakButton.tsx`.
 **Quy mô:** S.
