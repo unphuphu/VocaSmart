@@ -80,7 +80,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 ### Phase 5 — Tổng quan, streak & lịch học
 - [x] Task 26: `StreakCalculator` + streak trong `/auth/me` + `StreakBadge`
 - [x] Task 27: API Tổng quan và lịch học
-- [ ] Task 28: Màn Tổng quan
+- [x] Task 28: Màn Tổng quan
 
 **Checkpoint 5:** mọi số trên Tổng quan khớp dữ liệu thật (PRD AC 5); vòng lặp học cốt lõi chạy trọn từ đầu đến cuối.
 
@@ -576,8 +576,15 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `dashboard.html`: lời chào, tiến độ ngày, khối Kiểm tra từ mới (chip chế độ, thẻ mẫu, *Bắt đầu ôn Flashcard*, *Làm bài kiểm tra*), khối Luyện tập kỹ năng (Dịch, Shadowing, Chat "Sắp ra mắt"), danh mục, `StudyCalendar`. Trạng thái trống cho người dùng mới (PRD 3.2).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Không có số viết cứng từ Stitch; mọi số lấy từ API.
-- [ ] Người mới thấy "Bạn chưa có từ nào, hãy tạo danh mục đầu tiên".
+- [x] Không có số viết cứng từ Stitch; mọi số lấy từ API.
+- [x] Người mới thấy "Bạn chưa có từ nào, hãy tạo danh mục đầu tiên".
+
+**Kết quả (05/12/2026):** `DashboardPage.test.tsx` 11 test và `StudyCalendar.test.tsx` 5 test xanh (MSW, số mẫu cố ý khác Stitch: có dữ liệu, đổi chip chế độ, không có từ đến hạn, người dùng mới, có danh mục mà chưa có từ, đang tải, lỗi + thử lại, lịch đánh dấu ngày học/hôm nay và chuyển tháng, lịch lỗi riêng; lưới lịch dùng phím mũi tên/Home/End/Page Up/Page Down). Toàn bộ FE 203 test xanh. Ghi chú:
+- `schema.d.ts` sinh lại từ backend tạm ở cổng 8081.
+- Chip chế độ đổi nút chính thành `/review?mode={chế độ}`; *Làm bài kiểm tra* luôn mở `/review?mode=daily`. Dòng mô tả dưới thẻ mẫu chỉ có số ở chế độ Flashcard (`dueToday`) và Theo danh mục (`categoryCount`), các chế độ khác chỉ có chữ vì API không trả số.
+- Có danh mục mà chưa có từ ⇒ "Bạn chưa có từ nào, hãy thêm từ đầu tiên" + *Thêm từ mới*.
+- Thẻ Dịch/Shadowing/Chat thành liên kết khi `features.*` bật; dòng trạng thái v1.1 để Task 46.
+- Tạo/sửa/xóa danh mục giờ làm mới query `dashboard` (API_DESCRIPTION 6.1).
 
 **Kiểm chứng:** `npx vitest run src/features/dashboard`; chạy tay vòng lặp học cốt lõi.
 **Phụ thuộc:** Task 27, Task 21.

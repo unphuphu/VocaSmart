@@ -3,10 +3,10 @@ import type { RouteObject } from 'react-router'
 import { AppShell } from '@/app/layout/AppShell'
 import { FeatureRoute } from '@/app/layout/FeatureRoute'
 import { NotFoundPage } from '@/app/NotFoundPage'
-import { DashboardPlaceholder } from '@/app/placeholders'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { GuestOnly, RequireAuth } from '@/features/auth/RequireAuth'
+import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { GrammarDetailPage } from '@/features/grammar/pages/GrammarDetailPage'
 import { GrammarFormPage } from '@/features/grammar/pages/GrammarFormPage'
 import { GrammarListPage } from '@/features/grammar/pages/GrammarListPage'
@@ -34,7 +34,7 @@ export const routes: RouteObject[] = [
       {
         element: <AppShell />,
         children: [
-          { path: '/', element: <DashboardPlaceholder /> },
+          { path: '/', element: <DashboardPage /> },
           { path: '/categories/new', element: <CategoryCreatePage /> },
           { path: '/categories/:id?', element: <CategoriesPage /> },
           { path: '/words/new', element: <WordCreatePage /> },
