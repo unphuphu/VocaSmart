@@ -96,10 +96,10 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 31: Màn Cài đặt + chế độ tối
 
 ### Phase 7 — Hoàn thiện & phát hành v1.0
-- [ ] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
+- [x] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
 - [x] Task 33: Playwright + axe (5 kịch bản)
 - [ ] Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
-- [ ] Task 35: Sao lưu hằng tuần và quan sát
+- [ ] Task 35: Sao lưu hằng tuần và quan sát (đã có code; chờ chủ dự án đặt secret `SUPABASE_DB_URL` và chạy tay workflow)
 - [ ] Task 36: Phát hành v1.0
 
 **Checkpoint v1.0:** đạt tiêu chí nghiệm thu PRD 1–7, 10, 11; CI xanh; bản prod chạy với `FEATURE_*=false`; đã thử khôi phục từ bản sao lưu.
@@ -653,10 +653,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Một integration test liệt kê mọi endpoint v1.0 có ID, gọi bằng người dùng A với ID của B. Test thất bại nếu có endpoint mới chưa được đưa vào danh sách (so với mapping của Spring MVC).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Mọi endpoint trả 404 khi đoán ID (PRD AC 2).
-- [ ] Thêm endpoint mới mà quên khai báo thì test đỏ.
+- [x] Mọi endpoint trả 404 khi đoán ID (PRD AC 2).
+- [x] Thêm endpoint mới mà quên khai báo thì test đỏ.
 
 **Kiểm chứng:** `./mvnw test -Dtest=DataIsolationIT`.
+**Kết quả (05/12/2026):** `DataIsolationIT` 3 test xanh, `./mvnw verify` xanh. 35 mapping của ứng dụng: 17 endpoint nhận ID được gọi chéo (20 lời gọi, gồm ID trong body: `categoryId` khi thêm/sửa từ và tạo phiên, `itemId` khi trả lời) đều trả `404 NOT_FOUND`, dữ liệu của B (8 bảng) không đổi; 18 endpoint miễn kèm lý do, các endpoint danh sách được kiểm không lộ ID/nội dung của B. Không tìm thấy lỗi cách ly nên không sửa code chính. Chạy IT bằng failsafe: `./mvnw verify -Dit.test=DataIsolationIT -Dtest=skip -Dsurefire.failIfNoSpecifiedTests=false`.
 **Phụ thuộc:** Task 29, Task 30.
 **File chính:** `backend/src/test/.../it/DataIsolationIT.java`.
 **Quy mô:** S.
@@ -691,10 +692,12 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `.github/workflows/backup.yml` (cron hằng tuần + chạy tay, `pg_dump --format=custom`, artifact giữ 90 ngày). Thử khôi phục một lần. Log JSON ra stdout có `requestId`, không chứa dữ liệu cá nhân.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Workflow chạy thành công, có artifact.
-- [ ] Đã khôi phục thử vào một database trống và kiểm tra được dữ liệu.
+- [ ] Workflow chạy thành công, có artifact. *(Chờ chủ dự án đặt secret `SUPABASE_DB_URL` rồi chạy tay Actions → Backup; thiếu secret thì job dừng với lỗi "Thiếu secret".)*
+- [x] Đã khôi phục thử vào một database trống và kiểm tra được dữ liệu. *(Thử bằng Postgres 17 local; khôi phục từ bản Supabase thật làm lại sau khi có artifact đầu tiên.)*
+- [x] Log JSON ra stdout ở profile `prod`, mỗi dòng trong request có `requestId`; header `X-Request-Id` nhận/sinh và trả lại; không có dữ liệu cá nhân.
 
 **Kiểm chứng:** chạy tay workflow; ghi kết quả khôi phục vào PR.
+**Kết quả (05/12/2026):** `backup.yml` (cron 02:00 sáng Chủ nhật giờ VN + chạy tay, client PostgreSQL 17 từ PGDG, `pg_dump --format=custom --schema=public`, artifact 90 ngày, `permissions: contents: read`, fail rõ ràng khi thiếu secret). Thử khôi phục: `pg_dump` 17.12 từ database dev local (Postgres 17, cổng 5433) → container Postgres 17 trống, tạo extension `unaccent`/`pg_trgm` trong schema `extensions`, `pg_restore --single-transaction --exit-on-error` (bỏ mục `CREATE SCHEMA public`) thành công; số dòng 12 bảng `public` khớp tuyệt đối (app_user 17, category 8, word 12, review_session 5, review_session_item 10, study_day 7, grammar_topic 13, grammar_progress 1, spring_session 15, spring_session_attributes 15, flyway_schema_history 4, login_attempt 0), 31 index khớp, `immutable_unaccent` chạy được; backend profile `prod` khởi động trên database đã khôi phục (Flyway validate + `ddl-auto=validate` đạt). Log: `logback-spring.xml` dùng `StructuredLogEncoder` (logstash) của Spring Boot ở `prod`, dev/test giữ dạng chữ kèm `[requestId]`; `RequestIdFilter` + `RequestIdFilterTest` (10 test) và `ApplicationSmokeIT`. Chạy jar `prod` thật: 100% dòng stdout là JSON, dòng log trong request có `"requestId"`, không có tên đăng nhập/mật khẩu. `./mvnw verify` xanh (112 unit + 137 IT). Hướng dẫn đặt secret và khôi phục: `database/README.md`.
 **Phụ thuộc:** Task 6.
 **File chính:** `.github/workflows/backup.yml`, `backend/src/main/resources/logback-spring.xml`.
 **Quy mô:** S. **Cần chủ dự án:** đặt secret `SUPABASE_DB_URL`.
