@@ -47,7 +47,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 
 ### Phase 1 — Khung ứng dụng
 - [x] Task 8: Giới hạn đăng nhập sai
-- [ ] Task 9: `AppShell`, Sidebar, Topbar và component trạng thái dùng chung
+- [x] Task 9: `AppShell`, Sidebar, Topbar và component trạng thái dùng chung
 
 ### Phase 2 — Danh mục & từ vựng
 - [ ] Task 10: API danh mục + `UserOwnedRepository`
@@ -291,8 +291,8 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Theo kiến trúc 9.6 và `dashboard.html`: Sidebar 240px với 7 mục, mục v1.1 hiện "Sắp ra mắt" theo `features` từ `/auth/me`; cuối Sidebar là avatar, tên, mục tiêu ngày. Topbar hai biến thể (đầy đủ / quay lại); ô tìm kiếm và streak làm chỗ trống, nối ở Task 26 và 29. `ComingSoon`, `ServerWakingNotice` (request chờ quá 3 giây), `EmptyState`, `ErrorState`, `Skeleton`, `ConfirmDialog`, `StatusBadge`, `ChipGroup`. Chặn route v1.1 khi tính năng tắt. Logo thống nhất `auto_stories`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Điều hướng giữa các route bằng bàn phím; mục "Sắp ra mắt" không bấm được và có chữ, không chỉ dựa vào màu.
-- [ ] `ConfirmDialog` giữ focus, `Esc` đóng, trả focus về nút đã mở.
+- [x] Điều hướng giữa các route bằng bàn phím; mục "Sắp ra mắt" không bấm được và có chữ, không chỉ dựa vào màu.
+- [x] `ConfirmDialog` giữ focus, `Esc` đóng, trả focus về nút đã mở.
 - [ ] Unit test cho Sidebar theo `features` và cho `ServerWakingNotice`.
 
 **Kiểm chứng:** `npx vitest run src/app/layout`; chạy tay.

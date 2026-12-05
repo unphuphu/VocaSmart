@@ -43,9 +43,4 @@ export const authMessages = {
     displayNameInvalid: 'Họ và tên cần dài 1–60 ký tự.',
     passwordInvalid: 'Mật khẩu cần dài 8–128 ký tự.',
   },
-  home: {
-    greeting: (name: string) => `Chào ${name}`,
-    placeholder: 'Bạn đã đăng nhập. Trang Tổng quan sẽ có ở các bước tiếp theo.',
-    logout: 'Đăng xuất',
-  },
 } as const
