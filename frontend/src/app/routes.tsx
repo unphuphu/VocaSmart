@@ -1,14 +1,16 @@
 import type { RouteObject } from 'react-router'
 
-import { HomePlaceholder } from '@/app/HomePlaceholder'
+import { AppShell } from '@/app/layout/AppShell'
+import { FeatureRoute } from '@/app/layout/FeatureRoute'
 import { NotFoundPage } from '@/app/NotFoundPage'
+import { DashboardPlaceholder, UnderConstructionPage } from '@/app/placeholders'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { GuestOnly, RequireAuth } from '@/features/auth/RequireAuth'
 
 /**
  * Bảng route (kiến trúc mục 9.2). Tách khỏi router.tsx để test dựng lại bằng createMemoryRouter.
- * Mọi trang trong ứng dụng nằm dưới RequireAuth.
+ * Mọi trang trong ứng dụng nằm dưới RequireAuth + AppShell; route v1.1 đi qua FeatureRoute.
  */
 export const routes: RouteObject[] = [
   {
@@ -20,7 +22,20 @@ export const routes: RouteObject[] = [
   },
   {
     element: <RequireAuth />,
-    children: [{ path: '/', element: <HomePlaceholder /> }],
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { path: '/', element: <DashboardPlaceholder /> },
+          { path: '/categories/*', element: <UnderConstructionPage title="Danh mục từ mới" icon="folder_open" /> },
+          { path: '/review/*', element: <UnderConstructionPage title="Kiểm tra & Flashcard" icon="style" /> },
+          { path: '/grammar/*', element: <UnderConstructionPage title="Ngữ pháp tiếng Anh" icon="menu_book" /> },
+          { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate' }] },
+          { element: <FeatureRoute feature="shadowing" />, children: [{ path: '/shadowing' }] },
+          { element: <FeatureRoute feature="chat" />, children: [{ path: '/chat/*' }] },
+        ],
+      },
+    ],
   },
   { path: '*', element: <NotFoundPage /> },
 ]

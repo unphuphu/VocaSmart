@@ -185,6 +185,11 @@
   transition-timing-function: var(--ease-surface-exit);
 }
 
+/* Icon Material Symbols tô đặc (mục đang chọn của Sidebar, ngọn lửa streak) */
+@utility icon-filled {
+  font-variation-settings: 'FILL' 1;
+}
+
 @layer base {
   :root {
     color-scheme: light;
