@@ -77,10 +77,9 @@ VocaSmart/
 ```
 database/
 ├── migrations/
-│   ├── V1__init_schema.sql              # Extension, hàm immutable_unaccent, bảng nghiệp vụ, bảng Spring Session
+│   ├── V1__init_schema.sql              # Extension, hàm immutable_unaccent, bảng v1.0, bảng Spring Session
 │   ├── V2__seed_grammar_tenses.sql      # 12 thì hệ thống
-│   ├── V3__seed_shadowing_lessons.sql   # 9 bài Shadowing (v1.1)
-│   └── ...
+│   └── V3+...                           # v1.1: bảng v1.1, 9 bài Shadowing; số lấy tiếp khi tới lượt
 ├── seed/
 │   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho dev, không bao giờ chạy trên Supabase
 └── README.md                            # ERD, quy ước đặt tên, cách chạy
