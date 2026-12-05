@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Voca Smart** là ứng dụng học từ vựng tiếng Anh (giao diện tiếng Việt, desktop-only ≥ 1280px). Đang ở giai đoạn đầu: `backend/` mới có khung (Spring Boot 4.1.3, health, Flyway, Testcontainers), `database/migrations/` còn trống, `frontend/` chưa tồn tại. Xem tiến độ ở `docs/PLAN.md`. Lệnh frontend bên dưới chưa chạy được cho đến Task 4.
 
-Trên máy dev Windows, chạy `mvnw` từ Git Bash cần `JAVA_HOME` trỏ JDK 21 (Temurin) và Docker Desktop đang chạy (Testcontainers cần Docker). Integration test đặt tên `*IT` và chạy bằng failsafe ở pha `verify`, không chạy ở `./mvnw test`.
+Trên máy dev Windows, chạy `mvnw` từ Git Bash cần `JAVA_HOME` trỏ JDK 21 (Temurin) và Docker Desktop đang chạy (Testcontainers cần Docker). Integration test đặt tên `*IT` và chạy bằng failsafe ở pha `verify`, không chạy ở `./mvnw test`. Request thay đổi dữ liệu trong IT gửi CSRF bằng `RealCsrf.realCsrf(mockMvc)`; không dùng `SecurityMockMvcRequestPostProcessors.csrf()` vì nó thay `CsrfTokenRepository` dùng chung và làm hỏng các test chạy sau trong cùng context.
 
 ## Tài liệu là nguồn sự thật
 

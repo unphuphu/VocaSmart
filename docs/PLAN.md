@@ -37,7 +37,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 0: Thiết lập môi trường phát triển local (05/12/2026)
 - [x] Task 1: Khung backend chạy local (05/12/2026)
 - [x] Task 2: Schema V1 cho các bảng v1.0 (05/12/2026)
-- [ ] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`)
+- [x] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`) (05/12/2026)
 - [ ] Task 4: Khung frontend và design token
 - [ ] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
 - [ ] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
@@ -181,9 +181,16 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `SecurityConfig` (Spring Security 7, Spring Session JDBC, CSRF cho SPA với cookie `XSRF-TOKEN`), cookie `SESSION` theo kiến trúc 6.1, argon2id. Endpoint `GET /auth/csrf`, `POST /auth/register` (mã mời so khớp thời gian không đổi), `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` (chưa có streak, sẽ thêm ở Task 26). `@CurrentUser`, `GlobalExceptionHandler` trả `ProblemDetail` có `code`, `ErrorCode`. `FeatureProperties` và object `features` trong `/auth/me`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đăng ký hợp lệ ⇒ đã đăng nhập; trùng tên (không phân biệt hoa thường) ⇒ `409 USERNAME_TAKEN`; sai mã mời ⇒ `403 INVITE_CODE_INVALID`; dữ liệu sai giới hạn mục 11 ⇒ `400 VALIDATION_ERROR` kèm `errors`.
-- [ ] Sai mật khẩu hoặc tên không tồn tại đều trả `401 INVALID_CREDENTIALS`; thiếu CSRF ⇒ `403 CSRF_INVALID`; chưa đăng nhập ⇒ `401 UNAUTHENTICATED`.
-- [ ] Session ID đổi sau đăng nhập; đăng xuất hủy phiên.
+- [x] Đăng ký hợp lệ ⇒ đã đăng nhập; trùng tên (không phân biệt hoa thường) ⇒ `409 USERNAME_TAKEN`; sai mã mời ⇒ `403 INVITE_CODE_INVALID`; dữ liệu sai giới hạn mục 11 ⇒ `400 VALIDATION_ERROR` kèm `errors`.
+- [x] Sai mật khẩu hoặc tên không tồn tại đều trả `401 INVALID_CREDENTIALS`; thiếu CSRF ⇒ `403 CSRF_INVALID`; chưa đăng nhập ⇒ `401 UNAUTHENTICATED`.
+- [x] Session ID đổi sau đăng nhập; đăng xuất hủy phiên.
+
+**Kết quả (05/12/2026):** `AuthIT` 14 + `OpenRegistrationIT` 1 + `AuthServiceTest` 5 xanh; tổng BE 39 test. Chạy tay trên Tomcat thật: cookie `SESSION` có `HttpOnly; SameSite=Lax; Path=/`, không `Domain`; `XSRF-TOKEN` đọc được bằng JS và đổi sau đăng ký/đăng nhập. Ghi chú cho các task sau:
+- `GET /auth/csrf` trả thêm `{ inviteRequired }` (đã cập nhật kiến trúc mục 5.2) vì màn Đăng ký cần biết trước khi đăng nhập.
+- `errors` trong `ProblemDetail` là object `{ tênTrường: mãRàngBuộc }` (ví dụ `{"username": "Pattern"}`).
+- Test CSRF dùng `RealCsrf.realCsrf(mockMvc)`, **không** dùng `SecurityMockMvcRequestPostProcessors.csrf()` (nó thay repository dùng chung và làm hỏng các test sau).
+- Cookie `SESSION` khai báo tường minh ở `SessionConfig`; `Secure` lấy từ `SESSION_COOKIE_SECURE`.
+- BouncyCastle `bcprov-jdk18on` 1.87 (Boot không quản lý phiên bản).
 
 **Kiểm chứng:** `./mvnw test -Dtest=AuthIT`.
 **Phụ thuộc:** Task 2.

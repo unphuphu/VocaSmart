@@ -23,6 +23,23 @@ server:
   forward-headers-strategy: framework
   error:
     include-stacktrace: never
+  # Cookie SESSION của Spring Session (kiến trúc mục 6.1): không đặt Domain để cookie thuộc tên miền Vercel.
+  servlet:
+    session:
+      timeout: 30d
+      cookie:
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: lax
+        path: /
+
+vocasmart:
+  registration:
+    invite-code: ${REGISTRATION_INVITE_CODE:}
+  features:
+    translation: ${FEATURE_TRANSLATION:false}
+    chat: ${FEATURE_CHAT:false}
+    shadowing: ${FEATURE_SHADOWING:false}
 
 management:
   endpoints:
