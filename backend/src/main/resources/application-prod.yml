@@ -7,3 +7,6 @@ spring:
     password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 5
+  # Log JSON (logback-spring.xml): tắt banner để mọi dòng stdout đều là JSON.
+  main:
+    banner-mode: off

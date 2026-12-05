@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Log ra stdout (kiến trúc mục 13.8). Dùng structured logging có sẵn của Spring Boot, không thêm thư viện.
+- prod: mỗi dòng là một JSON (định dạng logstash), Render lưu và cho xem. MDC "requestId" (RequestIdFilter)
+  nằm thành trường riêng của JSON.
+- Các profile khác (dev, test): dòng chữ dễ đọc như mặc định của Spring Boot; requestId chèn qua
+  logging.pattern.correlation trong application.yml.
+Không log dữ liệu cá nhân (tên đăng nhập, mật khẩu, nội dung từ/chat/dịch); chỉ ghi id kỹ thuật.
+-->
+<configuration>
+	<include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+	<springProfile name="prod">
+		<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+			<encoder class="org.springframework.boot.logging.logback.StructuredLogEncoder">
+				<format>logstash</format>
+				<charset>UTF-8</charset>
+			</encoder>
+		</appender>
+	</springProfile>
+
+	<springProfile name="!prod">
+		<include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+	</springProfile>
+
+	<root level="INFO">
+		<appender-ref ref="CONSOLE"/>
+	</root>
+</configuration>

@@ -18,6 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import com.vocasmart.common.logging.RequestIdFilter;
 import com.vocasmart.common.security.CurrentUserArgumentResolver;
 
 @Configuration(proxyBeanMethods = false)
@@ -36,6 +37,14 @@ public class WebConfig implements WebMvcConfigurer {
 	@Bean
 	FilterRegistrationBean<NoStoreFilter> noStoreFilter() {
 		FilterRegistrationBean<NoStoreFilter> registration = new FilterRegistrationBean<>(new NoStoreFilter());
+		registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 1);
+		return registration;
+	}
+
+	/** {@code requestId} cho log và header {@code X-Request-Id} (kiến trúc mục 13.8); chạy trước mọi filter khác. */
+	@Bean
+	FilterRegistrationBean<RequestIdFilter> requestIdFilter() {
+		FilterRegistrationBean<RequestIdFilter> registration = new FilterRegistrationBean<>(new RequestIdFilter());
 		registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
 		return registration;
 	}

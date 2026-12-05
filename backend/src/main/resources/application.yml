@@ -43,6 +43,11 @@ vocasmart:
     chat: ${FEATURE_CHAT:false}
     shadowing: ${FEATURE_SHADOWING:false}
 
+# Log dạng chữ (dev, test) hiện requestId của RequestIdFilter; prod ghi JSON theo logback-spring.xml (kiến trúc mục 13.8).
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
+
 management:
   endpoints:
     web:
