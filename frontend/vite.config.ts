@@ -13,6 +13,11 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    // CSP (vercel.json) chỉ cho font từ 'self'; font nhúng dạng data:font bị chặn.
+    // Không nhúng font, các loại asset khác giữ mặc định của Vite (undefined).
+    assetsInlineLimit: (filePath) => (/\.woff2?$/i.test(filePath) ? false : undefined),
+  },
   server: {
     // Giống rewrite /api/* của Vercel (kiến trúc mục 3.2): trình duyệt chỉ thấy một origin.
     proxy: {
