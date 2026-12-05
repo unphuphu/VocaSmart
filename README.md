@@ -72,6 +72,14 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 cd frontend && npx vitest run <đường dẫn file>        # một file test FE
 ```
 
+E2E (Playwright + axe, `frontend/e2e/`): cần backend đang chạy. Playwright tự bật Vite ở cổng `E2E_PORT` (mặc định 5176) và proxy `/api` tới `E2E_API_URL` (mặc định `http://localhost:8080`).
+
+```bash
+cd frontend && npx playwright install chromium        # lần đầu
+cd frontend && npx playwright test                    # backend dev ở 8080
+cd frontend && E2E_API_URL=http://localhost:8083 npx playwright test e2e/grammar.spec.ts   # backend ở cổng khác, một file
+```
+
 ## Triển khai
 
 Kiến trúc mục 3.2 và 13: trình duyệt chỉ gọi tên miền Vercel; Vercel rewrite `/api/*` sang Render; Render kết nối Supabase qua session pooler. Chọn cùng khu vực **Singapore** cho Supabase và Render để giảm độ trễ.
