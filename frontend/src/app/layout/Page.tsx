@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { layoutMessages as m } from '@/app/layout/messages'
 import { StreakBadge } from '@/app/layout/StreakBadge'
+import { GlobalSearch } from '@/app/layout/GlobalSearch'
 
 export interface BackLink {
   to: string
@@ -15,13 +16,18 @@ interface PageProps {
   subtitle?: string
   /** Có `back` ⇒ Topbar biến thể "quay lại" (category-create.html); không có ⇒ biến thể đầy đủ (dashboard.html). */
   back?: BackLink
-  /** Vùng bên phải Topbar, sau streak: tìm kiếm (Task 29), nút thêm nhanh (Task 14). */
+  /**
+   * Ô tìm ở Topbar. Mặc định là tìm kiếm toàn cục; trang Ngữ pháp và Quản lý danh mục truyền ô lọc riêng
+   * (kiến trúc mục 5.6).
+   */
+  search?: ReactNode
+  /** Vùng bên phải Topbar, sau streak: nút thêm nhanh (Task 14). */
   actions?: ReactNode
   children: ReactNode
 }
 
 /** Topbar + vùng nội dung của mỗi trang trong AppShell. Tiêu đề trang là `h1` duy nhất. */
-export function Page({ title, subtitle, back, actions, children }: PageProps) {
+export function Page({ title, subtitle, back, search, actions, children }: PageProps) {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-outline-variant/50 bg-surface/95 px-8 py-4">
@@ -44,6 +50,7 @@ export function Page({ title, subtitle, back, actions, children }: PageProps) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-3">
+            {search ?? <GlobalSearch />}
             <StreakBadge />
             {actions}
           </div>

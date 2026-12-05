@@ -85,7 +85,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Checkpoint 5:** mọi số trên Tổng quan khớp dữ liệu thật (PRD AC 5); vòng lặp học cốt lõi chạy trọn từ đầu đến cuối.
 
 ### Phase 6 — Tìm kiếm & cài đặt
-- [ ] Task 29: Tìm kiếm toàn cục
+- [x] Task 29: Tìm kiếm toàn cục
 - [ ] Task 30: API cài đặt, đổi mật khẩu, xóa tài khoản
 - [ ] Task 31: Màn Cài đặt + chế độ tối
 
@@ -597,11 +597,16 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `GET /search?q=` (kiến trúc 5.6): từ vựng của người dùng + 12 thì + cấu trúc của mình, không phân biệt hoa thường và dấu, khớp đầu chuỗi trước, ≤ 10 kết quả. `GlobalSearch` ở Topbar: gọi sau 250 ms, điều hướng bằng phím mũi tên/Enter/Esc, đổi hành vi theo trang.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Gõ "kien cuong" tìm được "Kiên cường"; không trả từ của người khác.
-- [ ] `q` ngoài 2–50 ký tự ⇒ `400`.
-- [ ] Combobox đúng chuẩn ARIA, dùng được hoàn toàn bằng bàn phím.
+- [x] Gõ "kien cuong" tìm được "Kiên cường"; không trả từ của người khác.
+- [x] `q` ngoài 2–50 ký tự ⇒ `400`.
+- [x] Combobox đúng chuẩn ARIA, dùng được hoàn toàn bằng bàn phím.
 
-**Kiểm chứng:** `./mvnw test -Dtest=SearchIT`; `npx vitest run src/features/search`.
+**Kết quả (05/12/2026):** `SearchIT` 8 test xanh (không dấu/không phân biệt hoa thường, tìm theo nghĩa, cách ly A/B cho từ và cấu trúc, 12 thì + cấu trúc của mình, khớp đầu chuỗi trước, tối đa 10, `%`/`_` là ký tự thường, `q` thiếu/1 ký tự/51 ký tự/toàn khoảng trắng ⇒ `400`, chưa đăng nhập ⇒ `401`). `GlobalSearch.test.tsx` 8 test xanh (debounce 250 ms, chưa đủ 2 ký tự không gọi API, mũi tên/Enter/Esc + `aria-activedescendant`, chọn từ mở `/categories/{id}?q=`, chọn ngữ pháp mở `/grammar/{id}`, lỗi API, không có kết quả, có mặt ở Topbar Tổng quan). Toàn bộ FE 219 test, lint, typecheck và build xanh. Ghi chú:
+- `Page` nhận prop `search`; mặc định render `GlobalSearch` (đặt ở `src/app/layout/GlobalSearch.tsx`), trang Ngữ pháp và Quản lý danh mục truyền ô lọc riêng nên hành vi đổi theo trang đúng kiến trúc 5.6.
+- Backend tìm bằng native SQL với `public.immutable_unaccent` + `extensions.similarity`; cấu trúc cá nhân lưu nguyên tiêu đề nên service tách "Tên tiếng Việt (Tên tiếng Anh)" giống màn Ngữ pháp.
+- `schema.d.ts` sinh lại từ backend tạm ở cổng 8081 (cổng 8080 đang bận); API mới ghi ở `docs/API_DESCRIPTION.md` mục 7.
+
+**Kiểm chứng:** `./mvnw verify -Dit.test=SearchIT -Dtest=skip -Dsurefire.failIfNoSpecifiedTests=false`; `npx vitest run src/features/search`.
 **Phụ thuộc:** Task 23, Task 12.
 **File chính:** `backend/.../search/*`, `frontend/src/features/search/*`, `src/app/layout/GlobalSearch.tsx`.
 **Quy mô:** M.

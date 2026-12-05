@@ -71,12 +71,8 @@ export function GrammarListPage() {
     <Page
       title={m.title}
       subtitle={m.subtitle}
-      actions={
-        <>
-          <GrammarSearch value={query} onChange={setQuery} />
-          <QuickAddWordButton />
-        </>
-      }
+      search={<GrammarSearch value={query} onChange={setQuery} />}
+      actions={<QuickAddWordButton />}
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">

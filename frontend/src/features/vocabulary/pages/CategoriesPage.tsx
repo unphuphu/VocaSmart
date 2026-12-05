@@ -37,12 +37,11 @@ export function CategoriesPage() {
   }
 
   return (
-    <Page title={m.categories.title} subtitle={m.categories.subtitle} actions={
-        <>
-          <WordSearch />
-          <QuickAddWordButton defaultCategoryId={selectedId} />
-        </>
-      }
+    <Page
+      title={m.categories.title}
+      subtitle={m.categories.subtitle}
+      search={<WordSearch />}
+      actions={<QuickAddWordButton defaultCategoryId={selectedId} />}
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">

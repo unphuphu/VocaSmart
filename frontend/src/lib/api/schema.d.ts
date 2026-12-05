@@ -212,6 +212,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/review-sessions/{id}": {
         parameters: {
             query?: never;
@@ -574,6 +590,19 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+        };
+        SearchItem: {
+            /** @enum {string} */
+            type?: "WORD" | "TENSE" | "STRUCTURE";
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            subtitle?: string;
+            /** Format: uuid */
+            categoryId?: string;
+        };
+        SearchResponse: {
+            items?: components["schemas"]["SearchItem"][];
         };
         SessionSummary: {
             /** Format: uuid */
@@ -1261,6 +1290,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WordResponse"][];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                userId: string;
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchResponse"];
                 };
             };
         };
