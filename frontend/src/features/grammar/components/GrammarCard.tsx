@@ -13,7 +13,7 @@ export function GrammarCard({ topic }: { topic: GrammarTopic }) {
   const to = `/grammar/${topic.id}`
 
   return (
-    <article className="relative flex flex-col justify-between gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-sm transition-[border-color,box-shadow] duration-state-change has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2 hover:border-primary/50 hover:shadow-md">
+    <article className="relative flex flex-col justify-between gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-xs transition-[border-color,box-shadow] duration-state-change has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2 hover:border-primary/50 hover:shadow-md">
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col">

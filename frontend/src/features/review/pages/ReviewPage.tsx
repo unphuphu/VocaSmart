@@ -149,7 +149,7 @@ function ReviewWorkspace({ initialMode, resume }: { initialMode: ReviewMode; res
       <div className="grid grid-cols-12 items-start gap-6">
         <section
           aria-labelledby="stage-heading"
-          className="col-span-8 flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm"
+          className="col-span-8 flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs"
         >
           <ProgressHeader
             title={m.stageTitles[mode]}

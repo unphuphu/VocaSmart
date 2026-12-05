@@ -7,6 +7,11 @@
  * màu tự đổi khi <html> có class "dark".
  */
 @import "tailwindcss";
+/*
+ * Font icon Material Symbols. Phải nằm trong layer base: CSS gốc của gói đặt `font-size: 24px` ngoài layer,
+ * mà style ngoài layer luôn thắng utility của Tailwind, khiến mọi `text-[14px]`/`text-[20px]` trên icon bị bỏ qua.
+ */
+@import "material-symbols/outlined.css" layer(base);
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -148,7 +153,8 @@
 .dark {
   --color-primary: #68dba9;
   --color-on-primary: #003825;
-  --color-primary-container: #25a475;
+  /* Stitch #25a475: chữ on-primary trên nền này (hover nút chính) chỉ 4.17:1; #34b484 đạt 5.03:1 (UI-B, WCAG AA) */
+  --color-primary-container: #34b484;
   --color-on-primary-container: #002114;
   --color-secondary: #a4d0b8;
   --color-on-secondary: #0c3726;
@@ -216,6 +222,12 @@
 
   body {
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Tailwind v4 bỏ cursor-pointer mặc định của nút; giữ như Stitch (Tailwind v3) */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 
   /* Viền focus rõ ràng cho điều hướng bằng bàn phím (WCAG 2.2 AA) */

@@ -6,6 +6,7 @@ export const vocabularyMessages = {
     filterLabel: 'Lọc danh mục theo trạng thái',
     filters: { ALL: 'Tất cả', DUE_TODAY: 'Cần ôn hôm nay', MASTERED: 'Đã thuộc' },
     create: 'Tạo danh mục mới',
+    createSubtitle: 'Tạo chủ đề từ vựng mới để lưu trữ và lên lịch ôn tập',
     heading: (count: number) => `Danh mục (${count})`,
     loading: 'Đang tải danh mục…',
     words: (count: number) => `${count} từ`,
@@ -105,6 +106,7 @@ export const vocabularyMessages = {
   },
   wordForm: {
     createTitle: 'Thêm từ mới theo danh mục',
+    createSubtitle: 'Lưu từ vựng mới kèm nghĩa tiếng Việt, câu ví dụ và nghĩa câu ví dụ vào đúng chủ đề',
     editTitle: 'Sửa từ vựng',
     back: 'Quản lý danh mục từ mới',
     detailsTitle: 'Chi tiết từ mới',

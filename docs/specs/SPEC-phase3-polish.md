@@ -1,6 +1,6 @@
 # Spec Delta: Sửa lỗi sau kiểm thử Phase 3 trên production
 
-Status: approved (05/12/2026), làm sau Phase 4
+Status: implemented (05/12/2026)
 Ngày: 05/12/2026
 
 ## Mục tiêu
@@ -28,6 +28,8 @@ Người dùng: người học dùng desktop ≥ 1280px.
 | UI-A | rà soát Stitch | **Nguyên nhân gốc lệch cỡ chữ.** `cn()` (`lib/utils.ts`) dùng `twMerge` mặc định. Hàm này coi `text-label-sm`, `text-headline-md`… là màu chữ, nên bỏ chúng đi khi trong cùng chuỗi có `text-primary`/`text-on-*`. Ảnh hưởng ChipGroup, các ô form, StatusBadge, Pagination, ConfirmDialog, TypingCard, nút chấm Flashcard, số liệu và nhãn trạng thái ở màn Tổng hợp. |
 | UI-B | Playwright | Ở chế độ tối (`.dark`), chip chế độ, mục menu đang chọn và nút "Bắt đầu" có tương phản thấp. Có thể đây chính là UI-A, hoặc là class màu cố định. Cần đo lại sau khi sửa UI-A. |
 | UI-C | rà soát Stitch | Lệch nhỏ: `shadow-sm` của Tailwind v4 đậm hơn Stitch (v3), select hiện mũi tên của hệ điều hành, nút không có `cursor-pointer`, thiếu phụ đề Topbar ở `/categories/new` và `/words/new`, mặt sau Flashcard có thêm dòng từ. |
+| UI-D | phát hiện sau nhóm B | **Lỗi thật.** Nền và viền Sidebar dừng ở khoảng 900px khi trang cao hơn khung nhìn (`/grammar` 12 thẻ, `/words/new`): `aside` vừa mang nền vừa `sticky h-screen` nên chỉ cao đúng 100vh. |
+| UI-E | phát hiện sau nhóm B | **Lỗi thật, ảnh hưởng mọi icon.** `material-symbols/outlined.css` nạp từ `main.tsx` nằm ngoài cascade layer và đặt `font-size: 24px`; style ngoài layer luôn thắng utility của Tailwind v4, nên `text-[14px]` (StatusBadge), `text-[20px]` (Sidebar)… đều bị bỏ qua, mọi icon hiện 24px. Đây cũng là nguyên nhân chính khiến menu trái chật (UI-05). |
 
 ## Hành vi mới
 
@@ -77,7 +79,13 @@ Người dùng: người học dùng desktop ≥ 1280px.
   - UI-01: hai mặt thẻ dùng chung `min-h-44` và căn giữa. Đo bằng Playwright trên Vite local (1440×900, từ có câu ví dụ và nghĩa ví dụ dài, từ không có ví dụ): `boundingBox` của nút "Đã thuộc" trước và sau khi lật lệch 0px. Nội dung dài hơn khoảng 2 dòng ví dụ + 2 dòng nghĩa ví dụ vẫn có thể làm thẻ cao lên; không dựng sẵn mặt sau để giữ nghĩa không có trong DOM trước khi lật.
   - UI-02: nút Gợi ý khi tắt đổi sang `bg-surface-container text-on-surface-variant border-outline-variant/60`, icon `block`, không hover, kèm chữ phụ "Từ này chưa có câu ví dụ" gắn `aria-describedby`.
   - UI-04: `TextField` thêm prop `counter` (gắn `aria-describedby`). Ô tên ở `/categories/new` và hộp thoại có `maxLength={60}` và bộ đếm "n/60"; thẻ xem trước đã có `break-words`. Test `CategoryCreatePage.test.tsx`, `CategoriesPage.test.tsx`.
-- [ ] **Nhóm C** (UI-05, UI-C, UI-B).
+- [x] **Nhóm C** (UI-05, UI-C, UI-B, UI-D, UI-E), nhánh `fix/polish-c-ui`, 05/12/2026. Mỗi mục có test đỏ trước khi sửa (7 test); frontend 176 test xanh.
+  - UI-E: `tokens.css` nạp `@import "material-symbols/outlined.css" layer(base)`, bỏ import ở `main.tsx`. Đo bằng Playwright trên Vite local: trước khi sửa mọi icon 24px, sau khi sửa đúng cỡ khai báo (icon StatusBadge 14px, Sidebar 20px). Test `styles/tokens.test.ts`.
+  - UI-D: Sidebar tách hai lớp: cột ngoài `w-sidebar` mang nền và viền, co giãn theo chiều cao trang; `aside` bên trong `sticky top-0 h-screen`. Ảnh chụp toàn trang `/grammar` (cao 1455px) có nền Sidebar liền tới cuối. Test `Sidebar.test.tsx`.
+  - UI-05: icon trạng thái trống đặt trong vòng tròn riêng (class icon có `width/height: 1em` nên không tự căn giữa trong `size-12`), test `EmptyState.test.tsx`. Nhãn "Sắp ra mắt" nằm dưới tên mục, lề ngang Sidebar `px-4` (giữ 240px theo kiến trúc, Stitch 256px) để tên mục không xuống dòng.
+  - UI-C: `shadow-sm` → `shadow-xs` ở mọi chỗ (v4 `shadow-xs` bằng v3 `shadow-sm` của Stitch). `cursor: pointer` cho `button:not(:disabled)` và `[role="button"]` trong `@layer base`. Ba ô chọn (`SelectField`, `ScopeSelect`, chọn danh mục ở Kiểm tra) dùng `appearance-none` + icon `expand_more` (`components/form/SelectChevron.tsx`). Phụ đề Topbar ở `/categories/new` và `/words/new` theo Stitch. Mặt sau Flashcard bỏ dòng từ, giữ `min-h-44`; đo lại bằng Playwright: nút chấm lệch 0px khi lật.
+  - UI-B: đo bằng công thức tương phản WCAG trên token `tokens.css`. Chip đang chọn / menu đang chọn (`on-secondary-container` trên `secondary-container`) 4.54:1, nút chính 7.72:1 ở chế độ tối. Nút chính khi hover chỉ 4.17:1 nên đổi `--color-primary-container` (tối) từ `#25a475` thành `#34b484` (5.03:1; chữ `on-primary-container` trên nền này 6.52:1). axe-core (wcag2a/aa, 21aa, 22aa) trên `/`, `/categories`, chi tiết danh mục, `/categories/new`, `/words/new`, `/grammar`, `/review`, Flashcard mặt sau, cả sáng và tối: 0 vi phạm.
+  - Tồn đọng: tông `success` của `StatusBadge` (`text-success` trên `success/15`) chỉ 3.14:1 ở chế độ sáng nhưng hiện không nơi nào dùng; mục "Sắp ra mắt" (`on-surface-variant/70`) 4.07:1 ở chế độ sáng, là điều khiển bị tắt nên WCAG 1.4.3 miễn trừ. Kiểm tra console production và chạy lại `ui-stitch-auditor` sau khi deploy.
 
 ## Ngoài phạm vi (để sau)
 

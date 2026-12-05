@@ -30,7 +30,7 @@ export function WordCreatePage() {
   const options = useCategoryOptions()
 
   return (
-    <Page title={m.wordForm.createTitle} back={BACK}>
+    <Page title={m.wordForm.createTitle} subtitle={m.wordForm.createSubtitle} back={BACK}>
       <WithOptions query={options}>
         {(categories) => (
           <WordFormLayout
@@ -93,7 +93,7 @@ function WithOptions({
         action={
           <Link
             to="/categories/new"
-            className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 font-label text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container"
+            className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 font-label text-label-lg text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container"
           >
             {m.wordForm.noCategoryAction}
           </Link>
@@ -151,7 +151,7 @@ function WordFormLayout({ categories, word, defaultCategoryId }: WordFormLayoutP
   return (
     <div className="grid grid-cols-12 items-start gap-6">
       <section aria-labelledby="word-form-heading" className="col-span-7">
-        <article className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm">
+        <article className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs">
           <header className="flex flex-col gap-1 border-b border-outline-variant/50 pb-4">
             <h2 id="word-form-heading" className="font-headline text-title-lg text-on-surface">
               {word ? m.wordForm.editDetailsTitle : m.wordForm.detailsTitle}
@@ -225,7 +225,7 @@ function WordFormLayout({ categories, word, defaultCategoryId }: WordFormLayoutP
                 type="submit"
                 disabled={pending}
                 aria-busy={pending || undefined}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:opacity-70"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:opacity-70"
               >
                 <span className="font-label text-label-lg">
                   {pending ? m.wordForm.pending : word ? m.wordForm.submitUpdate : m.wordForm.submitCreate}
@@ -236,7 +236,7 @@ function WordFormLayout({ categories, word, defaultCategoryId }: WordFormLayoutP
         </article>
       </section>
       <aside aria-labelledby="word-preview-heading" className="col-span-5 flex flex-col gap-6">
-        <article className="flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm">
+        <article className="flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs">
           <WordPreview
             categoryName={categoryName}
             term={values.term.trim()}

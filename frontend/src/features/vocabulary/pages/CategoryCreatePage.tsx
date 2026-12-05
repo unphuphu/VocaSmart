@@ -24,10 +24,14 @@ export function CategoryCreatePage() {
   const description = watch('description').trim()
 
   return (
-    <Page title={m.categories.create} back={{ to: '/categories', label: m.categories.title }}>
+    <Page
+      title={m.categories.create}
+      subtitle={m.categories.createSubtitle}
+      back={{ to: '/categories', label: m.categories.title }}
+    >
       <div className="grid grid-cols-12 items-start gap-6">
         <section aria-labelledby="form-heading" className="col-span-7">
-          <article className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm">
+          <article className="flex flex-col gap-6 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs">
             <header className="flex flex-col gap-1 border-b border-outline-variant/50 pb-4">
               <h2 id="form-heading" className="font-headline text-title-lg text-on-surface">
                 {m.form.infoTitle}
@@ -65,7 +69,7 @@ export function CategoryCreatePage() {
                   type="submit"
                   disabled={pending}
                   aria-busy={pending || undefined}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:opacity-70"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:opacity-70"
                 >
                   <span className="font-label text-label-lg">{pending ? m.form.pending : m.form.submitCreate}</span>
                 </button>
@@ -74,7 +78,7 @@ export function CategoryCreatePage() {
           </article>
         </section>
         <aside aria-labelledby="preview-heading" className="col-span-5">
-          <article className="flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm">
+          <article className="flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs">
             <header className="flex items-center justify-between gap-2">
               <h2 id="preview-heading" className="font-headline text-title-lg text-on-surface">
                 {m.form.previewTitle}

@@ -25,7 +25,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
     return (
       <article
         aria-busy="true"
-        className="flex flex-col gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm"
+        className="flex flex-col gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs"
       >
         <span className="sr-only">{sharedMessages.loading}</span>
         <Skeleton className="h-8 w-1/2" />
@@ -75,7 +75,7 @@ function CategoryCard({ category }: { category: CategorySummary }) {
   return (
     <article
       aria-labelledby="active-category-title"
-      className="flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-sm"
+      className="flex flex-col gap-5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs"
     >
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/50 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
@@ -130,7 +130,7 @@ function CategoryCard({ category }: { category: CategorySummary }) {
           {category.wordCount > 0 ? (
             <Link
               to={`/review?mode=category&categoryId=${category.id}`}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 style

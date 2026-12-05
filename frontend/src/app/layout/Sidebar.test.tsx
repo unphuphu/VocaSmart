@@ -41,6 +41,21 @@ describe('Sidebar', () => {
     }
   })
 
+  it('nền Sidebar kéo dài hết trang dài, phần nội dung dính ở đầu khung nhìn; "Sắp ra mắt" nằm dưới tên mục', async () => {
+    signedInWith({ translation: false })
+    renderApp('/')
+
+    const nav = await screen.findByRole('navigation', { name: 'Điều hướng chính' })
+    const aside = nav.closest('aside')!
+    expect(aside).toHaveClass('sticky', 'top-0', 'h-screen')
+    // Nền và viền đặt ở cột ngoài (co giãn theo chiều cao trang), không ở phần dính cao đúng 100vh.
+    expect(aside).not.toHaveClass('bg-surface-container-lowest')
+    expect(aside.parentElement).toHaveClass('w-sidebar', 'bg-surface-container-lowest', 'border-r')
+    const label = within(nav).getByText('Dịch tiếng Anh')
+    expect(label.parentElement).toHaveClass('flex-col')
+    expect(label.parentElement).toHaveTextContent('Dịch tiếng AnhSắp ra mắt')
+  })
+
   it('tính năng bật thì mục trở thành liên kết', async () => {
     signedInWith({ chat: true })
     renderApp('/')

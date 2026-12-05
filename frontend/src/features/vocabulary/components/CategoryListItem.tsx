@@ -13,7 +13,7 @@ export function CategoryListItem({ category, selected }: { category: CategorySum
       aria-current={selected ? 'page' : undefined}
       className={cn(
         'flex flex-col gap-2 rounded-lg bg-surface-container-lowest p-4 text-left transition-colors duration-state-change',
-        selected ? 'border-2 border-primary shadow-sm' : 'border border-outline-variant/70 hover:border-primary',
+        selected ? 'border-2 border-primary shadow-xs' : 'border border-outline-variant/70 hover:border-primary',
       )}
     >
       <span className="flex w-full items-center justify-between gap-2">
