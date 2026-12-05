@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { ME } from '@/test/authHandlers'
+import { categoryHandlers } from '@/test/categoryHandlers'
 import { currentUrl, renderApp } from '@/test/renderApp'
 import { server } from '@/test/server'
 
@@ -51,6 +52,7 @@ describe('Sidebar', () => {
 
   it('điều hướng bằng bàn phím và đánh dấu trang hiện tại', async () => {
     signedInWith({})
+    server.use(...categoryHandlers().handlers)
     const { router } = renderApp('/')
     const user = userEvent.setup()
 
@@ -60,7 +62,7 @@ describe('Sidebar', () => {
 
     expect(currentUrl(router)).toBe('/categories')
     expect(screen.getByRole('link', { name: 'Danh mục từ mới' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('heading', { level: 1, name: 'Danh mục từ mới' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Quản lý danh mục từ mới' })).toBeInTheDocument()
   })
 
   it('vào thẳng route v1.1 đang tắt thì thấy "Sắp ra mắt" thay cho màn hình', async () => {
