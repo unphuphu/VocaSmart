@@ -46,7 +46,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Checkpoint 0 (cổng chặn):** spike đạt mọi mục ở Task 6 trên Safari và Chrome; CI xanh; kết quả đo khởi động lạnh đã ghi vào kiến trúc. Chủ dự án duyệt trước khi sang Phase 1.
 
 ### Phase 1 — Khung ứng dụng
-- [ ] Task 8: Giới hạn đăng nhập sai
+- [x] Task 8: Giới hạn đăng nhập sai
 - [ ] Task 9: `AppShell`, Sidebar, Topbar và component trạng thái dùng chung
 
 ### Phase 2 — Danh mục & từ vựng
@@ -279,7 +279,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `LoginAttemptService` theo kiến trúc 6.1: sai 5 lần / 15 phút theo `lower(username)` ⇒ `429 TOO_MANY_ATTEMPTS` kèm `Retry-After`; thời gian phản hồi như nhau dù tên có tồn tại hay không; `@Scheduled` xóa bản ghi `login_attempt` cũ hơn 7 ngày.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Lần sai thứ 6 trong 15 phút bị chặn; sau 15 phút (dùng `Clock.fixed`) đăng nhập lại được.
+- [x] Lần sai thứ 6 trong 15 phút bị chặn; sau 15 phút (dùng `Clock.fixed`) đăng nhập lại được.
 - [ ] FE hiện thông báo tiếng Việt cho `TOO_MANY_ATTEMPTS`.
 
 **Kiểm chứng:** `./mvnw test -Dtest=LoginAttemptIT`.

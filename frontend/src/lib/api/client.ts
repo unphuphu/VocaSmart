@@ -20,13 +20,16 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string
   readonly errors: FieldErrors
+  /** Số giây phải chờ, đọc từ header `Retry-After` (ví dụ `TOO_MANY_ATTEMPTS`). */
+  readonly retryAfterSeconds: number | undefined
 
-  constructor(status: number, code: string, errors: FieldErrors = {}) {
+  constructor(status: number, code: string, errors: FieldErrors = {}, retryAfterSeconds?: number) {
     super(code)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.errors = errors
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -111,14 +114,23 @@ async function send<T>(path: string, options: RequestOptions & { method: string 
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
+  const retryAfter = parseRetryAfter(response.headers.get('Retry-After'))
   try {
     const problem = (await response.json()) as { code?: unknown; errors?: unknown }
     const code = typeof problem.code === 'string' ? problem.code : UNKNOWN_ERROR
     const errors = isFieldErrors(problem.errors) ? problem.errors : {}
-    return new ApiError(response.status, code, errors)
+    return new ApiError(response.status, code, errors, retryAfter)
   } catch {
-    return new ApiError(response.status, UNKNOWN_ERROR)
+    return new ApiError(response.status, UNKNOWN_ERROR, {}, retryAfter)
   }
+}
+
+/** Backend chỉ gửi `Retry-After` dạng số giây; dạng ngày giờ HTTP không dùng nên bỏ qua. */
+function parseRetryAfter(value: string | null): number | undefined {
+  if (!value || !/^\d+$/.test(value.trim())) {
+    return undefined
+  }
+  return Number(value.trim())
 }
 
 function isFieldErrors(value: unknown): value is FieldErrors {

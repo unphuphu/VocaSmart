@@ -1,8 +1,10 @@
 package com.vocasmart.common.error;
 
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -24,7 +26,18 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(ApiException.class)
 	ResponseEntity<ProblemDetail> handleApi(ApiException ex) {
-		return problem(ex.code());
+		ResponseEntity<ProblemDetail> response = problem(ex.code());
+		return ex.retryAfter()
+			.map(wait -> ResponseEntity.status(response.getStatusCode())
+				.header(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds(wait)))
+				.body(response.getBody()))
+			.orElse(response);
+	}
+
+	/** {@code Retry-After} là số giây nguyên: làm tròn lên, tối thiểu 1 giây. */
+	static long retryAfterSeconds(Duration wait) {
+		long seconds = wait.toSeconds() + (wait.toNanosPart() > 0 ? 1 : 0);
+		return Math.max(1, seconds);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
