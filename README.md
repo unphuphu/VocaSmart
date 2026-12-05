@@ -71,3 +71,48 @@ cd backend && ./mvnw test -Dtest=AnswerGraderTest    # một lớp test
 cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 cd frontend && npx vitest run <đường dẫn file>        # một file test FE
 ```
+
+## Triển khai
+
+Kiến trúc mục 3.2 và 13: trình duyệt chỉ gọi tên miền Vercel; Vercel rewrite `/api/*` sang Render; Render kết nối Supabase qua session pooler. Chọn cùng khu vực **Singapore** cho Supabase và Render để giảm độ trễ.
+
+Render và Vercel deploy từ nhánh `main` (mục 13.6); mỗi lần merge vào `main` là tự deploy.
+
+### 1. Supabase (chỉ dùng PostgreSQL)
+
+1. **New project** → khu vực *Southeast Asia (Singapore)* → đặt mật khẩu database mạnh và lưu vào trình quản lý mật khẩu.
+2. Ghi lại **major version PostgreSQL** (*Project Settings → Infrastructure*). Local (`docker-compose.yml`) và Testcontainers (`TestcontainersConfiguration.POSTGRES_IMAGE`) phải dùng đúng major version này.
+3. Nút **Connect** → **Session pooler** (không chọn *Direct connection* vì Render không có IPv6, không chọn *Transaction pooler* cổng 6543). Đổi chuỗi kết nối sang dạng JDBC:
+   - `DB_URL=jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require`
+   - `DB_USERNAME=postgres.<project-ref>`
+   - `DB_PASSWORD=<mật khẩu database>`
+
+### 2. Render (backend)
+
+1. **New → Web Service** → chọn repo GitHub → **Language: Docker**, khu vực *Singapore*, gói *Free*.
+2. **Branch:** `main`. **Root Directory:** để trống. **Dockerfile Path:** `backend/Dockerfile`. **Docker Build Context Directory:** `.` (gốc repo, vì Maven cần `database/migrations`).
+3. **Health Check Path:** `/actuator/health`.
+4. **Environment** (mục 13.7):
+
+   | Biến | Giá trị |
+   |---|---|
+   | `SPRING_PROFILES_ACTIVE` | `prod` |
+   | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Từ bước Supabase |
+   | `SESSION_COOKIE_SECURE` | `true` |
+   | `REGISTRATION_INVITE_CODE` | Mã mời; để trống thì ai cũng đăng ký được |
+   | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1` |
+   | `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | `false` |
+
+5. URL dịch vụ có dạng `https://<tên-service>.onrender.com`. Ghi URL này vào `destination` trong `frontend/vercel.json`.
+
+### 3. Vercel (frontend)
+
+1. **Add New → Project** → chọn repo → **Root Directory:** `frontend` (Vercel tự nhận Vite: build `npm run build`, output `dist`).
+2. *Settings → Environments → Production → Branch Tracking*: `main`.
+3. Không cần biến môi trường: FE chỉ gọi `/api/...` cùng origin.
+
+### Kiểm tra sau khi deploy
+
+- `curl -i https://<vercel-domain>/api/v1/auth/csrf` có `Cache-Control: no-store` và `Set-Cookie: XSRF-TOKEN=...` **không có** `Domain`.
+- Trên Chrome và Safari (thiết bị Apple thật): đăng ký, tải lại trang vẫn còn đăng nhập, đăng xuất rồi đăng nhập lại.
+- Lần đầu sau 15 phút không dùng, Render Free phải khởi động lại (đo được khoảng 2 phút, xem kiến trúc mục 13.3).

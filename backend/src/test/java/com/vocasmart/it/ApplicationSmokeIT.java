@@ -1,5 +1,6 @@
 package com.vocasmart.it;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -32,11 +33,15 @@ class ApplicationSmokeIT {
 	void everyResponseIsNoStore() throws Exception {
 		mockMvc.perform(get("/actuator/health")).andExpect(header().string("Cache-Control", "no-store"));
 		mockMvc.perform(get("/khong-ton-tai")).andExpect(header().string("Cache-Control", "no-store"));
+		mockMvc.perform(get("/khong-ton-tai").with(user("an")))
+			.andExpect(status().isNotFound())
+			.andExpect(header().string("Cache-Control", "no-store"))
+			.andExpect(jsonPath("$.code").value("NOT_FOUND"));
 	}
 
 	@Test
 	void onlyHealthEndpointIsExposed() throws Exception {
-		mockMvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
+		mockMvc.perform(get("/actuator/env").with(user("an"))).andExpect(status().isNotFound());
 	}
 
 	@Test

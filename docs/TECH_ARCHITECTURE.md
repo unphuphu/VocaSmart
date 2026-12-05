@@ -77,10 +77,9 @@ VocaSmart/
 ```
 database/
 ├── migrations/
-│   ├── V1__init_schema.sql              # Extension, hàm immutable_unaccent, bảng nghiệp vụ, bảng Spring Session
+│   ├── V1__init_schema.sql              # Extension, hàm immutable_unaccent, bảng v1.0, bảng Spring Session
 │   ├── V2__seed_grammar_tenses.sql      # 12 thì hệ thống
-│   ├── V3__seed_shadowing_lessons.sql   # 9 bài Shadowing (v1.1)
-│   └── ...
+│   └── V3+...                           # v1.1: bảng v1.1, 9 bài Shadowing; số lấy tiếp khi tới lượt
 ├── seed/
 │   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho dev, không bao giờ chạy trên Supabase
 └── README.md                            # ERD, quy ước đặt tên, cách chạy
@@ -337,7 +336,7 @@ erDiagram
 
 | Nhóm | Method & đường dẫn | Mô tả |
 |---|---|---|
-| Auth | `GET /auth/csrf` | Khởi tạo cookie CSRF |
+| Auth | `GET /auth/csrf` | Khởi tạo cookie CSRF; trả `{ inviteRequired }` để màn Đăng ký biết có ô *Mã mời* trước khi đăng nhập |
 | | `POST /auth/register` | `displayName`, `username`, `password`, `inviteCode` ⇒ tạo tài khoản và đăng nhập |
 | | `POST /auth/login`, `POST /auth/logout` | |
 | | `GET /auth/me` | `displayName`, `initials`, `dailyGoal`, `timezone`, `theme`, `streak`, `today`, `features`, `inviteRequired` |
@@ -854,7 +853,17 @@ Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không th�
   - 512 MB RAM, 0.1 CPU.
   - Ngủ sau 15 phút không có request; thức dậy mất tới khoảng 1 phút (JVM trên 0.1 CPU có thể lâu hơn, có nguy cơ chạm giới hạn 120 giây của Vercel).
   - 750 giờ chạy/tháng; có thể bị khởi động lại bất cứ lúc nào.
-- JVM cho máy 512 MB: `JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"`. Thời gian khởi động thực tế được đo trong spike kỹ thuật.
+- JVM cho máy 512 MB: `JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"`.
+- `backend/Dockerfile` tạo archive **CDS** (Class Data Sharing của JDK) lúc build bằng một lần chạy thử `spring.context.exit=onRefresh`, chạy thật với `-XX:SharedArchiveFile=app.jsa`. Không thêm thư viện.
+- **Đo khởi động lạnh (spike Task 6, 05/12/2026)**, Docker local giới hạn `--memory 512m`, Postgres local, tính đến khi `/actuator/health` trả 200:
+
+  | CPU | Không CDS | Có CDS |
+  |---|---|---|
+  | 0.1 (giả lập Free) | ~207 giây | ~117 giây |
+  | 0.5 (giả lập Starter) | — | ~30 giây |
+
+  RAM khi chạy ~185–220 MB / 512 MB.
+- **Số đo trên Render Free thật (05/12/2026, khu vực Singapore, có CDS):** sau 16 phút không có request, `GET /api/v1/auth/csrf` qua Vercel trả `200` sau **43,6 giây**; request kế tiếp 0,35 giây. Thấp hơn nhiều so với giả lập 0.1 CPU ở local và dưới giới hạn 120 giây của Vercel, nên giữ gói Free khi phát triển. FE vẫn cần `ServerWakingNotice` (request chờ quá 3 giây, Task 9) vì người dùng đầu tiên sau khi Render ngủ phải chờ gần 1 phút.
 - Render **không gọi được địa chỉ IPv6** ⇒ không dùng kết nối trực tiếp của Supabase (mục 13.4).
 
 ### 13.4. Database trên Supabase (Q38, Q43)

@@ -36,11 +36,11 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 ### Phase 0 — Nền móng & spike một origin
 - [x] Task 0: Thiết lập môi trường phát triển local (05/12/2026)
 - [x] Task 1: Khung backend chạy local (05/12/2026)
-- [ ] Task 2: Schema V1 cho các bảng v1.0
-- [ ] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`)
-- [ ] Task 4: Khung frontend và design token
-- [ ] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
-- [ ] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
+- [x] Task 2: Schema V1 cho các bảng v1.0 (05/12/2026)
+- [x] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`) (05/12/2026)
+- [x] Task 4: Khung frontend và design token
+- [x] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
+- [x] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
 - [ ] Task 7: CI trên GitHub Actions
 
 **Checkpoint 0 (cổng chặn):** spike đạt mọi mục ở Task 6 trên Safari và Chrome; CI xanh; kết quả đo khởi động lạnh đã ghi vào kiến trúc. Chủ dự án duyệt trước khi sang Phase 1.
@@ -162,9 +162,15 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Viết `database/migrations/V1__init_schema.sql` theo kiến trúc mục 2.1, 4.1, 4.3, 14: extension `unaccent`, `pg_trgm` (schema `extensions`), hàm `public.immutable_unaccent`, bảng Spring Session (copy `schema-postgresql.sql`), mọi bảng v1.0 với `CHECK`, unique index, `ON DELETE CASCADE`, index hiệu năng và GIN trigram. Bảng v1.1 để sang Task 38.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Flyway chạy V1 sạch trên Postgres cùng major version với Supabase.
-- [ ] Ràng buộc chặn được dữ liệu sai (ví dụ `box` ngoài 0–5, `kind='TENSE'` có `owner_user_id`).
-- [ ] `spring.session.jdbc.initialize-schema=never`, `ddl-auto=validate`.
+- [x] Flyway chạy V1 sạch trên Postgres cùng major version với Supabase.
+- [x] Ràng buộc chặn được dữ liệu sai (ví dụ `box` ngoài 0–5, `kind='TENSE'` có `owner_user_id`).
+- [x] `spring.session.jdbc.initialize-schema=never`, `ddl-auto=validate`.
+
+**Kết quả (05/12/2026):** `SchemaV1IT` 15/15 xanh (Postgres 17 trong Testcontainers). Schema Spring Session copy từ `spring-session-jdbc` 4.1.2 (bản Boot 4.1.3 quản lý). Chi tiết hiện thực không có trong kiến trúc, cần biết khi viết entity:
+- `word` tham chiếu `category` bằng khóa kép `(category_id, user_id)`: lớp chặn thứ hai cho cách ly dữ liệu.
+- Giá trị `part_of_speech`: `VERB`, `NOUN`, `ADJECTIVE`, `ADVERB`, `PHRASAL_VERB`, `PHRASE`. `flashcard_rating`: `NOT_REMEMBERED`, `NEED_REVIEW`, `MASTERED`.
+- `app_user.theme` mặc định `SYSTEM`.
+- `review_session.scope_category_id` và `parent_session_id` là `ON DELETE SET NULL`.
 
 **Kiểm chứng:** integration test chạy migration và kiểm tra vài ràng buộc bằng SQL.
 **Phụ thuộc:** Task 1.
@@ -175,9 +181,16 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `SecurityConfig` (Spring Security 7, Spring Session JDBC, CSRF cho SPA với cookie `XSRF-TOKEN`), cookie `SESSION` theo kiến trúc 6.1, argon2id. Endpoint `GET /auth/csrf`, `POST /auth/register` (mã mời so khớp thời gian không đổi), `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` (chưa có streak, sẽ thêm ở Task 26). `@CurrentUser`, `GlobalExceptionHandler` trả `ProblemDetail` có `code`, `ErrorCode`. `FeatureProperties` và object `features` trong `/auth/me`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đăng ký hợp lệ ⇒ đã đăng nhập; trùng tên (không phân biệt hoa thường) ⇒ `409 USERNAME_TAKEN`; sai mã mời ⇒ `403 INVITE_CODE_INVALID`; dữ liệu sai giới hạn mục 11 ⇒ `400 VALIDATION_ERROR` kèm `errors`.
-- [ ] Sai mật khẩu hoặc tên không tồn tại đều trả `401 INVALID_CREDENTIALS`; thiếu CSRF ⇒ `403 CSRF_INVALID`; chưa đăng nhập ⇒ `401 UNAUTHENTICATED`.
-- [ ] Session ID đổi sau đăng nhập; đăng xuất hủy phiên.
+- [x] Đăng ký hợp lệ ⇒ đã đăng nhập; trùng tên (không phân biệt hoa thường) ⇒ `409 USERNAME_TAKEN`; sai mã mời ⇒ `403 INVITE_CODE_INVALID`; dữ liệu sai giới hạn mục 11 ⇒ `400 VALIDATION_ERROR` kèm `errors`.
+- [x] Sai mật khẩu hoặc tên không tồn tại đều trả `401 INVALID_CREDENTIALS`; thiếu CSRF ⇒ `403 CSRF_INVALID`; chưa đăng nhập ⇒ `401 UNAUTHENTICATED`.
+- [x] Session ID đổi sau đăng nhập; đăng xuất hủy phiên.
+
+**Kết quả (05/12/2026):** `AuthIT` 14 + `OpenRegistrationIT` 1 + `AuthServiceTest` 5 xanh; tổng BE 39 test. Chạy tay trên Tomcat thật: cookie `SESSION` có `HttpOnly; SameSite=Lax; Path=/`, không `Domain`; `XSRF-TOKEN` đọc được bằng JS và đổi sau đăng ký/đăng nhập. Ghi chú cho các task sau:
+- `GET /auth/csrf` trả thêm `{ inviteRequired }` (đã cập nhật kiến trúc mục 5.2) vì màn Đăng ký cần biết trước khi đăng nhập.
+- `errors` trong `ProblemDetail` là object `{ tênTrường: mãRàngBuộc }` (ví dụ `{"username": "Pattern"}`).
+- Test CSRF dùng `RealCsrf.realCsrf(mockMvc)`, **không** dùng `SecurityMockMvcRequestPostProcessors.csrf()` (nó thay repository dùng chung và làm hỏng các test sau).
+- Cookie `SESSION` khai báo tường minh ở `SessionConfig`; `Secure` lấy từ `SESSION_COOKIE_SECURE`.
+- BouncyCastle `bcprov-jdk18on` 1.87 (Boot không quản lý phiên bản).
 
 **Kiểm chứng:** `./mvnw test -Dtest=AuthIT`.
 **Phụ thuộc:** Task 2.
@@ -188,9 +201,18 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Vite + React 19 + TypeScript strict, Tailwind v4 (`@tailwindcss/vite`), `styles/tokens.css` từ `docs/DESIGN.md` (token ngữ nghĩa, `.dark`), font và Material Symbols tự host, shadcn/ui, TanStack Query, React Router, Vitest + RTL + MSW. `lib/api/client.ts` (đọc lại `XSRF-TOKEN` trước mỗi request, lấy lại token và thử lại 1 lần khi `CSRF_INVALID`, parse `ProblemDetail`), `lib/errors.ts`, script `gen:api` (openapi-typescript), proxy `/api` sang 8080. `vercel.json` (rewrite, tắt cache rewrite, SPA fallback, header bảo mật).
 
 **Tiêu chí nghiệm thu:**
-- [ ] `npm run dev` chạy, gọi được `/api/v1/auth/csrf` qua proxy.
-- [ ] Unit test `client.ts` cho gửi header CSRF, thử lại 1 lần, map `code` sang thông báo tiếng Việt.
-- [ ] `lint`, `typecheck`, `test`, `build` đều xanh.
+- [x] `npm run dev` chạy, gọi được `/api/v1/auth/csrf` qua proxy.
+- [x] Unit test `client.ts` cho gửi header CSRF, thử lại 1 lần, map `code` sang thông báo tiếng Việt.
+- [x] `lint`, `typecheck`, `test`, `build` đều xanh.
+
+**Kết quả (05/12/2026):** 14 test Vitest xanh (`client.test.ts` 9, `errors.test.ts` 3, `StartPage.test.tsx` 2); lint (oxlint), typecheck, build xanh. Chạy tay với backend `dev`: `GET /api/v1/auth/csrf` qua proxy Vite trả `XSRF-TOKEN` và `Cache-Control: no-store`; đăng ký (POST có `X-XSRF-TOKEN`) rồi `/auth/me` qua proxy đều đúng. Ghi chú cho các task sau:
+- Phiên bản: React 19.3, Vite 8.4, React Router 8.5, TanStack Query 5.108, Tailwind 4.3, Vitest 5.1, MSW 3.0. **TypeScript giữ ở 5.9** vì `openapi-typescript` 7 cần API JS của TS 5 (TS 7 bản native không có).
+- MSW 3 đổi tên tùy chọn thành `onUnhandledFrame` (không còn `onUnhandledRequest`).
+- Token màu đặt theo ngữ nghĩa (`bg-primary`, `text-on-surface`…), bỏ tiền tố `light-`/`dark-` của Stitch; class `.dark` trên `<html>` đổi bảng màu. Chuyển HTML Stitch: `bg-light-primary` ⇒ `bg-primary`.
+- `src/lib/api/schema.d.ts` sinh bằng `npm run gen:api` (cần backend `dev` chạy) và được commit để CI không cần backend.
+- `vercel.json` trỏ `https://vocasmart.onrender.com` (service Render thật, Task 6).
+- shadcn/ui mới có `components.json` và `cn()`; component thêm bằng `npx shadcn add` khi màn hình cần.
+- Font Material Symbols đầy đủ nặng ~4 MB (woff2, tải một lần rồi cache); cân nhắc subset theo danh sách icon trước khi phát hành (Task 36) nếu thời gian tải lần đầu chậm.
 
 **Kiểm chứng:** `npx vitest run src/lib/api/client.test.ts`; `npm run build`.
 **Phụ thuộc:** Task 1 (để chạy thử proxy).
@@ -201,9 +223,16 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `login.html`, `register.html` sang React (feature `auth`): React Hook Form + Zod theo mục 11, nút hiện/ẩn mật khẩu, ô *Mã mời* khi `inviteRequired`, thông báo lỗi chung khi sai đăng nhập. `RequireAuth` chuyển về `/login?next=...` khi `401`; đã đăng nhập vào `/login` ⇒ `/`. Sửa chính tả "Chưa có tài khoản?" (kiến trúc 9.8 #10).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đăng ký xong vào thẳng `/`; đăng nhập sai hiện "Tên đăng nhập hoặc mật khẩu không đúng".
-- [ ] Mọi trang trong ứng dụng chuyển về Đăng nhập khi chưa đăng nhập (PRD AC 1).
-- [ ] Form dùng được bằng bàn phím; lỗi gắn `aria-describedby`.
+- [x] Đăng ký xong vào thẳng `/`; đăng nhập sai hiện "Tên đăng nhập hoặc mật khẩu không đúng".
+- [x] Mọi trang trong ứng dụng chuyển về Đăng nhập khi chưa đăng nhập (PRD AC 1).
+- [x] Form dùng được bằng bàn phím; lỗi gắn `aria-describedby`.
+
+**Kết quả (05/12/2026):** 51 test Vitest xanh (mới: `schemas.test.ts`, `safeNext.test.ts`, `LoginPage.test.tsx`, `RegisterPage.test.tsx`, `RequireAuth.test.tsx`); lint, typecheck, build xanh. Đối chiếu với backend `dev` qua proxy: thiếu CSRF ⇒ `CSRF_INVALID` (client tự lấy token và thử lại), sai đăng nhập ⇒ `INVALID_CREDENTIALS`, trùng tên ⇒ `USERNAME_TAKEN`, `/auth/me` chưa đăng nhập ⇒ `401`. Ghi chú cho các task sau:
+- Ô nhập dùng chung ở `src/components/form/` (`TextField`, `PasswordField`, `FormAlert`, `SubmitButton`), class lấy từ Stitch; Task 9 dùng lại.
+- Bảng route ở `src/app/routes.tsx` (test dựng bằng `createMemoryRouter` qua `src/test/renderApp.tsx`). `/` tạm là `HomePlaceholder` (lời chào + Đăng xuất) cho tới Task 9/26.
+- `next` chỉ nhận đường dẫn nội bộ (`safeNext`), chặn `//host`, `/\host`, URL tuyệt đối.
+- `USERNAME_TAKEN`, `INVITE_CODE_INVALID` hiện ngay dưới ô tương ứng và focus vào ô đó; lỗi khác hiện dạng thông báo chung.
+- Bundle JS ~500 kB (Vite cảnh báo); tách route bằng `lazy` khi có thêm màn hình.
 
 **Kiểm chứng:** test Vitest cho schema Zod và form (MSW); chạy tay với backend local.
 **Phụ thuộc:** Task 3, Task 4.
@@ -214,10 +243,18 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Theo kiến trúc 3.2 và 13: tạo project Supabase (ghi major version PostgreSQL vào `docker-compose.yml` và cấu hình Testcontainers), Render (Docker, context là gốc repo, `backend/Dockerfile`, `JAVA_TOOL_OPTIONS`), Vercel (thư mục `frontend/`). Thêm một endpoint SSE tạm chỉ để spike (chỉ bật bằng cờ cấu hình, xóa sau spike). Kiểm tra trên **Safari và Chrome**.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đăng nhập, tải lại trang vẫn giữ phiên, request có CSRF thành công; `Set-Cookie` đi qua rewrite đúng (không có `Domain`).
-- [ ] SSE qua rewrite hiển thị từng event, không bị gom; response `/api/*` không bị cache.
-- [ ] Phần Safari thử trên thiết bị Apple thật (iPhone, iPad hoặc Mac). Playwright WebKit trên Windows không thay thế được chính sách cookie của Safari.
-- [ ] Đo thời gian khởi động lạnh trên Render Free và ghi vào kiến trúc mục 13.3. Có bước nào hỏng thì sửa kiến trúc mục 3.2 trước khi sang Phase 1.
+- [x] Đăng nhập, tải lại trang vẫn giữ phiên, request có CSRF thành công; `Set-Cookie` đi qua rewrite đúng (không có `Domain`).
+- [x] SSE qua rewrite hiển thị từng event, không bị gom; response `/api/*` không bị cache.
+- [x] Phần Safari thử trên thiết bị Apple thật (iPhone, iPad hoặc Mac). Playwright WebKit trên Windows không thay thế được chính sách cookie của Safari.
+- [x] Đo thời gian khởi động lạnh trên Render Free và ghi vào kiến trúc mục 13.3. Có bước nào hỏng thì sửa kiến trúc mục 3.2 trước khi sang Phase 1.
+
+**Kết quả (05/12/2026):** Kiến trúc mục 3.2 **giữ nguyên**, không bước nào hỏng.
+- Môi trường: Supabase PostgreSQL 17.12 (Singapore, session pooler), Render `https://vocasmart.onrender.com` (Docker, Free, Singapore), Vercel `https://vocasmart-gamma.vercel.app` (thư mục `frontend`). Local và Testcontainers giữ `postgres:17`.
+- Kiểm tra bằng curl qua rewrite: đăng ký `201` có `SESSION` (`Secure; HttpOnly; SameSite=Lax`, không `Domain`); `/auth/me` giữ phiên; token CSRF đổi sau đăng ký, token cũ bị từ chối `CSRF_INVALID`; đăng xuất `204` rồi đăng nhập lại `200`; `/api/*` luôn `no-store` và `X-Vercel-Cache: MISS`; SSE 10 event cách nhau ~0,5 giây, không bị gom; header bảo mật (CSP, nosniff, Referrer-Policy, Permissions-Policy, HSTS) có trên trang SPA.
+- Safari trên thiết bị Apple thật và Chrome: chủ dự án thử đăng ký, tải lại trang, đăng xuất, đăng nhập: đạt.
+- Khởi động lạnh thật 43,6 giây (giả lập 0.1 CPU ở local ~117 giây có CDS, ~207 giây không CDS). Chi tiết ở kiến trúc mục 13.3.
+- Endpoint SSE tạm đã xóa sau spike. Spike để lại tài khoản thử `spike1796440724` trong database.
+- PR #2–#5 đã được merge vào nhánh base xếp chồng, không vào `main`; nhánh Task 6 chứa đủ Task 2–6 nên merge một PR vào `main`. Từ Task 7 mỗi task mở PR thẳng vào `main`.
 
 **Kiểm chứng:** checklist tay trên hai trình duyệt; ghi kết quả vào PR.
 **Phụ thuộc:** Task 5.
@@ -647,6 +684,6 @@ Phase này chia ở mức thô. Trước khi bắt đầu, chạy lại skill l�
 
 ## Câu hỏi mở
 
-1. **Số thứ tự migration.** Kiến trúc mục 2.1 ghi `V3__seed_shadowing_lessons.sql`, nhưng bảng Shadowing là của v1.1 và chỉ được tạo ở Task 38. Đề xuất: V1 (bảng v1.0), V2 (12 thì), các migration v1.1 lấy số tiếp theo khi tới lượt. Coi danh sách ở mục 2.1 là ví dụ và cập nhật lại khi làm Task 38?
-2. **Tài khoản dịch vụ.** Task 6 cần chủ dự án tạo Supabase, Render, Vercel và kết nối repo GitHub. Khi nào làm được?
-3. **Danh sách múi giờ ở Cài đặt.** Dùng toàn bộ ID IANA (`Intl.supportedValuesOf('timeZone')`) hay một danh sách rút gọn?
+1. ~~**Số thứ tự migration.**~~ Đã chốt (05/12/2026): V1 là bảng v1.0, V2 là 12 thì, migration v1.1 lấy số tiếp theo khi tới lượt. Đã cập nhật kiến trúc mục 2.1.
+2. ~~**Tài khoản dịch vụ.**~~ Đã chốt (05/12/2026): chủ dự án đã có tài khoản Supabase, Render, Vercel (đăng nhập trên trình duyệt). Task 6 làm được; các bước tạo project trên giao diện web do chủ dự án thao tác theo hướng dẫn.
+3. ~~**Danh sách múi giờ ở Cài đặt.**~~ Đã chốt (05/12/2026): chỉ dùng múi giờ UTC+7 (`Asia/Ho_Chi_Minh`). Cột `app_user.timezone` vẫn giữ để mở rộng sau; Task 31 hiển thị múi giờ dạng chỉ đọc hoặc danh sách một mục.
