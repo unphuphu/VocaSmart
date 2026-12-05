@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["update"];
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -30,6 +62,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["options"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -72,6 +120,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CategoryRequest: {
+            name: string;
+            description?: string;
+        };
+        CategorySummary: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            description?: string;
+            /** Format: int64 */
+            wordCount?: number;
+            /** Format: int64 */
+            dueCount?: number;
+            /** Format: int64 */
+            masteredCount?: number;
+            /** Format: int32 */
+            masteredPercent?: number;
+            mastered?: boolean;
+            completedToday?: boolean;
+        };
         RegisterRequest: {
             displayName: string;
             username: string;
@@ -100,8 +168,33 @@ export interface components {
             username: string;
             password: string;
         };
+        CategoryListResponse: {
+            items?: components["schemas"]["CategorySummary"][];
+            counts?: components["schemas"]["Counts"];
+        };
+        Counts: {
+            /** Format: int64 */
+            all?: number;
+            /** Format: int64 */
+            dueToday?: number;
+            /** Format: int64 */
+            mastered?: number;
+        };
+        CategoryOption: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** Format: int64 */
+            wordCount?: number;
+            /** Format: int64 */
+            dueCount?: number;
+        };
         CsrfResponse: {
             inviteRequired?: boolean;
+        };
+        DeleteCategoryResponse: {
+            /** Format: int64 */
+            deletedWords?: number;
         };
     };
     responses: never;
@@ -112,6 +205,131 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategorySummary"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategorySummary"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeleteCategoryResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query: {
+                userId: string;
+                filter?: "ALL" | "DUE_TODAY" | "MASTERED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategoryListResponse"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategorySummary"];
+                };
+            };
+        };
+    };
     register: {
         parameters: {
             query?: never;
@@ -156,6 +374,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    options: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategoryOption"][];
                 };
             };
         };

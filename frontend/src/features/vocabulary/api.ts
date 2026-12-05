@@ -1,0 +1,46 @@
+import { apiRequest } from '@/lib/api/client'
+import type { components } from '@/lib/api/schema'
+
+type Schemas = components['schemas']
+
+/** Backend luôn trả đủ trường; OpenAPI sinh ra để tùy chọn nên ép lại cho chặt. */
+export type CategorySummary = Omit<Required<Schemas['CategorySummary']>, 'description'> & {
+  description: string | null
+}
+export type CategoryFilter = 'ALL' | 'DUE_TODAY' | 'MASTERED'
+export interface CategoryList {
+  items: CategorySummary[]
+  counts: { all: number; dueToday: number; mastered: number }
+}
+export type CategoryOption = Required<Schemas['CategoryOption']>
+export interface CategoryRequest {
+  name: string
+  description?: string
+}
+export interface DeleteCategoryResponse {
+  deletedWords: number
+}
+
+export function fetchCategories(filter: CategoryFilter, signal?: AbortSignal): Promise<CategoryList> {
+  return apiRequest<CategoryList>(`/categories?filter=${filter}`, { signal })
+}
+
+export function fetchCategoryOptions(signal?: AbortSignal): Promise<CategoryOption[]> {
+  return apiRequest<CategoryOption[]>('/categories/options', { signal })
+}
+
+export function fetchCategory(id: string, signal?: AbortSignal): Promise<CategorySummary> {
+  return apiRequest<CategorySummary>(`/categories/${encodeURIComponent(id)}`, { signal })
+}
+
+export function createCategory(body: CategoryRequest): Promise<CategorySummary> {
+  return apiRequest<CategorySummary>('/categories', { method: 'POST', body })
+}
+
+export function updateCategory(id: string, body: CategoryRequest): Promise<CategorySummary> {
+  return apiRequest<CategorySummary>(`/categories/${encodeURIComponent(id)}`, { method: 'PUT', body })
+}
+
+export function deleteCategory(id: string): Promise<DeleteCategoryResponse> {
+  return apiRequest<DeleteCategoryResponse>(`/categories/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}

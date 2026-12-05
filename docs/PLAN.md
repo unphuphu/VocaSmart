@@ -51,7 +51,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 
 ### Phase 2 — Danh mục & từ vựng
 - [x] Task 10: API danh mục + `UserOwnedRepository`
-- [ ] Task 11: Màn Quản lý danh mục và Tạo danh mục
+- [x] Task 11: Màn Quản lý danh mục và Tạo danh mục
 - [ ] Task 12: API từ vựng + ghi ngày học khi thêm từ
 - [ ] Task 13: Danh sách từ trong danh mục + nút phát âm
 - [ ] Task 14: Màn Thêm từ mới và hộp thoại thêm nhanh
@@ -321,11 +321,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `categories.html` (cột danh sách) và `category-create.html`: chip lọc Tất cả / Cần ôn hôm nay / Đã thuộc với số danh mục, "Đã hoàn thành hôm nay", nút *Ôn danh mục này* (dẫn tới `/review?mode=category`, nối ở Task 19). Tạo danh mục có thẻ xem trước theo thời gian thực; sửa; xóa với hộp thoại ghi "Danh mục này có N từ, xóa sẽ mất cả N từ". Hộp thoại tạo nhanh dùng chung schema và hook.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Tạo, sửa, xóa danh mục cập nhật danh sách ngay (`invalidateQueries`).
-- [ ] Danh sách rỗng có trạng thái trống hướng dẫn tạo danh mục đầu tiên.
-- [ ] Unit test schema Zod và form tạo danh mục.
+- [x] Tạo, sửa, xóa danh mục cập nhật danh sách ngay (`invalidateQueries`).
+- [x] Danh sách rỗng có trạng thái trống hướng dẫn tạo danh mục đầu tiên.
+- [x] Unit test schema Zod và form tạo danh mục.
 
 **Kiểm chứng:** `npx vitest run src/features/vocabulary`; chạy tay.
+
+**Kết quả (05/12/2026):** 17 test mới trong `src/features/vocabulary` (schema, danh sách/lọc/chọn, tạo nhanh, trùng tên, sửa, xóa có xác nhận, 404, lỗi + thử lại, trang Tạo danh mục với thẻ xem trước và hạn mức 100); toàn bộ FE 80/80 xanh, lint/typecheck/build sạch. Route `/categories/:id?` giữ bộ lọc khi đổi danh mục; `/categories/new` là trang đầy đủ, nút *Tạo danh mục mới* mở hộp thoại tạo nhanh (chỉ tên, theo Stitch), sửa dùng hộp thoại có thêm mô tả. Cột phải hiện thông tin danh mục; danh sách từ thêm ở Task 13. Chạy tay qua Vite proxy với backend `dev`: đăng ký → tạo → liệt kê đúng.
 **Phụ thuộc:** Task 9, Task 10.
 **File chính:** `frontend/src/features/vocabulary/{api,hooks,schemas,messages}.ts`, `pages/CategoriesPage.tsx`, `pages/CategoryCreatePage.tsx`.
 **Quy mô:** M.

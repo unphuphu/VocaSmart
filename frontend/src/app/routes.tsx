@@ -7,6 +7,8 @@ import { DashboardPlaceholder, UnderConstructionPage } from '@/app/placeholders'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { GuestOnly, RequireAuth } from '@/features/auth/RequireAuth'
+import { CategoriesPage } from '@/features/vocabulary/pages/CategoriesPage'
+import { CategoryCreatePage } from '@/features/vocabulary/pages/CategoryCreatePage'
 
 /**
  * Bảng route (kiến trúc mục 9.2). Tách khỏi router.tsx để test dựng lại bằng createMemoryRouter.
@@ -27,7 +29,8 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { path: '/', element: <DashboardPlaceholder /> },
-          { path: '/categories/*', element: <UnderConstructionPage title="Danh mục từ mới" icon="folder_open" /> },
+          { path: '/categories/new', element: <CategoryCreatePage /> },
+          { path: '/categories/:id?', element: <CategoriesPage /> },
           { path: '/review/*', element: <UnderConstructionPage title="Kiểm tra & Flashcard" icon="style" /> },
           { path: '/grammar/*', element: <UnderConstructionPage title="Ngữ pháp tiếng Anh" icon="menu_book" /> },
           { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate' }] },
