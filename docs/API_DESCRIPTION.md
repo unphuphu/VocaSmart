@@ -36,6 +36,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `INVALID_CREDENTIALS` | 401 | Sai tên đăng nhập hoặc mật khẩu |
 | `INVITE_CODE_INVALID` | 403 | Mã mời sai khi hệ thống yêu cầu mã mời |
 | `CSRF_INVALID` | 403 | Thiếu hoặc sai token CSRF |
+| `GRAMMAR_READONLY` | 403 | Sửa hoặc xóa một trong 12 thì của hệ thống |
 | `NOT_FOUND` | 404 | Không tồn tại, hoặc thuộc người khác |
 | `USERNAME_TAKEN` | 409 | Tên đăng nhập đã có người dùng |
 | `CATEGORY_NAME_DUPLICATED` | 409 | Đã có danh mục cùng tên (không phân biệt hoa thường) |
@@ -586,3 +587,128 @@ Trạng thái một phiên (gọi là `ReviewSessionView`):
 - **Cần đăng nhập:** có. Cần CSRF. Không có body.
 - **Output `200`:** `ReviewSessionView` của phiên mới. Phiên đang làm khác (nếu có) chuyển sang `ABANDONED`. Không có từ sai ⇒ `id: null`, `items: []`, không tạo phiên.
 - **Lỗi:** `404 NOT_FOUND`, `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+---
+
+## 5. Ngữ pháp (`/grammar`)
+
+Gồm **12 thì hệ thống** (`kind = TENSE`, mọi người đều thấy, chỉ xem) và **cấu trúc cá nhân** (`kind = CUSTOM`, mỗi người chỉ thấy của mình, tối đa 200). **Trạng thái học** riêng từng người, áp dụng cho cả thì và cấu trúc: `NOT_STARTED` (Chưa học), `REVIEWING` (Đang ôn), `LEARNED` (Đã học). Chưa từng đặt trạng thái thì là `NOT_STARTED`.
+
+Mỗi mục có các trường sau (gọi là `GrammarTopicResponse`):
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `id` | uuid | Mã thì/cấu trúc. 12 thì có id cố định `00000000-0000-4000-a000-0000000000NN` (NN = 01–12 theo thứ tự hiển thị) |
+| `kind` | `TENSE` \| `CUSTOM` | Thì hệ thống hay cấu trúc cá nhân. Chỉ `CUSTOM` có nút *Sửa* / *Xóa* |
+| `title` | string | Tiêu đề đầy đủ. Cấu trúc cá nhân: đúng chuỗi người dùng đã nhập (điền sẵn ở màn Sửa). Thì: `"titleVi (titleEn)"` |
+| `titleVi` | string | Tên tiếng Việt |
+| `titleEn` | string \| null | Tên tiếng Anh: phần trong cặp ngoặc cuối của tiêu đề (`GrammarTitleParser`, kiến trúc mục 7.4). Không có ngoặc ⇒ `null` |
+| `formula` | string | Công thức (hiển thị font mono) |
+| `description` | string | Mô tả |
+| `example` | string | Ví dụ nguyên văn (có thể nhiều dòng) |
+| `exampleEn` | string | Dòng đầu của ví dụ (câu tiếng Anh) |
+| `exampleVi` | string \| null | Nghĩa tiếng Việt trong ngoặc đơn ở dòng sau (`GrammarExampleParser`). Không tách được ⇒ `null` |
+| `status` | `NOT_STARTED` \| `REVIEWING` \| `LEARNED` | Trạng thái học của người gọi |
+
+### 5.1. `GET /api/v1/grammar?kind=`: danh sách một tab
+
+- **Mục đích:** thẻ của tab đang mở kèm trạng thái học, và số mục của cả hai tab ("Các thì tiếng Anh (12)", "Các cấu trúc ngữ pháp (N)"). Lọc theo ô tìm kiếm làm ở frontend (kiến trúc mục 5.6), không gọi lại API.
+- **Màn hình:** Danh sách ngữ pháp (`grammar-list.html`, đường dẫn `/grammar?tab=tenses|structures`).
+- **Cần đăng nhập:** có.
+- **Input (query):**
+
+| Tham số | Bắt buộc | Giá trị |
+| --- | --- | --- |
+| `kind` | không | `TENSE` (mặc định): 12 thì theo thứ tự cố định. `CUSTOM`: cấu trúc của mình, mới tạo trước |
+
+- **Output `200`:** `counts` luôn đếm cả hai tab, không phụ thuộc `kind`.
+
+```json
+{
+  "items": [
+    {
+      "id": "00000000-0000-4000-a000-000000000001", "kind": "TENSE",
+      "title": "Hiện tại đơn (Present Simple)", "titleVi": "Hiện tại đơn", "titleEn": "Present Simple",
+      "formula": "S + V(s/es) + O", "description": "Diễn tả thói quen…",
+      "example": "She reviews new words every morning.\n(Cô ấy ôn từ mới mỗi buổi sáng.)",
+      "exampleEn": "She reviews new words every morning.", "exampleVi": "Cô ấy ôn từ mới mỗi buổi sáng.",
+      "status": "NOT_STARTED"
+    }
+  ],
+  "counts": { "tenses": 12, "structures": 0 }
+}
+```
+
+- **Lỗi:** `400 VALIDATION_ERROR` khi `kind` sai giá trị (`errors.kind = "TypeMismatch"`), `401 UNAUTHENTICATED`.
+
+### 5.2. `GET /api/v1/grammar/{id}`: chi tiết
+
+- **Mục đích:** mọi trường của một thì/cấu trúc theo id (không truyền dữ liệu qua địa chỉ trang). Cũng dùng để điền sẵn form Sửa (trường `title`).
+- **Màn hình:** Chi tiết ngữ pháp (`grammar-detail.html`, đường dẫn `/grammar/:id`); Sửa cấu trúc (`/grammar/:id/edit`).
+- **Cần đăng nhập:** có.
+- **Input:** `id` (uuid) trên đường dẫn.
+- **Output `200`:** `GrammarTopicResponse`.
+- **Lỗi:** `404 NOT_FOUND` (không tồn tại, cấu trúc của người khác, hoặc `id` không phải UUID), `401 UNAUTHENTICATED`.
+
+### 5.3. `POST /api/v1/grammar`: thêm cấu trúc cá nhân
+
+- **Mục đích:** thêm cấu trúc vào bộ cá nhân (luôn là `CUSTOM`; không thêm được thì).
+- **Màn hình:** Thêm cấu trúc ngữ pháp (`grammar-create.html`, đường dẫn `/grammar/new`). Lưu xong frontend về `/grammar?tab=structures`.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:**
+
+```json
+{
+  "title": "Câu điều kiện loại 2 (Second Conditional)",
+  "formula": "If + S + V2/ed, S + would/could + V-inf",
+  "description": "Giả định trái với hiện tại.",
+  "example": "If I were you, I would study harder.\n(Nếu tôi là bạn, tôi sẽ học chăm hơn.)",
+  "status": "NOT_STARTED"
+}
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `title` | có | 1–120 ký tự sau khi cắt khoảng trắng hai đầu. Mẫu "Tên tiếng Việt (Tên tiếng Anh)"; lưu nguyên chuỗi, tách khi đọc |
+| `formula` | có | 1–200 ký tự sau khi cắt khoảng trắng |
+| `description` | có | 1–500 ký tự sau khi cắt khoảng trắng |
+| `example` | có | 1–500 ký tự sau khi cắt khoảng trắng hai đầu. Xuống dòng bên trong được giữ |
+| `status` | không | `NOT_STARTED` (mặc định), `REVIEWING`, `LEARNED` |
+
+- **Output `201`:** `GrammarTopicResponse` của cấu trúc vừa thêm.
+- **Lỗi:**
+  - `400 VALIDATION_ERROR` (`errors.<trường>`: `NotBlank`/`Size`; `status` sai giá trị hoặc JSON hỏng thì không có `errors`).
+  - `422 LIMIT_EXCEEDED` khi đã có 200 cấu trúc, body có `"limit": 200`. Kiểm tra trong cùng giao dịch có khóa, nên hai request song song cũng không vượt.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 5.4. `PUT /api/v1/grammar/{id}`: sửa cấu trúc cá nhân
+
+- **Mục đích:** sửa tiêu đề, công thức, mô tả, ví dụ (và trạng thái học nếu gửi) của cấu trúc của mình.
+- **Màn hình:** Sửa cấu trúc (`grammar-create.html` dùng lại, đường dẫn `/grammar/:id/edit`), mở từ nút *Sửa* ở Chi tiết.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:** `id` trên đường dẫn, body giống `POST /grammar`. Bỏ `status` ⇒ giữ trạng thái học hiện tại.
+- **Output `200`:** `GrammarTopicResponse` sau khi sửa.
+- **Lỗi:** `400 VALIDATION_ERROR`, `403 GRAMMAR_READONLY` (id là một trong 12 thì), `404 NOT_FOUND` (không tồn tại hoặc của người khác), `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 5.5. `DELETE /api/v1/grammar/{id}`: xóa cấu trúc cá nhân
+
+- **Mục đích:** xóa cấu trúc của mình, kèm trạng thái học của nó. Không hoàn tác được, frontend hỏi xác nhận trước.
+- **Màn hình:** Chi tiết ngữ pháp, nút *Xóa* và hộp thoại xác nhận.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:** `id` trên đường dẫn.
+- **Output `204`:** không có body.
+- **Lỗi:** `403 GRAMMAR_READONLY` (id là một trong 12 thì), `404 NOT_FOUND`, `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 5.6. `PUT /api/v1/grammar/{id}/progress`: đổi trạng thái học
+
+- **Mục đích:** lưu ngay trạng thái học của người gọi với một thì hoặc cấu trúc của mình. Không ảnh hưởng người khác.
+- **Màn hình:** Chi tiết ngữ pháp, ba nút *Chưa học* / *Đang ôn* / *Đã học*.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:** `id` trên đường dẫn và body:
+
+```json
+{ "status": "REVIEWING" }
+```
+
+- **Output `200`:** `GrammarTopicResponse` với `status` mới.
+- **Lỗi:** `400 VALIDATION_ERROR` (`errors.status = "NotNull"` khi thiếu; giá trị lạ thì không có `errors`), `404 NOT_FOUND` (không tồn tại hoặc cấu trúc của người khác), `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.

@@ -1,0 +1,96 @@
+package com.vocasmart.grammar;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/**
+ * Một thì hệ thống ({@code TENSE}, {@code userId = null}) hoặc cấu trúc cá nhân ({@code CUSTOM}) (kiến trúc mục 4.3).
+ * <p>
+ * Thì hệ thống lưu sẵn {@code title_vi} / {@code title_en} riêng (V2). Cấu trúc cá nhân lưu <b>nguyên tiêu đề người
+ * dùng nhập</b> trong {@code title_vi} và {@code title_en = null}; API tách bằng {@code GrammarTitleParser} khi đọc, nên
+ * màn Sửa nhận lại đúng chuỗi đã nhập.
+ */
+@Entity
+@Table(name = "grammar_topic")
+public class GrammarTopic {
+
+	@Id
+	@GeneratedValue
+	private UUID id;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 10, updatable = false)
+	private GrammarKind kind;
+
+	/** Cột {@code owner_user_id}; đặt tên {@code userId} để dùng được {@code UserOwnedRepository}. */
+	@Column(name = "owner_user_id", updatable = false)
+	private UUID userId;
+
+	@Column(name = "title_vi", nullable = false, length = 120)
+	private String titleVi;
+
+	@Column(name = "title_en", length = 120)
+	private String titleEn;
+
+	@Column(nullable = false, length = 200)
+	private String formula;
+
+	@Column(nullable = false, length = 500)
+	private String description;
+
+	@Column(nullable = false, length = 500)
+	private String example;
+
+	@Column(name = "sort_order", nullable = false)
+	private int sortOrder;
+
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private Instant createdAt;
+
+	@Column(name = "updated_at", nullable = false)
+	private Instant updatedAt;
+
+	protected GrammarTopic() {
+	}
+
+	/** Cấu trúc cá nhân mới. */
+	static GrammarTopic custom(UUID userId, String title, String formula, String description, String example,
+			Instant now) {
+		GrammarTopic topic = new GrammarTopic();
+		topic.kind = GrammarKind.CUSTOM;
+		topic.userId = userId;
+		topic.createdAt = now;
+		topic.update(title, formula, description, example, now);
+		return topic;
+	}
+
+	void update(String title, String formula, String description, String example, Instant now) {
+		this.titleVi = title;
+		this.titleEn = null;
+		this.formula = formula;
+		this.description = description;
+		this.example = example;
+		this.updatedAt = now;
+	}
+
+	public UUID getId() {
+		return id;
+	}
+
+	public UUID getUserId() {
+		return userId;
+	}
+
+	public GrammarKind getKind() {
+		return kind;
+	}
+
+}
