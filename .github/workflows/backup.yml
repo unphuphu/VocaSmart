@@ -1,0 +1,63 @@
+# Sao lưu database Supabase hằng tuần (kiến trúc mục 13.5, Q44). Hướng dẫn khôi phục: database/README.md.
+# Cần secret SUPABASE_DB_URL (chuỗi kết nối session pooler, cổng 5432). Không in URL ra log; GitHub tự che giá trị secret.
+name: Backup
+
+on:
+  schedule:
+    # 19:00 UTC thứ Bảy = 02:00 sáng Chủ nhật giờ Việt Nam.
+    - cron: '0 19 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Kiểm tra secret SUPABASE_DB_URL
+        run: |
+          if [ -z "${SUPABASE_DB_URL}" ]; then
+            echo "::error title=Thiếu secret::Chưa đặt secret SUPABASE_DB_URL (Settings > Secrets and variables > Actions). Xem database/README.md."
+            exit 1
+          fi
+
+      # Client phải cùng hoặc mới hơn major version của Supabase (PostgreSQL 17). Ubuntu chỉ có sẵn bản cũ hơn,
+      # nên cài từ kho chính thức apt.postgresql.org (PGDG).
+      - name: Cài postgresql-client 17
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      # Chỉ dump schema public (bảng ứng dụng + flyway_schema_history); các schema nội bộ của Supabase
+      # (auth, storage, ...) không khôi phục được vào project khác và ứng dụng không dùng.
+      - name: pg_dump
+        id: dump
+        run: |
+          set -euo pipefail
+          file="vocasmart-$(date -u +%Y%m%dT%H%M%SZ).dump"
+          /usr/lib/postgresql/17/bin/pg_dump --dbname="${SUPABASE_DB_URL}" \
+            --format=custom --no-owner --no-privileges --schema=public --file="${file}"
+          /usr/lib/postgresql/17/bin/pg_restore --list "${file}" > /dev/null
+          echo "file=${file}" >> "${GITHUB_OUTPUT}"
+          ls -l "${file}"
+
+      - name: Lưu artifact (90 ngày)
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.dump.outputs.file }}
+          path: ${{ steps.dump.outputs.file }}
+          retention-days: 90
+          if-no-files-found: error
+          compression-level: 0

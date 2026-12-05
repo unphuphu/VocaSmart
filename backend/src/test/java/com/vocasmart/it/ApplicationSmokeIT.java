@@ -1,5 +1,6 @@
 package com.vocasmart.it;
 
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -17,6 +18,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class ApplicationSmokeIT {
+
+	private static final String UUID_REGEX = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 	@Autowired
 	MockMvc mockMvc;
@@ -37,6 +40,15 @@ class ApplicationSmokeIT {
 			.andExpect(status().isNotFound())
 			.andExpect(header().string("Cache-Control", "no-store"))
 			.andExpect(jsonPath("$.code").value("NOT_FOUND"));
+	}
+
+	@Test
+	void everyResponseCarriesRequestId() throws Exception {
+		mockMvc.perform(get("/actuator/health")).andExpect(header().string("X-Request-Id", matchesPattern(UUID_REGEX)));
+		mockMvc.perform(get("/api/v1/auth/me")).andExpect(status().isUnauthorized())
+			.andExpect(header().string("X-Request-Id", matchesPattern(UUID_REGEX)));
+		mockMvc.perform(get("/actuator/health").header("X-Request-Id", "vercel-abc123"))
+			.andExpect(header().string("X-Request-Id", "vercel-abc123"));
 	}
 
 	@Test
