@@ -14,7 +14,7 @@ export function DashboardPlaceholder() {
   )
 }
 
-/** Trang tạm cho route v1.0 chưa làm (Danh mục: Task 11, Kiểm tra: Task 19, Ngữ pháp: Task 24). */
+/** Trang tạm cho route v1.0 chưa làm (Thêm / Sửa cấu trúc ngữ pháp: Task 25). */
 export function UnderConstructionPage({ title, icon }: { title: string; icon: string }) {
   return (
     <Page title={title}>

@@ -1,0 +1,41 @@
+import { apiRequest } from '@/lib/api/client'
+import type { components } from '@/lib/api/schema'
+
+type Schemas = components['schemas']
+
+export type GrammarKind = NonNullable<Schemas['GrammarTopicResponse']['kind']>
+export type GrammarStatus = NonNullable<Schemas['GrammarTopicResponse']['status']>
+
+/** Backend luôn trả đủ trường; OpenAPI sinh ra để tùy chọn nên ép lại cho chặt. */
+export type GrammarTopic = Omit<Required<Schemas['GrammarTopicResponse']>, 'titleEn' | 'exampleVi'> & {
+  titleEn: string | null
+  exampleVi: string | null
+}
+
+/**
+ * Viết tay phần `counts` vì trong OpenAPI hai record lồng cùng tên `Counts` (danh mục và ngữ pháp) bị gộp
+ * thành một schema; các trường đã đối chiếu với `GrammarListResponse` của backend.
+ */
+export interface GrammarList {
+  items: GrammarTopic[]
+  counts: { tenses: number; structures: number }
+}
+
+export function fetchGrammarList(kind: GrammarKind, signal?: AbortSignal): Promise<GrammarList> {
+  return apiRequest<GrammarList>(`/grammar?kind=${kind}`, { signal })
+}
+
+export function fetchGrammarTopic(id: string, signal?: AbortSignal): Promise<GrammarTopic> {
+  return apiRequest<GrammarTopic>(`/grammar/${encodeURIComponent(id)}`, { signal })
+}
+
+export function updateGrammarProgress(id: string, status: GrammarStatus): Promise<GrammarTopic> {
+  return apiRequest<GrammarTopic>(`/grammar/${encodeURIComponent(id)}/progress`, {
+    method: 'PUT',
+    body: { status } satisfies Schemas['GrammarProgressRequest'],
+  })
+}
+
+export function deleteGrammarTopic(id: string): Promise<void> {
+  return apiRequest<void>(`/grammar/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}

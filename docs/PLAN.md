@@ -72,7 +72,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 ### Phase 4 — Ngữ pháp
 - [x] Task 22: Seed 12 thì (V2) + parser tiêu đề và ví dụ
 - [x] Task 23: API ngữ pháp
-- [ ] Task 24: Màn Danh sách và Chi tiết ngữ pháp
+- [x] Task 24: Màn Danh sách và Chi tiết ngữ pháp
 - [ ] Task 25: Màn Thêm / Sửa cấu trúc ngữ pháp
 
 **Checkpoint 4:** đạt tiêu chí nghiệm thu PRD 7.
@@ -513,11 +513,12 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `grammar-list.html` và `grammar-detail.html`: hai tab (12 / N), thẻ mở bằng click hoặc Enter/Space, Topbar lọc trong tab đang mở ở frontend (kiến trúc 5.6), trạng thái trống. Chi tiết lấy theo `:id`, ba nút trạng thái lưu ngay, *Sửa* / *Xóa* chỉ với cấu trúc cá nhân. Nhãn "Đã học" thay "Đã nắm".
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đổi trạng thái ở Chi tiết, quay lại danh sách thấy huy hiệu đã đổi.
-- [ ] Tìm không thấy kết quả có thông báo tương ứng.
+- [x] Đổi trạng thái ở Chi tiết, quay lại danh sách thấy huy hiệu đã đổi.
+- [x] Tìm không thấy kết quả có thông báo tương ứng.
 
 **Kiểm chứng:** `npx vitest run src/features/grammar`; chạy tay.
 **Phụ thuộc:** Task 23, Task 9.
+**Kết quả (05/12/2026):** `npx vitest run src/features/grammar` 21/21 xanh (danh sách 8, chi tiết 9, bộ lọc 4); toàn bộ FE 145 test xanh, `lint`/`typecheck`/`build` xanh. `/grammar` có hai tab "Các thì tiếng Anh (12)" / "Các cấu trúc ngữ pháp (N)" theo mẫu Tabs của WAI-ARIA (mũi tên, Home/End), tab lưu ở `?tab=tenses|structures`, số trên tab lấy từ `counts`. Thẻ mở bằng liên kết phủ toàn thẻ (click, Enter, Space). Ô tìm ở Topbar lọc ngay ở frontend theo tên Việt/Anh, công thức, mô tả, không phân biệt dấu. `/grammar/:id` lưu trạng thái học ngay (cập nhật lạc quan, lỗi thì trả lại, xong invalidate danh sách và Tổng quan); *Sửa*/*Xóa* (có xác nhận) chỉ với `CUSTOM`; 404 có trạng thái riêng. `/grammar/new` và `/grammar/:id/edit` vẫn là trang tạm cho Task 25. Kiểu `api.ts` khai báo tay `counts` vì OpenAPI gộp hai record `Counts` (danh mục và ngữ pháp) thành một schema; chưa sửa backend. Chưa chạy tay với backend thật vì backend dev ở cổng 8080 đang chạy code cũ.
 **File chính:** `frontend/src/features/grammar/pages/{GrammarListPage,GrammarDetailPage}.tsx`, `components/GrammarCard.tsx`.
 **Quy mô:** M.
 

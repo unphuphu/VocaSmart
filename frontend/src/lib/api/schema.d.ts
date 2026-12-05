@@ -20,7 +20,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/categories/{id}": {
+    "/api/v1/grammar/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -31,6 +31,38 @@ export interface paths {
         put: operations["update_1"];
         post?: never;
         delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateProgress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put: operations["update_2"];
+        post?: never;
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -100,7 +132,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/categories": {
+    "/api/v1/grammar": {
         parameters: {
             query?: never;
             header?: never;
@@ -110,6 +142,22 @@ export interface paths {
         get: operations["list"];
         put?: never;
         post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -171,7 +219,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -328,6 +376,34 @@ export interface components {
             lastReviewedAt?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        GrammarRequest: {
+            title: string;
+            formula: string;
+            description: string;
+            example: string;
+            /** @enum {string} */
+            status?: "NOT_STARTED" | "REVIEWING" | "LEARNED";
+        };
+        GrammarTopicResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            kind?: "TENSE" | "CUSTOM";
+            title?: string;
+            titleVi?: string;
+            titleEn?: string;
+            formula?: string;
+            description?: string;
+            example?: string;
+            exampleEn?: string;
+            exampleVi?: string;
+            /** @enum {string} */
+            status?: "NOT_STARTED" | "REVIEWING" | "LEARNED";
+        };
+        GrammarProgressRequest: {
+            /** @enum {string} */
+            status: "NOT_STARTED" | "REVIEWING" | "LEARNED";
         };
         CategoryRequest: {
             name: string;
@@ -505,17 +581,19 @@ export interface components {
             /** Format: int64 */
             count?: number;
         };
+        Counts: {
+            /** Format: int64 */
+            tenses?: number;
+            /** Format: int64 */
+            structures?: number;
+        };
+        GrammarListResponse: {
+            items?: components["schemas"]["GrammarTopicResponse"][];
+            counts?: components["schemas"]["Counts"];
+        };
         CategoryListResponse: {
             items?: components["schemas"]["CategorySummary"][];
             counts?: components["schemas"]["Counts"];
-        };
-        Counts: {
-            /** Format: int64 */
-            all?: number;
-            /** Format: int64 */
-            dueToday?: number;
-            /** Format: int64 */
-            mastered?: number;
         };
         WordPage: {
             items?: components["schemas"]["WordResponse"][];
@@ -646,12 +724,114 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CategorySummary"];
+                    "*/*": components["schemas"]["GrammarTopicResponse"];
                 };
             };
         };
     };
     update_1: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrammarRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GrammarTopicResponse"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateProgress: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrammarProgressRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GrammarTopicResponse"];
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategorySummary"];
+                };
+            };
+        };
+    };
+    update_2: {
         parameters: {
             query: {
                 userId: string;
@@ -679,7 +859,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query: {
                 userId: string;
@@ -811,6 +991,55 @@ export interface operations {
         parameters: {
             query: {
                 userId: string;
+                kind?: "TENSE" | "CUSTOM";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GrammarListResponse"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrammarRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GrammarTopicResponse"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query: {
+                userId: string;
                 filter?: "ALL" | "DUE_TODAY" | "MASTERED";
             };
             header?: never;
@@ -830,7 +1059,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query: {
                 userId: string;
@@ -927,7 +1156,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query: {
                 userId: string;
