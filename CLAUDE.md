@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Trạng thái repo
 
-**Voca Smart** là ứng dụng học từ vựng tiếng Anh (giao diện tiếng Việt, desktop-only ≥ 1280px). Đang ở giai đoạn đầu: `backend/` có khung, schema V1 và xác thực (Task 1–3); `frontend/` có khung Vite/React, design token từ Stitch và API client (Task 4), chưa có màn hình thật. Xem tiến độ ở `docs/PLAN.md`.
+**Voca Smart** là ứng dụng học từ vựng tiếng Anh (giao diện tiếng Việt, desktop-only ≥ 1280px). Đang ở giai đoạn đầu: `backend/` có khung, schema V1 và xác thực (Task 1–3); `frontend/` có khung Vite/React, design token từ Stitch và API client (Task 4), màn Đăng nhập/Đăng ký (Task 5); đã deploy thử (Task 6): Vercel `https://vocasmart-gamma.vercel.app` rewrite sang Render `https://vocasmart.onrender.com`, database Supabase PostgreSQL 17. Xem tiến độ ở `docs/PLAN.md`.
 
 Trên máy dev Windows, chạy `mvnw` từ Git Bash cần `JAVA_HOME` trỏ JDK 21 (Temurin) và Docker Desktop đang chạy (Testcontainers cần Docker). Integration test đặt tên `*IT` và chạy bằng failsafe ở pha `verify`, không chạy ở `./mvnw test`. Request thay đổi dữ liệu trong IT gửi CSRF bằng `RealCsrf.realCsrf(mockMvc)`; không dùng `SecurityMockMvcRequestPostProcessors.csrf()` vì nó thay `CsrfTokenRepository` dùng chung và làm hỏng các test chạy sau trong cùng context.
 

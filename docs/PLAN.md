@@ -40,7 +40,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`) (05/12/2026)
 - [x] Task 4: Khung frontend và design token
 - [x] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
-- [ ] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
+- [x] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
 - [ ] Task 7: CI trên GitHub Actions
 
 **Checkpoint 0 (cổng chặn):** spike đạt mọi mục ở Task 6 trên Safari và Chrome; CI xanh; kết quả đo khởi động lạnh đã ghi vào kiến trúc. Chủ dự án duyệt trước khi sang Phase 1.
@@ -243,10 +243,18 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Theo kiến trúc 3.2 và 13: tạo project Supabase (ghi major version PostgreSQL vào `docker-compose.yml` và cấu hình Testcontainers), Render (Docker, context là gốc repo, `backend/Dockerfile`, `JAVA_TOOL_OPTIONS`), Vercel (thư mục `frontend/`). Thêm một endpoint SSE tạm chỉ để spike (chỉ bật bằng cờ cấu hình, xóa sau spike). Kiểm tra trên **Safari và Chrome**.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đăng nhập, tải lại trang vẫn giữ phiên, request có CSRF thành công; `Set-Cookie` đi qua rewrite đúng (không có `Domain`).
-- [ ] SSE qua rewrite hiển thị từng event, không bị gom; response `/api/*` không bị cache.
-- [ ] Phần Safari thử trên thiết bị Apple thật (iPhone, iPad hoặc Mac). Playwright WebKit trên Windows không thay thế được chính sách cookie của Safari.
-- [ ] Đo thời gian khởi động lạnh trên Render Free và ghi vào kiến trúc mục 13.3. Có bước nào hỏng thì sửa kiến trúc mục 3.2 trước khi sang Phase 1.
+- [x] Đăng nhập, tải lại trang vẫn giữ phiên, request có CSRF thành công; `Set-Cookie` đi qua rewrite đúng (không có `Domain`).
+- [x] SSE qua rewrite hiển thị từng event, không bị gom; response `/api/*` không bị cache.
+- [x] Phần Safari thử trên thiết bị Apple thật (iPhone, iPad hoặc Mac). Playwright WebKit trên Windows không thay thế được chính sách cookie của Safari.
+- [x] Đo thời gian khởi động lạnh trên Render Free và ghi vào kiến trúc mục 13.3. Có bước nào hỏng thì sửa kiến trúc mục 3.2 trước khi sang Phase 1.
+
+**Kết quả (05/12/2026):** Kiến trúc mục 3.2 **giữ nguyên**, không bước nào hỏng.
+- Môi trường: Supabase PostgreSQL 17.12 (Singapore, session pooler), Render `https://vocasmart.onrender.com` (Docker, Free, Singapore), Vercel `https://vocasmart-gamma.vercel.app` (thư mục `frontend`). Local và Testcontainers giữ `postgres:17`.
+- Kiểm tra bằng curl qua rewrite: đăng ký `201` có `SESSION` (`Secure; HttpOnly; SameSite=Lax`, không `Domain`); `/auth/me` giữ phiên; token CSRF đổi sau đăng ký, token cũ bị từ chối `CSRF_INVALID`; đăng xuất `204` rồi đăng nhập lại `200`; `/api/*` luôn `no-store` và `X-Vercel-Cache: MISS`; SSE 10 event cách nhau ~0,5 giây, không bị gom; header bảo mật (CSP, nosniff, Referrer-Policy, Permissions-Policy, HSTS) có trên trang SPA.
+- Safari trên thiết bị Apple thật và Chrome: chủ dự án thử đăng ký, tải lại trang, đăng xuất, đăng nhập: đạt.
+- Khởi động lạnh thật 43,6 giây (giả lập 0.1 CPU ở local ~117 giây có CDS, ~207 giây không CDS). Chi tiết ở kiến trúc mục 13.3.
+- Endpoint SSE tạm đã xóa sau spike. Spike để lại tài khoản thử `spike1796440724` trong database.
+- PR #2–#5 đã được merge vào nhánh base xếp chồng, không vào `main`; nhánh Task 6 chứa đủ Task 2–6 nên merge một PR vào `main`. Từ Task 7 mỗi task mở PR thẳng vào `main`.
 
 **Kiểm chứng:** checklist tay trên hai trình duyệt; ghi kết quả vào PR.
 **Phụ thuộc:** Task 5.

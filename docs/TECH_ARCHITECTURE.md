@@ -862,7 +862,8 @@ Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không th�
   | 0.1 (giả lập Free) | ~207 giây | ~117 giây |
   | 0.5 (giả lập Starter) | — | ~30 giây |
 
-  RAM khi chạy ~185–220 MB / 512 MB. Ở 0.1 CPU, thời gian khởi động **sát hoặc vượt giới hạn 120 giây** của rewrite trên Vercel: request đánh thức có thể nhận `504` dù Render vẫn đang khởi động tiếp. Số đo trên Render thật: *(điền sau khi deploy)*.
+  RAM khi chạy ~185–220 MB / 512 MB.
+- **Số đo trên Render Free thật (05/12/2026, khu vực Singapore, có CDS):** sau 16 phút không có request, `GET /api/v1/auth/csrf` qua Vercel trả `200` sau **43,6 giây**; request kế tiếp 0,35 giây. Thấp hơn nhiều so với giả lập 0.1 CPU ở local và dưới giới hạn 120 giây của Vercel, nên giữ gói Free khi phát triển. FE vẫn cần `ServerWakingNotice` (request chờ quá 3 giây, Task 9) vì người dùng đầu tiên sau khi Render ngủ phải chờ gần 1 phút.
 - Render **không gọi được địa chỉ IPv6** ⇒ không dùng kết nối trực tiếp của Supabase (mục 13.4).
 
 ### 13.4. Database trên Supabase (Q38, Q43)
