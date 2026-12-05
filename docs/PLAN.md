@@ -99,7 +99,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
 - [x] Task 33: Playwright + axe (5 kịch bản)
 - [ ] Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
-- [ ] Task 35: Sao lưu hằng tuần và quan sát (đã có code; chờ chủ dự án đặt secret `SUPABASE_DB_URL` và chạy tay workflow)
+- [x] Task 35: Sao lưu hằng tuần và quan sát
 - [ ] Task 36: Phát hành v1.0
 
 **Checkpoint v1.0:** đạt tiêu chí nghiệm thu PRD 1–7, 10, 11; CI xanh; bản prod chạy với `FEATURE_*=false`; đã thử khôi phục từ bản sao lưu.
@@ -692,12 +692,13 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `.github/workflows/backup.yml` (cron hằng tuần + chạy tay, `pg_dump --format=custom`, artifact giữ 90 ngày). Thử khôi phục một lần. Log JSON ra stdout có `requestId`, không chứa dữ liệu cá nhân.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Workflow chạy thành công, có artifact. *(Chờ chủ dự án đặt secret `SUPABASE_DB_URL` rồi chạy tay Actions → Backup; thiếu secret thì job dừng với lỗi "Thiếu secret".)*
+- [x] Workflow chạy thành công, có artifact. *(06/12/2026: chạy tay run 47547844305 đạt, artifact `vocasmart-20261205T172635Z.dump` 54,9 kB, giữ tới 05/03/2027.)*
 - [x] Đã khôi phục thử vào một database trống và kiểm tra được dữ liệu. *(Thử bằng Postgres 17 local; khôi phục từ bản Supabase thật làm lại sau khi có artifact đầu tiên.)*
 - [x] Log JSON ra stdout ở profile `prod`, mỗi dòng trong request có `requestId`; header `X-Request-Id` nhận/sinh và trả lại; không có dữ liệu cá nhân.
 
 **Kiểm chứng:** chạy tay workflow; ghi kết quả khôi phục vào PR.
 **Kết quả (05/12/2026):** `backup.yml` (cron 02:00 sáng Chủ nhật giờ VN + chạy tay, client PostgreSQL 17 từ PGDG, `pg_dump --format=custom --schema=public`, artifact 90 ngày, `permissions: contents: read`, fail rõ ràng khi thiếu secret). Thử khôi phục: `pg_dump` 17.12 từ database dev local (Postgres 17, cổng 5433) → container Postgres 17 trống, tạo extension `unaccent`/`pg_trgm` trong schema `extensions`, `pg_restore --single-transaction --exit-on-error` (bỏ mục `CREATE SCHEMA public`) thành công; số dòng 12 bảng `public` khớp tuyệt đối (app_user 17, category 8, word 12, review_session 5, review_session_item 10, study_day 7, grammar_topic 13, grammar_progress 1, spring_session 15, spring_session_attributes 15, flyway_schema_history 4, login_attempt 0), 31 index khớp, `immutable_unaccent` chạy được; backend profile `prod` khởi động trên database đã khôi phục (Flyway validate + `ddl-auto=validate` đạt). Log: `logback-spring.xml` dùng `StructuredLogEncoder` (logstash) của Spring Boot ở `prod`, dev/test giữ dạng chữ kèm `[requestId]`; `RequestIdFilter` + `RequestIdFilterTest` (10 test) và `ApplicationSmokeIT`. Chạy jar `prod` thật: 100% dòng stdout là JSON, dòng log trong request có `"requestId"`, không có tên đăng nhập/mật khẩu. `./mvnw verify` xanh (112 unit + 137 IT). Hướng dẫn đặt secret và khôi phục: `database/README.md`.
+**Kết quả (06/12/2026):** chủ dự án đặt secret `SUPABASE_DB_URL` (session pooler 5432). Lần chạy tay đầu thất bại vì giá trị secret không phải URI (`pg_dump` kết nối socket local); PR #45 thêm bước kiểm tra định dạng secret. Đặt lại secret đúng dạng `postgresql://...?sslmode=require`, chạy tay lại: `pg_dump` 17.12 thành công, `pg_restore --list` đọc được, artifact 54,9 kB giữ 90 ngày.
 **Phụ thuộc:** Task 6.
 **File chính:** `.github/workflows/backup.yml`, `backend/src/main/resources/logback-spring.xml`.
 **Quy mô:** S. **Cần chủ dự án:** đặt secret `SUPABASE_DB_URL`.
