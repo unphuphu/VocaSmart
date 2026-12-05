@@ -36,7 +36,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 ### Phase 0 — Nền móng & spike một origin
 - [x] Task 0: Thiết lập môi trường phát triển local (05/12/2026)
 - [x] Task 1: Khung backend chạy local (05/12/2026)
-- [ ] Task 2: Schema V1 cho các bảng v1.0
+- [x] Task 2: Schema V1 cho các bảng v1.0 (05/12/2026)
 - [ ] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`)
 - [ ] Task 4: Khung frontend và design token
 - [ ] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
@@ -162,9 +162,15 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Viết `database/migrations/V1__init_schema.sql` theo kiến trúc mục 2.1, 4.1, 4.3, 14: extension `unaccent`, `pg_trgm` (schema `extensions`), hàm `public.immutable_unaccent`, bảng Spring Session (copy `schema-postgresql.sql`), mọi bảng v1.0 với `CHECK`, unique index, `ON DELETE CASCADE`, index hiệu năng và GIN trigram. Bảng v1.1 để sang Task 38.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Flyway chạy V1 sạch trên Postgres cùng major version với Supabase.
-- [ ] Ràng buộc chặn được dữ liệu sai (ví dụ `box` ngoài 0–5, `kind='TENSE'` có `owner_user_id`).
-- [ ] `spring.session.jdbc.initialize-schema=never`, `ddl-auto=validate`.
+- [x] Flyway chạy V1 sạch trên Postgres cùng major version với Supabase.
+- [x] Ràng buộc chặn được dữ liệu sai (ví dụ `box` ngoài 0–5, `kind='TENSE'` có `owner_user_id`).
+- [x] `spring.session.jdbc.initialize-schema=never`, `ddl-auto=validate`.
+
+**Kết quả (05/12/2026):** `SchemaV1IT` 15/15 xanh (Postgres 17 trong Testcontainers). Schema Spring Session copy từ `spring-session-jdbc` 4.1.2 (bản Boot 4.1.3 quản lý). Chi tiết hiện thực không có trong kiến trúc, cần biết khi viết entity:
+- `word` tham chiếu `category` bằng khóa kép `(category_id, user_id)`: lớp chặn thứ hai cho cách ly dữ liệu.
+- Giá trị `part_of_speech`: `VERB`, `NOUN`, `ADJECTIVE`, `ADVERB`, `PHRASAL_VERB`, `PHRASE`. `flashcard_rating`: `NOT_REMEMBERED`, `NEED_REVIEW`, `MASTERED`.
+- `app_user.theme` mặc định `SYSTEM`.
+- `review_session.scope_category_id` và `parent_session_id` là `ON DELETE SET NULL`.
 
 **Kiểm chứng:** integration test chạy migration và kiểm tra vài ràng buộc bằng SQL.
 **Phụ thuộc:** Task 1.
@@ -647,6 +653,6 @@ Phase này chia ở mức thô. Trước khi bắt đầu, chạy lại skill l�
 
 ## Câu hỏi mở
 
-1. **Số thứ tự migration.** Kiến trúc mục 2.1 ghi `V3__seed_shadowing_lessons.sql`, nhưng bảng Shadowing là của v1.1 và chỉ được tạo ở Task 38. Đề xuất: V1 (bảng v1.0), V2 (12 thì), các migration v1.1 lấy số tiếp theo khi tới lượt. Coi danh sách ở mục 2.1 là ví dụ và cập nhật lại khi làm Task 38?
+1. ~~**Số thứ tự migration.**~~ Đã chốt (05/12/2026): V1 là bảng v1.0, V2 là 12 thì, migration v1.1 lấy số tiếp theo khi tới lượt. Đã cập nhật kiến trúc mục 2.1.
 2. **Tài khoản dịch vụ.** Task 6 cần chủ dự án tạo Supabase, Render, Vercel và kết nối repo GitHub. Khi nào làm được?
 3. **Danh sách múi giờ ở Cài đặt.** Dùng toàn bộ ID IANA (`Intl.supportedValuesOf('timeZone')`) hay một danh sách rút gọn?
