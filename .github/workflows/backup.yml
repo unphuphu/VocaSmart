@@ -29,6 +29,20 @@ jobs:
             echo "::error title=Thiếu secret::Chưa đặt secret SUPABASE_DB_URL (Settings > Secrets and variables > Actions). Xem database/README.md."
             exit 1
           fi
+          # pg_dump coi chuỗi không phải URI là tên database rồi kết nối socket local, báo lỗi khó hiểu.
+          # Kiểm tra định dạng mà không in giá trị secret.
+          case "${SUPABASE_DB_URL}" in
+            postgresql://*|postgres://*) ;;
+            jdbc:*)
+              echo "::error title=Sai định dạng secret::SUPABASE_DB_URL đang là chuỗi JDBC (jdbc:...). Cần URI postgresql://USER:MẬT_KHẨU@HOST:5432/postgres?sslmode=require (Supabase > Connect > Session pooler). Xem database/README.md."
+              exit 1 ;;
+            [[:space:]]*|\"*|\'*)
+              echo "::error title=Sai định dạng secret::SUPABASE_DB_URL có dấu ngoặc hoặc khoảng trắng ở đầu. Dán lại URI không kèm dấu ngoặc."
+              exit 1 ;;
+            *)
+              echo "::error title=Sai định dạng secret::SUPABASE_DB_URL phải bắt đầu bằng postgresql://. Xem database/README.md."
+              exit 1 ;;
+          esac
 
       # Client phải cùng hoặc mới hơn major version của Supabase (PostgreSQL 17). Ubuntu chỉ có sẵn bản cũ hơn,
       # nên cài từ kho chính thức apt.postgresql.org (PGDG).
