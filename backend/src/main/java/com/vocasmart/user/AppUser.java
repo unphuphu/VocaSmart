@@ -92,4 +92,24 @@ public class AppUser {
 		return createdAt;
 	}
 
+	public void changeDisplayName(String displayName) {
+		this.displayName = displayName;
+	}
+
+	public void changeDailyGoal(int dailyGoal) {
+		this.dailyGoal = dailyGoal;
+	}
+
+	public void changeTimezone(String timezone) {
+		this.timezone = timezone;
+	}
+
+	public void changeTheme(Theme theme) {
+		this.theme = theme;
+	}
+
+	public void changePasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
 }
