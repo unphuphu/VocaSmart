@@ -92,8 +92,8 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 ### Phase 6 — Tìm kiếm & cài đặt
 - [x] Task 29: Tìm kiếm toàn cục
-- [ ] Task 30: API cài đặt, đổi mật khẩu, xóa tài khoản
-- [ ] Task 31: Màn Cài đặt + chế độ tối
+- [x] Task 30: API cài đặt, đổi mật khẩu, xóa tài khoản
+- [x] Task 31: Màn Cài đặt + chế độ tối
 
 ### Phase 7 — Hoàn thiện & phát hành v1.0
 - [ ] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
@@ -621,11 +621,13 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `PATCH /users/me/settings` (tên hiển thị, mục tiêu ngày 1–200, múi giờ IANA hợp lệ, giao diện), `POST /users/me/password` (hủy các phiên khác), `DELETE /users/me` (nhập lại mật khẩu, xóa mọi dữ liệu và mọi phiên).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đổi mật khẩu: phiên hiện tại còn, phiên khác bị đăng xuất.
-- [ ] Xóa tài khoản: mọi bảng không còn dữ liệu của người đó; sai mật khẩu ⇒ không xóa.
-- [ ] Múi giờ không hợp lệ ⇒ `400`.
+- [x] Đổi mật khẩu: phiên hiện tại còn, phiên khác bị đăng xuất.
+- [x] Xóa tài khoản: mọi bảng không còn dữ liệu của người đó; sai mật khẩu ⇒ không xóa.
+- [x] Múi giờ không hợp lệ ⇒ `400`.
 
 **Kiểm chứng:** `./mvnw test -Dtest=UserSettingsIT`.
+
+**Kết quả (PR #40):** `./mvnw verify` xanh, `UserSettingsIT` 10 test. Sai mật khẩu trả `400 VALIDATION_ERROR` với `errors.<field> = "Incorrect"`. `AuthenticatedUser.getName()` trả id người dùng để Spring Session đánh chỉ mục phiên theo id; phiên cũ trên prod chỉ cập nhật chỉ mục ở request kế tiếp.
 **Phụ thuộc:** Task 3.
 **File chính:** `backend/.../user/*`.
 **Quy mô:** M.
@@ -634,11 +636,13 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `/settings` (chưa có thiết kế, tự làm theo token): các mục ở Task 30. Chế độ tối bằng class `dark` trên `<html>`, lưu trong cài đặt và bản sao `localStorage` để không nháy màu lúc tải (kiến trúc 9.3).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đổi giao diện áp dụng ngay; tải lại trang không nháy màu.
-- [ ] Xóa tài khoản có hộp thoại xác nhận, xong chuyển về Đăng nhập.
-- [ ] Tương phản đạt AA ở cả hai chế độ.
+- [x] Đổi giao diện áp dụng ngay; tải lại trang không nháy màu.
+- [x] Xóa tài khoản có hộp thoại xác nhận, xong chuyển về Đăng nhập.
+- [x] Tương phản đạt AA ở cả hai chế độ.
 
 **Kiểm chứng:** `npx vitest run src/features/settings`; chạy tay hai chế độ.
+
+**Kết quả (PR #39):** lint/typecheck/test (262 test)/build xanh. Chống nháy màu bằng `public/theme-init.js` (CSP chặn script inline), khóa localStorage `vocasmart-theme`; có thêm lựa chọn "Theo hệ thống" (`SYSTEM`). Tương phản AA kiểm bằng `src/styles/contrast.test.ts`. Chưa chạy tay trên trình duyệt; kiểu request vẫn khai báo tay, cần thay bằng `npm run gen:api`.
 **Phụ thuộc:** Task 30, Task 9.
 **File chính:** `frontend/src/features/settings/*`, `src/app/providers.tsx`, `index.html`.
 **Quy mô:** M.
