@@ -63,6 +63,7 @@ export const reviewMessages = {
     answerLabel: 'Điền nghĩa tiếng Việt',
     answerPlaceholder: 'Nhập nghĩa tiếng Việt của từ trên...',
     check: 'Kiểm tra',
+    dontKnow: 'Không biết',
     checking: 'Đang chấm…',
     next: 'Từ tiếp theo',
     correct: 'Chính xác',
@@ -117,6 +118,7 @@ export const reviewMessages = {
     retrying: 'Đang tạo phiên…',
     newRound: 'Bắt đầu lượt mới',
     statsHeading: 'Thông số kết quả',
+    leitnerNote: 'Mức “Đã thuộc” chỉ đưa từ lên một hộp ôn tập. Từ được tính là Đã thuộc trong danh mục khi lên tới hộp 3.',
     noWords: 'Phiên này không còn từ nào.',
     encouragement: (answered: number, correct: number, wrong: number) => {
       if (answered === 0) return 'Bạn chưa trả lời từ nào trong phiên này. Hãy bắt đầu một lượt mới nhé.'

@@ -70,7 +70,13 @@ Người dùng: người học dùng desktop ≥ 1280px.
   - `vite.config.ts`: `build.assetsInlineLimit` dạng hàm trả `false` cho `.woff`/`.woff2`. Trước khi sửa `grep -c "data:font" dist/assets/*.css` ra 1, sau khi sửa ra 0 (thêm 3 file font được tách thành file riêng). CSP giữ nguyên.
   - Không gộp lại class tĩnh của `GrammarStatusBadge`/`GrammarFormField` (Task 24/25) để tránh refactor ngoài phạm vi.
   - Còn lại: kiểm tra console production sau khi deploy.
-- [ ] **Nhóm B** (BUG-02, BUG-03, Q-01, UI-01, UI-02, UI-04).
+- [x] **Nhóm B** (BUG-02, BUG-03, Q-01, UI-01, UI-02, UI-04), nhánh `fix/polish-b-review-status`, 05/12/2026. Mỗi mục có test đỏ trước khi sửa; frontend 170 test xanh.
+  - BUG-02: sửa PRD §4.4 trước (Kiểm tra tắt khi ô trống sau khi cắt khoảng trắng, Enter khi ô trống không gửi, nút *Không biết* gửi câu trả lời rỗng và backend chấm sai). `TypingCard` làm theo; backend và quy tắc chấm không đổi. Test `ReviewPage.test.tsx`.
+  - BUG-03: `WordList` hiện huy hiệu theo `box` (0 Chưa nhớ, 1–2 Cần ôn, ≥ 3 Đã thuộc) và dấu "Đến hạn hôm nay" khi `dueToday`. API không đổi. Test `WordList.test.tsx` (5 trường hợp hộp 0/1/2/3/5, có và không đến hạn).
+  - Q-01: màn Tổng hợp của Flashcard có dòng ghi chú hộp Leitner (`reviewMessages.summary.leitnerNote`), chế độ gõ nghĩa không hiện. Test `ReviewSummaryPage.test.tsx`.
+  - UI-01: hai mặt thẻ dùng chung `min-h-44` và căn giữa. Đo bằng Playwright trên Vite local (1440×900, từ có câu ví dụ và nghĩa ví dụ dài, từ không có ví dụ): `boundingBox` của nút "Đã thuộc" trước và sau khi lật lệch 0px. Nội dung dài hơn khoảng 2 dòng ví dụ + 2 dòng nghĩa ví dụ vẫn có thể làm thẻ cao lên; không dựng sẵn mặt sau để giữ nghĩa không có trong DOM trước khi lật.
+  - UI-02: nút Gợi ý khi tắt đổi sang `bg-surface-container text-on-surface-variant border-outline-variant/60`, icon `block`, không hover, kèm chữ phụ "Từ này chưa có câu ví dụ" gắn `aria-describedby`.
+  - UI-04: `TextField` thêm prop `counter` (gắn `aria-describedby`). Ô tên ở `/categories/new` và hộp thoại có `maxLength={60}` và bộ đếm "n/60"; thẻ xem trước đã có `break-words`. Test `CategoryCreatePage.test.tsx`, `CategoriesPage.test.tsx`.
 - [ ] **Nhóm C** (UI-05, UI-C, UI-B).
 
 ## Ngoài phạm vi (để sau)

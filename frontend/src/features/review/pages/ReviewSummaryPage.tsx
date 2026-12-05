@@ -157,6 +157,14 @@ function SummaryContent({ summary }: { summary: SessionSummary }) {
         <p className="text-pretty font-body text-body-md text-on-surface-variant">
           {m.encouragement(stats.answered, stats.correct, wrong)}
         </p>
+        {flashcard && (
+          <p className="flex items-start gap-2 rounded-md bg-surface-container-low px-3 py-2.5 font-body text-label-sm text-pretty text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              info
+            </span>
+            {m.leitnerNote}
+          </p>
+        )}
       </aside>
     </div>
   )

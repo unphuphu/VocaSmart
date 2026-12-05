@@ -53,7 +53,38 @@ describe('WordList', () => {
       `/words/${api.words[0]!.id}/edit`,
     )
     expect(rows[1]).toHaveTextContent('word11')
-    expect(within(rows[1]!).getByText('Cần ôn')).toBeInTheDocument()
+    expect(within(rows[1]!).getByText('Chưa nhớ')).toBeInTheDocument()
+  })
+
+  it('huy hiệu theo hộp Leitner: hộp 0 Chưa nhớ, hộp 1–2 Cần ôn, hộp ≥ 3 Đã thuộc; từ đến hạn có dấu riêng', async () => {
+    const words = [
+      word({ categoryId: travel.id, term: 'box0', box: 0, dueToday: true }),
+      word({ categoryId: travel.id, term: 'box1', box: 1, dueToday: true }),
+      word({ categoryId: travel.id, term: 'box2', box: 2, dueToday: false }),
+      word({ categoryId: travel.id, term: 'box3', box: 3, mastered: true, dueToday: false }),
+      word({ categoryId: travel.id, term: 'box5', box: 5, mastered: true, dueToday: true }),
+    ]
+    server.use(...signedInHandlers(), ...categoryHandlers([travel], words).handlers)
+    renderApp(`/categories/${travel.id}`)
+
+    const rows = within(await wordList()).getAllByRole('listitem')
+    const row = (term: string) => rows.find((r) => r.textContent?.includes(term))!
+    const expected: [string, string, boolean][] = [
+      ['box0', 'Chưa nhớ', true],
+      ['box1', 'Cần ôn', true],
+      ['box2', 'Cần ôn', false],
+      ['box3', 'Đã thuộc', false],
+      ['box5', 'Đã thuộc', true],
+    ]
+    for (const [term, label, due] of expected) {
+      const r = row(term)
+      expect(within(r).getByText(label)).toBeInTheDocument()
+      for (const other of ['Chưa nhớ', 'Cần ôn', 'Đã thuộc'].filter((l) => l !== label)) {
+        expect(within(r).queryByText(other)).not.toBeInTheDocument()
+      }
+      if (due) expect(within(r).getByText('Đến hạn hôm nay')).toBeInTheDocument()
+      else expect(within(r).queryByText('Đến hạn hôm nay')).not.toBeInTheDocument()
+    }
   })
 
   it('trình duyệt không hỗ trợ giọng đọc thì không có nút loa', async () => {

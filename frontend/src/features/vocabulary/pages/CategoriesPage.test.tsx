@@ -94,6 +94,25 @@ describe('CategoriesPage', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'IELTS' })).toBeInTheDocument()
   })
 
+  it('ô tên trong hộp thoại không nhận ký tự thứ 61 và có bộ đếm n/60', async () => {
+    setup()
+    renderApp('/categories')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Tạo danh mục mới' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Tạo danh mục mới' })
+    const name = within(dialog).getByLabelText('Tên danh mục')
+    expect(name).toHaveAttribute('maxLength', '60')
+    expect(within(dialog).getByText('0/60')).toBeInTheDocument()
+
+    await user.type(name, 'IELTS')
+    expect(within(dialog).getByText('5/60')).toBeInTheDocument()
+    await user.clear(name)
+    await user.type(name, 'a'.repeat(61))
+    expect(name).toHaveValue('a'.repeat(60))
+    expect(within(dialog).getByText('60/60')).toBeInTheDocument()
+  })
+
   it('tạo trùng tên thì báo ngay ở ô tên', async () => {
     setup()
     renderApp('/categories')
@@ -105,7 +124,7 @@ describe('CategoriesPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Tạo danh mục' }))
 
     const name = within(dialog).getByLabelText('Tên danh mục')
-    await waitFor(() => expect(name).toHaveAccessibleDescription('Bạn đã có danh mục trùng tên.'))
+    await waitFor(() => expect(name).toHaveAccessibleDescription('Bạn đã có danh mục trùng tên. 7/60'))
     expect(name).toHaveFocus()
   })
 

@@ -43,6 +43,8 @@ describe('ReviewSummaryPage', () => {
     expect(screen.getByRole('progressbar', { name: 'Thông số kết quả' })).toHaveAttribute('aria-valuenow', '33')
     expect(screen.getByText('Bạn đã nắm chắc 1 từ. Hãy ôn lại 2 từ còn nhầm lẫn để ghi nhớ lâu hơn.')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Quay lại Kiểm tra từ mới' })).toHaveAttribute('href', '/review?mode=daily')
+    // Ghi chú hộp Leitner chỉ dành cho Flashcard.
+    expect(screen.queryByText(/chỉ đưa từ lên một hộp/)).not.toBeInTheDocument()
   })
 
   it('Ôn lại N từ sai tạo phiên mới chỉ gồm các từ sai rồi về màn Kiểm tra', async () => {
@@ -70,6 +72,9 @@ describe('ReviewSummaryPage', () => {
     expect(screen.queryByRole('button', { name: /Ôn lại/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Bắt đầu lượt mới' })).toHaveAttribute('href', '/review?mode=flashcard')
     expect(screen.getByText('Tuyệt vời! Bạn đã trả lời đúng cả 1 từ. Hãy giữ nhịp ôn tập mỗi ngày.')).toBeVisible()
+    expect(
+      screen.getByText('Mức “Đã thuộc” chỉ đưa từ lên một hộp ôn tập. Từ được tính là Đã thuộc trong danh mục khi lên tới hộp 3.'),
+    ).toBeVisible()
   })
 
   it('phiên dở: từ chưa làm không lộ nghĩa và ghi "Chưa làm"', async () => {

@@ -49,8 +49,13 @@ describe('ReviewPage', () => {
     await user.click(next)
     expect(await screen.findByText('hotel')).toBeVisible()
     expect(screen.getByText('2 / 2')).toBeVisible()
-    // Từ không có câu ví dụ thì nút Gợi ý bị khóa.
-    expect(screen.getByRole('button', { name: 'Gợi ý' })).toBeDisabled()
+    // Từ không có câu ví dụ thì nút Gợi ý bị khóa, đổi sang màu trung tính và ghi rõ lý do.
+    const hint = screen.getByRole('button', { name: 'Gợi ý' })
+    expect(hint).toBeDisabled()
+    expect(hint).toHaveAccessibleDescription('Từ này chưa có câu ví dụ')
+    expect(screen.getByText('Từ này chưa có câu ví dụ')).toBeVisible()
+    expect(hint).toHaveClass('text-on-surface-variant')
+    expect(hint).not.toHaveClass('text-primary')
 
     await user.type(screen.getByLabelText('Điền nghĩa tiếng Việt'), 'nhà hàng{Enter}')
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Sai rồi! Nghĩa của từ là: khách sạn'))
@@ -58,6 +63,35 @@ describe('ReviewPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Từ tiếp theo' }))
     await waitFor(() => expect(currentUrl(router)).toBe(`/review/sessions/${api.sessions[0]!.id}/summary`))
+  })
+
+  it('ô trống thì Kiểm tra bị tắt, Enter không gửi; "Không biết" gửi câu trả lời rỗng và tính là sai', async () => {
+    const api = setup({ words: WORDS })
+    renderApp('/review?mode=daily')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Bắt đầu' }))
+    const input = await screen.findByLabelText('Điền nghĩa tiếng Việt')
+    const check = screen.getByRole('button', { name: 'Kiểm tra' })
+    expect(check).toBeDisabled()
+
+    await user.type(input, '   {Enter}')
+    expect(check).toBeDisabled()
+    expect(api.answers).toEqual([])
+    expect(screen.queryByText('Chính xác')).not.toBeInTheDocument()
+
+    await user.type(input, 'sân')
+    expect(check).toBeEnabled()
+    await user.clear(input)
+    expect(check).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Không biết' }))
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Sai rồi! Nghĩa của từ là: sân bay, phi trường'),
+    )
+    expect(api.answers).toEqual([{ itemId: api.sessions[0]!.items[0]!.itemId, answerText: '' }])
+    expect(screen.queryByRole('button', { name: 'Không biết' })).not.toBeInTheDocument()
+    expect(screen.getByText('0% đúng')).toBeVisible()
   })
 
   it('tải lại trang giữa phiên quay về đúng câu đang làm', async () => {
@@ -156,7 +190,10 @@ describe('ReviewPage', () => {
     expect(screen.queryByText('tinh gọn')).not.toBeInTheDocument()
     const flip = screen.getByRole('button', { name: 'Lật thẻ xem nghĩa' })
     expect(flip).toHaveFocus()
+    // Hai mặt dùng chung chiều cao tối thiểu để các nút chấm không dịch chuyển khi lật (UI-01).
+    expect(screen.getByTestId('flashcard-face')).toHaveClass('min-h-44')
     await user.keyboard('{Enter}')
+    expect(screen.getByTestId('flashcard-face')).toHaveClass('min-h-44')
     expect(screen.getByText('tinh gọn')).toBeVisible()
     expect(screen.getByText('“We need to streamline the workflow.”')).toBeVisible()
     expect(screen.getByText('Chúng ta cần tinh gọn quy trình.')).toBeVisible()
