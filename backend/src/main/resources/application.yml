@@ -42,9 +42,6 @@ vocasmart:
     translation: ${FEATURE_TRANSLATION:false}
     chat: ${FEATURE_CHAT:false}
     shadowing: ${FEATURE_SHADOWING:false}
-  # TẠM cho spike Task 6 (endpoint SSE), xóa sau spike.
-  spike:
-    sse: ${SPIKE_SSE:false}
 
 management:
   endpoints:

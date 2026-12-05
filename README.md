@@ -76,7 +76,7 @@ cd frontend && npx vitest run <đường dẫn file>        # một file test FE
 
 Kiến trúc mục 3.2 và 13: trình duyệt chỉ gọi tên miền Vercel; Vercel rewrite `/api/*` sang Render; Render kết nối Supabase qua session pooler. Chọn cùng khu vực **Singapore** cho Supabase và Render để giảm độ trễ.
 
-Khi các PR chưa merge vào `main`, deploy thử từ nhánh đang làm (ví dụ `feat/task-6-deploy-spike`). Sau khi merge thì chuyển cả Render và Vercel về `main` (mục 13.6).
+Render và Vercel deploy từ nhánh `main` (mục 13.6); mỗi lần merge vào `main` là tự deploy.
 
 ### 1. Supabase (chỉ dùng PostgreSQL)
 
@@ -90,7 +90,7 @@ Khi các PR chưa merge vào `main`, deploy thử từ nhánh đang làm (ví d�
 ### 2. Render (backend)
 
 1. **New → Web Service** → chọn repo GitHub → **Language: Docker**, khu vực *Singapore*, gói *Free*.
-2. **Branch:** nhánh đang deploy. **Root Directory:** để trống. **Dockerfile Path:** `backend/Dockerfile`. **Docker Build Context Directory:** `.` (gốc repo, vì Maven cần `database/migrations`).
+2. **Branch:** `main`. **Root Directory:** để trống. **Dockerfile Path:** `backend/Dockerfile`. **Docker Build Context Directory:** `.` (gốc repo, vì Maven cần `database/migrations`).
 3. **Health Check Path:** `/actuator/health`.
 4. **Environment** (mục 13.7):
 
@@ -102,14 +102,13 @@ Khi các PR chưa merge vào `main`, deploy thử từ nhánh đang làm (ví d�
    | `REGISTRATION_INVITE_CODE` | Mã mời; để trống thì ai cũng đăng ký được |
    | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1` |
    | `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | `false` |
-   | `SPIKE_SSE` | `true` chỉ trong lúc spike Task 6, sau đó xóa |
 
 5. URL dịch vụ có dạng `https://<tên-service>.onrender.com`. Ghi URL này vào `destination` trong `frontend/vercel.json`.
 
 ### 3. Vercel (frontend)
 
 1. **Add New → Project** → chọn repo → **Root Directory:** `frontend` (Vercel tự nhận Vite: build `npm run build`, output `dist`).
-2. Deploy thử từ nhánh chưa merge: *Settings → Environments → Production → Branch Tracking* đặt nhánh đang làm; đặt lại `main` sau khi merge.
+2. *Settings → Environments → Production → Branch Tracking*: `main`.
 3. Không cần biến môi trường: FE chỉ gọi `/api/...` cùng origin.
 
 ### Kiểm tra sau khi deploy
