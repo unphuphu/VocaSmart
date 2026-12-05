@@ -1,0 +1,340 @@
+package com.vocasmart.it;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+import com.jayway.jsonpath.JsonPath;
+import com.vocasmart.it.TestAccounts.Account;
+
+/**
+ * Rà soát cách ly dữ liệu trên mọi endpoint (PRD AC 2, kiến trúc mục 6.3, PLAN Task 32).
+ * <p>
+ * Người dùng A gọi mọi endpoint nhận ID (trên đường dẫn hoặc trong body) bằng ID của người dùng B ⇒ phải {@code 404
+ * NOT_FOUND}, và dữ liệu của B không đổi sau các lệnh ghi. Mọi mapping của Spring MVC phải được khai báo ở
+ * {@link #PROBED} (đã kiểm) hoặc {@link #EXEMPT} (miễn, kèm lý do): thêm endpoint mới mà quên khai báo thì test đỏ.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+class DataIsolationIT {
+
+	/** Endpoint nhận ID của tài nguyên người dùng; mỗi endpoint có ít nhất một lần gọi chéo trong {@link #probes()}. */
+	private static final Set<String> PROBED = Set.of(
+			"GET /api/v1/categories/{id}",
+			"PUT /api/v1/categories/{id}",
+			"DELETE /api/v1/categories/{id}",
+			"GET /api/v1/categories/{categoryId}/words",
+			"POST /api/v1/words",
+			"GET /api/v1/words/{id}",
+			"PUT /api/v1/words/{id}",
+			"DELETE /api/v1/words/{id}",
+			"POST /api/v1/review-sessions",
+			"GET /api/v1/review-sessions/{id}",
+			"POST /api/v1/review-sessions/{id}/answers",
+			"GET /api/v1/review-sessions/{id}/summary",
+			"POST /api/v1/review-sessions/{id}/retry-wrong",
+			"GET /api/v1/grammar/{id}",
+			"PUT /api/v1/grammar/{id}",
+			"DELETE /api/v1/grammar/{id}",
+			"PUT /api/v1/grammar/{id}/progress");
+
+	/** Endpoint không nhận ID tài nguyên nào: chỉ đọc/ghi dữ liệu của người đang đăng nhập (hoặc không cần đăng nhập). */
+	private static final Map<String, String> EXEMPT = Map.ofEntries(
+			Map.entry("GET /api/v1/auth/csrf", "Công khai, chỉ cấp token CSRF"),
+			Map.entry("POST /api/v1/auth/register", "Công khai, tạo tài khoản mới"),
+			Map.entry("POST /api/v1/auth/login", "Công khai, đăng nhập"),
+			Map.entry("GET /api/v1/auth/me", "Chỉ trả người dùng của phiên"),
+			Map.entry("PATCH /api/v1/users/me/settings", "Chỉ sửa người dùng của phiên"),
+			Map.entry("POST /api/v1/users/me/password", "Chỉ đổi mật khẩu người dùng của phiên"),
+			Map.entry("DELETE /api/v1/users/me", "Chỉ xóa người dùng của phiên"),
+			Map.entry("GET /api/v1/dashboard", "Không có ID, lọc theo người dùng của phiên"),
+			Map.entry("GET /api/v1/dashboard/calendar", "Không có ID, lọc theo người dùng của phiên"),
+			Map.entry("GET /api/v1/search", "Không có ID; kiểm không lộ dữ liệu B ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("GET /api/v1/categories", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("GET /api/v1/categories/options", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("POST /api/v1/categories", "Tạo mới, body không có ID"),
+			Map.entry("GET /api/v1/words/recent", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("GET /api/v1/review-sessions/scopes", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("GET /api/v1/review-sessions/active", "Phiên của người dùng; kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("GET /api/v1/grammar", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("POST /api/v1/grammar", "Tạo mới, body không có ID"));
+
+	private static final String GRAMMAR_BODY = """
+			{"title": "Cấu trúc thử (Probe)", "formula": "S + V", "description": "Thử.", "example": "I go.\\n(Tôi đi.)"}""";
+
+	@Autowired
+	MockMvc mockMvc;
+
+	@Autowired
+	JdbcTemplate jdbc;
+
+	@Autowired
+	@Qualifier("requestMappingHandlerMapping")
+	RequestMappingHandlerMapping handlerMapping;
+
+	private Account a;
+
+	private Account b;
+
+	/** Dữ liệu của B. */
+	private UUID bCategory;
+
+	private UUID bWord;
+
+	private UUID bGrammar;
+
+	private UUID bSession;
+
+	private UUID bItem;
+
+	/** Dữ liệu của A, để thử gắn ID của B vào tài nguyên của chính A. */
+	private UUID aCategory;
+
+	private UUID aWord;
+
+	private UUID aSession;
+
+	private String bMarker;
+
+	@BeforeEach
+	void setUp() throws Exception {
+		TestAccounts accounts = new TestAccounts(mockMvc, jdbc);
+		a = accounts.register();
+		b = accounts.register();
+		bMarker = "zz" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+
+		bCategory = createId(b, post("/api/v1/categories"), """
+				{"name": "%s danh mục", "description": "%s mô tả"}""".formatted(bMarker, bMarker));
+		bWord = word(b, bCategory, bMarker + "one");
+		word(b, bCategory, bMarker + "two");
+		bGrammar = createId(b, post("/api/v1/grammar"), """
+				{"title": "%s cấu trúc (Secret)", "formula": "S + V", "description": "%s",
+				 "example": "I go.\\n(Tôi đi.)", "status": "REVIEWING"}""".formatted(bMarker, bMarker));
+		String session = body(mockMvc.perform(b.json(post("/api/v1/review-sessions"), """
+				{"mode": "CATEGORY", "scope": "CATEGORY", "categoryId": "%s"}""".formatted(bCategory)))
+			.andExpect(status().isOk()));
+		bSession = UUID.fromString(JsonPath.read(session, "$.id"));
+		bItem = UUID.fromString(JsonPath.read(session, "$.current.itemId"));
+		// B trả lời sai một từ để có dữ liệu cho tổng kết và "ôn lại từ sai".
+		mockMvc.perform(b.json(post("/api/v1/review-sessions/" + bSession + "/answers"), """
+				{"itemId": "%s", "answerText": "sai"}""".formatted(bItem))).andExpect(status().isOk());
+
+		aCategory = createId(a, post("/api/v1/categories"), """
+				{"name": "Của A"}""");
+		aWord = word(a, aCategory, "mine");
+		aSession = UUID.fromString(JsonPath.read(body(mockMvc.perform(a.json(post("/api/v1/review-sessions"), """
+				{"mode": "CATEGORY", "scope": "CATEGORY", "categoryId": "%s"}""".formatted(aCategory)))
+			.andExpect(status().isOk())), "$.id"));
+	}
+
+	@Test
+	void everyMappedEndpointIsProbedOrExempt() {
+		Set<String> mapped = mappedEndpoints();
+		Set<String> declared = new TreeSet<>(PROBED);
+		declared.addAll(EXEMPT.keySet());
+		assertThat(PROBED).as("Endpoint vừa ở PROBED vừa ở EXEMPT").doesNotContainAnyElementsOf(EXEMPT.keySet());
+
+		Set<String> undeclared = new TreeSet<>(mapped);
+		undeclared.removeAll(declared);
+		assertThat(undeclared)
+			.as("Endpoint mới chưa khai báo trong DataIsolationIT. Thêm vào PROBED (kèm lời gọi chéo bằng ID của người"
+					+ " khác trong probes()) hoặc EXEMPT (kèm lý do)")
+			.isEmpty();
+
+		Set<String> stale = new TreeSet<>(declared);
+		stale.removeAll(mapped);
+		assertThat(stale).as("Endpoint khai báo trong DataIsolationIT nhưng không còn tồn tại").isEmpty();
+	}
+
+	@Test
+	void otherUsersIdsReturn404OnEveryEndpoint() throws Exception {
+		Map<String, Object> before = snapshotOf(b);
+		List<Probe> probes = probes();
+		Set<String> probedEndpoints = new TreeSet<>();
+		List<String> failures = new ArrayList<>();
+		for (Probe probe : probes) {
+			probedEndpoints.add(probe.endpoint());
+			MockHttpServletResponse response = mockMvc.perform(probe.request()).andReturn().getResponse();
+			String content = response.getContentAsString();
+			if (response.getStatus() != 404 || !content.contains("\"NOT_FOUND\"")) {
+				failures.add("%s (%s) ⇒ %d %s".formatted(probe.endpoint(), probe.description(), response.getStatus(),
+						content));
+			}
+		}
+
+		assertThat(probedEndpoints).as("Mỗi endpoint trong PROBED phải có lời gọi chéo").isEqualTo(new TreeSet<>(PROBED));
+		assertThat(failures).as("Endpoint không trả 404 khi dùng ID của người khác").isEmpty();
+		assertThat(snapshotOf(b)).as("Dữ liệu của B bị đổi bởi A").isEqualTo(before);
+		// Lời gọi của A không phá được tài nguyên của chính A.
+		mockMvc.perform(get("/api/v1/words/" + aWord).with(a.session()))
+			.andExpect(status().isOk());
+		assertThat(jdbc.queryForObject("select category_id from word where id = ?", UUID.class, aWord))
+			.isEqualTo(aCategory);
+	}
+
+	@Test
+	void listEndpointsNeverShowOtherUsersData() throws Exception {
+		List<MockHttpServletRequestBuilder> lists = List.of(get("/api/v1/categories"),
+				get("/api/v1/categories/options"), get("/api/v1/words/recent").param("limit", "20"),
+				get("/api/v1/search").param("q", bMarker), get("/api/v1/grammar").param("kind", "CUSTOM"),
+				get("/api/v1/grammar").param("kind", "TENSE"), get("/api/v1/review-sessions/active"),
+				get("/api/v1/review-sessions/scopes").param("mode", "CATEGORY"),
+				get("/api/v1/review-sessions/scopes").param("mode", "FLASHCARD"), get("/api/v1/dashboard"),
+				get("/api/v1/dashboard/calendar"), get("/api/v1/auth/me"));
+		for (MockHttpServletRequestBuilder request : lists) {
+			MockHttpServletResponse response = mockMvc.perform(request.with(a.session())).andReturn().getResponse();
+			assertThat(response.getStatus()).as(response.getContentAsString()).isLessThan(300);
+			assertThat(response.getContentAsString()).doesNotContain(bMarker)
+				.doesNotContain(bCategory.toString())
+				.doesNotContain(bWord.toString())
+				.doesNotContain(bGrammar.toString())
+				.doesNotContain(bSession.toString())
+				.doesNotContain(b.id().toString());
+		}
+	}
+
+	/** Mọi lời gọi chéo: A dùng ID của B. */
+	private List<Probe> probes() throws Exception {
+		String categories = "/api/v1/categories/";
+		String words = "/api/v1/words/";
+		String sessions = "/api/v1/review-sessions/";
+		String grammar = "/api/v1/grammar/";
+		String wordOf = """
+				{"categoryId": "%s", "term": "probe", "meaning": "thử"}""";
+		return List.of(
+				new Probe("GET /api/v1/categories/{id}", "danh mục của B", read(get(categories + bCategory))),
+				new Probe("PUT /api/v1/categories/{id}", "sửa danh mục của B",
+						a.json(put(categories + bCategory), "{\"name\": \"Đổi tên\"}")),
+				new Probe("DELETE /api/v1/categories/{id}", "xóa danh mục của B", write(delete(categories + bCategory))),
+				new Probe("GET /api/v1/categories/{categoryId}/words", "từ trong danh mục của B",
+						read(get(categories + bCategory + "/words"))),
+				new Probe("POST /api/v1/words", "thêm từ vào danh mục của B",
+						a.json(post("/api/v1/words"), wordOf.formatted(bCategory))),
+				new Probe("GET /api/v1/words/{id}", "từ của B", read(get(words + bWord))),
+				new Probe("PUT /api/v1/words/{id}", "sửa từ của B (danh mục của A)",
+						a.json(put(words + bWord), wordOf.formatted(aCategory))),
+				new Probe("PUT /api/v1/words/{id}", "chuyển từ của A sang danh mục của B",
+						a.json(put(words + aWord), wordOf.formatted(bCategory))),
+				new Probe("DELETE /api/v1/words/{id}", "xóa từ của B", write(delete(words + bWord))),
+				new Probe("POST /api/v1/review-sessions", "phiên theo danh mục của B",
+						a.json(post("/api/v1/review-sessions"), """
+								{"mode": "CATEGORY", "scope": "CATEGORY", "categoryId": "%s"}""".formatted(bCategory))),
+				new Probe("POST /api/v1/review-sessions", "flashcard lọc theo danh mục của B",
+						a.json(post("/api/v1/review-sessions"), """
+								{"mode": "FLASHCARD", "scope": "DUE_TODAY", "categoryId": "%s"}""".formatted(bCategory))),
+				new Probe("GET /api/v1/review-sessions/{id}", "phiên của B", read(get(sessions + bSession))),
+				new Probe("POST /api/v1/review-sessions/{id}/answers", "trả lời item của B trong phiên của B",
+						a.json(post(sessions + bSession + "/answers"), """
+								{"itemId": "%s", "answerText": "x"}""".formatted(bItem))),
+				new Probe("POST /api/v1/review-sessions/{id}/answers", "trả lời item của B trong phiên của A",
+						a.json(post(sessions + aSession + "/answers"), """
+								{"itemId": "%s", "answerText": "x"}""".formatted(bItem))),
+				new Probe("GET /api/v1/review-sessions/{id}/summary", "tổng kết phiên của B",
+						read(get(sessions + bSession + "/summary"))),
+				new Probe("POST /api/v1/review-sessions/{id}/retry-wrong", "ôn lại từ sai trong phiên của B",
+						write(post(sessions + bSession + "/retry-wrong"))),
+				new Probe("GET /api/v1/grammar/{id}", "cấu trúc của B", read(get(grammar + bGrammar))),
+				new Probe("PUT /api/v1/grammar/{id}", "sửa cấu trúc của B", a.json(put(grammar + bGrammar), GRAMMAR_BODY)),
+				new Probe("DELETE /api/v1/grammar/{id}", "xóa cấu trúc của B", write(delete(grammar + bGrammar))),
+				new Probe("PUT /api/v1/grammar/{id}/progress", "trạng thái học cấu trúc của B",
+						a.json(put(grammar + bGrammar + "/progress"), "{\"status\": \"LEARNED\"}")));
+	}
+
+	/** Mapping của ứng dụng dạng {@code "METHOD /path"}, bỏ qua springdoc, actuator và trang lỗi của Spring Boot. */
+	private Set<String> mappedEndpoints() {
+		Set<String> result = new TreeSet<>();
+		for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMapping.getHandlerMethods().entrySet()) {
+			String beanType = entry.getValue().getBeanType().getName();
+			if (beanType.startsWith("org.springdoc.") || beanType.startsWith("org.springframework.boot.")) {
+				continue;
+			}
+			Set<RequestMethod> methods = entry.getKey().getMethodsCondition().getMethods();
+			for (String pattern : entry.getKey().getPatternValues()) {
+				if (pattern.startsWith("/actuator") || pattern.startsWith("/error") || pattern.startsWith("/v3/api-docs")
+						|| pattern.startsWith("/swagger-ui")) {
+					continue;
+				}
+				if (methods.isEmpty()) {
+					result.add("ANY " + pattern);
+				}
+				methods.forEach(method -> result.add(method.name() + " " + pattern));
+			}
+		}
+		return result;
+	}
+
+	/** Toàn bộ dữ liệu của một người dùng trong mọi bảng có chủ sở hữu. */
+	private Map<String, Object> snapshotOf(Account account) {
+		UUID id = account.id();
+		Map<String, Object> snapshot = new LinkedHashMap<>();
+		snapshot.put("app_user", jdbc.queryForList("select * from app_user where id = ?", id));
+		snapshot.put("category", jdbc.queryForList("select * from category where user_id = ? order by id", id));
+		snapshot.put("word", jdbc.queryForList("select * from word where user_id = ? order by id", id));
+		snapshot.put("review_session",
+				jdbc.queryForList("select * from review_session where user_id = ? order by id", id));
+		snapshot.put("review_session_item", jdbc.queryForList("""
+				select i.* from review_session_item i join review_session s on s.id = i.session_id
+				where s.user_id = ? order by i.id""", id));
+		snapshot.put("study_day", jdbc.queryForList("select * from study_day where user_id = ? order by day", id));
+		snapshot.put("grammar_topic",
+				jdbc.queryForList("select * from grammar_topic where owner_user_id = ? order by id", id));
+		snapshot.put("grammar_progress",
+				jdbc.queryForList("select * from grammar_progress where user_id = ? order by topic_id", id));
+		assertThat(snapshot.values()).allSatisfy(rows -> assertThat((List<?>) rows).isNotEmpty());
+		return snapshot;
+	}
+
+	private MockHttpServletRequestBuilder read(MockHttpServletRequestBuilder request) {
+		return request.with(a.session());
+	}
+
+	private MockHttpServletRequestBuilder write(MockHttpServletRequestBuilder request) throws Exception {
+		return request.with(a.sessionWithCsrf());
+	}
+
+	private UUID word(Account account, UUID categoryId, String term) throws Exception {
+		return createId(account, post("/api/v1/words"), """
+				{"categoryId": "%s", "term": "%s", "meaning": "%s nghĩa"}""".formatted(categoryId, term, term));
+	}
+
+	private UUID createId(Account account, MockHttpServletRequestBuilder request, String json) throws Exception {
+		return UUID.fromString(
+				JsonPath.read(body(mockMvc.perform(account.json(request, json)).andExpect(status().isCreated())), "$.id"));
+	}
+
+	private static String body(org.springframework.test.web.servlet.ResultActions result) throws Exception {
+		return result.andReturn().getResponse().getContentAsString();
+	}
+
+	private record Probe(String endpoint, String description, MockHttpServletRequestBuilder request) {
+	}
+
+}

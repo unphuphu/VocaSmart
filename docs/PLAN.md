@@ -96,7 +96,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 31: Màn Cài đặt + chế độ tối
 
 ### Phase 7 — Hoàn thiện & phát hành v1.0
-- [ ] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
+- [x] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
 - [ ] Task 33: Playwright + axe (5 kịch bản)
 - [ ] Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
 - [ ] Task 35: Sao lưu hằng tuần và quan sát
@@ -653,10 +653,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Một integration test liệt kê mọi endpoint v1.0 có ID, gọi bằng người dùng A với ID của B. Test thất bại nếu có endpoint mới chưa được đưa vào danh sách (so với mapping của Spring MVC).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Mọi endpoint trả 404 khi đoán ID (PRD AC 2).
-- [ ] Thêm endpoint mới mà quên khai báo thì test đỏ.
+- [x] Mọi endpoint trả 404 khi đoán ID (PRD AC 2).
+- [x] Thêm endpoint mới mà quên khai báo thì test đỏ.
 
 **Kiểm chứng:** `./mvnw test -Dtest=DataIsolationIT`.
+**Kết quả (05/12/2026):** `DataIsolationIT` 3 test xanh, `./mvnw verify` xanh. 35 mapping của ứng dụng: 17 endpoint nhận ID được gọi chéo (20 lời gọi, gồm ID trong body: `categoryId` khi thêm/sửa từ và tạo phiên, `itemId` khi trả lời) đều trả `404 NOT_FOUND`, dữ liệu của B (8 bảng) không đổi; 18 endpoint miễn kèm lý do, các endpoint danh sách được kiểm không lộ ID/nội dung của B. Không tìm thấy lỗi cách ly nên không sửa code chính. Chạy IT bằng failsafe: `./mvnw verify -Dit.test=DataIsolationIT -Dtest=skip -Dsurefire.failIfNoSpecifiedTests=false`.
 **Phụ thuộc:** Task 29, Task 30.
 **File chính:** `backend/src/test/.../it/DataIsolationIT.java`.
 **Quy mô:** S.
