@@ -315,6 +315,33 @@ class GrammarIT {
 	}
 
 	@Test
+	void structureLessonIsOptionalUnlimitedAndClearable() throws Exception {
+		String lesson = "## Cách dùng\n- Ý một\n> It was done.\n= Nó đã được làm.\n" + "x".repeat(20_000);
+		// Trong JSON, xuống dòng viết thành \n.
+		String created = mockMvc.perform(a.json(post(BASE), """
+				{"title": "Câu bị động (Passive Voice)", "formula": "S + be + V3", "description": "Mô tả",
+				 "example": "It was done.", "details": "  %s  "}""".formatted(lesson.replace("\n", "\\n"))))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.details").value(lesson))
+			.andReturn().getResponse().getContentAsString();
+		UUID id = UUID.fromString(JsonPath.read(created, "$.id"));
+		mockMvc.perform(get(BASE + "/" + id).with(a.session()))
+			.andExpect(jsonPath("$.details").value(lesson));
+		// Danh sách không trả bài học; người khác không đọc được.
+		mockMvc.perform(get(BASE).param("kind", "CUSTOM").with(a.session()))
+			.andExpect(jsonPath("$.items[*].details").value(everyItem(nullValue())));
+		mockMvc.perform(get(BASE + "/" + id).with(b.session())).andExpect(status().isNotFound());
+
+		// Sửa không gửi details hoặc gửi chuỗi trống ⇒ xóa bài học.
+		mockMvc.perform(a.json(put(BASE + "/" + id), """
+				{"title": "Câu bị động", "formula": "S + be + V3", "description": "Mô tả", "example": "It was done.",
+				 "details": "   "}"""))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.details").doesNotExist());
+		assertThat(jdbc.queryForObject("select details from grammar_topic where id = ?", String.class, id)).isNull();
+	}
+
+	@Test
 	void mutationsWithoutCsrfAreRejected() throws Exception {
 		UUID id = create(a, "Có CSRF");
 		mockMvc.perform(post(BASE).with(a.session()).contentType(MediaType.APPLICATION_JSON).content(validBody("Không")))

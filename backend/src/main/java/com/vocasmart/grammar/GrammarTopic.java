@@ -49,6 +49,10 @@ public class GrammarTopic {
 	@Column(nullable = false, columnDefinition = "text")
 	private String example;
 
+	/** Bài học chi tiết (V3); cấu trúc cá nhân không bắt buộc (Q48). */
+	@Column(columnDefinition = "text")
+	private String details;
+
 	@Column(name = "sort_order", nullable = false)
 	private int sortOrder;
 
@@ -63,21 +67,22 @@ public class GrammarTopic {
 
 	/** Cấu trúc cá nhân mới. */
 	static GrammarTopic custom(UUID userId, String title, String formula, String description, String example,
-			Instant now) {
+			String details, Instant now) {
 		GrammarTopic topic = new GrammarTopic();
 		topic.kind = GrammarKind.CUSTOM;
 		topic.userId = userId;
 		topic.createdAt = now;
-		topic.update(title, formula, description, example, now);
+		topic.update(title, formula, description, example, details, now);
 		return topic;
 	}
 
-	void update(String title, String formula, String description, String example, Instant now) {
+	void update(String title, String formula, String description, String example, String details, Instant now) {
 		this.titleVi = title;
 		this.titleEn = null;
 		this.formula = formula;
 		this.description = description;
 		this.example = example;
+		this.details = details;
 		this.updatedAt = now;
 	}
 

@@ -611,7 +611,7 @@ Mỗi mục có các trường sau (gọi là `GrammarTopicResponse`):
 | `example` | string | Ví dụ nguyên văn (có thể nhiều dòng) |
 | `exampleEn` | string | Dòng đầu của ví dụ (câu tiếng Anh) |
 | `exampleVi` | string \| null | Nghĩa tiếng Việt trong ngoặc đơn ở dòng sau (`GrammarExampleParser`). Không tách được ⇒ `null` |
-| `details` | string \| null | Bài học chi tiết của thì, văn bản thuần theo ký hiệu đầu dòng (kiến trúc mục 7.4), không giới hạn độ dài. Chỉ `GET /grammar/{id}` trả nội dung; danh sách và cấu trúc cá nhân luôn `null` |
+| `details` | string \| null | Bài học chi tiết, văn bản thuần theo ký hiệu đầu dòng (kiến trúc mục 7.4), không giới hạn độ dài. 12 thì đều có; cấu trúc cá nhân có khi người dùng soạn (Q48). Chỉ `GET /grammar/{id}` và kết quả thêm/sửa trả nội dung; danh sách luôn `null` |
 | `status` | `NOT_STARTED` \| `REVIEWING` \| `LEARNED` | Trạng thái học của người gọi |
 
 ### 5.1. `GET /api/v1/grammar?kind=`: danh sách một tab
@@ -651,7 +651,7 @@ Mỗi mục có các trường sau (gọi là `GrammarTopicResponse`):
 - **Màn hình:** Chi tiết ngữ pháp (`grammar-detail.html`, đường dẫn `/grammar/:id`); Sửa cấu trúc (`/grammar/:id/edit`).
 - **Cần đăng nhập:** có.
 - **Input:** `id` (uuid) trên đường dẫn.
-- **Output `200`:** `GrammarTopicResponse`. Với thì hệ thống, `details` chứa bài học chi tiết.
+- **Output `200`:** `GrammarTopicResponse`, có `details` (bài học chi tiết) nếu thì/cấu trúc có bài học.
 - **Lỗi:** `404 NOT_FOUND` (không tồn tại, cấu trúc của người khác, hoặc `id` không phải UUID), `401 UNAUTHENTICATED`.
 
 ### 5.3. `POST /api/v1/grammar`: thêm cấu trúc cá nhân
@@ -677,6 +677,7 @@ Mỗi mục có các trường sau (gọi là `GrammarTopicResponse`):
 | `formula` | có | 1–200 ký tự sau khi cắt khoảng trắng |
 | `description` | có | Không trống sau khi cắt khoảng trắng, không giới hạn độ dài (Q47) |
 | `example` | có | Không trống sau khi cắt khoảng trắng hai đầu, không giới hạn độ dài (Q47). Xuống dòng bên trong được giữ |
+| `details` | không | Bài học chi tiết (Q48), không giới hạn độ dài, cùng ký hiệu đầu dòng với 12 thì. Cắt khoảng trắng hai đầu; bỏ trống, chuỗi trống hoặc chỉ có khoảng trắng ⇒ không có bài học (`null`). Khi sửa, không gửi trường này cũng xóa bài học |
 | `status` | không | `NOT_STARTED` (mặc định), `REVIEWING`, `LEARNED` |
 
 - **Output `201`:** `GrammarTopicResponse` của cấu trúc vừa thêm.

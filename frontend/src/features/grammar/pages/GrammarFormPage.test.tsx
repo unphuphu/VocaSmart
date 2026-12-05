@@ -123,6 +123,7 @@ describe('GrammarFormPage: thêm mới', () => {
           formula: 'If + S + V2/ed, S + would + V-inf',
           description: 'Giả định trái với hiện tại.',
           example: 'If I were you, I would study harder.\n(Nếu tôi là bạn, tôi sẽ học chăm hơn.)',
+          details: '',
           status: 'REVIEWING',
         },
       },
@@ -171,6 +172,48 @@ describe('GrammarFormPage: thêm mới', () => {
     await waitFor(() => expect(field('Công thức')).toHaveAttribute('aria-invalid', 'true'))
     expect(field('Công thức')).toHaveAccessibleDescription(expect.stringContaining('Công thức tối đa 200 ký tự.'))
     expect(field('Công thức')).toHaveFocus()
+  })
+
+  it('soạn bài học chi tiết bằng thanh chèn ký hiệu, xem trước ngay và gửi kèm khi lưu', async () => {
+    const api = setup()
+    const user = userEvent.setup()
+    renderApp('/grammar/new')
+
+    const lesson = await screen.findByLabelText('Nội dung bài học')
+    expect(screen.getByRole('heading', { level: 3, name: 'Bài học chi tiết' })).toBeInTheDocument()
+    expect(screen.getByText('Không bắt buộc')).toBeInTheDocument()
+    expect(lesson).not.toHaveAttribute('maxLength')
+    expect(screen.getByTestId('grammar-lesson-preview')).toHaveTextContent('Bài học sẽ hiện ở đây khi bạn bắt đầu soạn.')
+
+    const tools = screen.getByRole('group', { name: 'Chèn định dạng bài học' })
+    await user.click(within(tools).getByRole('button', { name: 'Tiêu đề mục' }))
+    await waitFor(() => expect(lesson).toHaveFocus())
+    await user.keyboard('Cách dùng')
+    await user.click(within(tools).getByRole('button', { name: 'Công thức' }))
+    await waitFor(() => expect(lesson).toHaveFocus())
+    await user.keyboard('S + be + V3')
+    await user.click(within(tools).getByRole('button', { name: 'Ví dụ kèm nghĩa' }))
+    await waitFor(() => expect(lesson).toHaveFocus())
+    await user.keyboard('It was done.{ArrowDown}{End}Nó đã được làm.')
+    expect(lesson).toHaveValue('## Cách dùng\n| S + be + V3\n> It was done.\n= Nó đã được làm.')
+    expect(lesson).toHaveAccessibleDescription(expect.stringContaining('ký tự'))
+
+    const lessonPreview = screen.getByTestId('grammar-lesson-preview')
+    expect(within(lessonPreview).getByRole('heading', { level: 4, name: 'Cách dùng' })).toBeInTheDocument()
+    expect(within(lessonPreview).getByText('S + be + V3')).toBeInTheDocument()
+    expect(within(lessonPreview).getByText('It was done.')).toHaveAttribute('lang', 'en')
+    expect(within(lessonPreview).getByText('Nó đã được làm.')).toBeInTheDocument()
+
+    await user.type(field('Tiêu đề'), 'Câu bị động')
+    await user.type(field('Công thức'), 'S + be + V3')
+    await user.type(field('Mô tả'), 'Nhấn mạnh hành động.')
+    await user.type(field('Ví dụ'), 'It was done.')
+    await user.click(submit())
+
+    await waitFor(() => expect(api.requests).toHaveLength(1))
+    expect(api.requests[0]!.body).toMatchObject({
+      details: '## Cách dùng\n| S + be + V3\n> It was done.\n= Nó đã được làm.',
+    })
   })
 
   it('nút Hủy và nút quay lại về tab cấu trúc', async () => {
@@ -241,12 +284,23 @@ describe('GrammarFormPage: sửa', () => {
           formula: 'S + be + V3/ed',
           description: 'Nhấn mạnh đối tượng chịu tác động.',
           example: 'The report was written yesterday.\n(Báo cáo được viết hôm qua.)',
+          details: '',
           status: 'REVIEWING',
         },
       },
     ])
     const card = (await screen.findByRole('link', { name: 'Câu bị động' })).closest('article')!
     await waitFor(() => expect(card).toHaveTextContent('Nhấn mạnh đối tượng chịu tác động.'))
+  })
+
+  it('điền lại bài học chi tiết đã lưu và xem trước được ngay', async () => {
+    const withLesson = { ...passive, details: '## Cấu trúc\n| S + be + V3/ed' }
+    setup([presentSimple, withLesson])
+    renderApp(`/grammar/${withLesson.id}/edit`)
+
+    expect(await screen.findByLabelText('Nội dung bài học')).toHaveValue('## Cấu trúc\n| S + be + V3/ed')
+    const lessonPreview = screen.getByTestId('grammar-lesson-preview')
+    expect(within(lessonPreview).getByRole('heading', { level: 4, name: 'Cấu trúc' })).toBeInTheDocument()
   })
 
   it('đang tải có chữ cho trình đọc màn hình; không tìm thấy (404) có trạng thái riêng', async () => {

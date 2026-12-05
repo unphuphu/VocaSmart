@@ -24,6 +24,8 @@ export const grammarSchema = z.object({
   formula: z.string().trim().min(1, e.formulaRequired).max(GRAMMAR_MAX.formula, e.formulaTooLong),
   description: z.string().trim().min(1, e.descriptionRequired),
   example: z.string().trim().min(1, e.exampleRequired),
+  /** Bài học chi tiết, không bắt buộc, không giới hạn (Q48); backend coi chuỗi trống là không có. */
+  details: z.string(),
   status: z.enum(GRAMMAR_STATUSES),
 })
 

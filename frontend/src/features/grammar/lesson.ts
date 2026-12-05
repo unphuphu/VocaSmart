@@ -77,3 +77,39 @@ export function parseLesson(text: string | null | undefined): LessonSection[] {
 
   return sections.filter((s) => s.heading !== null || s.blocks.length > 0)
 }
+
+/** Các ký hiệu chèn nhanh từ thanh công cụ của form Thêm / Sửa cấu trúc. */
+export type LessonInsert = 'heading' | 'formula' | 'bullet' | 'point' | 'example'
+
+const INSERTS: Record<LessonInsert, { prefix: string; after?: string }> = {
+  heading: { prefix: '## ' },
+  formula: { prefix: '| ' },
+  bullet: { prefix: '- ' },
+  point: { prefix: '1. ' },
+  example: { prefix: '> ', after: '\n= ' },
+}
+
+/**
+ * Chèn một dòng mới có ký hiệu tại dòng chứa con trỏ: dòng đang trống thì điền ký hiệu vào đó, ngược lại thêm dòng
+ * mới ngay sau dòng hiện tại. Trả nội dung mới và vị trí con trỏ (ngay sau ký hiệu, để gõ tiếp).
+ */
+export function insertLessonLine(
+  text: string,
+  cursor: number,
+  kind: LessonInsert,
+): { value: string; cursor: number } {
+  const { prefix, after = '' } = INSERTS[kind]
+  const at = Math.max(0, Math.min(cursor, text.length))
+  const lineStart = text.lastIndexOf('\n', at - 1) + 1
+  const newline = text.indexOf('\n', at)
+  const lineEnd = newline === -1 ? text.length : newline
+  const blankLine = text.slice(lineStart, lineEnd).trim() === ''
+
+  if (blankLine) {
+    const value = text.slice(0, lineStart) + prefix + after + text.slice(lineEnd)
+    return { value, cursor: lineStart + prefix.length }
+  }
+  const insert = '\n' + prefix + after
+  const value = text.slice(0, lineEnd) + insert + text.slice(lineEnd)
+  return { value, cursor: lineEnd + 1 + prefix.length }
+}

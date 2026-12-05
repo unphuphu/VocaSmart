@@ -165,6 +165,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
     *   *Mô tả* (bắt buộc): cách dùng, ngữ cảnh giao tiếp hoặc lưu ý ngữ pháp.
     *   *Ví dụ* (bắt buộc): câu tiếng Anh, xuống dòng rồi nghĩa tiếng Việt trong ngoặc đơn.
     *   *Trạng thái học*: ba lựa chọn *Chưa học* (mặc định), *Đang ôn*, *Đã học*.
+    *   *Bài học chi tiết* (không bắt buộc, không giới hạn độ dài): soạn bài học đầy đủ giống 12 thì. Có thanh chèn nhanh ký hiệu (tiêu đề mục, công thức, gạch đầu dòng, ý đánh số, ví dụ kèm nghĩa) và hướng dẫn cách viết. Cột bên phải có thêm khung *Xem trước bài học* cập nhật khi gõ, hiển thị giống màn Chi tiết. Xóa hết nội dung rồi lưu thì cấu trúc không còn bài học.
 *   **Biểu mẫu mở ra trống:** Các giá trị điền sẵn trong thiết kế chỉ là dữ liệu mẫu, ứng dụng hiển thị chữ gợi ý (placeholder) thay vì điền sẵn.
 *   **Kiểm tra dữ liệu:** Bốn trường bắt buộc không được để trống (sau khi cắt khoảng trắng). Thiếu thì hiện "Vui lòng nhập đầy đủ tiêu đề, công thức, mô tả và ví dụ." và không gửi. Giới hạn độ dài: tiêu đề 120, công thức 200 ký tự; mô tả và ví dụ không giới hạn.
 *   **Lưu thành công:** Lưu cấu trúc vào bộ cá nhân, hiện thông báo "Đã lưu cấu trúc ngữ pháp!" rồi về Danh sách, mở sẵn tab *Các cấu trúc ngữ pháp* và thấy thẻ mới.

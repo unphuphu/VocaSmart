@@ -8,7 +8,9 @@ import { Skeleton } from '@/components/shared/Skeleton'
 import { toast } from '@/components/shared/toast'
 import type { GrammarStatus, GrammarTopic } from '@/features/grammar/api'
 import { GrammarFormField } from '@/features/grammar/components/GrammarFormField'
+import { GrammarLesson } from '@/features/grammar/components/GrammarLesson'
 import { GrammarStatusBadge } from '@/features/grammar/components/GrammarStatusBadge'
+import { LessonEditor } from '@/features/grammar/components/LessonEditor'
 import { useGrammarTopic } from '@/features/grammar/hooks'
 import { grammarMessages } from '@/features/grammar/messages'
 import { GRAMMAR_MAX, GRAMMAR_STATUSES } from '@/features/grammar/schemas'
@@ -169,6 +171,28 @@ function GrammarFormLayout({ topic, cancelTo }: { topic?: GrammarTopic; cancelTo
               value={values.status}
               onChange={(status) => setValue('status', status, { shouldDirty: true })}
             />
+            <section
+              aria-labelledby="grammar-lesson-heading"
+              className="flex flex-col gap-3 border-t border-outline-variant/50 pt-5"
+            >
+              <header className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 id="grammar-lesson-heading" className="font-headline text-title-lg text-on-surface">
+                    {m.lesson.title}
+                  </h3>
+                  <span className="inline-flex items-center rounded-full bg-surface-container-high px-2.5 py-0.5 font-label text-label-sm text-on-surface-variant">
+                    {m.lesson.optional}
+                  </span>
+                </div>
+                <p className="font-body text-body-md text-on-surface-variant">{m.lesson.subtitle}</p>
+              </header>
+              <LessonEditor
+                id="grammar-details"
+                length={values.details.length}
+                onInsert={(details) => setValue('details', details, { shouldDirty: true })}
+                {...register('details')}
+              />
+            </section>
             <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-outline-variant/50 pt-4">
               <Link to={cancelTo} className={secondaryButton}>
                 <span className="font-label text-label-lg">{m.cancel}</span>
@@ -188,7 +212,7 @@ function GrammarFormLayout({ topic, cancelTo }: { topic?: GrammarTopic; cancelTo
           </form>
         </article>
       </section>
-      <aside aria-labelledby="grammar-preview-heading" className="col-span-5">
+      <aside aria-labelledby="grammar-preview-heading" className="col-span-5 flex flex-col gap-6">
         <GrammarPreview
           title={values.title.trim()}
           formula={values.formula.trim()}
@@ -196,6 +220,7 @@ function GrammarFormLayout({ topic, cancelTo }: { topic?: GrammarTopic; cancelTo
           example={values.example.trim()}
           status={values.status}
         />
+        <LessonPreview details={values.details} />
       </aside>
     </div>
   )
@@ -275,5 +300,24 @@ function GrammarPreview({ title, formula, description, example, status }: Previe
         </div>
       </div>
     </article>
+  )
+}
+
+/** Xem trước *Bài học chi tiết* giống hệt màn Chi tiết, cập nhật theo từng phím gõ (Q48). */
+function LessonPreview({ details }: { details: string }) {
+  const empty = details.trim() === ''
+  return (
+    <section
+      aria-label={m.lesson.previewTitle}
+      data-testid="grammar-lesson-preview"
+      className="flex flex-col gap-3 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xs"
+    >
+      <h2 className="font-headline text-title-lg text-on-surface">{m.lesson.previewTitle}</h2>
+      {empty ? (
+        <p className="font-body text-body-md text-on-surface-variant">{m.lesson.previewEmpty}</p>
+      ) : (
+        <GrammarLesson details={details} />
+      )}
+    </section>
   )
 }

@@ -99,6 +99,36 @@ export const grammarMessages = {
     previewDescriptionPlaceholder: 'Mô tả cách dùng của cấu trúc ngữ pháp.',
     previewExampleLabel: 'Ví dụ minh họa',
     previewExamplePlaceholder: 'Câu ví dụ minh họa.',
+    /** Khối *Bài học chi tiết* (Q48), tự thiết kế theo token vì Stitch không có. */
+    lesson: {
+      title: 'Bài học chi tiết',
+      optional: 'Không bắt buộc',
+      subtitle:
+        'Soạn bài học đầy đủ như 12 thì: định nghĩa, cấu trúc, cách dùng, ví dụ song ngữ, lỗi thường gặp. Không giới hạn độ dài.',
+      label: 'Nội dung bài học',
+      placeholder:
+        '## Định nghĩa\nCâu bị động dùng khi muốn nhấn mạnh đối tượng chịu tác động.\n\n## Cấu trúc\n| S + be + V3/ed + (by O)\n\n## Ví dụ\n> The house was built in 1990.\n= Ngôi nhà được xây năm 1990.',
+      toolbar: 'Chèn định dạng bài học',
+      insert: {
+        heading: 'Tiêu đề mục',
+        formula: 'Công thức',
+        bullet: 'Gạch đầu dòng',
+        point: 'Ý đánh số',
+        example: 'Ví dụ kèm nghĩa',
+      },
+      guideTitle: 'Cách viết bài học',
+      guide: [
+        ['## ', 'Tiêu đề mục, hiện trong mục lục'],
+        ['| ', 'Dòng công thức, chữ mono'],
+        ['- ', 'Gạch đầu dòng'],
+        ['1. ', 'Ý chính đánh số, chữ đậm'],
+        ['> ', 'Câu ví dụ tiếng Anh'],
+        ['= ', 'Nghĩa tiếng Việt của câu ví dụ ngay trên'],
+      ],
+      guideOther: 'Dòng không có ký hiệu là đoạn văn, dòng trống được bỏ qua.',
+      previewTitle: 'Xem trước bài học',
+      previewEmpty: 'Bài học sẽ hiện ở đây khi bạn bắt đầu soạn.',
+    },
     errors: {
       titleRequired: 'Vui lòng nhập tiêu đề.',
       titleTooLong: 'Tiêu đề tối đa 120 ký tự.',

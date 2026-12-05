@@ -17,6 +17,7 @@ export const emptyGrammarInput: GrammarInput = {
   formula: '',
   description: '',
   example: '',
+  details: '',
   status: 'NOT_STARTED',
 }
 
@@ -47,6 +48,7 @@ export function useGrammarForm({ topic, onSaved }: Options) {
           formula: topic.formula,
           description: topic.description,
           example: topic.example,
+          details: topic.details ?? '',
           status: topic.status,
         }
       : emptyGrammarInput,
