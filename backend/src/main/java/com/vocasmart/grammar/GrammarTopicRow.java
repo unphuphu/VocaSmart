@@ -19,6 +19,9 @@ interface GrammarTopicRow {
 
 	String getExample();
 
+	/** Bài học chi tiết (V3); chỉ thì hệ thống có, và chỉ truy vấn chi tiết mới nạp. */
+	String getDetails();
+
 	String getStatus();
 
 }

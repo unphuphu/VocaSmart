@@ -3,6 +3,8 @@ package com.vocasmart.it;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -76,6 +78,8 @@ class GrammarIT {
 			.andExpect(jsonPath("$.items[0].formula").value("S + V(s/es) + O"))
 			.andExpect(jsonPath("$.items[0].exampleEn").value("She reviews new words every morning."))
 			.andExpect(jsonPath("$.items[0].exampleVi").value("Cô ấy ôn từ mới mỗi buổi sáng."))
+			// Bài học chi tiết dài nên danh sách không trả.
+			.andExpect(jsonPath("$.items[*].details").value(everyItem(nullValue())))
 			.andExpect(jsonPath("$.items[1].id").value(PRESENT_CONTINUOUS));
 		// Không truyền kind ⇒ tab thì.
 		mockMvc.perform(get(BASE).with(a.session()))
@@ -90,7 +94,8 @@ class GrammarIT {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.kind").value("TENSE"))
 			.andExpect(jsonPath("$.status").value("NOT_STARTED"))
-			.andExpect(jsonPath("$.exampleVi").value("Cô ấy ôn từ mới mỗi buổi sáng."));
+			.andExpect(jsonPath("$.exampleVi").value("Cô ấy ôn từ mới mỗi buổi sáng."))
+			.andExpect(jsonPath("$.details").value(startsWith("## Định nghĩa")));
 	}
 
 	@Test
@@ -129,6 +134,7 @@ class GrammarIT {
 			.andExpect(jsonPath("$.titleEn").doesNotExist())
 			.andExpect(jsonPath("$.exampleEn").value("Example sentence."))
 			.andExpect(jsonPath("$.exampleVi").doesNotExist())
+			.andExpect(jsonPath("$.details").doesNotExist())
 			.andExpect(jsonPath("$.status").value("NOT_STARTED"));
 
 		mockMvc.perform(get(BASE).param("kind", "CUSTOM").with(a.session()))

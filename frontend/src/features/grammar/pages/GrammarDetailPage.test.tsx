@@ -17,6 +17,16 @@ const presentSimple = tense(1, {
   example: 'She reviews new words every morning.\n(Cô ấy ôn từ mới mỗi buổi sáng.)',
   exampleEn: 'She reviews new words every morning.',
   exampleVi: 'Cô ấy ôn từ mới mỗi buổi sáng.',
+  details: [
+    '## Định nghĩa',
+    'Thì hiện tại đơn diễn tả thói quen.',
+    '## Cấu trúc',
+    '| (+) S + V(s/es) + O',
+    '- He, she, it thêm s/es.',
+    '> She works in a bank.',
+    '= Cô ấy làm việc ở ngân hàng.',
+    '<img src=x onerror=alert(1)>',
+  ].join('\n'),
 })
 const pastSimple = tense(5, { titleVi: 'Quá khứ đơn', titleEn: 'Past Simple' })
 const conditional = structure({
@@ -40,6 +50,32 @@ function setup(initial: GrammarTopic[] = [presentSimple, pastSimple, conditional
 const statusGroup = () => screen.getByRole('group', { name: 'Cập nhật trạng thái học' })
 
 describe('GrammarDetailPage', () => {
+  it('thì hệ thống hiện bài học chi tiết có mục lục, công thức, ví dụ EN/VI và chữ thuần', async () => {
+    setup()
+    renderApp(`/grammar/${presentSimple.id}`)
+
+    const lesson = await screen.findByRole('region', { name: 'Bài học chi tiết' })
+    const toc = within(lesson).getByRole('navigation', { name: 'Mục lục bài học' })
+    expect(within(toc).getAllByRole('link').map((link) => link.textContent)).toEqual(['Định nghĩa', 'Cấu trúc'])
+    expect(within(lesson).getByRole('heading', { level: 4, name: 'Cấu trúc' })).toBeInTheDocument()
+    expect(within(lesson).getByText('Thì hiện tại đơn diễn tả thói quen.')).toBeInTheDocument()
+    expect(within(lesson).getByText('(+) S + V(s/es) + O')).toBeInTheDocument()
+    expect(within(lesson).getByText('He, she, it thêm s/es.').tagName).toBe('LI')
+    expect(within(lesson).getByText('She works in a bank.')).toHaveAttribute('lang', 'en')
+    expect(within(lesson).getByText('Cô ấy làm việc ở ngân hàng.')).toBeInTheDocument()
+    // Nội dung chỉ là chữ: thẻ HTML không được dựng thành phần tử.
+    expect(within(lesson).getByText('<img src=x onerror=alert(1)>')).toBeInTheDocument()
+    expect(lesson.querySelector('img')).toBeNull()
+  })
+
+  it('cấu trúc cá nhân không có mục bài học chi tiết', async () => {
+    setup()
+    renderApp(`/grammar/${conditional.id}`)
+
+    expect(await screen.findByRole('heading', { level: 2, name: conditional.title })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Bài học chi tiết' })).not.toBeInTheDocument()
+  })
+
   it('hiện đủ phân loại, trạng thái, tiêu đề, công thức, mô tả và ví dụ EN/VI của thì', async () => {
     setup()
     renderApp(`/grammar/${presentSimple.id}`)

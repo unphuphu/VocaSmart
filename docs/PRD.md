@@ -137,7 +137,7 @@ Lý do: ôn một từ chưa đến hạn nhiều lần trong ngày (chế độ
 Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc** và **Thêm cấu trúc**. Người học xem **12 thì tiếng Anh có sẵn** và tự xây dựng **bộ cấu trúc ngữ pháp cá nhân** của mình.
 
 **Nguồn nội dung**
-*   **12 thì tiếng Anh (hệ thống):** Do dự án soạn sẵn, đúng chuyên môn, có công thức, mô tả và ví dụ. Mọi người dùng đều thấy đủ 12 thì, chỉ xem, không sửa hay xóa được.
+*   **12 thì tiếng Anh (hệ thống):** Do dự án soạn sẵn, đúng chuyên môn, có công thức, mô tả và ví dụ. Mỗi thì còn có **bài học chi tiết**: định nghĩa, cấu trúc khẳng định/phủ định/nghi vấn, quy tắc chia động từ, các cách dùng kèm ví dụ song ngữ, dấu hiệu nhận biết, phân biệt với thì dễ nhầm và lỗi thường gặp. Mọi người dùng đều thấy đủ 12 thì, chỉ xem, không sửa hay xóa được.
 *   **Các cấu trúc ngữ pháp (cá nhân):** Hệ thống **không có sẵn** cấu trúc nào. Tất cả do người dùng tự thêm (ví dụ Câu điều kiện, Câu bị động, Mệnh đề quan hệ). Mỗi người chỉ thấy cấu trúc của chính mình, giống như từ vựng. Người dùng mới bắt đầu với danh sách trống.
 *   **Trạng thái học** luôn riêng theo từng người dùng, áp dụng cho cả 12 thì và các cấu trúc cá nhân.
 
@@ -151,7 +151,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 
 **Màn hình Chi tiết cấu trúc**
 *   **Điều hướng:** Nút quay lại (mũi tên) và liên kết *Quay lại danh sách* về màn hình Danh sách.
-*   **Thông tin hiển thị:** *Phân loại* (Các thì tiếng Anh hoặc Các cấu trúc ngữ pháp), *Trạng thái* (huy hiệu), *Tiêu đề* dạng "Tên tiếng Việt (Tên tiếng Anh)", *Công thức* (font mono), *Mô tả* và *Ví dụ* (câu tiếng Anh, xuống dòng là nghĩa tiếng Việt trong ngoặc đơn).
+*   **Thông tin hiển thị:** *Phân loại* (Các thì tiếng Anh hoặc Các cấu trúc ngữ pháp), *Trạng thái* (huy hiệu), *Tiêu đề* dạng "Tên tiếng Việt (Tên tiếng Anh)", *Công thức* (font mono), *Mô tả* và *Ví dụ* (câu tiếng Anh, xuống dòng là nghĩa tiếng Việt trong ngoặc đơn). Với 12 thì, bên dưới có thêm *Bài học chi tiết* hiển thị đầy đủ, kèm mục lục để nhảy tới từng phần.
 *   **Cập nhật trạng thái:** Ba nút *Chưa học*, *Đang ôn*, *Đã học*, nút đang chọn có nền chủ đạo và dấu tích. Chọn xong lưu ngay vào tài khoản và huy hiệu trạng thái đổi theo. Quay lại danh sách thì huy hiệu ở thẻ cũng đã đổi.
 *   **Dữ liệu theo thẻ:** Mọi trường hiển thị đều lấy từ chính thẻ được mở (theo mã định danh), không truyền qua địa chỉ trang.
 *   **Sửa và xóa:** Cấu trúc cá nhân có nút *Sửa* và *Xóa* (xóa có hộp thoại xác nhận). 12 thì hệ thống không có hai nút này.

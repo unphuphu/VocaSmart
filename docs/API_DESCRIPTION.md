@@ -611,6 +611,7 @@ Mỗi mục có các trường sau (gọi là `GrammarTopicResponse`):
 | `example` | string | Ví dụ nguyên văn (có thể nhiều dòng) |
 | `exampleEn` | string | Dòng đầu của ví dụ (câu tiếng Anh) |
 | `exampleVi` | string \| null | Nghĩa tiếng Việt trong ngoặc đơn ở dòng sau (`GrammarExampleParser`). Không tách được ⇒ `null` |
+| `details` | string \| null | Bài học chi tiết của thì, văn bản thuần theo ký hiệu đầu dòng (kiến trúc mục 7.4), không giới hạn độ dài. Chỉ `GET /grammar/{id}` trả nội dung; danh sách và cấu trúc cá nhân luôn `null` |
 | `status` | `NOT_STARTED` \| `REVIEWING` \| `LEARNED` | Trạng thái học của người gọi |
 
 ### 5.1. `GET /api/v1/grammar?kind=`: danh sách một tab
@@ -650,7 +651,7 @@ Mỗi mục có các trường sau (gọi là `GrammarTopicResponse`):
 - **Màn hình:** Chi tiết ngữ pháp (`grammar-detail.html`, đường dẫn `/grammar/:id`); Sửa cấu trúc (`/grammar/:id/edit`).
 - **Cần đăng nhập:** có.
 - **Input:** `id` (uuid) trên đường dẫn.
-- **Output `200`:** `GrammarTopicResponse`.
+- **Output `200`:** `GrammarTopicResponse`. Với thì hệ thống, `details` chứa bài học chi tiết.
 - **Lỗi:** `404 NOT_FOUND` (không tồn tại, cấu trúc của người khác, hoặc `id` không phải UUID), `401 UNAUTHENTICATED`.
 
 ### 5.3. `POST /api/v1/grammar`: thêm cấu trúc cá nhân

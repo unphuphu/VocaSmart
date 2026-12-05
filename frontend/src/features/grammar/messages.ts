@@ -39,6 +39,8 @@ export const grammarMessages = {
     formulaLabel: 'Công thức',
     descriptionLabel: 'Mô tả',
     exampleLabel: 'Ví dụ',
+    lessonLabel: 'Bài học chi tiết',
+    lessonToc: 'Mục lục bài học',
     updateStatus: 'Cập nhật trạng thái:',
     updateStatusGroup: 'Cập nhật trạng thái học',
     backToList: 'Quay lại danh sách',

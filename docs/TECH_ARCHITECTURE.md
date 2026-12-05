@@ -79,7 +79,8 @@ database/
 ├── migrations/
 │   ├── V1__init_schema.sql              # Extension, hàm immutable_unaccent, bảng v1.0, bảng Spring Session
 │   ├── V2__seed_grammar_tenses.sql      # 12 thì hệ thống
-│   └── V3+...                           # v1.1: bảng v1.1, 9 bài Shadowing; số lấy tiếp khi tới lượt
+│   ├── V3__grammar_tense_lessons.sql    # Cột details + bài học chi tiết của 12 thì (Q46)
+│   └── V4+...                           # v1.1: bảng v1.1, 9 bài Shadowing; số lấy tiếp khi tới lượt
 ├── seed/
 │   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho dev, không bao giờ chạy trên Supabase
 └── README.md                            # ERD, quy ước đặt tên, cách chạy
@@ -294,7 +295,7 @@ erDiagram
 | `review_session` | `id`, `user_id`, `mode`, `scope`, `scope_category_id`, `status`, `current_index`, `started_at`, `completed_at`, `parent_session_id` | `mode`: `FLASHCARD, DAILY, WEEKLY, RANDOM, CATEGORY`. `scope`: `DUE_TODAY, LEARNED_TODAY, ALL, CATEGORY`. `status`: `IN_PROGRESS, COMPLETED, ABANDONED`. Partial unique index `(user_id) WHERE status='IN_PROGRESS'` |
 | `review_session_item` | `id`, `session_id`, `word_id`, `position`, `answer_text`, `flashcard_rating`, `is_correct`, `answered_at`, `box_before`, `box_after`, `was_due` | `word_id` `ON DELETE CASCADE`. Lưu từng câu ⇒ tải lại trang không mất tiến độ |
 | `study_day` | `user_id`, `day`, `words_reviewed`, `words_added` | PK `(user_id, day)` |
-| `grammar_topic` | `id`, `kind` (`TENSE`/`CUSTOM`), `owner_user_id` (NULL với thì), `title_vi`, `title_en`, `formula`, `description`, `example`, `sort_order`, `created_at`, `updated_at` | `CHECK`: `kind='TENSE'` ⇔ `owner_user_id IS NULL` |
+| `grammar_topic` | `id`, `kind` (`TENSE`/`CUSTOM`), `owner_user_id` (NULL với thì), `title_vi`, `title_en`, `formula`, `description`, `example`, `details` (`text`, không giới hạn độ dài; chỉ thì có, Q46), `sort_order`, `created_at`, `updated_at` | `CHECK`: `kind='TENSE'` ⇔ `owner_user_id IS NULL` |
 | `grammar_progress` | `user_id`, `topic_id`, `status` (`NOT_STARTED`/`REVIEWING`/`LEARNED`), `updated_at` | PK `(user_id, topic_id)`. Không có dòng ⇒ `NOT_STARTED` |
 
 ### 4.4. Bảng v1.1
@@ -510,6 +511,7 @@ public static int currentStreak(SortedSet<LocalDate> studyDays, LocalDate today)
 ### 7.4. `GrammarTitleParser` & `GrammarExampleParser` (PRD 4.5)
 - `"Câu điều kiện loại 2 (Second Conditional)"` ⇒ `titleVi`, `titleEn` (cặp ngoặc **cuối cùng**). Không có ngoặc ⇒ `titleEn = null`.
 - *Ví dụ* lưu nguyên chuỗi. API trả thêm `exampleEn` (dòng đầu) và `exampleVi` (phần trong ngoặc đơn ở dòng sau). Không tách được ⇒ `exampleVi = null`.
+- *Bài học chi tiết* (`details`, Q46) là văn bản thuần, mỗi dòng mở đầu bằng ký hiệu: `## ` tiêu đề mục, `| ` dòng công thức, `- ` gạch đầu dòng, `> ` câu ví dụ tiếng Anh, `= ` nghĩa tiếng Việt của câu ngay trên, `1. ` ý chính đánh số; dòng khác là đoạn văn. Frontend tách bằng `features/grammar/lesson.ts` (hàm thuần, có unit test) và hiển thị dạng chữ, không diễn giải HTML hay Markdown. Chỉ `GET /grammar/{id}` trả `details`; danh sách trả `null` cho nhẹ.
 
 ### 7.5. Ngày học và tiến độ ngày
 Trong **cùng transaction** với thêm từ hoặc trả lời câu ôn, service `activity` chạy `INSERT ... ON CONFLICT (user_id, day) DO UPDATE` vào `study_day`:
@@ -1034,3 +1036,4 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q43 | Session pooler 5432, Hikari 5, cùng major version |
 | Q44 | `pg_dump` hằng tuần bằng GitHub Actions |
 | Q45 | Dự án cá nhân, phi thương mại (gói Vercel Hobby) |
+| Q46 | 12 thì có bài học chi tiết trong cột `details` (`text`, không giới hạn độ dài), hiển thị ở màn Chi tiết; `description`/`example` vẫn là bản ngắn cho thẻ (05/12/2026, chủ dự án yêu cầu) |

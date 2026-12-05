@@ -12,7 +12,8 @@ import com.vocasmart.common.persistence.UserOwnedRepository;
 /**
  * Thì hệ thống và cấu trúc cá nhân. {@code findByIdAndUserId} chỉ tìm thấy cấu trúc {@code CUSTOM} của chính
  * {@code userId} (thì hệ thống có {@code owner_user_id = null}). Các truy vấn đọc trả mọi thì và cấu trúc của
- * {@code userId}, kèm trạng thái học của {@code userId} (không có dòng ⇒ {@code NOT_STARTED}).
+ * {@code userId}, kèm trạng thái học của {@code userId} (không có dòng ⇒ {@code NOT_STARTED}). Bài học chi tiết
+ * ({@code details}) dài nên chỉ {@code findVisibleById} nạp; danh sách luôn trả {@code null}.
  */
 interface GrammarTopicRepository extends UserOwnedRepository<GrammarTopic, UUID> {
 
@@ -21,6 +22,7 @@ interface GrammarTopicRepository extends UserOwnedRepository<GrammarTopic, UUID>
 	@Query(nativeQuery = true, value = """
 			select t.id as id, t.kind as kind, t.title_vi as titleVi, t.title_en as titleEn, t.formula as formula,
 			       t.description as description, t.example as example,
+			       cast(null as text) as details,
 			       coalesce(p.status, 'NOT_STARTED') as status
 			from grammar_topic t
 			left join grammar_progress p on p.topic_id = t.id and p.user_id = :userId
@@ -32,7 +34,7 @@ interface GrammarTopicRepository extends UserOwnedRepository<GrammarTopic, UUID>
 
 	@Query(nativeQuery = true, value = """
 			select t.id as id, t.kind as kind, t.title_vi as titleVi, t.title_en as titleEn, t.formula as formula,
-			       t.description as description, t.example as example,
+			       t.description as description, t.example as example, t.details as details,
 			       coalesce(p.status, 'NOT_STARTED') as status
 			from grammar_topic t
 			left join grammar_progress p on p.topic_id = t.id and p.user_id = :userId

@@ -398,6 +398,7 @@ export interface components {
             example?: string;
             exampleEn?: string;
             exampleVi?: string;
+            details?: string;
             /** @enum {string} */
             status?: "NOT_STARTED" | "REVIEWING" | "LEARNED";
         };

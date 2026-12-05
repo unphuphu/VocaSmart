@@ -125,7 +125,7 @@ public class GrammarService {
 		}
 		ParsedExample example = GrammarExampleParser.parse(row.getExample());
 		return new GrammarTopicResponse(row.getId(), kind, title, parsed.titleVi(), parsed.titleEn(), row.getFormula(),
-				row.getDescription(), row.getExample(), example.exampleEn(), example.exampleVi(),
+				row.getDescription(), row.getExample(), example.exampleEn(), example.exampleVi(), row.getDetails(),
 				GrammarStatus.valueOf(row.getStatus()));
 	}
 

@@ -13,6 +13,7 @@ export function tense(n: number, overrides: Partial<GrammarTopic> & { titleVi: s
     example: 'Example sentence.\n(Câu ví dụ.)',
     exampleEn: 'Example sentence.',
     exampleVi: 'Câu ví dụ.',
+    details: null,
     status: 'NOT_STARTED',
     ...overrides,
   }
@@ -29,6 +30,7 @@ export function structure(overrides: Partial<GrammarTopic> & { title: string }):
     example: 'It was done.\n(Nó đã được làm.)',
     exampleEn: 'It was done.',
     exampleVi: 'Nó đã được làm.',
+    details: null,
     status: 'NOT_STARTED',
     ...overrides,
   }
@@ -48,6 +50,7 @@ function fromRequest(body: GrammarRequest): Omit<GrammarTopic, 'id' | 'kind' | '
     example: body.example,
     exampleEn: exampleEn.trim(),
     exampleVi: vi ? vi[1]! : null,
+    details: null,
   }
 }
 
