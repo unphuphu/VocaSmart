@@ -108,11 +108,15 @@ function WordRow({ word }: { word: Word }) {
         )}
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        {word.mastered ? (
-          <StatusBadge label={m.words.mastered} icon="check_circle" tone="neutral" />
-        ) : (
-          <StatusBadge label={m.words.needsReview} icon="schedule" tone="attention" />
+        {word.dueToday && (
+          <span className="inline-flex items-center gap-1 font-label text-label-sm whitespace-nowrap text-primary">
+            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+              today
+            </span>
+            {m.words.dueToday}
+          </span>
         )}
+        <WordStatusBadge box={word.box} />
         <Link
           to={`/words/${word.id}/edit`}
           aria-label={m.words.edit(word.term)}
@@ -125,4 +129,11 @@ function WordRow({ word }: { word: Word }) {
       </div>
     </li>
   )
+}
+
+/** Trạng thái hiển thị theo hộp Leitner (PRD 4.4): hộp 0 Chưa nhớ, hộp 1–2 Cần ôn, hộp ≥ 3 Đã thuộc. */
+function WordStatusBadge({ box }: { box: number }) {
+  if (box >= 3) return <StatusBadge label={m.words.mastered} icon="check_circle" tone="neutral" />
+  if (box >= 1) return <StatusBadge label={m.words.needsReview} icon="schedule" tone="attention" />
+  return <StatusBadge label={m.words.notRemembered} icon="radio_button_unchecked" tone="muted" />
 }

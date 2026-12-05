@@ -21,6 +21,20 @@ describe('CategoryCreatePage', () => {
     expect(preview).toHaveTextContent('Tiếng Anh du lịch0 từSân bay, khách sạn')
   })
 
+  it('ô tên không nhận ký tự thứ 61, có bộ đếm n/60 và thẻ xem trước tự xuống dòng', async () => {
+    server.use(...signedInHandlers(), ...categoryHandlers().handlers)
+    renderApp('/categories/new')
+    const user = userEvent.setup()
+
+    const name = await screen.findByLabelText('Tên danh mục')
+    expect(name).toHaveAttribute('maxLength', '60')
+    expect(screen.getByText('0/60')).toBeInTheDocument()
+    await user.type(name, 'x'.repeat(61))
+    expect(name).toHaveValue('x'.repeat(60))
+    expect(screen.getByText('60/60')).toBeInTheDocument()
+    expect(screen.getByText('x'.repeat(60))).toHaveClass('break-words')
+  })
+
   it('báo lỗi ngay ở ô và focus ô lỗi đầu tiên', async () => {
     server.use(...signedInHandlers(), ...categoryHandlers().handlers)
     renderApp('/categories/new')
@@ -31,7 +45,7 @@ describe('CategoryCreatePage', () => {
     await user.click(screen.getByRole('button', { name: 'Tạo danh mục' }))
 
     const name = screen.getByLabelText('Tên danh mục')
-    expect(name).toHaveAccessibleDescription('Vui lòng nhập tên danh mục.')
+    expect(name).toHaveAccessibleDescription('Vui lòng nhập tên danh mục. 0/60')
     expect(name).toHaveFocus()
     expect(screen.getByLabelText('Mô tả ngắn (không bắt buộc)')).toHaveAccessibleDescription(
       'Mô tả tối đa 200 ký tự.',

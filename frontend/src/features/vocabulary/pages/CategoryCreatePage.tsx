@@ -5,6 +5,7 @@ import { FormAlert } from '@/components/form/FormAlert'
 import { TextAreaField } from '@/components/form/TextAreaField'
 import { TextField } from '@/components/form/TextField'
 import { vocabularyMessages as m } from '@/features/vocabulary/messages'
+import { CATEGORY_NAME_MAX } from '@/features/vocabulary/schemas'
 import { useCategoryForm } from '@/features/vocabulary/useCategoryForm'
 
 /** Chuyển từ `.stitch/designs/category-create.html`: form 7 cột và thẻ xem trước theo thời gian thực 5 cột. */
@@ -18,7 +19,8 @@ export function CategoryCreatePage() {
     watch,
     formState: { errors },
   } = form
-  const name = watch('name').trim()
+  const rawName = watch('name')
+  const name = rawName.trim()
   const description = watch('description').trim()
 
   return (
@@ -39,6 +41,8 @@ export function CategoryCreatePage() {
                 label={m.form.name}
                 placeholder={m.form.namePlaceholder}
                 autoComplete="off"
+                maxLength={CATEGORY_NAME_MAX}
+                counter={m.form.nameCounter(rawName.length, CATEGORY_NAME_MAX)}
                 error={errors.name?.message}
                 {...register('name')}
               />

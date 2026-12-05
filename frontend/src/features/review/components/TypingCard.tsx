@@ -27,6 +27,8 @@ export function TypingCard({ item, hintShown, onToggleHint, feedback, pending, e
   const nextRef = useRef<HTMLButtonElement>(null)
   const correct = feedback?.result.correct
   const inFeedback = feedback !== null
+  // PRD 4.4: ô trống (sau khi cắt khoảng trắng) thì không gửi được bằng Kiểm tra hay Enter; muốn tính sai thì bấm Không biết.
+  const canCheck = !inFeedback && !pending && answer.trim().length > 0
 
   useEffect(() => {
     if (inFeedback) nextRef.current?.focus()
@@ -38,7 +40,7 @@ export function TypingCard({ item, hintShown, onToggleHint, feedback, pending, e
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault()
-        if (!feedback && !pending) onSubmit(answer)
+        if (canCheck) onSubmit(answer)
       }}
     >
       <div className="flex flex-col gap-4 rounded-lg border border-outline-variant/60 bg-surface-container-low p-6">
@@ -46,20 +48,32 @@ export function TypingCard({ item, hintShown, onToggleHint, feedback, pending, e
           <span className="inline-flex items-center rounded-full border border-outline-variant/60 bg-surface-container-lowest px-3 py-1 font-label text-label-sm text-on-surface-variant">
             {item.categoryName}
           </span>
-          <button
-            type="button"
-            onClick={onToggleHint}
-            disabled={!item.example}
-            title={item.example ? undefined : m.typing.noHint}
-            aria-expanded={item.example ? hintShown : undefined}
-            aria-controls={item.example ? 'review-hint' : undefined}
-            className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3.5 py-1.5 font-label text-label-sm text-primary transition-colors duration-state-change hover:bg-secondary-container disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              lightbulb
-            </span>
-            {hintShown ? m.typing.hideHint : m.typing.hint}
-          </button>
+          <div className="flex items-center gap-2">
+            {!item.example && (
+              <span id="review-hint-unavailable" className="font-body text-label-sm text-on-surface-variant">
+                {m.typing.noHint}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={onToggleHint}
+              disabled={!item.example}
+              aria-describedby={item.example ? undefined : 'review-hint-unavailable'}
+              aria-expanded={item.example ? hintShown : undefined}
+              aria-controls={item.example ? 'review-hint' : undefined}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change',
+                item.example
+                  ? 'border-outline-variant bg-surface-container-lowest text-primary hover:bg-secondary-container'
+                  : 'cursor-not-allowed border-outline-variant/60 bg-surface-container text-on-surface-variant',
+              )}
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                {item.example ? 'lightbulb' : 'block'}
+              </span>
+              {hintShown ? m.typing.hideHint : m.typing.hint}
+            </button>
+          </div>
         </div>
         <div className="flex flex-col gap-2 py-2">
           <p lang="en" className="break-words font-display text-display-lg text-on-surface">
@@ -124,18 +138,30 @@ export function TypingCard({ item, hintShown, onToggleHint, feedback, pending, e
         {error && <FormAlert message={error} />}
       </div>
       <footer className="flex flex-col items-start gap-3">
-        <button
-          type="submit"
-          disabled={feedback !== null || pending}
-          className={cn(
-            'inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 font-label text-label-lg transition-colors duration-state-change',
-            feedback === null
-              ? 'bg-primary text-on-primary shadow-sm hover:bg-primary-container disabled:opacity-60'
-              : 'cursor-not-allowed border border-outline-variant/60 bg-surface-container text-on-surface-variant',
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={!canCheck}
+            className={cn(
+              'inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 font-label text-label-lg transition-colors duration-state-change',
+              feedback === null
+                ? 'bg-primary text-on-primary shadow-sm hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary'
+                : 'cursor-not-allowed border border-outline-variant/60 bg-surface-container text-on-surface-variant',
+            )}
+          >
+            {pending ? m.typing.checking : m.typing.check}
+          </button>
+          {feedback === null && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => onSubmit('')}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-6 py-2.5 font-label text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {m.typing.dontKnow}
+            </button>
           )}
-        >
-          {pending ? m.typing.checking : m.typing.check}
-        </button>
+        </div>
         {feedback && (
           <button
             ref={nextRef}

@@ -104,13 +104,13 @@ Năm chế độ dùng chung một khung: chọn chế độ, chọn phạm vi, 
 Mỗi phiên tối đa 50 từ.
 
 *   **Flashcard:** Mặt trước hiện từ, từ loại, danh mục và nút loa. Nhấn *Lật thẻ* để xem nghĩa và câu ví dụ. Người học tự chấm 3 mức: **Chưa nhớ**, **Cần ôn thêm**, **Đã thuộc**. Có tiến độ "k / N" và hàng đợi "Từ tiếp theo". Trong phần trăm đúng và nút *Ôn lại N từ sai*, chỉ **Đã thuộc** được tính là đúng; *Cần ôn thêm* và *Chưa nhớ* tính là chưa đúng.
-*   **Gõ nghĩa:** Hiện từ tiếng Anh, người học gõ nghĩa tiếng Việt rồi bấm *Kiểm tra*. Nút *Gợi ý* hiện câu ví dụ.
+*   **Gõ nghĩa:** Hiện từ tiếng Anh, người học gõ nghĩa tiếng Việt rồi bấm *Kiểm tra* (hoặc Enter). Nút *Kiểm tra* bị tắt khi ô nhập trống (sau khi cắt khoảng trắng), và Enter khi ô trống không gửi. Người học không nhớ nghĩa thì bấm *Không biết*: ứng dụng gửi câu trả lời rỗng và tính là sai. Nút *Gợi ý* hiện câu ví dụ; từ không có câu ví dụ thì nút bị tắt và ghi rõ "Từ này chưa có câu ví dụ".
 *   **Phản hồi:** Đúng thì hiện "Chính xác", sai thì hiện "Sai rồi! Nghĩa của từ là: ...". Khóa ô nhập, tự chuyển từ sau **3 giây** có bộ đếm ngược, hoặc bấm *Từ tiếp theo* để qua ngay.
 *   **Kết quả phiên học:** Phần trăm đúng và số lượng Đã thuộc / Cần ôn / Chưa nhớ cập nhật theo thời gian thực.
 *   **Tổng hợp kết quả:** Bảng gồm Từ, Nghĩa của từ, Nghĩa đã điền, Trạng thái (Đúng/Sai), phần trăm đúng và lời động viên. Nút *Ôn lại N từ sai* và *Bắt đầu lượt mới*.
 *   **Trạng thái trống:** Khi không có từ trong phạm vi, hiện hướng dẫn "Thêm từ mới" hoặc "Chọn phạm vi khác".
 
-**Quy tắc chấm bài gõ nghĩa:** Chuẩn hóa cả đáp án và câu trả lời (chữ thường, bỏ dấu tiếng Việt, bỏ dấu câu, gộp khoảng trắng). Đúng khi câu trả lời bằng một nghĩa chấp nhận, hoặc chứa trọn nghĩa đó. Chiều ngược lại (đáp án chứa câu trả lời) chỉ đúng khi câu trả lời dài từ 3 ký tự và chiếm từ 60% độ dài đáp án. Ô nhập rỗng là sai. **Ngoại lệ phủ định:** câu trả lời chứa trọn đáp án nhưng phần thừa có từ phủ định (*không, chẳng, chưa, đừng*) thì là sai; ví dụ đáp án "khả thi", gõ "không khả thi" là sai.
+**Quy tắc chấm bài gõ nghĩa:** Chuẩn hóa cả đáp án và câu trả lời (chữ thường, bỏ dấu tiếng Việt, bỏ dấu câu, gộp khoảng trắng). Đúng khi câu trả lời bằng một nghĩa chấp nhận, hoặc chứa trọn nghĩa đó. Chiều ngược lại (đáp án chứa câu trả lời) chỉ đúng khi câu trả lời dài từ 3 ký tự và chiếm từ 60% độ dài đáp án. Câu trả lời rỗng (gửi qua nút *Không biết*) là sai. **Ngoại lệ phủ định:** câu trả lời chứa trọn đáp án nhưng phần thừa có từ phủ định (*không, chẳng, chưa, đừng*) thì là sai; ví dụ đáp án "khả thi", gõ "không khả thi" là sai.
 
 **Lịch ôn tập (hộp Leitner):**
 

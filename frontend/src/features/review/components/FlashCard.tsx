@@ -51,7 +51,14 @@ export function FlashCard({ item, flipped, onFlip, pending, error, onRate }: Fla
             className="size-9 border border-outline-variant/60 bg-surface-container-lowest"
           />
         </div>
-        <div key={flipped ? 'back' : 'front'} className="animate-card-flip" aria-live="polite">
+        {/* Hai mặt cùng chiều cao tối thiểu (đủ cho nghĩa, câu ví dụ và nghĩa ví dụ dài hai dòng) để các nút chấm không
+            dịch chuyển khi lật (UI-01). */}
+        <div
+          key={flipped ? 'back' : 'front'}
+          data-testid="flashcard-face"
+          className="flex min-h-44 animate-card-flip flex-col justify-center"
+          aria-live="polite"
+        >
           {flipped ? (
             <div className="flex flex-col items-center gap-2.5 py-2 text-center">
               <p lang="en" className="font-title text-title-md text-on-surface-variant">

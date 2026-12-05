@@ -5,6 +5,7 @@ import { TextAreaField } from '@/components/form/TextAreaField'
 import { TextField } from '@/components/form/TextField'
 import type { CategorySummary } from '@/features/vocabulary/api'
 import { vocabularyMessages as m } from '@/features/vocabulary/messages'
+import { CATEGORY_NAME_MAX } from '@/features/vocabulary/schemas'
 import { useCategoryForm } from '@/features/vocabulary/useCategoryForm'
 
 interface CategoryFormDialogProps {
@@ -49,8 +50,10 @@ function DialogForm({ category, onSaved }: Pick<CategoryFormDialogProps, 'catego
   const { form, onSubmit, formError, pending } = useCategoryForm({ category, onSaved })
   const {
     register,
+    watch,
     formState: { errors },
   } = form
+  const nameLength = watch('name').length
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -60,6 +63,8 @@ function DialogForm({ category, onSaved }: Pick<CategoryFormDialogProps, 'catego
         label={m.form.name}
         placeholder={m.form.quickNamePlaceholder}
         autoComplete="off"
+        maxLength={CATEGORY_NAME_MAX}
+        counter={m.form.nameCounter(nameLength, CATEGORY_NAME_MAX)}
         error={errors.name?.message}
         {...register('name')}
       />
