@@ -35,19 +35,17 @@ describe('grammarSchema', () => {
     })
   })
 
-  it('giới hạn 120/200/500/500 ký tự, tính sau khi cắt khoảng trắng', () => {
-    expect(
-      issues({ title: 'a'.repeat(120), formula: 'b'.repeat(200), description: 'c'.repeat(500), example: 'd'.repeat(500) }),
-    ).toEqual({})
-    expect(issues({ title: `  ${'a'.repeat(120)}  `, example: `\n${'d'.repeat(500)}\n` })).toEqual({})
-    expect(
-      issues({ title: 'a'.repeat(121), formula: 'b'.repeat(201), description: 'c'.repeat(501), example: 'd'.repeat(501) }),
-    ).toEqual({
+  it('giới hạn tiêu đề 120 và công thức 200 ký tự, tính sau khi cắt khoảng trắng', () => {
+    expect(issues({ title: 'a'.repeat(120), formula: 'b'.repeat(200) })).toEqual({})
+    expect(issues({ title: `  ${'a'.repeat(120)}  ` })).toEqual({})
+    expect(issues({ title: 'a'.repeat(121), formula: 'b'.repeat(201) })).toEqual({
       title: 'Tiêu đề tối đa 120 ký tự.',
       formula: 'Công thức tối đa 200 ký tự.',
-      description: 'Mô tả tối đa 500 ký tự.',
-      example: 'Ví dụ tối đa 500 ký tự.',
     })
+  })
+
+  it('mô tả và ví dụ không giới hạn độ dài', () => {
+    expect(issues({ description: 'c'.repeat(20_000), example: `\n${'d'.repeat(20_000)}\n` })).toEqual({})
   })
 
   it('trạng thái học chỉ nhận ba giá trị', () => {

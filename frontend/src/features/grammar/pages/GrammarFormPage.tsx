@@ -148,9 +148,8 @@ function GrammarFormLayout({ topic, cancelTo }: { topic?: GrammarTopic; cancelTo
               id="grammar-description"
               label={m.description}
               placeholder={m.descriptionPlaceholder}
-              rows={3}
+              rows={5}
               length={values.description.length}
-              maxChars={GRAMMAR_MAX.description}
               error={errors.description?.message}
               {...register('description')}
             />
@@ -159,9 +158,8 @@ function GrammarFormLayout({ topic, cancelTo }: { topic?: GrammarTopic; cancelTo
               label={m.example}
               placeholder={m.examplePlaceholder}
               hint={m.exampleHint}
-              rows={3}
+              rows={5}
               length={values.example.length}
-              maxChars={GRAMMAR_MAX.example}
               error={errors.example?.message}
               {...register('example')}
             />

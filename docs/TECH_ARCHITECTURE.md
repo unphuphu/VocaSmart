@@ -80,7 +80,8 @@ database/
 │   ├── V1__init_schema.sql              # Extension, hàm immutable_unaccent, bảng v1.0, bảng Spring Session
 │   ├── V2__seed_grammar_tenses.sql      # 12 thì hệ thống
 │   ├── V3__grammar_tense_lessons.sql    # Cột details + bài học chi tiết của 12 thì (Q46)
-│   └── V4+...                           # v1.1: bảng v1.1, 9 bài Shadowing; số lấy tiếp khi tới lượt
+│   ├── V4__grammar_unlimited_text.sql   # description, example sang text, bỏ giới hạn 500 (Q47)
+│   └── V5+...                           # v1.1: bảng v1.1, 9 bài Shadowing; số lấy tiếp khi tới lượt
 ├── seed/
 │   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho dev, không bao giờ chạy trên Supabase
 └── README.md                            # ERD, quy ước đặt tên, cách chạy
@@ -295,7 +296,7 @@ erDiagram
 | `review_session` | `id`, `user_id`, `mode`, `scope`, `scope_category_id`, `status`, `current_index`, `started_at`, `completed_at`, `parent_session_id` | `mode`: `FLASHCARD, DAILY, WEEKLY, RANDOM, CATEGORY`. `scope`: `DUE_TODAY, LEARNED_TODAY, ALL, CATEGORY`. `status`: `IN_PROGRESS, COMPLETED, ABANDONED`. Partial unique index `(user_id) WHERE status='IN_PROGRESS'` |
 | `review_session_item` | `id`, `session_id`, `word_id`, `position`, `answer_text`, `flashcard_rating`, `is_correct`, `answered_at`, `box_before`, `box_after`, `was_due` | `word_id` `ON DELETE CASCADE`. Lưu từng câu ⇒ tải lại trang không mất tiến độ |
 | `study_day` | `user_id`, `day`, `words_reviewed`, `words_added` | PK `(user_id, day)` |
-| `grammar_topic` | `id`, `kind` (`TENSE`/`CUSTOM`), `owner_user_id` (NULL với thì), `title_vi`, `title_en`, `formula`, `description`, `example`, `details` (`text`, không giới hạn độ dài; chỉ thì có, Q46), `sort_order`, `created_at`, `updated_at` | `CHECK`: `kind='TENSE'` ⇔ `owner_user_id IS NULL` |
+| `grammar_topic` | `id`, `kind` (`TENSE`/`CUSTOM`), `owner_user_id` (NULL với thì), `title_vi`, `title_en`, `formula`, `description` (`text`), `example` (`text`), `details` (`text`, không giới hạn độ dài; chỉ thì có, Q46), `sort_order`, `created_at`, `updated_at` | `CHECK`: `kind='TENSE'` ⇔ `owner_user_id IS NULL` |
 | `grammar_progress` | `user_id`, `topic_id`, `status` (`NOT_STARTED`/`REVIEWING`/`LEARNED`), `updated_at` | PK `(user_id, topic_id)`. Không có dòng ⇒ `NOT_STARTED` |
 
 ### 4.4. Bảng v1.1
@@ -802,7 +803,7 @@ Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đ�
 | Danh mục / từ mỗi người | 100 / 5.000 | PRD 6.5 |
 | Từ / nghĩa / ví dụ / nghĩa ví dụ | 1–80 / 1–200 / ≤ 300 / ≤ 300 | PRD 6.5 |
 | Từ mỗi trang / mỗi phiên / Ngẫu nhiên | 10 / 50 / 10 | PRD 4.3, 4.4 |
-| Ngữ pháp: tiêu đề / công thức / mô tả / ví dụ | 120 / 200 / 500 / 500 | PRD 4.5 |
+| Ngữ pháp: tiêu đề / công thức / mô tả / ví dụ | 120 / 200 / không giới hạn / không giới hạn (Q47) | PRD 4.5 |
 | Cấu trúc ngữ pháp mỗi người | 200 | PRD 4.5 |
 | Tìm kiếm | 2–50 ký tự, ≤ 10 kết quả | PRD 6.5 (Q28) |
 | Tin nhắn chat / chủ đề nhập tay | ≤ 500 / ≤ 100 ký tự | PRD 4.6 |
@@ -1037,3 +1038,4 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q44 | `pg_dump` hằng tuần bằng GitHub Actions |
 | Q45 | Dự án cá nhân, phi thương mại (gói Vercel Hobby) |
 | Q46 | 12 thì có bài học chi tiết trong cột `details` (`text`, không giới hạn độ dài), hiển thị ở màn Chi tiết; `description`/`example` vẫn là bản ngắn cho thẻ (05/12/2026, chủ dự án yêu cầu) |
+| Q47 | Mô tả và ví dụ của cấu trúc cá nhân không giới hạn độ dài (cột `text`, bỏ `@Size(max = 500)`); tiêu đề 120, công thức 200 giữ nguyên (05/12/2026, chủ dự án yêu cầu) |

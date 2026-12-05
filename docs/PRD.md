@@ -166,7 +166,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
     *   *Ví dụ* (bắt buộc): câu tiếng Anh, xuống dòng rồi nghĩa tiếng Việt trong ngoặc đơn.
     *   *Trạng thái học*: ba lựa chọn *Chưa học* (mặc định), *Đang ôn*, *Đã học*.
 *   **Biểu mẫu mở ra trống:** Các giá trị điền sẵn trong thiết kế chỉ là dữ liệu mẫu, ứng dụng hiển thị chữ gợi ý (placeholder) thay vì điền sẵn.
-*   **Kiểm tra dữ liệu:** Bốn trường bắt buộc không được để trống (sau khi cắt khoảng trắng). Thiếu thì hiện "Vui lòng nhập đầy đủ tiêu đề, công thức, mô tả và ví dụ." và không gửi. Giới hạn độ dài: tiêu đề 120, công thức 200, mô tả 500, ví dụ 500 ký tự.
+*   **Kiểm tra dữ liệu:** Bốn trường bắt buộc không được để trống (sau khi cắt khoảng trắng). Thiếu thì hiện "Vui lòng nhập đầy đủ tiêu đề, công thức, mô tả và ví dụ." và không gửi. Giới hạn độ dài: tiêu đề 120, công thức 200 ký tự; mô tả và ví dụ không giới hạn.
 *   **Lưu thành công:** Lưu cấu trúc vào bộ cá nhân, hiện thông báo "Đã lưu cấu trúc ngữ pháp!" rồi về Danh sách, mở sẵn tab *Các cấu trúc ngữ pháp* và thấy thẻ mới.
 
 **Quy ước chung**

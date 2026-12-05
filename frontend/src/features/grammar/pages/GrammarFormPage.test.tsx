@@ -51,8 +51,10 @@ describe('GrammarFormPage: thêm mới', () => {
     // maxLength chặn ký tự thừa; bộ đếm gắn vào ô qua aria-describedby.
     expect(field('Tiêu đề')).toHaveAttribute('maxLength', '120')
     expect(field('Công thức')).toHaveAttribute('maxLength', '200')
-    expect(field('Mô tả')).toHaveAttribute('maxLength', '500')
-    expect(field('Ví dụ')).toHaveAttribute('maxLength', '500')
+    // Mô tả và ví dụ không giới hạn: không có maxLength, bộ đếm chỉ đếm ký tự.
+    expect(field('Mô tả')).not.toHaveAttribute('maxLength')
+    expect(field('Ví dụ')).not.toHaveAttribute('maxLength')
+    expect(field('Mô tả')).toHaveAccessibleDescription('0 ký tự')
 
     await user.type(field('Tiêu đề'), 'Câu điều kiện loại 2 (Second Conditional)')
     await user.type(field('Công thức'), 'If + S + V2/ed, S + would + V-inf')

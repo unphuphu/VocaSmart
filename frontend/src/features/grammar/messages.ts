@@ -78,6 +78,8 @@ export const grammarMessages = {
     examplePlaceholder: 'Ví dụ: If I had more time, I would learn another language.',
     exampleHint: 'Câu tiếng Anh, xuống dòng rồi ghi nghĩa tiếng Việt trong ngoặc đơn.',
     counter: (length: number, max: number) => `${length}/${max}`,
+    /** Ô không giới hạn độ dài: chỉ đếm ký tự. */
+    counterUnlimited: (length: number) => `${length} ký tự`,
     status: 'Trạng thái học',
     statusGroup: 'Chọn trạng thái học',
     cancel: 'Hủy',
@@ -103,9 +105,7 @@ export const grammarMessages = {
       formulaRequired: 'Vui lòng nhập công thức.',
       formulaTooLong: 'Công thức tối đa 200 ký tự.',
       descriptionRequired: 'Vui lòng nhập mô tả.',
-      descriptionTooLong: 'Mô tả tối đa 500 ký tự.',
       exampleRequired: 'Vui lòng nhập ví dụ.',
-      exampleTooLong: 'Ví dụ tối đa 500 ký tự.',
     },
   },
 } as const
