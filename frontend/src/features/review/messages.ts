@@ -99,4 +99,31 @@ export const reviewMessages = {
       MASTERED: 'Đã thuộc',
     } satisfies Record<FlashcardRating, string>,
   },
+  summary: {
+    title: 'Tổng hợp kết quả kiểm tra',
+    subtitle: (mode: string, answered: number, total: number) => `Chế độ: ${mode} • Hoàn thành ${answered} / ${total} từ`,
+    back: 'Kiểm tra từ mới',
+    tableHeading: 'Danh sách từ đã kiểm tra',
+    tableDescription: 'Đối chiếu nghĩa của từ và phần nghĩa bạn đã điền',
+    count: (answered: number, total: number) => `${answered} / ${total} từ`,
+    columns: { term: 'Từ đã kiểm tra', meaning: 'Nghĩa của từ', answer: 'Nghĩa đã điền', status: 'Trạng thái' },
+    flashcardAnswer: 'Mức tự chấm',
+    emptyAnswer: '(bỏ trống)',
+    notAnswered: 'Chưa làm',
+    hidden: '—',
+    correct: 'Đúng',
+    wrong: 'Sai',
+    retry: (count: number) => `Ôn lại ${count} từ sai`,
+    retrying: 'Đang tạo phiên…',
+    newRound: 'Bắt đầu lượt mới',
+    statsHeading: 'Thông số kết quả',
+    noWords: 'Phiên này không còn từ nào.',
+    encouragement: (answered: number, correct: number, wrong: number) => {
+      if (answered === 0) return 'Bạn chưa trả lời từ nào trong phiên này. Hãy bắt đầu một lượt mới nhé.'
+      if (wrong === 0) return `Tuyệt vời! Bạn đã trả lời đúng cả ${correct} từ. Hãy giữ nhịp ôn tập mỗi ngày.`
+      if (correct === 0) return `Đừng nản lòng! Hãy ôn lại ${wrong} từ còn nhầm lẫn, lần sau sẽ tốt hơn.`
+      return `Bạn đã nắm chắc ${correct} từ. Hãy ôn lại ${wrong} từ còn nhầm lẫn để ghi nhớ lâu hơn.`
+    },
+    loading: 'Đang tải kết quả…',
+  },
 }
