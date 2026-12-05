@@ -504,3 +504,85 @@ Trạng thái một phiên (gọi là `ReviewSessionView`):
 - **Cần đăng nhập:** có.
 - **Output `200`:** `ReviewSessionView`.
 - **Lỗi:** `404 NOT_FOUND` (không tồn tại hoặc của người khác), `401 UNAUTHENTICATED`.
+
+### 4.5. `POST /api/v1/review-sessions/{id}/answers`: trả lời từ hiện tại
+
+- **Mục đích:** chấm từ đang hỏi, cập nhật hộp Leitner và lịch ôn, ghi tiến độ ngày, rồi trả về từ tiếp theo.
+- **Màn hình:** Kiểm tra (nút *Kiểm tra*, phản hồi "Chính xác" / "Sai rồi! Nghĩa của từ là: ..."), Flashcard (3 nút *Chưa nhớ*, *Cần ôn thêm*, *Đã thuộc*).
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:**
+
+```json
+{ "itemId": "…", "answerText": "sân bay" }
+```
+
+```json
+{ "itemId": "…", "flashcardRating": "MASTERED" }
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `itemId` | có | Phải là `current.itemId` của phiên |
+| `answerText` | chế độ gõ nghĩa | Tối đa 500 ký tự. Rỗng hoặc thiếu ⇒ sai |
+| `flashcardRating` | `FLASHCARD` | `NOT_REMEMBERED` \| `NEED_REVIEW` \| `MASTERED`. Chế độ gõ nghĩa không được gửi |
+
+- **Xử lý:**
+  - Chấm gõ nghĩa theo quy tắc PRD 4.4 (bỏ dấu, chứa trọn nghĩa, ngoại lệ phủ định).
+  - Flashcard: chỉ `MASTERED` tính là đúng.
+  - Hộp mới theo kiến trúc mục 7.2. Từ chưa đến hạn mà trả lời đúng hoặc "Cần ôn thêm" thì giữ hộp và lịch; trả lời sai hoặc "Chưa nhớ" luôn về hộp 0, đến hạn ngay hôm nay.
+  - Lần ôn gần nhất của từ luôn cập nhật.
+  - Tiến độ ngày (`words_reviewed`) chỉ tăng nếu từ chưa được ôn trong hôm nay.
+  - Trả lời từ cuối cùng thì phiên chuyển sang `COMPLETED`.
+- **Output `200`:**
+
+```json
+{
+  "correct": false,
+  "meaning": "sân bay, phi trường",
+  "example": "The airport is busy.",
+  "exampleMeaning": "Sân bay đông đúc.",
+  "boxBefore": 3,
+  "boxAfter": 0,
+  "wordStatus": "NOT_REMEMBERED",
+  "session": { "…": "ReviewSessionView sau câu này" }
+}
+```
+
+`wordStatus` theo hộp sau khi chấm: `NOT_REMEMBERED` (0), `NEEDS_REVIEW` (1–2), `MASTERED` (3–5).
+
+- **Lỗi:**
+  - `400 VALIDATION_ERROR`: thiếu `itemId` (`errors.itemId = "NotNull"`); Flashcard thiếu `flashcardRating` (`errors.flashcardRating = "NotNull"`); gõ nghĩa mà gửi `flashcardRating` (`errors.flashcardRating = "Null"`); `flashcardRating` sai giá trị.
+  - `404 NOT_FOUND`: phiên hoặc item không tồn tại, của người khác, hoặc item không thuộc phiên này.
+  - `409 ITEM_ALREADY_ANSWERED`: item đã trả lời, không phải item hiện tại, hoặc phiên không còn `IN_PROGRESS`.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 4.6. `GET /api/v1/review-sessions/{id}/summary`: tổng hợp kết quả
+
+- **Mục đích:** bảng tổng hợp sau phiên: từ, nghĩa, nghĩa đã điền, đúng / sai, phần trăm đúng.
+- **Màn hình:** Tổng hợp kết quả (`review-summary.html`).
+- **Cần đăng nhập:** có.
+- **Output `200`:**
+
+```json
+{
+  "id": "…", "mode": "DAILY", "scope": "DUE_TODAY", "categoryId": null, "categoryName": null,
+  "status": "COMPLETED", "total": 3, "wrongCount": 2,
+  "stats": { "answered": 3, "correct": 1, "percentCorrect": 33, "mastered": 0, "needsReview": 2, "notRemembered": 1 },
+  "rows": [
+    { "itemId": "…", "position": 0, "term": "airport", "meaning": "sân bay", "answered": true,
+      "answerText": "sân bay", "flashcardRating": null, "correct": true, "wordStatus": "NEEDS_REVIEW" }
+  ]
+}
+```
+
+- Item chưa trả lời có `answered: false`, còn `meaning`, `answerText`, `correct` và `wordStatus` đều `null`, để không lộ nghĩa của từ chưa làm.
+- `wrongCount` là N của nút *Ôn lại N từ sai*.
+- **Lỗi:** `404 NOT_FOUND`, `401 UNAUTHENTICATED`.
+
+### 4.7. `POST /api/v1/review-sessions/{id}/retry-wrong`: ôn lại từ sai
+
+- **Mục đích:** mở phiên mới cùng chế độ, chỉ gồm các từ trả lời sai của phiên này, giữ thứ tự cũ.
+- **Màn hình:** Tổng hợp kết quả, nút *Ôn lại N từ sai*.
+- **Cần đăng nhập:** có. Cần CSRF. Không có body.
+- **Output `200`:** `ReviewSessionView` của phiên mới. Phiên đang làm khác (nếu có) chuyển sang `ABANDONED`. Không có từ sai ⇒ `id: null`, `items: []`, không tạo phiên.
+- **Lỗi:** `404 NOT_FOUND`, `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.

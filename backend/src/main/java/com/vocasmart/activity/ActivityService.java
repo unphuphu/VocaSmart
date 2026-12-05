@@ -28,4 +28,13 @@ public class ActivityService {
 		studyDays.incrementWordsAdded(userId, userTime.today(zone));
 	}
 
+	/**
+	 * Trả lời một câu ôn ⇒ {@code words_reviewed + 1}. Service chỉ gọi khi từ chưa được ôn trong hôm nay, nên mỗi từ
+	 * được tính một lần mỗi ngày.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void recordWordReviewed(UUID userId, ZoneId zone) {
+		studyDays.incrementWordsReviewed(userId, userTime.today(zone));
+	}
+
 }

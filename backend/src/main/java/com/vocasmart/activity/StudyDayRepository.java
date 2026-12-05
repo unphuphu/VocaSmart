@@ -17,4 +17,11 @@ interface StudyDayRepository extends Repository<StudyDay, StudyDay.Key> {
 			""")
 	void incrementWordsAdded(@Param("userId") UUID userId, @Param("day") LocalDate day);
 
+	@Modifying
+	@Query(nativeQuery = true, value = """
+			insert into study_day (user_id, day, words_reviewed) values (:userId, :day, 1)
+			on conflict (user_id, day) do update set words_reviewed = study_day.words_reviewed + 1
+			""")
+	void incrementWordsReviewed(@Param("userId") UUID userId, @Param("day") LocalDate day);
+
 }

@@ -15,9 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.vocasmart.common.security.CurrentUser;
+import com.vocasmart.review.dto.AnswerRequest;
+import com.vocasmart.review.dto.AnswerResult;
 import com.vocasmart.review.dto.CreateSessionRequest;
 import com.vocasmart.review.dto.ReviewSessionView;
 import com.vocasmart.review.dto.ScopeOption;
+import com.vocasmart.review.dto.SessionSummary;
 
 /** API phiên ôn tập (kiến trúc mục 5.2, 5.4; mô tả ở docs/API_DESCRIPTION.md). */
 @RestController
@@ -26,8 +29,11 @@ class ReviewSessionController {
 
 	private final ReviewSessionService reviews;
 
-	ReviewSessionController(ReviewSessionService reviews) {
+	private final ReviewAnswerService answers;
+
+	ReviewSessionController(ReviewSessionService reviews, ReviewAnswerService answers) {
 		this.reviews = reviews;
+		this.answers = answers;
 	}
 
 	@GetMapping("/scopes")
@@ -48,6 +54,21 @@ class ReviewSessionController {
 	@GetMapping("/{id}")
 	ReviewSessionView get(@CurrentUser UUID userId, @PathVariable UUID id) {
 		return reviews.get(userId, id);
+	}
+
+	@PostMapping("/{id}/answers")
+	AnswerResult answer(@CurrentUser UUID userId, @PathVariable UUID id, @Valid @RequestBody AnswerRequest request) {
+		return answers.answer(userId, id, request);
+	}
+
+	@GetMapping("/{id}/summary")
+	SessionSummary summary(@CurrentUser UUID userId, @PathVariable UUID id) {
+		return answers.summary(userId, id);
+	}
+
+	@PostMapping("/{id}/retry-wrong")
+	ReviewSessionView retryWrong(@CurrentUser UUID userId, @PathVariable UUID id) {
+		return answers.retryWrong(userId, id);
 	}
 
 }
