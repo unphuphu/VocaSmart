@@ -1,6 +1,7 @@
 package com.vocasmart.activity;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.Modifying;
@@ -23,5 +24,12 @@ interface StudyDayRepository extends Repository<StudyDay, StudyDay.Key> {
 			on conflict (user_id, day) do update set words_reviewed = study_day.words_reviewed + 1
 			""")
 	void incrementWordsReviewed(@Param("userId") UUID userId, @Param("day") LocalDate day);
+
+	/** Các ngày học gần nhất tính đến {@code today} (giảm dần), tối đa {@code limit} ngày. */
+	@Query(nativeQuery = true, value = """
+			select day from study_day where user_id = :userId and day <= :today order by day desc limit :limit
+			""")
+	List<LocalDate> findRecentDays(@Param("userId") UUID userId, @Param("today") LocalDate today,
+			@Param("limit") int limit);
 
 }

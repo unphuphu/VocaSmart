@@ -530,6 +530,8 @@ export interface components {
             timezone?: string;
             /** @enum {string} */
             theme?: "LIGHT" | "DARK" | "SYSTEM";
+            /** Format: int32 */
+            streak?: number;
             /** Format: date */
             today?: string;
             features?: components["schemas"]["FeatureProperties"];

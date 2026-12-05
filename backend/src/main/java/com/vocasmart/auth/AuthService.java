@@ -1,6 +1,7 @@
 package com.vocasmart.auth;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -22,6 +23,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vocasmart.activity.ActivityService;
 import com.vocasmart.auth.dto.LoginRequest;
 import com.vocasmart.auth.dto.MeResponse;
 import com.vocasmart.auth.dto.RegisterRequest;
@@ -58,12 +60,14 @@ public class AuthService {
 
 	private final LoginAttemptService loginAttempts;
 
+	private final ActivityService activity;
+
 	private final SecurityContextHolderStrategy contextHolder = SecurityContextHolder.getContextHolderStrategy();
 
 	AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
 			SessionAuthenticationStrategy sessionStrategy, SecurityContextRepository securityContextRepository,
 			RegistrationProperties registration, FeatureProperties features, UserTimeService userTime, Clock clock,
-			LoginAttemptService loginAttempts) {
+			LoginAttemptService loginAttempts, ActivityService activity) {
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
 		this.authenticationManager = authenticationManager;
@@ -74,6 +78,7 @@ public class AuthService {
 		this.userTime = userTime;
 		this.clock = clock;
 		this.loginAttempts = loginAttempts;
+		this.activity = activity;
 	}
 
 	public boolean inviteRequired() {
@@ -144,8 +149,9 @@ public class AuthService {
 	}
 
 	private MeResponse toMe(AppUser user) {
+		LocalDate today = userTime.today(user.zone());
 		return new MeResponse(user.getDisplayName(), initials(user.getDisplayName()), user.getDailyGoal(),
-				user.getTimezone(), user.getTheme(), userTime.today(user.zone()), features,
+				user.getTimezone(), user.getTheme(), activity.currentStreak(user.getId(), today), today, features,
 				registration.inviteRequired());
 	}
 

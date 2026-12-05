@@ -78,7 +78,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Checkpoint 4:** đạt tiêu chí nghiệm thu PRD 7. **Phase 4 đã xong (05/12/2026):** đủ Task 22–25; đã chạy tay với backend thật ngày 05/12/2026 (đăng ký, 12 thì, đổi trạng thái ở Chi tiết rồi thấy huy hiệu ở danh sách, tab cấu trúc trống, tạo cấu trúc có báo thiếu trường và toast, tìm không thấy; console sạch). Checkpoint 4 đạt.
 
 ### Phase 5 — Tổng quan, streak & lịch học
-- [ ] Task 26: `StreakCalculator` + streak trong `/auth/me` + `StreakBadge`
+- [x] Task 26: `StreakCalculator` + streak trong `/auth/me` + `StreakBadge`
 - [ ] Task 27: API Tổng quan và lịch học
 - [ ] Task 28: Màn Tổng quan
 
@@ -541,8 +541,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `StreakCalculator.currentStreak` (kiến trúc 7.3) với unit test; `/auth/me` trả `streak`, `today` (nạp tối đa 400 ngày). `StreakBadge` trên Topbar, invalidate sau khi thêm từ hoặc trả lời.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Unit test: học hôm nay, chỉ học hôm qua, đứt quãng, chưa học ngày nào.
-- [ ] Integration test streak theo múi giờ người dùng quanh nửa đêm.
+- [x] Unit test: học hôm nay, chỉ học hôm qua, đứt quãng, chưa học ngày nào.
+- [x] Integration test streak theo múi giờ người dùng quanh nửa đêm.
+
+**Kết quả (05/12/2026):** `StreakCalculatorTest` 12 + `AuthMeIT` 7 xanh (dùng `MutableClock`: 23:59 và 00:00 giờ Việt Nam, ranh giới ngày theo `America/New_York`, thêm từ trước nửa đêm rồi sang ngày mới, cách ly A/B, `login` cũng trả streak). `StreakBadge.test.tsx` 4 test Vitest (hiển thị, 0 ngày, cập nhật sau thêm từ, cập nhật sau trả lời một câu ôn). Ghi chú cho các task sau:
+- `ActivityService.currentStreak(userId, today)` nạp tối đa 400 ngày `<= today` (bỏ ngày "tương lai" có thể sinh ra khi đổi múi giờ); Task 27 dùng lại được.
+- `StreakBadge` nằm cố định trong `Page` (mọi biến thể Topbar, như Stitch), trước vùng `actions`.
+- Sau khi trả lời câu ôn, `me` được gọi lại ngay (không chờ), các query khác vẫn chỉ đánh dấu cũ để phiên đang làm không bị nạp lại.
 
 **Kiểm chứng:** `./mvnw test -Dtest=StreakCalculatorTest,AuthMeIT`.
 **Phụ thuộc:** Task 18.
