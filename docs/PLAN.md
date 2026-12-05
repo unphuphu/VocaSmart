@@ -210,7 +210,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - MSW 3 đổi tên tùy chọn thành `onUnhandledFrame` (không còn `onUnhandledRequest`).
 - Token màu đặt theo ngữ nghĩa (`bg-primary`, `text-on-surface`…), bỏ tiền tố `light-`/`dark-` của Stitch; class `.dark` trên `<html>` đổi bảng màu. Chuyển HTML Stitch: `bg-light-primary` ⇒ `bg-primary`.
 - `src/lib/api/schema.d.ts` sinh bằng `npm run gen:api` (cần backend `dev` chạy) và được commit để CI không cần backend.
-- `vercel.json` đang trỏ `https://vocasmart-api.onrender.com`; Task 6 sửa lại theo tên service Render thật.
+- `vercel.json` trỏ `https://vocasmart.onrender.com` (service Render thật, Task 6).
 - shadcn/ui mới có `components.json` và `cn()`; component thêm bằng `npx shadcn add` khi màn hình cần.
 - Font Material Symbols đầy đủ nặng ~4 MB (woff2, tải một lần rồi cache); cân nhắc subset theo danh sách icon trước khi phát hành (Task 36) nếu thời gian tải lần đầu chậm.
 
