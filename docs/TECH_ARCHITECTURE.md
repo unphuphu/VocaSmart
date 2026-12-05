@@ -336,7 +336,7 @@ erDiagram
 
 | Nhóm | Method & đường dẫn | Mô tả |
 |---|---|---|
-| Auth | `GET /auth/csrf` | Khởi tạo cookie CSRF |
+| Auth | `GET /auth/csrf` | Khởi tạo cookie CSRF; trả `{ inviteRequired }` để màn Đăng ký biết có ô *Mã mời* trước khi đăng nhập |
 | | `POST /auth/register` | `displayName`, `username`, `password`, `inviteCode` ⇒ tạo tài khoản và đăng nhập |
 | | `POST /auth/login`, `POST /auth/logout` | |
 | | `GET /auth/me` | `displayName`, `initials`, `dailyGoal`, `timezone`, `theme`, `streak`, `today`, `features`, `inviteRequired` |

@@ -1,6 +1,7 @@
 package com.vocasmart.common.config;
 
 import java.io.IOException;
+import java.util.List;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -12,10 +13,21 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpHeaders;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import com.vocasmart.common.security.CurrentUserArgumentResolver;
 
 @Configuration(proxyBeanMethods = false)
-public class WebConfig {
+@EnableConfigurationProperties(FeatureProperties.class)
+public class WebConfig implements WebMvcConfigurer {
+
+	@Override
+	public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+		resolvers.add(new CurrentUserArgumentResolver());
+	}
 
 	/**
 	 * Mọi response đều {@code Cache-Control: no-store}: Vercel có thể cache response của rewrite
