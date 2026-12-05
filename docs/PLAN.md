@@ -39,7 +39,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 2: Schema V1 cho các bảng v1.0 (05/12/2026)
 - [x] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`) (05/12/2026)
 - [x] Task 4: Khung frontend và design token
-- [ ] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
+- [x] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
 - [ ] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
 - [ ] Task 7: CI trên GitHub Actions
 
@@ -223,9 +223,16 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `login.html`, `register.html` sang React (feature `auth`): React Hook Form + Zod theo mục 11, nút hiện/ẩn mật khẩu, ô *Mã mời* khi `inviteRequired`, thông báo lỗi chung khi sai đăng nhập. `RequireAuth` chuyển về `/login?next=...` khi `401`; đã đăng nhập vào `/login` ⇒ `/`. Sửa chính tả "Chưa có tài khoản?" (kiến trúc 9.8 #10).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Đăng ký xong vào thẳng `/`; đăng nhập sai hiện "Tên đăng nhập hoặc mật khẩu không đúng".
-- [ ] Mọi trang trong ứng dụng chuyển về Đăng nhập khi chưa đăng nhập (PRD AC 1).
-- [ ] Form dùng được bằng bàn phím; lỗi gắn `aria-describedby`.
+- [x] Đăng ký xong vào thẳng `/`; đăng nhập sai hiện "Tên đăng nhập hoặc mật khẩu không đúng".
+- [x] Mọi trang trong ứng dụng chuyển về Đăng nhập khi chưa đăng nhập (PRD AC 1).
+- [x] Form dùng được bằng bàn phím; lỗi gắn `aria-describedby`.
+
+**Kết quả (05/12/2026):** 51 test Vitest xanh (mới: `schemas.test.ts`, `safeNext.test.ts`, `LoginPage.test.tsx`, `RegisterPage.test.tsx`, `RequireAuth.test.tsx`); lint, typecheck, build xanh. Đối chiếu với backend `dev` qua proxy: thiếu CSRF ⇒ `CSRF_INVALID` (client tự lấy token và thử lại), sai đăng nhập ⇒ `INVALID_CREDENTIALS`, trùng tên ⇒ `USERNAME_TAKEN`, `/auth/me` chưa đăng nhập ⇒ `401`. Ghi chú cho các task sau:
+- Ô nhập dùng chung ở `src/components/form/` (`TextField`, `PasswordField`, `FormAlert`, `SubmitButton`), class lấy từ Stitch; Task 9 dùng lại.
+- Bảng route ở `src/app/routes.tsx` (test dựng bằng `createMemoryRouter` qua `src/test/renderApp.tsx`). `/` tạm là `HomePlaceholder` (lời chào + Đăng xuất) cho tới Task 9/26.
+- `next` chỉ nhận đường dẫn nội bộ (`safeNext`), chặn `//host`, `/\host`, URL tuyệt đối.
+- `USERNAME_TAKEN`, `INVITE_CODE_INVALID` hiện ngay dưới ô tương ứng và focus vào ô đó; lỗi khác hiện dạng thông báo chung.
+- Bundle JS ~500 kB (Vite cảnh báo); tách route bằng `lazy` khi có thêm màn hình.
 
 **Kiểm chứng:** test Vitest cho schema Zod và form (MSW); chạy tay với backend local.
 **Phụ thuộc:** Task 3, Task 4.
@@ -670,5 +677,5 @@ Phase này chia ở mức thô. Trước khi bắt đầu, chạy lại skill l�
 ## Câu hỏi mở
 
 1. ~~**Số thứ tự migration.**~~ Đã chốt (05/12/2026): V1 là bảng v1.0, V2 là 12 thì, migration v1.1 lấy số tiếp theo khi tới lượt. Đã cập nhật kiến trúc mục 2.1.
-2. **Tài khoản dịch vụ.** Task 6 cần chủ dự án tạo Supabase, Render, Vercel và kết nối repo GitHub. Khi nào làm được?
-3. **Danh sách múi giờ ở Cài đặt.** Dùng toàn bộ ID IANA (`Intl.supportedValuesOf('timeZone')`) hay một danh sách rút gọn?
+2. ~~**Tài khoản dịch vụ.**~~ Đã chốt (05/12/2026): chủ dự án đã có tài khoản Supabase, Render, Vercel (đăng nhập trên trình duyệt). Task 6 làm được; các bước tạo project trên giao diện web do chủ dự án thao tác theo hướng dẫn.
+3. ~~**Danh sách múi giờ ở Cài đặt.**~~ Đã chốt (05/12/2026): chỉ dùng múi giờ UTC+7 (`Asia/Ho_Chi_Minh`). Cột `app_user.timezone` vẫn giữ để mở rộng sau; Task 31 hiển thị múi giờ dạng chỉ đọc hoặc danh sách một mục.
