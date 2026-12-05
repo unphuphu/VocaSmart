@@ -38,7 +38,7 @@ export function WordPreview({ categoryName, term, partOfSpeech, meaning, example
               <span className="font-label text-label-sm text-primary">{m.words.partOfSpeech[partOfSpeech]}</span>
             )}
           </div>
-          {term && <SpeakButton text={term} className="size-9" />}
+          {term && <SpeakButton text={term} className="size-9 border border-outline-variant/60 bg-surface-container-lowest" />}
         </div>
         <p className="font-body text-body-lg font-medium break-words text-primary">
           {meaning || m.wordForm.previewMeaning}

@@ -12,6 +12,8 @@ import { useCategoryOptions } from '@/features/vocabulary/hooks'
 import { vocabularyMessages as m } from '@/features/vocabulary/messages'
 import { useWordForm } from '@/features/vocabulary/useWordForm'
 
+const TERM_ID = 'quick-word-term'
+
 interface QuickAddWordButtonProps {
   /** Danh mục chọn sẵn, ví dụ danh mục đang xem. */
   defaultCategoryId?: string
@@ -35,6 +37,14 @@ export function QuickAddWordButton({ defaultCategoryId }: QuickAddWordButtonProp
         <Dialog.Overlay className="fixed inset-0 z-40 bg-inverse-surface/50" />
         <Dialog.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            // Danh mục đã có trong cache thì form dựng ngay: đưa focus vào ô Từ tiếng Anh thay vì nút đóng.
+            const term = document.getElementById(TERM_ID)
+            if (term) {
+              event.preventDefault()
+              term.focus()
+            }
+          }}
           className="fixed top-1/2 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-md"
         >
           <header className="flex items-center justify-between gap-2">
@@ -101,7 +111,7 @@ function QuickAddForm({
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       {formError && <FormAlert message={formError} />}
       <TextField
-        id="quick-word-term"
+        id={TERM_ID}
         label={m.wordForm.term}
         placeholder={m.wordForm.termPlaceholder}
         autoComplete="off"

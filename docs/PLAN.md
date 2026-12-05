@@ -98,7 +98,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 ### Phase 7 — Hoàn thiện & phát hành v1.0
 - [x] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
 - [x] Task 33: Playwright + axe (5 kịch bản)
-- [ ] Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
+- [x] Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
 - [x] Task 35: Sao lưu hằng tuần và quan sát
 - [ ] Task 36: Phát hành v1.0
 
@@ -680,10 +680,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Duyệt từng màn hình với `.stitch/designs/` và bảng kiến trúc 9.8: bố cục, chữ, khoảng cách, chế độ tối, trạng thái trống/tải/lỗi, focus, `aria-*`, `prefers-reduced-motion`. Sửa lỗi tìm được.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Mọi mục ở kiến trúc 9.8 áp dụng cho v1.0 đã xử lý.
-- [ ] Dùng toàn bộ ứng dụng chỉ bằng bàn phím được (PRD AC 10).
+- [x] Mọi mục ở kiến trúc 9.8 áp dụng cho v1.0 đã xử lý.
+- [x] Dùng toàn bộ ứng dụng chỉ bằng bàn phím được (PRD AC 10).
 
 **Kiểm chứng:** checklist tay + kết quả axe ở Task 33.
+**Kết quả (05/12/2026):** Mục 9.8 áp dụng cho v1.0 đã đối chiếu trong code: #1 bỏ ô *Phân loại*; #2 "Đã học"; #3 đủ 6 từ loại, không bắt buộc; #6 phụ đề thẻ Dịch/Chat "Sắp ra mắt" ở Tổng quan sửa theo PRD 4.6/4.7 (trước đó vẫn chép "giải thích ngữ cảnh", "sửa lỗi câu" của Stitch); #8 Sửa/Xóa cấu trúc cá nhân; #9 logo `auto_stories` (icon `menu_book` chỉ còn ở mục Ngữ pháp như Stitch); #10 chính tả; #11 form trống; #12 Sidebar 240px; #13 chip đếm danh mục; #14 "Làm bài kiểm tra"; #15 số liệu thật; #16 ô *Mã mời*; #17 Cài đặt, trạng thái trống/lỗi, xác nhận xóa, "Sắp ra mắt" (#4, #5, #7 thuộc v1.1). Lỗi tìm được và đã sửa: (1) hộp thoại Sửa/Tạo nhanh danh mục không trả focus về nút đã mở khi đóng (không có `Dialog.Trigger`) ⇒ tự nhớ và trả focus; (2) gợi ý tìm kiếm toàn cục có `aria-label` khác chữ hiển thị (axe `label-content-name-mismatch`, serious, WCAG 2.5.3) và nhãn loại `text-outline` thiếu tương phản (axe `color-contrast`, serious) ⇒ tên lấy từ chữ hiển thị, nhãn loại `text-on-surface-variant`; (3) thêm liên kết "Bỏ qua, đến nội dung chính" (WCAG 2.4.1), hiện khi focus; (4) hộp thoại Thêm từ nhanh focus vào ô *Từ tiếng Anh* khi danh mục đã tải; (5) màn Kiểm tra: tiêu đề/phụ đề theo review-*.html ("Kiểm tra từ mới & Flashcard") và nút *Thêm từ mới* ở Topbar; (6) thẻ mẫu ở Tổng quan: nút lật và dòng tóm tắt cùng một hàng như dashboard.html; (7) toast "Đã tạo danh mục mới thành công!" (banner của category-create.html); (8) `lang="en"` cho công thức ngữ pháp và hàng "Từ tiếp theo"; (9) nút loa ở thẻ xem trước Thêm từ có nền/viền như Stitch. Kiểm tra bàn phím (Playwright): thứ tự Tab hợp lý ở mọi màn, focus nhìn thấy (vòng `outline-primary`, ô nhập đổi viền + ring, thẻ ngữ pháp vẽ vòng trên thẻ), mọi hộp thoại giữ focus, `Esc` đóng và trả focus, combobox tìm kiếm mũi tên/Enter/Esc, lịch học mũi tên, tab Ngữ pháp mũi tên, phiên kiểm tra và Flashcard làm trọn bằng bàn phím; `prefers-reduced-motion` tắt mọi animation/transition (tokens.css). `e2e/accessibility.spec.ts` quét thêm hộp thoại xác nhận xóa, Thêm từ nhanh (sáng + tối), tìm kiếm toàn cục đang mở, trang 404; `e2e/keyboard.spec.ts` mới. Cố ý khác Stitch: ô tìm kiếm toàn cục vẫn hiện ở Topbar có nút quay lại (PRD 4.9 tìm kiếm toàn cục); Topbar chi tiết ngữ pháp rộng `max-w-content` thay vì `max-w-4xl`; hàng "Từ tiếp theo" không có tên danh mục (API chưa trả, không đổi API trong task này); nút loa luôn dùng icon 16px. Còn cần chủ dự án kiểm tay: đọc bằng trình đọc màn hình (NVDA/VoiceOver) cho vùng `aria-live` (kết quả chấm, đếm ngược, toast) và Safari. FE: lint/typecheck/test (267)/build xanh; Playwright 7/7 xanh (local, backend tạm 8083).
 **Phụ thuộc:** Task 33.
 **File chính:** các component trong `frontend/src/`.
 **Quy mô:** M.

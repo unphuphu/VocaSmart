@@ -11,5 +11,4 @@ export const searchMessages = {
     TENSE: 'Thì tiếng Anh',
     STRUCTURE: 'Cấu trúc ngữ pháp',
   },
-  optionLabel: (title: string, subtitle: string) => `${title} - ${subtitle}`,
 } as const

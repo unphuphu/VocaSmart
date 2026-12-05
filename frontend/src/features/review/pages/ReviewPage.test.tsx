@@ -19,6 +19,15 @@ function setup(options: Parameters<typeof reviewHandlers>[0]) {
 }
 
 describe('ReviewPage', () => {
+  it('Topbar theo review-daily.html: tiêu đề, phụ đề và nút Thêm từ mới', async () => {
+    setup({ words: WORDS })
+    renderApp('/review?mode=daily')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kiểm tra từ mới & Flashcard' })).toBeVisible()
+    expect(screen.getByText('Ôn tập chủ động theo ngày, tuần, ngẫu nhiên hoặc theo danh mục')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Thêm từ mới' })).toBeVisible()
+  })
+
   it('gõ nghĩa: đúng, sai, gợi ý, thống kê và hết phiên thì sang Tổng hợp', async () => {
     const api = setup({ words: WORDS })
     const { router } = renderApp('/review?mode=daily')

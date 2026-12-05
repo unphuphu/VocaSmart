@@ -111,7 +111,9 @@ function TopicDetail({ topic }: { topic: GrammarTopic }) {
 
       <Field label={m.formulaLabel}>
         <div className="rounded-md border border-outline-variant/50 bg-surface-container-low px-4 py-3.5">
-          <span className="font-mono text-mono-md break-words text-primary">{topic.formula}</span>
+          <span lang="en" className="font-mono text-mono-md break-words text-primary">
+            {topic.formula}
+          </span>
         </div>
       </Field>
 

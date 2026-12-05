@@ -1,4 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
+import { useRef } from 'react'
 
 import { FormAlert } from '@/components/form/FormAlert'
 import { TextAreaField } from '@/components/form/TextAreaField'
@@ -16,14 +17,30 @@ interface CategoryFormDialogProps {
   onSaved: (category: CategorySummary) => void
 }
 
-/** Hộp thoại tạo nhanh / sửa danh mục. Nội dung chỉ dựng khi mở để form luôn bắt đầu từ giá trị mới. */
+/**
+ * Hộp thoại tạo nhanh / sửa danh mục. Nội dung chỉ dựng khi mở để form luôn bắt đầu từ giá trị mới.
+ * Hộp thoại mở bằng state (không có `Dialog.Trigger`) nên tự nhớ phần tử đang focus lúc mở và trả focus về đó khi đóng
+ * (kiến trúc mục 9.4).
+ */
 export function CategoryFormDialog({ open, onOpenChange, category, onSaved }: CategoryFormDialogProps) {
+  const returnFocus = useRef<HTMLElement | null>(null)
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-inverse-surface/50" />
         <Dialog.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+          }}
+          onCloseAutoFocus={(event) => {
+            const target = returnFocus.current
+            returnFocus.current = null
+            if (target?.isConnected) {
+              event.preventDefault()
+              target.focus()
+            }
+          }}
           className="fixed top-1/2 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-md"
         >
           <header className="flex items-center justify-between gap-2">

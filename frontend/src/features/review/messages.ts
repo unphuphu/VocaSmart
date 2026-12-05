@@ -2,8 +2,8 @@ import type { FlashcardRating, ReviewMode, ReviewScope } from '@/features/review
 
 /** Chữ của màn Kiểm tra, Flashcard và Tổng hợp (theo review-*.html; sửa chính tả theo PRD 4.4). */
 export const reviewMessages = {
-  title: 'Kiểm tra từ mới',
-  subtitle: 'Ôn lại từ vựng theo lịch để nhớ lâu hơn',
+  title: 'Kiểm tra từ mới & Flashcard',
+  subtitle: 'Ôn tập chủ động theo ngày, tuần, ngẫu nhiên hoặc theo danh mục',
   modeLabel: 'Chế độ kiểm tra từ mới',
   modes: {
     FLASHCARD: 'Flashcard',

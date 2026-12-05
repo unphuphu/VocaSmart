@@ -2,6 +2,7 @@ import { useEffect, useReducer, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { Page } from '@/app/layout/Page'
+import { QuickAddWordButton } from '@/app/layout/QuickAddWordDialog'
 import { ChipGroup } from '@/components/shared/ChipGroup'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { ErrorState } from '@/components/shared/ErrorState'
@@ -32,7 +33,8 @@ export function ReviewPage() {
   const active = useActiveSession()
 
   return (
-    <Page title={m.title} subtitle={m.subtitle}>
+    // Topbar có nút *Thêm từ mới* như review-daily.html và review-flashcard.html.
+    <Page title={m.title} subtitle={m.subtitle} actions={<QuickAddWordButton />}>
       {active.isPending ? (
         <ReviewLoading />
       ) : active.isError ? (

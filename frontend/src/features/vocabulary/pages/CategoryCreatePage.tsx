@@ -4,6 +4,7 @@ import { Page } from '@/app/layout/Page'
 import { FormAlert } from '@/components/form/FormAlert'
 import { TextAreaField } from '@/components/form/TextAreaField'
 import { TextField } from '@/components/form/TextField'
+import { toast } from '@/components/shared/toast'
 import { vocabularyMessages as m } from '@/features/vocabulary/messages'
 import { CATEGORY_NAME_MAX } from '@/features/vocabulary/schemas'
 import { useCategoryForm } from '@/features/vocabulary/useCategoryForm'
@@ -12,7 +13,10 @@ import { useCategoryForm } from '@/features/vocabulary/useCategoryForm'
 export function CategoryCreatePage() {
   const navigate = useNavigate()
   const { form, onSubmit, formError, pending } = useCategoryForm({
-    onSaved: (category) => void navigate(`/categories/${category.id}`),
+    onSaved: (category) => {
+      toast(m.form.created)
+      void navigate(`/categories/${category.id}`)
+    },
   })
   const {
     register,

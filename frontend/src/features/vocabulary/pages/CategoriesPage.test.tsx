@@ -146,6 +146,37 @@ describe('CategoriesPage', () => {
     expect(within(screen.getByRole('list')).getAllByRole('link')[0]).toHaveTextContent('Du lịch châu Âu')
   })
 
+  it('đóng hộp thoại sửa bằng Esc trả focus về nút đã mở (kiến trúc 9.4)', async () => {
+    setup()
+    renderApp(`/categories/${travel.id}`)
+    const user = userEvent.setup()
+
+    const edit = await screen.findByRole('button', { name: 'Sửa danh mục Du lịch' })
+    edit.focus()
+    await user.keyboard('{Enter}')
+    const dialog = await screen.findByRole('dialog', { name: 'Sửa danh mục' })
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(edit).toHaveFocus()
+  })
+
+  it('đóng hộp thoại tạo nhanh bằng Esc trả focus về nút Tạo danh mục mới', async () => {
+    setup()
+    renderApp('/categories')
+    const user = userEvent.setup()
+
+    const create = await screen.findByRole('button', { name: 'Tạo danh mục mới' })
+    create.focus()
+    await user.keyboard('{Enter}')
+    await screen.findByRole('dialog', { name: 'Tạo danh mục mới' })
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(create).toHaveFocus()
+  })
+
   it('xóa phải xác nhận, nói rõ số từ sẽ mất, rồi bỏ khỏi danh sách', async () => {
     const api = setup()
     const { router } = renderApp(`/categories/${travel.id}`)

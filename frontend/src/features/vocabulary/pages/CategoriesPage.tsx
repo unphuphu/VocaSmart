@@ -7,6 +7,7 @@ import { ChipGroup } from '@/components/shared/ChipGroup'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { Skeleton } from '@/components/shared/Skeleton'
+import { toast } from '@/components/shared/toast'
 import type { CategoryFilter } from '@/features/vocabulary/api'
 import { CategoryDetail } from '@/features/vocabulary/components/CategoryDetail'
 import { CategoryFormDialog } from '@/features/vocabulary/components/CategoryFormDialog'
@@ -121,6 +122,7 @@ export function CategoriesPage() {
         onOpenChange={setCreateOpen}
         onSaved={(category) => {
           setCreateOpen(false)
+          toast(m.form.created)
           void navigate(`/categories/${category.id}`)
         }}
       />

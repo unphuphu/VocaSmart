@@ -47,7 +47,7 @@ async function report(all: Finding[], testInfo: TestInfo): Promise<void> {
 }
 
 test('không có vi phạm axe mức serious/critical ở các màn chính', async ({ page }, testInfo) => {
-  test.setTimeout(180_000)
+  test.setTimeout(300_000)
   const findings: Finding[] = []
 
   await page.goto('/login')
@@ -82,9 +82,29 @@ test('không có vi phạm axe mức serious/critical ở các màn chính', asy
   await expect(page.getByText('deadline').first()).toBeVisible()
   await scan(page, 'Chi tiết danh mục', findings)
 
+  // Các lớp phủ (Task 34): hộp thoại xác nhận xóa, hộp thoại Thêm từ nhanh, ô tìm kiếm toàn cục đang mở.
+  await page.getByRole('button', { name: 'Xóa danh mục Công việc' }).click()
+  await expect(page.getByRole('dialog', { name: 'Xóa danh mục?' })).toBeVisible()
+  await scan(page, 'Hộp thoại xác nhận xóa', findings)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Thêm từ mới' }).click()
+  await expect(page.getByRole('dialog', { name: 'Thêm từ mới theo danh mục' }).getByLabel('Từ tiếng Anh')).toBeVisible()
+  await scan(page, 'Hộp thoại Thêm từ nhanh', findings)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await scan(page, 'Tổng quan (có dữ liệu)', findings)
+
+  const search = page.getByRole('combobox', { name: 'Tìm từ vựng, thì hoặc cấu trúc' })
+  await search.fill('dead')
+  await expect(page.getByRole('option', { name: /deadline/ })).toBeVisible()
+  await scan(page, 'Tìm kiếm toàn cục (đang mở)', findings)
+  await search.press('Escape')
+  await expect(search).toHaveAttribute('aria-expanded', 'false')
 
   await page.goto('/review?mode=daily')
   await expect(page.getByRole('button', { name: 'Bắt đầu' })).toBeVisible()
@@ -125,11 +145,15 @@ test('không có vi phạm axe mức serious/critical ở các màn chính', asy
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await scan(page, 'Cài đặt', findings)
 
+  await page.goto('/duong-dan-khong-ton-tai')
+  await expect(page.getByRole('heading', { level: 1, name: 'Không tìm thấy trang' })).toBeVisible()
+  await scan(page, 'Trang 404', findings)
+
   await report(findings, testInfo)
 })
 
 test('chế độ tối: không có vi phạm axe mức serious/critical', async ({ page }, testInfo) => {
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   const findings: Finding[] = []
   await registerNewUser(page)
   const categoryId = await createCategory(page, 'Du lịch')
@@ -157,6 +181,15 @@ test('chế độ tối: không có vi phạm axe mức serious/critical', async
   await page.getByRole('button', { name: 'Không biết' }).click()
   await expect(reviewStage(page).getByRole('status')).toContainText('Sai rồi!')
   await scan(page, 'Kiểm tra: phản hồi sai (tối)', findings)
+
+  await page.goto(`/categories/${categoryId}`)
+  await page.getByRole('button', { name: 'Thêm từ mới' }).click()
+  await expect(page.getByRole('dialog', { name: 'Thêm từ mới theo danh mục' }).getByLabel('Từ tiếng Anh')).toBeVisible()
+  await scan(page, 'Hộp thoại Thêm từ nhanh (tối)', findings)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Xóa danh mục Du lịch' }).click()
+  await expect(page.getByRole('dialog', { name: 'Xóa danh mục?' })).toBeVisible()
+  await scan(page, 'Hộp thoại xác nhận xóa (tối)', findings)
 
   await report(findings, testInfo)
 })

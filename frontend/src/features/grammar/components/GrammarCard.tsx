@@ -40,7 +40,9 @@ export function GrammarCard({ topic }: { topic: GrammarTopic }) {
           <GrammarStatusBadge status={topic.status} />
         </div>
         <div className="rounded-md bg-surface-container-low px-3.5 py-2">
-          <span className="font-mono text-mono-md break-words text-primary">{topic.formula}</span>
+          <span lang="en" className="font-mono text-mono-md break-words text-primary">
+            {topic.formula}
+          </span>
         </div>
         <p className="line-clamp-3 font-body text-body-md text-pretty text-on-surface-variant">{topic.description}</p>
       </div>
