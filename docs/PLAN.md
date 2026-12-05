@@ -79,7 +79,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 
 ### Phase 5 — Tổng quan, streak & lịch học
 - [x] Task 26: `StreakCalculator` + streak trong `/auth/me` + `StreakBadge`
-- [ ] Task 27: API Tổng quan và lịch học
+- [x] Task 27: API Tổng quan và lịch học
 - [ ] Task 28: Màn Tổng quan
 
 **Checkpoint 5:** mọi số trên Tổng quan khớp dữ liệu thật (PRD AC 5); vòng lặp học cốt lõi chạy trọn từ đầu đến cuối.
@@ -558,8 +558,14 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `GET /dashboard` theo kiến trúc 7.6 và `GET /dashboard/calendar?month=`. Ít truy vấn, dùng `COUNT ... FILTER`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Integration test với dữ liệu dựng sẵn: `dueToday`, `reviewedToday`, thẻ flashcard mẫu, 3 danh mục nhiều từ cần ôn nhất, dòng ngữ pháp đều đúng.
-- [ ] Lịch tháng trả đúng ngày đã học và "X / Y ngày".
+- [x] Integration test với dữ liệu dựng sẵn: `dueToday`, `reviewedToday`, thẻ flashcard mẫu, 3 danh mục nhiều từ cần ôn nhất, dòng ngữ pháp đều đúng.
+- [x] Lịch tháng trả đúng ngày đã học và "X / Y ngày".
+
+**Kết quả (05/12/2026):** `DashboardIT` 11 test xanh (dữ liệu dựng bằng JDBC + `MutableClock`: đếm đến hạn quanh 00:00 giờ Việt Nam, `reviewedToday` về 0 khi sang ngày, ôn qua API làm tăng `reviewedToday`, thẻ mẫu là từ đến hạn sớm nhất hoặc `null`, thứ tự 3 danh mục, dòng ngữ pháp theo `REVIEWING` mới nhất → `NOT_STARTED` đầu tiên → `null`, lịch tháng 28/29/31 ngày, tháng mặc định theo múi giờ người dùng, `month` sai ⇒ 400, chưa đăng nhập ⇒ 401, cách ly A/B). Ghi chú cho Task 28:
+- `GET /dashboard` dùng 6 truy vấn cố định (người dùng, tổng số với `COUNT ... FILTER`, thẻ mẫu, top danh mục, số liệu ngữ pháp, thì đang học), không phụ thuộc số danh mục/từ.
+- Có thêm `totalWords` và `categoryCount` để FE chọn trạng thái trống (PRD 3.2); streak vẫn lấy từ `/auth/me`.
+- Danh mục trên Tổng quan có thể có `dueCount = 0` khi chưa đủ 3 danh mục có từ đến hạn.
+- `/dashboard/calendar` bỏ `month` ⇒ tháng hiện tại; trả kèm `today` để đánh dấu ngày hôm nay.
 
 **Kiểm chứng:** `./mvnw test -Dtest=DashboardIT`.
 **Phụ thuộc:** Task 23, Task 26.

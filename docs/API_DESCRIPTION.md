@@ -716,3 +716,98 @@ Mỗi mục có các trường sau (gọi là `GrammarTopicResponse`):
 
 - **Output `200`:** `GrammarTopicResponse` với `status` mới.
 - **Lỗi:** `400 VALIDATION_ERROR` (`errors.status = "NotNull"` khi thiếu; giá trị lạ thì không có `errors`), `404 NOT_FOUND` (không tồn tại hoặc cấu trúc của người khác), `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+---
+
+## 6. Tổng quan (`/dashboard`)
+
+Số liệu của màn Tổng quan (kiến trúc mục 7.6, PRD 4.2). Mọi số tính ở backend từ dữ liệu thật của người gọi, không có số mẫu. "Hôm nay" theo múi giờ người dùng (`app_user.timezone`), không theo giờ server. Chỉ đọc, không cần CSRF.
+
+### 6.1. `GET /api/v1/dashboard`: số liệu Tổng quan
+
+- **Mục đích:** lời chào, tiến độ ngày, thẻ flashcard mẫu, thẻ Ngữ pháp và 3 danh mục nhiều từ cần ôn nhất, trong một lần gọi. Streak lấy ở `GET /auth/me`; lịch học lấy ở `GET /dashboard/calendar`.
+- **Màn hình:** Tổng quan (`dashboard.html`, đường dẫn `/`).
+- **Cần đăng nhập:** có.
+- **Input:** không có.
+- **Output `200`:**
+
+```json
+{
+  "displayName": "Nguyễn Văn An",
+  "today": "2026-12-05",
+  "dueToday": 18,
+  "reviewedToday": 4,
+  "dailyGoal": 25,
+  "totalWords": 120,
+  "categoryCount": 5,
+  "sampleCard": {
+    "wordId": "4f1c…", "term": "resilient", "partOfSpeech": "ADJECTIVE", "meaning": "kiên cường, mau phục hồi",
+    "example": "Teams need to stay resilient.", "exampleMeaning": "Các nhóm cần giữ vững tinh thần.",
+    "categoryId": "9a2e…", "categoryName": "IELTS Writing"
+  },
+  "categories": [
+    { "id": "9a2e…", "name": "IELTS Writing", "dueCount": 8, "wordCount": 98 },
+    { "id": "1b7d…", "name": "Giao tiếp công sở", "dueCount": 6, "wordCount": 142 },
+    { "id": "c3f0…", "name": "Công nghệ & IT", "dueCount": 4, "wordCount": 76 }
+  ],
+  "grammar": {
+    "tenseCount": 12, "structureCount": 3, "learnedTenses": 8,
+    "currentTense": { "id": "00000000-0000-4000-a000-000000000003", "titleVi": "Hiện tại hoàn thành", "titleEn": "Present Perfect" }
+  }
+}
+```
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `displayName` | string | Tên hiển thị, cho lời chào "Chào {tên}, hôm nay có {dueToday} từ cần ôn" |
+| `today` | date | Ngày hiện tại theo múi giờ người dùng (dòng ngày dưới lời chào) |
+| `dueToday` | number | Số từ đến hạn hôm nay: `next_review_at` trước 00:00 ngày mai theo múi giờ người dùng |
+| `reviewedToday` | number | Số **từ khác nhau** đã ôn hôm nay (`study_day.words_reviewed`, kiến trúc mục 7.5). Một từ ôn nhiều lần chỉ tính 1. Sang ngày mới (theo múi giờ người dùng) về 0 |
+| `dailyGoal` | number | Mục tiêu ngày. Tiến độ ngày = "{reviewedToday} / {dailyGoal} từ hôm nay" |
+| `totalWords` | number | Tổng số từ. `0` ⇒ người dùng mới, frontend hiện "Bạn chưa có từ nào, hãy tạo danh mục đầu tiên" (PRD 3.2) |
+| `categoryCount` | number | Tổng số danh mục (để biết đã có danh mục mà chưa có từ) |
+| `sampleCard` | object \| null | Từ đến hạn sớm nhất (thứ tự `next_review_at` tăng dần, như phiên Flashcard). Không có từ đến hạn ⇒ `null`, frontend hiện trạng thái trống |
+| `sampleCard.partOfSpeech` | `VERB` \| `NOUN` \| `ADJECTIVE` \| `ADVERB` \| `PHRASAL_VERB` \| `PHRASE` \| null | Từ loại |
+| `sampleCard.example`, `sampleCard.exampleMeaning` | string \| null | Câu ví dụ và nghĩa câu ví dụ |
+| `categories` | array | Tối đa 3 danh mục, xếp theo `dueCount` giảm dần, hòa thì `wordCount` giảm dần, rồi theo tên. Danh mục không có từ đến hạn vẫn có thể xuất hiện (khi chưa đủ 3). Chưa có danh mục ⇒ `[]` |
+| `grammar.tenseCount` | number | Số thì hệ thống (12) |
+| `grammar.structureCount` | number | Số cấu trúc cá nhân của người gọi. Dòng "12 thì cơ bản & {structureCount} cấu trúc của bạn" |
+| `grammar.learnedTenses` | number | Số thì có trạng thái `LEARNED`. Cấu trúc cá nhân không tính (PRD 4.5) |
+| `grammar.currentTense` | object \| null | Thì "Đang học": thì `REVIEWING` cập nhật gần nhất; không có thì lấy thì `NOT_STARTED` đầu tiên theo thứ tự hiển thị. Mọi thì đã `LEARNED` ⇒ `null`. Dòng "Đang học: {titleVi} · {learnedTenses}/{tenseCount} thì" |
+
+- **Nút trên Tổng quan:** *Bắt đầu ôn Flashcard* ⇒ `/review?mode=flashcard`; *Làm bài kiểm tra* ⇒ `/review?mode=daily` (Q20). Thẻ Dịch, Shadowing, Chat AI ở v1.0 hiện "Sắp ra mắt", không có dữ liệu từ API này.
+- **Lỗi:** `401 UNAUTHENTICATED`.
+- **Ghi chú:** frontend làm mới query `dashboard` sau khi thêm/sửa/xóa từ hoặc danh mục, sau khi trả lời câu ôn và sau khi đổi trạng thái học ngữ pháp.
+
+### 6.2. `GET /api/v1/dashboard/calendar?month=`: lịch học tháng
+
+- **Mục đích:** đánh dấu các ngày đã học trong một tháng và dòng "Ngày đã vào học X / Y ngày". Ngày học là ngày có thêm hoặc ôn ít nhất một từ (PRD 4.10), tính theo múi giờ người dùng.
+- **Màn hình:** khối Lịch học tập (`StudyCalendar`) ở Tổng quan; nút chuyển tháng gọi lại với `month` khác.
+- **Cần đăng nhập:** có.
+- **Input (query):**
+
+| Tham số | Bắt buộc | Giá trị |
+| --- | --- | --- |
+| `month` | không | `YYYY-MM`, tháng `01`–`12` (ví dụ `2026-12`). Bỏ trống ⇒ tháng hiện tại theo múi giờ người dùng |
+
+- **Output `200`:**
+
+```json
+{
+  "month": "2026-12",
+  "today": "2026-12-05",
+  "studiedDates": ["2026-12-01", "2026-12-03", "2026-12-05"],
+  "studiedDays": 3,
+  "totalDays": 31
+}
+```
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `month` | string | Tháng đã trả, dạng `YYYY-MM` |
+| `today` | date | Ngày hiện tại theo múi giờ người dùng, để đánh dấu "hôm nay" trên lịch |
+| `studiedDates` | date[] | Các ngày đã học trong tháng, tăng dần |
+| `studiedDays` | number | X: số ngày đã học trong tháng |
+| `totalDays` | number | Y: số ngày của tháng (28–31) |
+
+- **Lỗi:** `400 VALIDATION_ERROR` khi `month` sai định dạng, ví dụ `2026-13`, `2026-1`, `2026-12-01` (`errors.month = "Pattern"`); `401 UNAUTHENTICATED`.
