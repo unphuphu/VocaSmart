@@ -73,9 +73,9 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 22: Seed 12 thì (V2) + parser tiêu đề và ví dụ
 - [x] Task 23: API ngữ pháp
 - [x] Task 24: Màn Danh sách và Chi tiết ngữ pháp
-- [ ] Task 25: Màn Thêm / Sửa cấu trúc ngữ pháp
+- [x] Task 25: Màn Thêm / Sửa cấu trúc ngữ pháp
 
-**Checkpoint 4:** đạt tiêu chí nghiệm thu PRD 7.
+**Checkpoint 4:** đạt tiêu chí nghiệm thu PRD 7. **Phase 4 đã xong (05/12/2026):** đủ Task 22–25; còn chạy tay với backend thật trước khi chốt checkpoint.
 
 ### Phase 5 — Tổng quan, streak & lịch học
 - [ ] Task 26: `StreakCalculator` + streak trong `/auth/me` + `StreakBadge`
@@ -526,12 +526,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `grammar-create.html` (bỏ ô *Phân loại*): 4 trường bắt buộc + trạng thái học, xem trước theo thời gian thực, thông báo "Vui lòng nhập đầy đủ tiêu đề, công thức, mô tả và ví dụ.", lưu xong toast "Đã lưu cấu trúc ngữ pháp!" và về `/grammar?tab=structures`. Dùng lại cho `/grammar/:id/edit`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Unit test schema Zod (trống sau khi cắt khoảng trắng, giới hạn 120/200/500/500).
-- [ ] Thẻ mới xuất hiện ngay ở tab *Các cấu trúc ngữ pháp*.
+- [x] Unit test schema Zod (trống sau khi cắt khoảng trắng, giới hạn 120/200/500/500).
+- [x] Thẻ mới xuất hiện ngay ở tab *Các cấu trúc ngữ pháp*.
 
 **Kiểm chứng:** `npx vitest run src/features/grammar`; chạy tay.
 **Phụ thuộc:** Task 24.
-**File chính:** `frontend/src/features/grammar/pages/GrammarFormPage.tsx`, `schemas.ts`.
+**Kết quả (05/12/2026):** `npx vitest run src/features/grammar` 36/36 xanh (schema 4, form 11, danh sách 8, chi tiết 9, bộ lọc 4); toàn bộ FE 160 test xanh, `lint`/`typecheck`/`build` xanh; `./mvnw verify` xanh (90 unit + 98 IT). `GrammarFormPage` dùng chung cho `/grammar/new` (form trống, chỉ placeholder) và `/grammar/:id/edit` (tải theo `id`, điền lại `title` nguyên văn, có trạng thái đang tải, lỗi kèm Thử lại, 404; thì hệ thống hiện trạng thái "Không sửa được thì có sẵn"). Bỏ ô *Phân loại*. Xem trước theo từng phím gõ, bộ đếm ký tự + `maxLength`. Thiếu trường thì hiện "Vui lòng nhập đầy đủ tiêu đề, công thức, mô tả và ví dụ.", lỗi từng ô, focus ô đầu tiên và không gọi API. Lỗi server hiện trên form (`LIMIT_EXCEEDED` 200, `GRAMMAR_READONLY`, `NOT_FOUND`; `VALIDATION_ERROR` gắn vào đúng ô). Lưu xong invalidate danh sách và Tổng quan, toast "Đã lưu cấu trúc ngữ pháp!", về `/grammar?tab=structures`. Toast làm bằng React thuần (`components/shared/Toaster.tsx` + `toast.ts`) thay vì `sonner`, vì sonner chèn `<style>` lúc chạy và bị CSP `default-src 'self'` chặn. Backend: đổi tên record lồng `Counts` thành `GrammarListResponse.GrammarTabCounts` và `CategoryListResponse.CategoryFilterCounts` để OpenAPI không gộp hai schema (JSON không đổi); `schema.d.ts` sinh lại, bỏ khai báo tay `counts`. Chưa chạy tay với backend thật vì backend dev ở cổng 8080 đang chạy code cũ.
+**File chính:** `frontend/src/features/grammar/pages/GrammarFormPage.tsx`, `schemas.ts`, `useGrammarForm.ts`, `components/GrammarFormField.tsx`.
 **Quy mô:** S.
 
 ### Phase 5 — Tổng quan, streak & lịch học

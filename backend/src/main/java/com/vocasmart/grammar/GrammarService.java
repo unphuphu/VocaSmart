@@ -50,7 +50,7 @@ public class GrammarService {
 			.map(GrammarService::toResponse)
 			.toList();
 		GrammarCounts counts = topics.countVisible(userId);
-		return new GrammarListResponse(items, new GrammarListResponse.Counts(counts.getTenses(), counts.getStructures()));
+		return new GrammarListResponse(items, new GrammarListResponse.GrammarTabCounts(counts.getTenses(), counts.getStructures()));
 	}
 
 	/** Thì hệ thống hoặc cấu trúc của chính người gọi; cấu trúc của người khác ⇒ 404. */

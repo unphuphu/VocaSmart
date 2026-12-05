@@ -55,7 +55,7 @@ public class CategoryService {
 			case DUE_TODAY -> all.stream().filter(isDueToday()).toList();
 			case MASTERED -> all.stream().filter(CategorySummary::mastered).toList();
 		};
-		return new CategoryListResponse(items, new CategoryListResponse.Counts(all.size(), due, mastered));
+		return new CategoryListResponse(items, new CategoryListResponse.CategoryFilterCounts(all.size(), due, mastered));
 	}
 
 	@Transactional(readOnly = true)

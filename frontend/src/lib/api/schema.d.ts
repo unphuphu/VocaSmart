@@ -581,19 +581,27 @@ export interface components {
             /** Format: int64 */
             count?: number;
         };
-        Counts: {
+        GrammarListResponse: {
+            items?: components["schemas"]["GrammarTopicResponse"][];
+            counts?: components["schemas"]["GrammarTabCounts"];
+        };
+        GrammarTabCounts: {
             /** Format: int64 */
             tenses?: number;
             /** Format: int64 */
             structures?: number;
         };
-        GrammarListResponse: {
-            items?: components["schemas"]["GrammarTopicResponse"][];
-            counts?: components["schemas"]["Counts"];
+        CategoryFilterCounts: {
+            /** Format: int64 */
+            all?: number;
+            /** Format: int64 */
+            dueToday?: number;
+            /** Format: int64 */
+            mastered?: number;
         };
         CategoryListResponse: {
             items?: components["schemas"]["CategorySummary"][];
-            counts?: components["schemas"]["Counts"];
+            counts?: components["schemas"]["CategoryFilterCounts"];
         };
         WordPage: {
             items?: components["schemas"]["WordResponse"][];

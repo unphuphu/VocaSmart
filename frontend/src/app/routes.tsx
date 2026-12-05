@@ -3,11 +3,12 @@ import type { RouteObject } from 'react-router'
 import { AppShell } from '@/app/layout/AppShell'
 import { FeatureRoute } from '@/app/layout/FeatureRoute'
 import { NotFoundPage } from '@/app/NotFoundPage'
-import { DashboardPlaceholder, UnderConstructionPage } from '@/app/placeholders'
+import { DashboardPlaceholder } from '@/app/placeholders'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { GuestOnly, RequireAuth } from '@/features/auth/RequireAuth'
 import { GrammarDetailPage } from '@/features/grammar/pages/GrammarDetailPage'
+import { GrammarFormPage } from '@/features/grammar/pages/GrammarFormPage'
 import { GrammarListPage } from '@/features/grammar/pages/GrammarListPage'
 import { ReviewPage } from '@/features/review/pages/ReviewPage'
 import { ReviewSummaryPage } from '@/features/review/pages/ReviewSummaryPage'
@@ -41,8 +42,8 @@ export const routes: RouteObject[] = [
           { path: '/review', element: <ReviewPage /> },
           { path: '/review/sessions/:id/summary', element: <ReviewSummaryPage /> },
           { path: '/grammar', element: <GrammarListPage /> },
-          { path: '/grammar/new', element: <UnderConstructionPage title="Thêm cấu trúc ngữ pháp" icon="menu_book" /> },
-          { path: '/grammar/:id/edit', element: <UnderConstructionPage title="Sửa cấu trúc ngữ pháp" icon="menu_book" /> },
+          { path: '/grammar/new', element: <GrammarFormPage /> },
+          { path: '/grammar/:id/edit', element: <GrammarFormPage /> },
           { path: '/grammar/:id', element: <GrammarDetailPage /> },
           { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate' }] },
           { element: <FeatureRoute feature="shadowing" />, children: [{ path: '/shadowing' }] },

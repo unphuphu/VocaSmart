@@ -13,12 +13,3 @@ export function DashboardPlaceholder() {
     </Page>
   )
 }
-
-/** Trang tạm cho route v1.0 chưa làm (Thêm / Sửa cấu trúc ngữ pháp: Task 25). */
-export function UnderConstructionPage({ title, icon }: { title: string; icon: string }) {
-  return (
-    <Page title={title}>
-      <EmptyState icon={icon} title={sharedMessages.underConstruction} />
-    </Page>
-  )
-}

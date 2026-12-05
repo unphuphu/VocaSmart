@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 
-import type { GrammarStatus, GrammarTopic } from '@/features/grammar/api'
+import type { GrammarRequest, GrammarStatus, GrammarTopic } from '@/features/grammar/api'
 import { problem } from '@/test/authHandlers'
 
 export function tense(n: number, overrides: Partial<GrammarTopic> & { titleVi: string; titleEn: string }): GrammarTopic {
@@ -34,6 +34,23 @@ export function structure(overrides: Partial<GrammarTopic> & { title: string }):
   }
 }
 
+/** Tách tiêu đề và ví dụ gần giống GrammarTitleParser / GrammarExampleParser của backend (đủ cho test). */
+function fromRequest(body: GrammarRequest): Omit<GrammarTopic, 'id' | 'kind' | 'status'> {
+  const title = body.title.match(/^(.*)\(([^()]*)\)\s*$/)
+  const [exampleEn = '', ...rest] = body.example.split('\n')
+  const vi = rest.join(' ').trim().match(/^\((.*)\)$/)
+  return {
+    title: body.title,
+    titleVi: title ? title[1]!.trim() : body.title,
+    titleEn: title ? title[2]!.trim() : null,
+    formula: body.formula,
+    description: body.description,
+    example: body.example,
+    exampleEn: exampleEn.trim(),
+    exampleVi: vi ? vi[1]! : null,
+  }
+}
+
 /**
  * Backend giả của API ngữ pháp, giữ trạng thái trong bộ nhớ để test thấy huy hiệu đổi sau khi đổi trạng thái học
  * và thẻ biến mất sau khi xóa. `requests` ghi lại các lời gọi thay đổi dữ liệu.
@@ -54,6 +71,28 @@ export function grammarHandlers(initial: GrammarTopic[]) {
     http.get('/api/v1/grammar/:id', ({ params }) => {
       const topic = store.find((t) => t.id === params.id)
       return topic ? HttpResponse.json(topic) : problem(404, 'NOT_FOUND')
+    }),
+    http.post('/api/v1/grammar', async ({ request }) => {
+      const body = (await request.json()) as GrammarRequest
+      requests.push({ method: 'POST', path: '/grammar', body })
+      const topic: GrammarTopic = {
+        id: crypto.randomUUID(),
+        kind: 'CUSTOM',
+        status: body.status ?? 'NOT_STARTED',
+        ...fromRequest(body),
+      }
+      // Cấu trúc mới tạo đứng đầu tab (API_DESCRIPTION 5.1).
+      store.unshift(topic)
+      return HttpResponse.json(topic, { status: 201 })
+    }),
+    http.put('/api/v1/grammar/:id', async ({ params, request }) => {
+      const body = (await request.json()) as GrammarRequest
+      requests.push({ method: 'PUT', path: `/grammar/${String(params.id)}`, body })
+      const topic = store.find((t) => t.id === params.id)
+      if (!topic) return problem(404, 'NOT_FOUND')
+      if (topic.kind === 'TENSE') return problem(403, 'GRAMMAR_READONLY')
+      Object.assign(topic, fromRequest(body), body.status ? { status: body.status } : {})
+      return HttpResponse.json(topic)
     }),
     http.put('/api/v1/grammar/:id/progress', async ({ params, request }) => {
       const body = (await request.json()) as { status: GrammarStatus }

@@ -10,7 +10,7 @@ export type CategorySummary = Omit<Required<Schemas['CategorySummary']>, 'descri
 export type CategoryFilter = 'ALL' | 'DUE_TODAY' | 'MASTERED'
 export interface CategoryList {
   items: CategorySummary[]
-  counts: { all: number; dueToday: number; mastered: number }
+  counts: Required<Schemas['CategoryFilterCounts']>
 }
 export type CategoryOption = Required<Schemas['CategoryOption']>
 export interface CategoryRequest {

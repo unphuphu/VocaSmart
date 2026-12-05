@@ -38,7 +38,7 @@ Tài liệu liên quan: `docs/PRD.md` (yêu cầu), `docs/DESIGN.md` (design sys
 | Frontend | React 19, Vite, TypeScript (strict) | Desktop-only (≥ 1280px) |
 | UI | Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Radix) | Token theo `docs/DESIGN.md` |
 | Icon / font | Material Symbols Outlined (`material-symbols`), `@fontsource` Outfit, Inter, JetBrains Mono | Tự host, không dùng CDN |
-| Toast | `sonner` (qua shadcn/ui) | |
+| Toast | `sonner` (qua shadcn/ui) | Chưa cài: sonner tự chèn `<style>` lúc chạy, bị CSP `default-src 'self'` (mục 3.2, `vercel.json`) chặn. Hiện dùng `components/shared/Toaster.tsx` viết bằng React thuần (Task 25) |
 | Server state / router / form | TanStack Query v5, React Router, React Hook Form + Zod | |
 | Test BE | JUnit 5, AssertJ, Mockito, Testcontainers | |
 | Test FE | Vitest, React Testing Library, MSW, Playwright, `@axe-core/playwright` | |
