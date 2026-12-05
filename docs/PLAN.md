@@ -71,7 +71,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 
 ### Phase 4 — Ngữ pháp
 - [x] Task 22: Seed 12 thì (V2) + parser tiêu đề và ví dụ
-- [ ] Task 23: API ngữ pháp
+- [x] Task 23: API ngữ pháp
 - [ ] Task 24: Màn Danh sách và Chi tiết ngữ pháp
 - [ ] Task 25: Màn Thêm / Sửa cấu trúc ngữ pháp
 
@@ -499,13 +499,15 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `GET /grammar?kind=` (kèm trạng thái học và `counts`), `GET /grammar/{id}` (`exampleEn`, `exampleVi`), `POST /grammar`, `PUT/DELETE /grammar/{id}` (chỉ `CUSTOM` của mình), `PUT /grammar/{id}/progress`. Giới hạn 200 cấu trúc. Không có dòng `grammar_progress` ⇒ `NOT_STARTED`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Sửa/xóa thì hệ thống ⇒ `403 GRAMMAR_READONLY`; cấu trúc của người khác ⇒ 404.
-- [ ] Người dùng mới thấy 12 thì và 0 cấu trúc; trạng thái học lưu riêng từng người.
+- [x] Sửa/xóa thì hệ thống ⇒ `403 GRAMMAR_READONLY`; cấu trúc của người khác ⇒ 404.
+- [x] Người dùng mới thấy 12 thì và 0 cấu trúc; trạng thái học lưu riêng từng người.
 
 **Kiểm chứng:** `./mvnw test -Dtest=GrammarIT`.
 **Phụ thuộc:** Task 22, Task 10 (dùng `UserOwnedRepository`).
 **File chính:** `backend/.../grammar/*`, test IT.
 **Quy mô:** M.
+
+**Kết quả (05/12/2026):** `GrammarIT` 10/10 xanh; `./mvnw verify` xanh (90 unit test, 98 integration test). Package `com.vocasmart.grammar`: `GrammarTopicRepository` và `GrammarProgressRepository` kế thừa `UserOwnedRepository` (cột `owner_user_id` ánh xạ thành thuộc tính `userId`); `userId` chỉ lấy từ `@CurrentUser`. Cấu trúc cá nhân lưu nguyên tiêu đề người dùng nhập trong `title_vi` (`title_en = null`) và tách bằng `GrammarTitleParser` khi đọc, nên response có `title` (chuỗi gốc, điền sẵn form Sửa) cùng `titleVi`/`titleEn`; thì hệ thống dùng `title_vi`/`title_en` của V2. Danh sách trả `items` + `counts {tenses, structures}`, `kind` mặc định `TENSE`, cấu trúc mới tạo trước. `POST`/`PUT` nhận thêm `status` không bắt buộc (form Thêm có trạng thái học; `PUT` bỏ trống ⇒ giữ nguyên). Trạng thái học ghi bằng `INSERT ... ON CONFLICT`. `DELETE` trả 204. Hạn mức 200 kiểm tra sau khi khóa dòng `app_user` như danh mục. Không đổi schema.
 
 #### Task 24: Màn Danh sách và Chi tiết ngữ pháp
 **Mô tả:** Chuyển `grammar-list.html` và `grammar-detail.html`: hai tab (12 / N), thẻ mở bằng click hoặc Enter/Space, Topbar lọc trong tab đang mở ở frontend (kiến trúc 5.6), trạng thái trống. Chi tiết lấy theo `:id`, ba nút trạng thái lưu ngay, *Sửa* / *Xóa* chỉ với cấu trúc cá nhân. Nhãn "Đã học" thay "Đã nắm".

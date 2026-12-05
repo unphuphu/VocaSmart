@@ -1,0 +1,51 @@
+package com.vocasmart.grammar;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.vocasmart.common.persistence.UserOwnedRepository;
+
+/**
+ * Thì hệ thống và cấu trúc cá nhân. {@code findByIdAndUserId} chỉ tìm thấy cấu trúc {@code CUSTOM} của chính
+ * {@code userId} (thì hệ thống có {@code owner_user_id = null}). Các truy vấn đọc trả mọi thì và cấu trúc của
+ * {@code userId}, kèm trạng thái học của {@code userId} (không có dòng ⇒ {@code NOT_STARTED}).
+ */
+interface GrammarTopicRepository extends UserOwnedRepository<GrammarTopic, UUID> {
+
+	long countByUserId(UUID userId);
+
+	@Query(nativeQuery = true, value = """
+			select t.id as id, t.kind as kind, t.title_vi as titleVi, t.title_en as titleEn, t.formula as formula,
+			       t.description as description, t.example as example,
+			       coalesce(p.status, 'NOT_STARTED') as status
+			from grammar_topic t
+			left join grammar_progress p on p.topic_id = t.id and p.user_id = :userId
+			where (:kind = 'TENSE' and t.kind = 'TENSE')
+			   or (:kind = 'CUSTOM' and t.kind = 'CUSTOM' and t.owner_user_id = :userId)
+			order by t.sort_order, t.created_at desc, t.id
+			""")
+	List<GrammarTopicRow> findVisible(@Param("userId") UUID userId, @Param("kind") String kind);
+
+	@Query(nativeQuery = true, value = """
+			select t.id as id, t.kind as kind, t.title_vi as titleVi, t.title_en as titleEn, t.formula as formula,
+			       t.description as description, t.example as example,
+			       coalesce(p.status, 'NOT_STARTED') as status
+			from grammar_topic t
+			left join grammar_progress p on p.topic_id = t.id and p.user_id = :userId
+			where t.id = :id and (t.kind = 'TENSE' or t.owner_user_id = :userId)
+			""")
+	Optional<GrammarTopicRow> findVisibleById(@Param("id") UUID id, @Param("userId") UUID userId);
+
+	@Query(nativeQuery = true, value = """
+			select count(*) filter (where kind = 'TENSE') as tenses,
+			       count(*) filter (where kind = 'CUSTOM') as structures
+			from grammar_topic
+			where kind = 'TENSE' or owner_user_id = :userId
+			""")
+	GrammarCounts countVisible(@Param("userId") UUID userId);
+
+}
