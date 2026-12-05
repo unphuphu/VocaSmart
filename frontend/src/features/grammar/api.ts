@@ -7,9 +7,11 @@ export type GrammarKind = NonNullable<Schemas['GrammarTopicResponse']['kind']>
 export type GrammarStatus = NonNullable<Schemas['GrammarTopicResponse']['status']>
 
 /** Backend luôn trả đủ trường; OpenAPI sinh ra để tùy chọn nên ép lại cho chặt. */
-export type GrammarTopic = Omit<Required<Schemas['GrammarTopicResponse']>, 'titleEn' | 'exampleVi'> & {
+export type GrammarTopic = Omit<Required<Schemas['GrammarTopicResponse']>, 'titleEn' | 'exampleVi' | 'details'> & {
   titleEn: string | null
   exampleVi: string | null
+  /** Bài học chi tiết: chỉ thì hệ thống có, và chỉ API chi tiết trả về; còn lại `null`. */
+  details: string | null
 }
 
 export interface GrammarList {

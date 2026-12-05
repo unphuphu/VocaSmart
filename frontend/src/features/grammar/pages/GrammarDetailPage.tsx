@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/shared/EmptyState'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { Skeleton } from '@/components/shared/Skeleton'
 import type { GrammarStatus, GrammarTopic } from '@/features/grammar/api'
+import { GrammarLesson } from '@/features/grammar/components/GrammarLesson'
 import { GrammarStatusBadge } from '@/features/grammar/components/GrammarStatusBadge'
 import {
   grammarKeys,
@@ -31,6 +32,7 @@ const secondaryButton =
 /**
  * Chi tiết `/grammar/:id` (grammar-detail.html). Mọi trường lấy từ API theo `id`, không truyền qua địa chỉ trang.
  * Ba nút trạng thái lưu ngay; *Sửa* / *Xóa* chỉ có ở cấu trúc cá nhân (PRD 4.5, kiến trúc mục 9.8 dòng 8).
+ * Thì hệ thống có thêm *Bài học chi tiết* (`details`, kiến trúc mục 7.4).
  */
 export function GrammarDetailPage() {
   const { id = '' } = useParams()
@@ -136,6 +138,8 @@ function TopicDetail({ topic }: { topic: GrammarTopic }) {
           )}
         </div>
       </Field>
+
+      <GrammarLesson details={topic.details} />
 
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/50 pt-4">
         <div className="flex flex-col gap-2">
