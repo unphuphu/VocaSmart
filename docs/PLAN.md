@@ -41,7 +41,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 4: Khung frontend và design token
 - [x] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
 - [x] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
-- [ ] Task 7: CI trên GitHub Actions
+- [x] Task 7: CI trên GitHub Actions
 
 **Checkpoint 0 (cổng chặn):** spike đạt mọi mục ở Task 6 trên Safari và Chrome; CI xanh; kết quả đo khởi động lạnh đã ghi vào kiến trúc. Chủ dự án duyệt trước khi sang Phase 1.
 
@@ -265,7 +265,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `.github/workflows/ci.yml` chạy khi có PR hoặc push vào `main`: BE `./mvnw verify`; FE `npm ci`, `lint`, `typecheck`, `test`, `build`. Job Playwright để trống, bật ở Task 33. Bật bảo vệ nhánh `main`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] CI xanh trên PR mẫu; một test cố tình hỏng làm CI đỏ.
+- [x] CI xanh trên PR mẫu; một test cố tình hỏng làm CI đỏ.
 - [ ] `main` chỉ merge được khi CI xanh.
 
 **Kiểm chứng:** xem kết quả workflow trên GitHub.
