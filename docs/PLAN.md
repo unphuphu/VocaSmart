@@ -64,7 +64,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
 - [x] Task 18: API trả lời, tổng hợp, ôn lại từ sai
 - [x] Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
-- [ ] Task 20: Chế độ Flashcard
+- [x] Task 20: Chế độ Flashcard
 - [ ] Task 21: Màn Tổng hợp kết quả
 
 **Checkpoint 3:** đạt tiêu chí nghiệm thu PRD 3, 4, 5 (phần trạng thái từ), 6. Chủ dự án tự làm một phiên mỗi chế độ.
@@ -455,10 +455,12 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `review-flashcard.html`: mặt trước (từ, từ loại, danh mục, nút loa), *Lật thẻ* (220ms, tôn trọng `prefers-reduced-motion`), tự chấm 3 mức. `SessionStatsPanel` (% đúng, Đã thuộc / Cần ôn / Chưa nhớ theo thời gian thực) và `UpNextQueue` (k / N, 3 từ tiếp theo) dùng chung với chế độ gõ nghĩa.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Lật thẻ và chấm điểm làm được hoàn toàn bằng bàn phím.
-- [ ] Số liệu panel khớp response backend sau mỗi câu.
+- [x] Lật thẻ và chấm điểm làm được hoàn toàn bằng bàn phím.
+- [x] Số liệu panel khớp response backend sau mỗi câu.
 
 **Kiểm chứng:** `npx vitest run src/features/review`; chạy tay.
+
+**Kết quả (05/12/2026):** `ReviewPage.test.tsx` thêm kịch bản Flashcard, chỉ dùng bàn phím, từ bắt đầu tới hết phiên. Toàn bộ FE, lint, typecheck, build xanh. Chưa chạy tay trên trình duyệt. `FlashCard.tsx` dựng lại theo `itemId`, nên mỗi thẻ mới bắt đầu ở mặt trước và focus về nút *Lật thẻ xem nghĩa*. Hiệu ứng lật dùng token `--animate-card-flip` (220ms) trong `tokens.css`; quy tắc `prefers-reduced-motion` chung tắt nó. Ba nút chấm luôn bấm được như Stitch, không bắt buộc lật trước. Chấm xong thì sang thẻ tiếp theo ngay, không có bước phản hồi 3 giây. `SessionStatsPanel` và `UpNextQueue` đã làm ở Task 19.
 **Phụ thuộc:** Task 19.
 **File chính:** `frontend/src/features/review/components/{FlashCard,SessionStatsPanel,UpNextQueue}.tsx`.
 **Quy mô:** M.

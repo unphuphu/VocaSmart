@@ -6,7 +6,8 @@ import { ChipGroup } from '@/components/shared/ChipGroup'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { Skeleton } from '@/components/shared/Skeleton'
-import { fetchSession, type ReviewMode, type ReviewSessionView } from '@/features/review/api'
+import { fetchSession, type FlashcardRating, type ReviewMode, type ReviewSessionView } from '@/features/review/api'
+import { FlashCard } from '@/features/review/components/FlashCard'
 import { ProgressHeader } from '@/features/review/components/ProgressHeader'
 import { ScopeSelect } from '@/features/review/components/ScopeSelect'
 import { SessionStatsPanel, UpNextQueue } from '@/features/review/components/SessionSidebar'
@@ -109,11 +110,11 @@ function ReviewWorkspace({ initialMode, resume }: { initialMode: ReviewMode; res
     )
   }
 
-  function submit(answerText: string) {
+  function send(body: { answerText: string } | { flashcardRating: FlashcardRating }) {
     if (state.phase !== 'answering' || !state.session.current) return
     setAnswerError(null)
     answer.mutate(
-      { itemId: state.session.current.itemId, answerText },
+      { itemId: state.session.current.itemId, ...body },
       {
         onSuccess: (result) => dispatch({ type: 'answered', result }),
         onError: async (error) => {
@@ -179,7 +180,15 @@ function ReviewWorkspace({ initialMode, resume }: { initialMode: ReviewMode; res
             />
           ) : session?.current ? (
             mode === 'FLASHCARD' ? (
-              <p className="font-body text-body-md text-on-surface-variant">{m.flashcardComingSoon}</p>
+              <FlashCard
+                key={session.current.itemId}
+                item={session.current}
+                flipped={state.phase === 'answering' && state.flipped}
+                onFlip={() => dispatch({ type: 'flip' })}
+                pending={answer.isPending}
+                error={answerError}
+                onRate={(flashcardRating) => send({ flashcardRating })}
+              />
             ) : (
               <TypingCard
                 key={session.current.itemId}
@@ -189,7 +198,7 @@ function ReviewWorkspace({ initialMode, resume }: { initialMode: ReviewMode; res
                 feedback={state.phase === 'feedback' ? { result: state.result, secondsLeft: state.secondsLeft } : null}
                 pending={answer.isPending}
                 error={answerError}
-                onSubmit={submit}
+                onSubmit={(answerText) => send({ answerText })}
                 onNext={() => dispatch({ type: 'next' })}
               />
             )

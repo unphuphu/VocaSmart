@@ -1,4 +1,4 @@
-import type { ReviewMode, ReviewScope } from '@/features/review/api'
+import type { FlashcardRating, ReviewMode, ReviewScope } from '@/features/review/api'
 
 /** Chữ của màn Kiểm tra, Flashcard và Tổng hợp (theo review-*.html; sửa chính tả theo PRD 4.4). */
 export const reviewMessages = {
@@ -13,7 +13,7 @@ export const reviewMessages = {
     CATEGORY: 'Theo danh mục',
   } satisfies Record<ReviewMode, string>,
   stageTitles: {
-    FLASHCARD: 'Ôn tập Flashcard',
+    FLASHCARD: 'Phiên Flashcard hôm nay',
     DAILY: 'Kiểm tra từ mới theo ngày',
     WEEKLY: 'Kiểm tra từ mới theo tuần',
     RANDOM: 'Kiểm tra từ mới ngẫu nhiên',
@@ -88,5 +88,15 @@ export const reviewMessages = {
     otherScope: 'Chọn phạm vi khác',
   },
   loading: 'Đang tải phiên kiểm tra…',
-  flashcardComingSoon: 'Chế độ Flashcard đang được hoàn thiện.',
+  flashcard: {
+    frontHint: 'Nhấn "Lật thẻ" để kiểm tra nghĩa tiếng Việt',
+    flip: 'Lật thẻ xem nghĩa',
+    flipBack: 'Xem lại mặt trước',
+    rateLabel: 'Tự chấm mức độ nhớ',
+    ratings: {
+      NOT_REMEMBERED: 'Chưa nhớ',
+      NEED_REVIEW: 'Cần ôn thêm',
+      MASTERED: 'Đã thuộc',
+    } satisfies Record<FlashcardRating, string>,
+  },
 }
