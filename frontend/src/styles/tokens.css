@@ -128,6 +128,20 @@
   --ease-state-change: ease-out;
   --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /* Lật thẻ Flashcard 220ms (PRD 4.4); prefers-reduced-motion tắt ở cuối file */
+  --animate-card-flip: card-flip 220ms var(--ease-surface-enter);
+
+  @keyframes card-flip {
+    from {
+      opacity: 0.4;
+      transform: perspective(800px) rotateY(90deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 /* Bảng màu tối (DESIGN.md › colors.dark) */

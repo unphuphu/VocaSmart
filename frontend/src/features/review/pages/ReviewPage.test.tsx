@@ -128,4 +128,64 @@ describe('ReviewPage', () => {
     expect(screen.getByRole('heading', { name: 'Kiểm tra từ mới theo tuần' })).toBeVisible()
     expect(await screen.findByRole('option', { name: 'Thêm hoặc làm sai trong 7 ngày qua (2 từ)' })).toBeInTheDocument()
   })
+
+  it('Flashcard: lật thẻ và tự chấm hoàn toàn bằng bàn phím; panel khớp kết quả backend', async () => {
+    const api = setup({
+      words: [
+        {
+          term: 'streamline',
+          meaning: 'tinh gọn',
+          partOfSpeech: 'VERB',
+          categoryName: 'Công sở',
+          example: 'We need to streamline the workflow.',
+          exampleMeaning: 'Chúng ta cần tinh gọn quy trình.',
+        },
+        { term: 'deadline', meaning: 'hạn chót' },
+        { term: 'meeting', meaning: 'cuộc họp' },
+      ],
+    })
+    renderApp('/review?mode=flashcard')
+    const user = userEvent.setup()
+
+    expect(await screen.findByText('Phiên này có 3 thẻ. Lật thẻ để xem nghĩa rồi tự chấm mức độ nhớ.')).toBeVisible()
+    screen.getByRole('button', { name: 'Bắt đầu' }).focus()
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByText('streamline')).toBeVisible()
+    expect(screen.getByText('Công sở • Động từ')).toBeVisible()
+    expect(screen.queryByText('tinh gọn')).not.toBeInTheDocument()
+    const flip = screen.getByRole('button', { name: 'Lật thẻ xem nghĩa' })
+    expect(flip).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('tinh gọn')).toBeVisible()
+    expect(screen.getByText('“We need to streamline the workflow.”')).toBeVisible()
+    expect(screen.getByText('Chúng ta cần tinh gọn quy trình.')).toBeVisible()
+
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Chưa nhớ' })).toHaveFocus()
+    await user.tab()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Đã thuộc' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+
+    // Thẻ mới bắt đầu ở mặt trước, focus về nút lật.
+    expect(await screen.findByText('deadline')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Lật thẻ xem nghĩa' })).toHaveFocus()
+    expect(screen.getByText('2 / 3')).toBeVisible()
+    const stats = screen.getByRole('region', { name: 'Kết quả phiên học' })
+    expect(stats).toHaveTextContent('100% đúng')
+    expect(stats).toHaveTextContent('Đã thuộc0Cần ôn1Chưa nhớ0')
+    expect(api.answers).toEqual([{ itemId: api.sessions[0]!.items[0]!.itemId, flashcardRating: 'MASTERED' }])
+
+    await user.click(screen.getByRole('button', { name: 'Chưa nhớ' }))
+    expect(await screen.findByText('meeting')).toBeVisible()
+    expect(stats).toHaveTextContent('50% đúng')
+    expect(stats).toHaveTextContent('Đã thuộc0Cần ôn1Chưa nhớ1')
+    expect(within(screen.getByRole('region', { name: 'Từ tiếp theo' })).getByText('Đây là từ cuối cùng.')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Cần ôn thêm' }))
+    await waitFor(() => expect(api.sessions[0]!.status).toBe('COMPLETED'))
+    // "Cần ôn thêm" không tính là đúng (Q16).
+    expect(api.sessions[0]!.items[2]!.correct).toBe(false)
+  })
 })
