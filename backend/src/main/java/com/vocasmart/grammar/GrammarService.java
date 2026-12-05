@@ -67,7 +67,7 @@ public class GrammarService {
 			throw ApiException.limitExceeded(MAX_STRUCTURES);
 		}
 		GrammarTopic saved = topics.saveAndFlush(GrammarTopic.custom(userId, request.title(), request.formula(),
-				request.description(), request.example(), clock.instant()));
+				request.description(), request.example(), request.details(), clock.instant()));
 		if (request.status() != null && request.status() != GrammarStatus.NOT_STARTED) {
 			progress.upsert(userId, saved.getId(), request.status().name(), clock.instant());
 		}
@@ -77,7 +77,8 @@ public class GrammarService {
 	@Transactional
 	public GrammarTopicResponse update(UUID userId, UUID topicId, GrammarRequest request) {
 		GrammarTopic topic = ownStructure(userId, topicId);
-		topic.update(request.title(), request.formula(), request.description(), request.example(), clock.instant());
+		topic.update(request.title(), request.formula(), request.description(), request.example(), request.details(),
+				clock.instant());
 		topics.saveAndFlush(topic);
 		if (request.status() != null) {
 			progress.upsert(userId, topicId, request.status().name(), clock.instant());

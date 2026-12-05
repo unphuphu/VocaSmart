@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseLesson } from '@/features/grammar/lesson'
+import { insertLessonLine, parseLesson } from '@/features/grammar/lesson'
 
 describe('parseLesson', () => {
   it('trả mảng rỗng khi không có bài học', () => {
@@ -75,5 +75,25 @@ describe('parseLesson', () => {
 
   it('không diễn giải HTML: thẻ được giữ nguyên dạng chữ', () => {
     expect(parseLesson('<b>x</b>')).toEqual([{ heading: null, blocks: [{ type: 'paragraph', text: '<b>x</b>' }] }])
+  })
+})
+
+describe('insertLessonLine', () => {
+  it('điền ký hiệu vào dòng trống chứa con trỏ', () => {
+    expect(insertLessonLine('', 0, 'heading')).toEqual({ value: '## ', cursor: 3 })
+    expect(insertLessonLine('a\n\nb', 2, 'bullet')).toEqual({ value: 'a\n- \nb', cursor: 4 })
+  })
+
+  it('dòng đang có chữ thì thêm dòng mới ngay sau dòng đó', () => {
+    expect(insertLessonLine('Câu một\nCâu hai', 3, 'formula')).toEqual({ value: 'Câu một\n| \nCâu hai', cursor: 10 })
+    expect(insertLessonLine('abc', 3, 'point')).toEqual({ value: 'abc\n1. ', cursor: 7 })
+  })
+
+  it('ví dụ chèn cả dòng nghĩa, con trỏ đứng ở câu tiếng Anh', () => {
+    expect(insertLessonLine('## Ví dụ', 8, 'example')).toEqual({ value: '## Ví dụ\n> \n= ', cursor: 11 })
+  })
+
+  it('con trỏ ngoài phạm vi được kẹp lại', () => {
+    expect(insertLessonLine('abc', 99, 'bullet')).toEqual({ value: 'abc\n- ', cursor: 6 })
   })
 })

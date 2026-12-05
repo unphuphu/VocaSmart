@@ -50,7 +50,7 @@ function fromRequest(body: GrammarRequest): Omit<GrammarTopic, 'id' | 'kind' | '
     example: body.example,
     exampleEn: exampleEn.trim(),
     exampleVi: vi ? vi[1]! : null,
-    details: null,
+    details: body.details?.trim() ? body.details.trim() : null,
   }
 }
 

@@ -7,6 +7,7 @@ const valid: GrammarInput = {
   formula: ' If + S + V2/ed, S + would + V-inf ',
   description: ' Giả định trái với hiện tại. ',
   example: '  If I were you, I would study harder.\n(Nếu tôi là bạn, tôi sẽ học chăm hơn.)  ',
+  details: '## Cách dùng\n- Giả định',
   status: 'NOT_STARTED',
 }
 
@@ -22,8 +23,14 @@ describe('grammarSchema', () => {
       formula: 'If + S + V2/ed, S + would + V-inf',
       description: 'Giả định trái với hiện tại.',
       example: 'If I were you, I would study harder.\n(Nếu tôi là bạn, tôi sẽ học chăm hơn.)',
+      details: '## Cách dùng\n- Giả định',
       status: 'NOT_STARTED',
     })
+  })
+
+  it('bài học chi tiết không bắt buộc và không giới hạn độ dài', () => {
+    expect(issues({ details: '' })).toEqual({})
+    expect(issues({ details: 'x'.repeat(50_000) })).toEqual({})
   })
 
   it('bắt buộc cả bốn trường, kể cả khi chỉ có khoảng trắng hoặc xuống dòng', () => {

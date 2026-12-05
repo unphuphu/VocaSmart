@@ -382,6 +382,7 @@ export interface components {
             formula: string;
             description: string;
             example: string;
+            details?: string;
             /** @enum {string} */
             status?: "NOT_STARTED" | "REVIEWING" | "LEARNED";
         };

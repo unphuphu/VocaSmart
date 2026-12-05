@@ -92,13 +92,6 @@ class GrammarSeedIT {
 	}
 
 	@Test
-	void structuresHaveNoLesson() {
-		assertThat(jdbc.queryForObject("select count(*) from grammar_topic where kind = 'CUSTOM' and details is not null",
-				Integer.class))
-			.isZero();
-	}
-
-	@Test
 	void rerunningTheSeedIsSafe() throws Exception {
 		String before = jdbc.queryForObject("select details from grammar_topic where sort_order = 1 and kind = 'TENSE'",
 				String.class);

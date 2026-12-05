@@ -296,7 +296,7 @@ erDiagram
 | `review_session` | `id`, `user_id`, `mode`, `scope`, `scope_category_id`, `status`, `current_index`, `started_at`, `completed_at`, `parent_session_id` | `mode`: `FLASHCARD, DAILY, WEEKLY, RANDOM, CATEGORY`. `scope`: `DUE_TODAY, LEARNED_TODAY, ALL, CATEGORY`. `status`: `IN_PROGRESS, COMPLETED, ABANDONED`. Partial unique index `(user_id) WHERE status='IN_PROGRESS'` |
 | `review_session_item` | `id`, `session_id`, `word_id`, `position`, `answer_text`, `flashcard_rating`, `is_correct`, `answered_at`, `box_before`, `box_after`, `was_due` | `word_id` `ON DELETE CASCADE`. Lưu từng câu ⇒ tải lại trang không mất tiến độ |
 | `study_day` | `user_id`, `day`, `words_reviewed`, `words_added` | PK `(user_id, day)` |
-| `grammar_topic` | `id`, `kind` (`TENSE`/`CUSTOM`), `owner_user_id` (NULL với thì), `title_vi`, `title_en`, `formula`, `description` (`text`), `example` (`text`), `details` (`text`, không giới hạn độ dài; chỉ thì có, Q46), `sort_order`, `created_at`, `updated_at` | `CHECK`: `kind='TENSE'` ⇔ `owner_user_id IS NULL` |
+| `grammar_topic` | `id`, `kind` (`TENSE`/`CUSTOM`), `owner_user_id` (NULL với thì), `title_vi`, `title_en`, `formula`, `description` (`text`), `example` (`text`), `details` (`text`, không giới hạn độ dài, có thể null; thì: Q46, cấu trúc cá nhân: Q48), `sort_order`, `created_at`, `updated_at` | `CHECK`: `kind='TENSE'` ⇔ `owner_user_id IS NULL` |
 | `grammar_progress` | `user_id`, `topic_id`, `status` (`NOT_STARTED`/`REVIEWING`/`LEARNED`), `updated_at` | PK `(user_id, topic_id)`. Không có dòng ⇒ `NOT_STARTED` |
 
 ### 4.4. Bảng v1.1
@@ -512,7 +512,7 @@ public static int currentStreak(SortedSet<LocalDate> studyDays, LocalDate today)
 ### 7.4. `GrammarTitleParser` & `GrammarExampleParser` (PRD 4.5)
 - `"Câu điều kiện loại 2 (Second Conditional)"` ⇒ `titleVi`, `titleEn` (cặp ngoặc **cuối cùng**). Không có ngoặc ⇒ `titleEn = null`.
 - *Ví dụ* lưu nguyên chuỗi. API trả thêm `exampleEn` (dòng đầu) và `exampleVi` (phần trong ngoặc đơn ở dòng sau). Không tách được ⇒ `exampleVi = null`.
-- *Bài học chi tiết* (`details`, Q46) là văn bản thuần, mỗi dòng mở đầu bằng ký hiệu: `## ` tiêu đề mục, `| ` dòng công thức, `- ` gạch đầu dòng, `> ` câu ví dụ tiếng Anh, `= ` nghĩa tiếng Việt của câu ngay trên, `1. ` ý chính đánh số; dòng khác là đoạn văn. Frontend tách bằng `features/grammar/lesson.ts` (hàm thuần, có unit test) và hiển thị dạng chữ, không diễn giải HTML hay Markdown. Chỉ `GET /grammar/{id}` trả `details`; danh sách trả `null` cho nhẹ.
+- *Bài học chi tiết* (`details`, Q46) là văn bản thuần, mỗi dòng mở đầu bằng ký hiệu: `## ` tiêu đề mục, `| ` dòng công thức, `- ` gạch đầu dòng, `> ` câu ví dụ tiếng Anh, `= ` nghĩa tiếng Việt của câu ngay trên, `1. ` ý chính đánh số; dòng khác là đoạn văn. Frontend tách bằng `features/grammar/lesson.ts` (hàm thuần, có unit test) và hiển thị dạng chữ, không diễn giải HTML hay Markdown. Chỉ `GET /grammar/{id}` trả `details`; danh sách trả `null` cho nhẹ. Cấu trúc cá nhân soạn `details` ở form Thêm/Sửa (Q48): thanh chèn ký hiệu dùng hàm thuần `insertLessonLine`, xem trước bằng cùng component `GrammarLesson`.
 
 ### 7.5. Ngày học và tiến độ ngày
 Trong **cùng transaction** với thêm từ hoặc trả lời câu ôn, service `activity` chạy `INSERT ... ON CONFLICT (user_id, day) DO UPDATE` vào `study_day`:
@@ -1039,3 +1039,4 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q45 | Dự án cá nhân, phi thương mại (gói Vercel Hobby) |
 | Q46 | 12 thì có bài học chi tiết trong cột `details` (`text`, không giới hạn độ dài), hiển thị ở màn Chi tiết; `description`/`example` vẫn là bản ngắn cho thẻ (05/12/2026, chủ dự án yêu cầu) |
 | Q47 | Mô tả và ví dụ của cấu trúc cá nhân không giới hạn độ dài (cột `text`, bỏ `@Size(max = 500)`); tiêu đề 120, công thức 200 giữ nguyên (05/12/2026, chủ dự án yêu cầu) |
+| Q48 | Cấu trúc cá nhân cũng có bài học chi tiết (`details`, không bắt buộc, không giới hạn), soạn ở form Thêm/Sửa với thanh chèn ký hiệu và khung xem trước (05/12/2026, chủ dự án yêu cầu) |
