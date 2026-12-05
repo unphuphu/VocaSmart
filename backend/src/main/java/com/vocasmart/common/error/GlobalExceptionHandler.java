@@ -15,7 +15,9 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -48,6 +50,22 @@ public class GlobalExceptionHandler {
 		Map<String, String> errors = new LinkedHashMap<>();
 		for (FieldError error : ex.getBindingResult().getFieldErrors()) {
 			errors.putIfAbsent(error.getField(), error.getCode());
+		}
+		ResponseEntity<ProblemDetail> response = problem(ErrorCode.VALIDATION_ERROR);
+		response.getBody().setProperty("errors", errors);
+		return response;
+	}
+
+	/** Ràng buộc trên tham số query (ví dụ {@code @Max(50) size}) ⇒ 400, {@code errors} theo tên tham số. */
+	@ExceptionHandler(HandlerMethodValidationException.class)
+	ResponseEntity<ProblemDetail> handleInvalidParameters(HandlerMethodValidationException ex) {
+		Map<String, String> errors = new LinkedHashMap<>();
+		for (ParameterValidationResult result : ex.getParameterValidationResults()) {
+			String name = result.getMethodParameter().getParameterName();
+			result.getResolvableErrors().stream().findFirst().ifPresent(error -> {
+				String[] codes = error.getCodes();
+				errors.putIfAbsent(name, codes == null || codes.length == 0 ? "Invalid" : codes[codes.length - 1]);
+			});
 		}
 		ResponseEntity<ProblemDetail> response = problem(ErrorCode.VALIDATION_ERROR);
 		response.getBody().setProperty("errors", errors);

@@ -1,6 +1,7 @@
 package com.vocasmart.vocabulary;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,6 +13,8 @@ import com.vocasmart.common.persistence.UserOwnedRepository;
 interface CategoryRepository extends UserOwnedRepository<Category, UUID> {
 
 	long countByUserId(UUID userId);
+
+	List<Category> findByUserIdAndIdIn(UUID userId, Collection<UUID> ids);
 
 	boolean existsByUserIdAndNameIgnoreCase(UUID userId, String name);
 

@@ -26,7 +26,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 ```
 
 - `code` là mã máy đọc. Frontend chọn câu tiếng Việt theo mã này (`frontend/src/lib/errors.ts`).
-- `errors` chỉ có ở lỗi dữ liệu: khóa là tên trường, giá trị là loại ràng buộc bị vi phạm (`NotBlank`, `Size`, `Pattern`, `NotNull`, `TypeMismatch`).
+- `errors` chỉ có ở lỗi dữ liệu: khóa là tên trường hoặc tham số query, giá trị là loại ràng buộc bị vi phạm (`NotBlank`, `Size`, `Pattern`, `NotNull`, `Min`, `Max`, `TypeMismatch`).
 - Một số lỗi có thêm trường riêng, ví dụ `limit` ở `LIMIT_EXCEEDED`.
 
 | Mã | HTTP | Ý nghĩa |
@@ -39,6 +39,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `NOT_FOUND` | 404 | Không tồn tại, hoặc thuộc người khác |
 | `USERNAME_TAKEN` | 409 | Tên đăng nhập đã có người dùng |
 | `CATEGORY_NAME_DUPLICATED` | 409 | Đã có danh mục cùng tên (không phân biệt hoa thường) |
+| `WORD_DUPLICATED` | 409 | Danh mục đã có từ này (không phân biệt hoa thường) |
 | `LIMIT_EXCEEDED` | 422 | Vượt hạn mức số lượng, kèm `limit` |
 | `TOO_MANY_ATTEMPTS` | 429 | Đăng nhập sai quá nhiều lần, kèm header `Retry-After` (giây) |
 
@@ -287,4 +288,126 @@ Mỗi danh mục có các trường sau (gọi là `CategorySummary`):
 { "deletedWords": 12 }
 ```
 
+- **Lỗi:** `404 NOT_FOUND`, `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+---
+
+## 3. Từ vựng (`/words`)
+
+"Hôm nay" theo múi giờ người dùng. Từ mới vào hộp Leitner 0 và đến hạn ngay (ôn được trong hôm nay). Sửa từ không đổi lịch ôn.
+
+Mỗi từ có các trường sau (gọi là `WordResponse`):
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `id` | uuid | Mã từ |
+| `categoryId` | uuid | Danh mục chứa từ |
+| `categoryName` | string | Tên danh mục |
+| `term` | string | Từ tiếng Anh, 1–80 ký tự |
+| `partOfSpeech` | `VERB` \| `NOUN` \| `ADJECTIVE` \| `ADVERB` \| `PHRASAL_VERB` \| `PHRASE` \| null | Từ loại |
+| `meaning` | string | Nghĩa tiếng Việt, 1–200 ký tự |
+| `example` | string \| null | Câu ví dụ, tối đa 300 ký tự |
+| `exampleMeaning` | string \| null | Nghĩa câu ví dụ, tối đa 300 ký tự |
+| `box` | number | Hộp Leitner 0–5 |
+| `mastered` | boolean | Hộp ≥ 3: huy hiệu "Đã thuộc"; ngược lại "Cần ôn" |
+| `dueToday` | boolean | Đến hạn ôn trong hôm nay |
+| `nextReviewAt` | thời điểm | Lần ôn kế tiếp |
+| `lastReviewedAt` | thời điểm \| null | Lần ôn gần nhất |
+| `createdAt` | thời điểm | Lúc thêm |
+
+Body thêm / sửa từ (gọi là `WordRequest`):
+
+```json
+{
+  "categoryId": "6f1c…",
+  "term": "airport",
+  "partOfSpeech": "NOUN",
+  "meaning": "sân bay",
+  "example": "Meet me at the airport.",
+  "exampleMeaning": "Gặp tôi ở sân bay nhé."
+}
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `categoryId` | có | Danh mục của chính mình. Của người khác hoặc không tồn tại ⇒ 404 |
+| `term` | có | 1–80 ký tự sau khi cắt khoảng trắng. Không trùng từ khác trong cùng danh mục (không phân biệt hoa thường); khác danh mục thì được |
+| `partOfSpeech` | không | Một trong các giá trị ở bảng trên |
+| `meaning` | có | 1–200 ký tự sau khi cắt khoảng trắng |
+| `example` | không | Tối đa 300 ký tự. Rỗng ⇒ `null` |
+| `exampleMeaning` | không | Tối đa 300 ký tự. Rỗng ⇒ `null` |
+
+### 3.1. `GET /api/v1/categories/{categoryId}/words`: từ trong danh mục
+
+- **Mục đích:** danh sách từ của một danh mục, có phân trang và ô lọc.
+- **Màn hình:** Quản lý danh mục (`categories.html`), cột phải: danh sách từ, ô tìm ở Topbar khi đang ở trang danh mục, phân trang "Hiển thị 1–10 trên N từ".
+- **Cần đăng nhập:** có.
+- **Input:** `categoryId` trên đường dẫn và query:
+
+| Tham số | Bắt buộc | Giá trị |
+| --- | --- | --- |
+| `page` | không | Số trang, đếm từ 0. Mặc định 0 |
+| `size` | không | 1–50, mặc định 10 |
+| `q` | không | Tối đa 50 ký tự. Khớp một phần từ hoặc nghĩa, không phân biệt hoa thường và dấu (`ca phe` khớp "Cà phê") |
+
+- **Output `200`:** sắp mới thêm trước.
+
+```json
+{
+  "items": [ { "id": "…", "term": "airport", "meaning": "sân bay", "box": 0, "mastered": false, "dueToday": true, "…": "…" } ],
+  "page": 0,
+  "size": 10,
+  "totalItems": 12,
+  "totalPages": 2
+}
+```
+
+- **Lỗi:** `404 NOT_FOUND` (danh mục không tồn tại hoặc của người khác), `400 VALIDATION_ERROR` (`errors.size = "Max"`, `errors.page = "Min"`, `errors.q = "Size"`), `401 UNAUTHENTICATED`.
+
+### 3.2. `GET /api/v1/words/recent`: từ vừa thêm
+
+- **Mục đích:** khối "Vừa thêm gần đây".
+- **Màn hình:** Thêm từ mới (`word-create.html`, cột phải), Tổng quan.
+- **Cần đăng nhập:** có.
+- **Input (query):** `limit` 1–20, mặc định 5.
+- **Output `200`:** mảng `WordResponse`, mới nhất trước, thuộc mọi danh mục của mình.
+- **Lỗi:** `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`.
+
+### 3.3. `POST /api/v1/words`: thêm từ
+
+- **Mục đích:** thêm từ vào danh mục. Đồng thời ghi ngày học hôm nay (`study_day.words_added + 1`) trong cùng giao dịch, để tính chuỗi ngày học.
+- **Màn hình:** Thêm từ mới (`word-create.html`, đường dẫn `/words/new?categoryId=`), hộp thoại thêm nhanh ở Topbar.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:** `WordRequest`.
+- **Output `201`:** `WordResponse` (`box = 0`, `dueToday = true`).
+- **Lỗi:**
+  - `400 VALIDATION_ERROR` (theo trường; `partOfSpeech` sai giá trị thì không có `errors`).
+  - `404 NOT_FOUND`: danh mục không tồn tại hoặc của người khác.
+  - `409 WORD_DUPLICATED`.
+  - `422 LIMIT_EXCEEDED` khi đã có 5.000 từ, body có `"limit": 5000`.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 3.4. `GET /api/v1/words/{id}`: chi tiết từ
+
+- **Mục đích:** lấy một từ để điền form sửa.
+- **Màn hình:** form sửa từ (nút bút chì ở danh sách từ).
+- **Cần đăng nhập:** có.
+- **Output `200`:** `WordResponse`.
+- **Lỗi:** `404 NOT_FOUND`, `401 UNAUTHENTICATED`.
+
+### 3.5. `PUT /api/v1/words/{id}`: sửa từ
+
+- **Mục đích:** sửa nội dung từ, có thể chuyển sang danh mục khác của mình. Không đổi hộp và lịch ôn.
+- **Màn hình:** form sửa từ.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:** `WordRequest` (gửi đủ trường; bỏ trường không bắt buộc nghĩa là xóa giá trị đó).
+- **Output `200`:** `WordResponse` sau khi sửa.
+- **Lỗi:** `400 VALIDATION_ERROR`, `404 NOT_FOUND` (từ hoặc danh mục đích không phải của mình), `409 WORD_DUPLICATED`, `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 3.6. `DELETE /api/v1/words/{id}`: xóa từ
+
+- **Mục đích:** xóa một từ. Không hoàn tác được; frontend hỏi xác nhận trước.
+- **Màn hình:** form sửa từ, danh sách từ.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Output `204`:** không có body.
 - **Lỗi:** `404 NOT_FOUND`, `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.

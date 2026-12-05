@@ -7,13 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -180,48 +176,6 @@ class LoginAttemptIT {
 		@Primary
 		MutableClock mutableClock() {
 			return new MutableClock(START);
-		}
-
-	}
-
-	/** Đồng hồ test chỉnh được giờ; thay bean {@code Clock} của ứng dụng. */
-	static final class MutableClock extends Clock {
-
-		private final AtomicReference<Instant> now;
-
-		private final ZoneId zone;
-
-		MutableClock(Instant start) {
-			this(new AtomicReference<>(start), ZoneOffset.UTC);
-		}
-
-		private MutableClock(AtomicReference<Instant> now, ZoneId zone) {
-			this.now = now;
-			this.zone = zone;
-		}
-
-		void set(Instant instant) {
-			now.set(instant);
-		}
-
-		void advance(Duration duration) {
-			now.updateAndGet(current -> current.plus(duration));
-		}
-
-		@Override
-		public Instant instant() {
-			return now.get();
-		}
-
-		@Override
-		public ZoneId getZone() {
-			return zone;
-		}
-
-		/** Bản theo múi giờ khác vẫn dùng chung thời điểm, để {@code advance} có hiệu lực ở mọi nơi. */
-		@Override
-		public Clock withZone(ZoneId newZone) {
-			return new MutableClock(now, newZone);
 		}
 
 	}

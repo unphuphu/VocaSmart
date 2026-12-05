@@ -52,7 +52,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 ### Phase 2 — Danh mục & từ vựng
 - [x] Task 10: API danh mục + `UserOwnedRepository`
 - [x] Task 11: Màn Quản lý danh mục và Tạo danh mục
-- [ ] Task 12: API từ vựng + ghi ngày học khi thêm từ
+- [x] Task 12: API từ vựng + ghi ngày học khi thêm từ
 - [ ] Task 13: Danh sách từ trong danh mục + nút phát âm
 - [ ] Task 14: Màn Thêm từ mới và hộp thoại thêm nhanh
 
@@ -336,11 +336,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `GET /categories/{id}/words?page=&size=10&q=` (mới nhất trước, `q` lọc theo từ hoặc nghĩa), `GET /words/recent?limit=5`, `POST /words`, `GET/PUT/DELETE /words/{id}`. Từ mới: hộp 0, đến hạn hôm nay. Sửa không đổi lịch ôn. Giới hạn 5.000 từ. Tạo feature `activity` với `UserTimeService` và upsert `study_day` (`words_added + 1`) trong cùng transaction (kiến trúc 7.5, 10).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Trùng từ trong cùng danh mục ⇒ `409 WORD_DUPLICATED`; khác danh mục thì cho phép.
-- [ ] Thêm từ tạo hoặc cập nhật dòng `study_day` đúng ngày theo múi giờ người dùng (test với `Clock.fixed` quanh nửa đêm).
-- [ ] Cách ly A/B trên mọi endpoint từ; gắn từ vào danh mục của người khác ⇒ 404.
+- [x] Trùng từ trong cùng danh mục ⇒ `409 WORD_DUPLICATED`; khác danh mục thì cho phép.
+- [x] Thêm từ tạo hoặc cập nhật dòng `study_day` đúng ngày theo múi giờ người dùng (test với `Clock.fixed` quanh nửa đêm).
+- [x] Cách ly A/B trên mọi endpoint từ; gắn từ vào danh mục của người khác ⇒ 404.
 
-**Kiểm chứng:** `./mvnw test -Dtest=WordIT`.
+**Kiểm chứng:** `./mvnw verify -Dit.test=WordIT -Dtest=skip -Dsurefire.failIfNoSpecifiedTests=false`.
+
+**Kết quả (05/12/2026):** `WordIT` 11/11 xanh. Ngày học kiểm bằng `MutableClock` (tách ra `it/MutableClock.java`, dùng chung với `LoginAttemptIT`): 23:59:59 và 00:00:00 giờ Việt Nam ghi vào hai ngày khác nhau. Lọc `q` không phân biệt hoa thường và dấu qua `immutable_unaccent` + `LIKE` có thoát `%`/`_`. Tham số query vi phạm ràng buộc (`size > 50`…) ⇒ 400 với `errors` theo tên tham số. Xóa từ trả 204. Mô tả API ở `docs/API_DESCRIPTION.md` mục 3.
 **Phụ thuộc:** Task 10.
 **File chính:** `backend/.../vocabulary/Word*.java`, `backend/.../activity/*`, `backend/.../common/time/UserTimeService.java`.
 **Quy mô:** M.
