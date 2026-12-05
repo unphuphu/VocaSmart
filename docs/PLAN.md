@@ -62,7 +62,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 15: `AnswerGrader` (domain)
 - [x] Task 16: `LeitnerScheduler` (domain)
 - [x] Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
-- [ ] Task 18: API trả lời, tổng hợp, ôn lại từ sai
+- [x] Task 18: API trả lời, tổng hợp, ôn lại từ sai
 - [ ] Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
 - [ ] Task 20: Chế độ Flashcard
 - [ ] Task 21: Màn Tổng hợp kết quả
@@ -425,11 +425,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `POST /review-sessions/{id}/answers` (gõ nghĩa hoặc `flashcardRating`): chấm bằng `AnswerGrader`, cập nhật hộp bằng `LeitnerScheduler`, lưu `was_due`, `box_before/after`, `last_reviewed_at`, ghi `study_day.words_reviewed` (mỗi từ 1 lần/ngày). Thống kê theo kiến trúc 5.4. `GET /summary`, `POST /retry-wrong`. Từ bị xóa giữa phiên thì `N` giảm.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Trả lời lại item đã trả lời ⇒ `409 ITEM_ALREADY_ANSWERED`; chỉ nhận item hiện tại.
-- [ ] Flashcard: chỉ "Đã thuộc" tính là đúng (Q16); ôn từ chưa đến hạn không đổi lịch.
-- [ ] `words_reviewed` không tăng khi cùng một từ được ôn lần thứ hai trong ngày.
+- [x] Trả lời lại item đã trả lời ⇒ `409 ITEM_ALREADY_ANSWERED`; chỉ nhận item hiện tại.
+- [x] Flashcard: chỉ "Đã thuộc" tính là đúng (Q16); ôn từ chưa đến hạn không đổi lịch.
+- [x] `words_reviewed` không tăng khi cùng một từ được ôn lần thứ hai trong ngày.
 
-**Kiểm chứng:** `./mvnw test -Dtest=ReviewAnswerIT`.
+**Kiểm chứng:** `./mvnw verify -Dit.test=ReviewAnswerIT -Dtest=skip -Dsurefire.failIfNoSpecifiedTests=false`.
+
+**Kết quả (05/12/2026):** `ReviewAnswerIT` 10/10 xanh. Khi trả lời, service khóa dòng phiên rồi khóa dòng từ (`FOR UPDATE`), nên hai câu trả lời song song không chấm trùng. Cập nhật hộp và lịch bằng native SQL trong `ReviewWordRepository`, không qua entity `Word` của package `vocabulary`; `updated_at` của từ không đổi. `409 ITEM_ALREADY_ANSWERED` dùng cho cả item không phải item hiện tại và phiên không còn `IN_PROGRESS`. Bảng tổng hợp ẩn nghĩa của item chưa trả lời. "Ôn lại từ sai" không có từ sai thì trả view rỗng như phạm vi rỗng. Tài liệu API ở mục 4.5–4.7.
 **Phụ thuộc:** Task 15, Task 17.
 **File chính:** `backend/.../review/ReviewAnswerService.java`, `backend/.../activity/ActivityService.java`, test IT.
 **Quy mô:** M.

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -111,6 +112,52 @@ interface ReviewWordRepository extends Repository<ReviewSession, UUID> {
 
 	@Query(nativeQuery = true, value = "select name from category where id = :categoryId and user_id = :userId")
 	Optional<String> categoryName(@Param("userId") UUID userId, @Param("categoryId") UUID categoryId);
+
+	// --- Trả lời câu ôn ---
+
+	/**
+	 * Khóa từ để chấm. {@code due}: đến hạn trước {@code before}; {@code reviewedToday}: đã ôn từ {@code since}.
+	 */
+	@Query(nativeQuery = true, value = """
+			select cast(box as integer) as box, meaning_text as meaning, example as example,
+			       example_meaning as exampleMeaning, next_review_at < :before as due,
+			       coalesce(last_reviewed_at >= :since, false) as reviewedToday
+			from word where id = :wordId and user_id = :userId for update
+			""")
+	Optional<AnswerWordRow> lockForAnswer(@Param("userId") UUID userId, @Param("wordId") UUID wordId,
+			@Param("before") Instant before, @Param("since") Instant since);
+
+	/** Đổi hộp và lịch ôn; {@code last_reviewed_at} luôn cập nhật (kiến trúc mục 7.2). */
+	@Modifying
+	@Query(nativeQuery = true, value = """
+			update word set box = :box, next_review_at = :nextReviewAt, last_reviewed_at = :now
+			where id = :wordId and user_id = :userId
+			""")
+	int reschedule(@Param("userId") UUID userId, @Param("wordId") UUID wordId, @Param("box") int box,
+			@Param("nextReviewAt") Instant nextReviewAt, @Param("now") Instant now);
+
+	/** Ôn từ chưa đến hạn: giữ hộp và lịch, chỉ ghi lần ôn. */
+	@Modifying
+	@Query(nativeQuery = true,
+			value = "update word set box = :box, last_reviewed_at = :now where id = :wordId and user_id = :userId")
+	int markReviewed(@Param("userId") UUID userId, @Param("wordId") UUID wordId, @Param("box") int box,
+			@Param("now") Instant now);
+
+	interface AnswerWordRow {
+
+		int getBox();
+
+		String getMeaning();
+
+		String getExample();
+
+		String getExampleMeaning();
+
+		boolean getDue();
+
+		boolean getReviewedToday();
+
+	}
 
 	interface CategoryCountRow {
 
