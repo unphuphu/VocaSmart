@@ -38,7 +38,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 1: Khung backend chạy local (05/12/2026)
 - [x] Task 2: Schema V1 cho các bảng v1.0 (05/12/2026)
 - [x] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`) (05/12/2026)
-- [ ] Task 4: Khung frontend và design token
+- [x] Task 4: Khung frontend và design token
 - [ ] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
 - [ ] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
 - [ ] Task 7: CI trên GitHub Actions
@@ -201,9 +201,18 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Vite + React 19 + TypeScript strict, Tailwind v4 (`@tailwindcss/vite`), `styles/tokens.css` từ `docs/DESIGN.md` (token ngữ nghĩa, `.dark`), font và Material Symbols tự host, shadcn/ui, TanStack Query, React Router, Vitest + RTL + MSW. `lib/api/client.ts` (đọc lại `XSRF-TOKEN` trước mỗi request, lấy lại token và thử lại 1 lần khi `CSRF_INVALID`, parse `ProblemDetail`), `lib/errors.ts`, script `gen:api` (openapi-typescript), proxy `/api` sang 8080. `vercel.json` (rewrite, tắt cache rewrite, SPA fallback, header bảo mật).
 
 **Tiêu chí nghiệm thu:**
-- [ ] `npm run dev` chạy, gọi được `/api/v1/auth/csrf` qua proxy.
-- [ ] Unit test `client.ts` cho gửi header CSRF, thử lại 1 lần, map `code` sang thông báo tiếng Việt.
-- [ ] `lint`, `typecheck`, `test`, `build` đều xanh.
+- [x] `npm run dev` chạy, gọi được `/api/v1/auth/csrf` qua proxy.
+- [x] Unit test `client.ts` cho gửi header CSRF, thử lại 1 lần, map `code` sang thông báo tiếng Việt.
+- [x] `lint`, `typecheck`, `test`, `build` đều xanh.
+
+**Kết quả (05/12/2026):** 14 test Vitest xanh (`client.test.ts` 9, `errors.test.ts` 3, `StartPage.test.tsx` 2); lint (oxlint), typecheck, build xanh. Chạy tay với backend `dev`: `GET /api/v1/auth/csrf` qua proxy Vite trả `XSRF-TOKEN` và `Cache-Control: no-store`; đăng ký (POST có `X-XSRF-TOKEN`) rồi `/auth/me` qua proxy đều đúng. Ghi chú cho các task sau:
+- Phiên bản: React 19.3, Vite 8.4, React Router 8.5, TanStack Query 5.108, Tailwind 4.3, Vitest 5.1, MSW 3.0. **TypeScript giữ ở 5.9** vì `openapi-typescript` 7 cần API JS của TS 5 (TS 7 bản native không có).
+- MSW 3 đổi tên tùy chọn thành `onUnhandledFrame` (không còn `onUnhandledRequest`).
+- Token màu đặt theo ngữ nghĩa (`bg-primary`, `text-on-surface`…), bỏ tiền tố `light-`/`dark-` của Stitch; class `.dark` trên `<html>` đổi bảng màu. Chuyển HTML Stitch: `bg-light-primary` ⇒ `bg-primary`.
+- `src/lib/api/schema.d.ts` sinh bằng `npm run gen:api` (cần backend `dev` chạy) và được commit để CI không cần backend.
+- `vercel.json` đang trỏ `https://vocasmart-api.onrender.com`; Task 6 sửa lại theo tên service Render thật.
+- shadcn/ui mới có `components.json` và `cn()`; component thêm bằng `npx shadcn add` khi màn hình cần.
+- Font Material Symbols đầy đủ nặng ~4 MB (woff2, tải một lần rồi cache); cân nhắc subset theo danh sách icon trước khi phát hành (Task 36) nếu thời gian tải lần đầu chậm.
 
 **Kiểm chứng:** `npx vitest run src/lib/api/client.test.ts`; `npm run build`.
 **Phụ thuộc:** Task 1 (để chạy thử proxy).
