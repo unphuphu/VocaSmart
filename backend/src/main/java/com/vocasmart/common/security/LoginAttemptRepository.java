@@ -31,4 +31,8 @@ interface LoginAttemptRepository extends JpaRepository<LoginAttempt, UUID> {
 	@Query("delete from LoginAttempt a where a.attemptedAt < :before")
 	int deleteOlderThan(@Param("before") Instant before);
 
+	@Modifying
+	@Query("delete from LoginAttempt a where a.usernameKey = :key")
+	int deleteByKey(@Param("key") String key);
+
 }
