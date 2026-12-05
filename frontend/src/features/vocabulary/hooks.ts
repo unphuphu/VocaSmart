@@ -7,6 +7,12 @@ import {
   fetchCategory,
   fetchCategoryOptions,
   fetchWords,
+  fetchRecentWords,
+  fetchWord,
+  createWord,
+  updateWord,
+  deleteWord,
+  type WordRequest,
   updateCategory,
   type CategoryFilter,
   type CategoryRequest,
@@ -22,6 +28,8 @@ export const categoryKeys = {
 export const wordKeys = {
   all: ['words'] as const,
   inCategory: (categoryId: string, page: number, q: string) => ['words', 'category', categoryId, { page, q }] as const,
+  recent: (limit: number) => ['words', 'recent', limit] as const,
+  detail: (id: string) => ['words', 'detail', id] as const,
 }
 
 export function useCategories(filter: CategoryFilter) {
@@ -79,5 +87,58 @@ export function useWords(categoryId: string, page: number, q: string) {
     queryKey: wordKeys.inCategory(categoryId, page, q),
     queryFn: ({ signal }) => fetchWords(categoryId, { page, q }, signal),
     placeholderData: keepPreviousData,
+  })
+}
+
+export const RECENT_WORDS_LIMIT = 5
+
+export function useRecentWords(limit = RECENT_WORDS_LIMIT) {
+  return useQuery({ queryKey: wordKeys.recent(limit), queryFn: ({ signal }) => fetchRecentWords(limit, signal) })
+}
+
+export function useWord(id: string | undefined) {
+  return useQuery({
+    queryKey: wordKeys.detail(id ?? ''),
+    queryFn: ({ signal }) => fetchWord(id!, signal),
+    enabled: id !== undefined,
+  })
+}
+
+/**
+ * Thêm / sửa / xóa từ đổi số liệu ở nhiều nơi: danh sách từ, số từ của danh mục, `me` và Tổng quan
+ * (kiến trúc mục 9.3).
+ */
+function useInvalidateAfterWordChange() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all(
+      [wordKeys.all, categoryKeys.all, ['me'], ['dashboard']].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    )
+}
+
+export function useCreateWord() {
+  const invalidate = useInvalidateAfterWordChange()
+  return useMutation({ mutationFn: createWord, onSuccess: invalidate })
+}
+
+export function useUpdateWord() {
+  const invalidate = useInvalidateAfterWordChange()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: WordRequest }) => updateWord(id, body),
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteWord() {
+  const queryClient = useQueryClient()
+  const invalidate = useInvalidateAfterWordChange()
+  return useMutation({
+    mutationFn: deleteWord,
+    onSuccess: (_result, id) => {
+      queryClient.removeQueries({ queryKey: wordKeys.detail(id) })
+      return invalidate()
+    },
   })
 }

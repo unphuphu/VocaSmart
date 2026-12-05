@@ -17,3 +17,21 @@ export const CATEGORY_NAME_MAX = 60
 export const CATEGORY_DESCRIPTION_MAX = 200
 /** Tối đa 100 danh mục mỗi người (kiến trúc mục 11). */
 export const CATEGORY_LIMIT = 100
+
+export const PARTS_OF_SPEECH = ['VERB', 'NOUN', 'ADJECTIVE', 'ADVERB', 'PHRASAL_VERB', 'PHRASE'] as const
+
+/** Khớp WordRequest ở backend (kiến trúc mục 11): từ 1–80, nghĩa 1–200, ví dụ và nghĩa ví dụ ≤ 300. */
+export const wordSchema = z.object({
+  categoryId: z.string().min(1, e.categoryRequired),
+  term: z.string().trim().min(1, e.termRequired).max(80, e.termTooLong),
+  partOfSpeech: z.enum(PARTS_OF_SPEECH).nullable(),
+  meaning: z.string().trim().min(1, e.meaningRequired).max(200, e.meaningTooLong),
+  example: z.string().trim().max(300, e.exampleTooLong),
+  exampleMeaning: z.string().trim().max(300, e.exampleMeaningTooLong),
+})
+
+export type WordInput = z.input<typeof wordSchema>
+export type WordValues = z.output<typeof wordSchema>
+
+/** Tối đa 5.000 từ mỗi người (kiến trúc mục 11). */
+export const WORD_LIMIT = 5000

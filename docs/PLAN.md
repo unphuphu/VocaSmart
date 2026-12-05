@@ -54,7 +54,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 11: Màn Quản lý danh mục và Tạo danh mục
 - [x] Task 12: API từ vựng + ghi ngày học khi thêm từ
 - [x] Task 13: Danh sách từ trong danh mục + nút phát âm
-- [ ] Task 14: Màn Thêm từ mới và hộp thoại thêm nhanh
+- [x] Task 14: Màn Thêm từ mới và hộp thoại thêm nhanh
 
 **Checkpoint 2:** người dùng mới đăng ký, tạo danh mục, thêm 10 từ, sửa/xóa được; test A/B xanh cho mọi endpoint danh mục và từ.
 
@@ -365,11 +365,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `word-create.html` (`/words/new?categoryId=`): danh mục, từ, 6 từ loại (không bắt buộc, có *Cụm động từ*), nghĩa (nhiều nghĩa cách nhau bằng dấu phẩy), ví dụ, nghĩa ví dụ; thẻ xem trước, nút nghe, mục *Vừa thêm gần đây*. `QuickAddWordDialog` từ nút *Thêm từ mới* ở Topbar dùng chung schema và hook. Sửa từ dùng cùng form. Form mở trống, chỉ có placeholder.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Thêm từ trùng hiện "Từ này đã có trong danh mục".
-- [ ] Thêm xong cập nhật danh sách từ, danh mục, `me` (invalidate theo kiến trúc 9.1).
-- [ ] Unit test schema Zod theo giới hạn mục 11.
+- [x] Thêm từ trùng hiện "Từ này đã có trong danh mục".
+- [x] Thêm xong cập nhật danh sách từ, danh mục, `me` (invalidate theo kiến trúc 9.1).
+- [x] Unit test schema Zod theo giới hạn mục 11.
 
 **Kiểm chứng:** `npx vitest run src/features/vocabulary`; chạy tay luồng PRD 3.2 bước 1.
+
+**Kết quả (05/12/2026):** FE 104/104 xanh (mới: `WordFormPage.test.tsx` 10, `QuickAddWordDialog.test.tsx` 1, `wordSchema` 3, `relativeTime` 1); lint/typecheck/build sạch. `/words/new?categoryId=` và `/words/:id/edit` dùng chung `useWordForm`; thêm xong giữ danh mục, xóa các ô, đưa con trỏ về ô từ để thêm liên tiếp; sửa có nút xóa từ (hỏi xác nhận). Nút *Thêm từ mới* ở Topbar trang danh mục mở hộp thoại thêm nhanh (từ, nghĩa, danh mục) chọn sẵn danh mục đang xem. Sau thay đổi invalidate `words`, `categories`, `me`, `dashboard`. Bộ test FE nới `asyncUtilTimeout` lên 5 giây vì cả bộ chạy song song trong jsdom hay hụt mốc 1 giây mặc định.
 **Phụ thuộc:** Task 13.
 **File chính:** `frontend/src/features/vocabulary/pages/WordCreatePage.tsx`, `src/app/layout/QuickAddWordDialog.tsx`, `schemas.ts`.
 **Quy mô:** M.

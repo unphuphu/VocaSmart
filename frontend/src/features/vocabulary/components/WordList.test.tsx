@@ -33,7 +33,7 @@ function setup() {
 }
 
 function wordList() {
-  return screen.findByRole('list', { name: 'Từ vựng trong danh mục Du lịch' }, { timeout: 3000 })
+  return screen.findByRole('list', { name: 'Từ vựng trong danh mục Du lịch' })
 }
 
 describe('WordList', () => {

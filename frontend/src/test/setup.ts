@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 
 import { server } from '@/test/server'
+
+// Cả bộ test chạy song song trong jsdom khá chậm; 1 giây mặc định của findBy/waitFor dễ hụt trên máy CI yếu.
+configure({ asyncUtilTimeout: 5000 })
 
 function clearCookies() {
   for (const part of document.cookie.split(';')) {

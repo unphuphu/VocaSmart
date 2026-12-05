@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import { Page } from '@/app/layout/Page'
+import { QuickAddWordButton } from '@/app/layout/QuickAddWordDialog'
 import { ChipGroup } from '@/components/shared/ChipGroup'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { ErrorState } from '@/components/shared/ErrorState'
@@ -36,7 +37,13 @@ export function CategoriesPage() {
   }
 
   return (
-    <Page title={m.categories.title} subtitle={m.categories.subtitle} actions={<WordSearch />}>
+    <Page title={m.categories.title} subtitle={m.categories.subtitle} actions={
+        <>
+          <WordSearch />
+          <QuickAddWordButton defaultCategoryId={selectedId} />
+        </>
+      }
+    >
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <ChipGroup
