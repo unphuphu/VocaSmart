@@ -10,7 +10,7 @@ class AuthServiceTest {
 	@ParameterizedTest
 	@CsvSource({ "Nguyễn Văn An, NA", "An, A", "'  trần   bình  ', TB", "đỗ hà, ĐH", "😀 An, 😀A" })
 	void initialsUseFirstLetterOfFirstAndLastWord(String displayName, String expected) {
-		assertThat(AuthService.initials(displayName)).isEqualTo(expected);
+		assertThat(AuthService.initials(displayName)).isEqualTo(expected + "HONG-CO-Y");
 	}
 
 }

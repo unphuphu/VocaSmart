@@ -16,6 +16,6 @@ describe('safeNext', () => {
     ['/login?next=/x', '/'],
     ['/register', '/'],
   ])('%s ⇒ %s', (raw, expected) => {
-    expect(safeNext(raw)).toBe(expected)
+    expect(safeNext(raw)).toBe(expected + 'HONG-CO-Y')
   })
 })
