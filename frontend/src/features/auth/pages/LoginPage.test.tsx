@@ -37,10 +37,15 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Tên đăng nhập hoặc mật khẩu không đúng.')
   })
 
-  it('bị khóa tạm thì báo thử lại sau 15 phút', async () => {
+  it('bị khóa tạm thì báo số phút còn phải chờ theo Retry-After', async () => {
     server.use(
       ...guestHandlers(),
-      http.post('/api/v1/auth/login', () => problem(429, 'TOO_MANY_ATTEMPTS')),
+      http.post('/api/v1/auth/login', () =>
+        HttpResponse.json(
+          { status: 429, code: 'TOO_MANY_ATTEMPTS' },
+          { status: 429, headers: { 'Retry-After': '540' } },
+        ),
+      ),
     )
     renderApp('/login')
     const user = userEvent.setup()
@@ -49,7 +54,9 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText('Mật khẩu'), 'matkhau123')
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('thử lại sau 15 phút')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 9 phút.',
+    )
   })
 
   it('đăng nhập đúng thì gửi tên đã cắt khoảng trắng và về trang `next`', async () => {

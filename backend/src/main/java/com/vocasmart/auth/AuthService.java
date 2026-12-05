@@ -30,6 +30,7 @@ import com.vocasmart.common.error.ApiException;
 import com.vocasmart.common.error.ErrorCode;
 import com.vocasmart.common.security.AccountDetails;
 import com.vocasmart.common.security.AuthenticatedUser;
+import com.vocasmart.common.security.LoginAttemptService;
 import com.vocasmart.common.time.UserTimeService;
 import com.vocasmart.user.AppUser;
 import com.vocasmart.user.AppUserRepository;
@@ -55,11 +56,14 @@ public class AuthService {
 
 	private final Clock clock;
 
+	private final LoginAttemptService loginAttempts;
+
 	private final SecurityContextHolderStrategy contextHolder = SecurityContextHolder.getContextHolderStrategy();
 
 	AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
 			SessionAuthenticationStrategy sessionStrategy, SecurityContextRepository securityContextRepository,
-			RegistrationProperties registration, FeatureProperties features, UserTimeService userTime, Clock clock) {
+			RegistrationProperties registration, FeatureProperties features, UserTimeService userTime, Clock clock,
+			LoginAttemptService loginAttempts) {
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
 		this.authenticationManager = authenticationManager;
@@ -69,6 +73,7 @@ public class AuthService {
 		this.features = features;
 		this.userTime = userTime;
 		this.clock = clock;
+		this.loginAttempts = loginAttempts;
 	}
 
 	public boolean inviteRequired() {
@@ -97,17 +102,23 @@ public class AuthService {
 		return toMe(user);
 	}
 
-	@Transactional(readOnly = true)
+	/**
+	 * Không bọc trong transaction: mỗi lần thử được ghi riêng ({@link LoginAttemptService#record}) để vẫn lưu khi
+	 * đăng nhập sai. Tên đang bị khóa thì dừng trước khi kiểm tra mật khẩu (kiến trúc mục 6.1).
+	 */
 	public MeResponse login(LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
 		String username = request.username().trim().toLowerCase(Locale.ROOT);
+		loginAttempts.checkAllowed(username);
 		Authentication result;
 		try {
 			result = authenticationManager
 				.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(username, request.password()));
 		}
 		catch (AuthenticationException ex) {
+			loginAttempts.record(username, false);
 			throw new ApiException(ErrorCode.INVALID_CREDENTIALS);
 		}
+		loginAttempts.record(username, true);
 		AccountDetails account = (AccountDetails) result.getPrincipal();
 		startSession(new AuthenticatedUser(account.id(), account.getUsername()), httpRequest, httpResponse);
 		return me(account.id());

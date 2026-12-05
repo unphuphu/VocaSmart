@@ -30,6 +30,18 @@ export function messageForCode(code: string): string {
   return MESSAGES[code] ?? MESSAGES[UNKNOWN_ERROR]!
 }
 
+/** Câu cho lỗi bị khóa tạm, nói đúng số phút còn phải chờ theo `Retry-After` (làm tròn lên). */
+export function tooManyAttemptsMessage(retryAfterSeconds: number): string {
+  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60))
+  return `Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau ${minutes} phút.`
+}
+
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiError ? messageForCode(error.code) : messageForCode(UNKNOWN_ERROR)
+  if (!(error instanceof ApiError)) {
+    return messageForCode(UNKNOWN_ERROR)
+  }
+  if (error.code === 'TOO_MANY_ATTEMPTS' && error.retryAfterSeconds !== undefined) {
+    return tooManyAttemptsMessage(error.retryAfterSeconds)
+  }
+  return messageForCode(error.code)
 }

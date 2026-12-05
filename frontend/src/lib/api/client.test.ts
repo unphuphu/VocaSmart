@@ -110,6 +110,22 @@ describe('apiRequest', () => {
     })
   })
 
+  it('đọc header Retry-After dạng số giây vào ApiError', async () => {
+    server.use(
+      http.post('/api/v1/auth/login', () =>
+        HttpResponse.json(
+          { status: 429, code: 'TOO_MANY_ATTEMPTS' },
+          { status: 429, headers: { 'Retry-After': '540' } },
+        ),
+      ),
+    )
+
+    await expect(apiRequest('/auth/login', { method: 'POST', body: {} })).rejects.toMatchObject({
+      code: 'TOO_MANY_ATTEMPTS',
+      retryAfterSeconds: 540,
+    })
+  })
+
   it('response lỗi không phải ProblemDetail thành UNKNOWN_ERROR', async () => {
     server.use(http.get('/api/v1/x', () => new HttpResponse('<html>Bad gateway</html>', { status: 502 })))
 
