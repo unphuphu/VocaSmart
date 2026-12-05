@@ -61,7 +61,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 ### Phase 3 — Kiểm tra & Flashcard
 - [x] Task 15: `AnswerGrader` (domain)
 - [x] Task 16: `LeitnerScheduler` (domain)
-- [ ] Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
+- [x] Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
 - [ ] Task 18: API trả lời, tổng hợp, ôn lại từ sai
 - [ ] Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
 - [ ] Task 20: Chế độ Flashcard
@@ -410,13 +410,15 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `GET /review-sessions/scopes?mode=`, `POST /review-sessions`, `GET /review-sessions/active`, `GET /review-sessions/{id}`. Chọn từ theo kiến trúc 7.7, tối đa 50 từ, chụp vào `review_session_item`; mỗi người một phiên `IN_PROGRESS`, phiên dở cũ ⇒ `ABANDONED`. Chế độ gõ nghĩa không trả nghĩa trước khi trả lời (kiến trúc 5.4).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Mỗi chế độ chọn đúng tập từ, kể cả "đến hạn hôm nay" theo múi giờ người dùng (test quanh nửa đêm).
-- [ ] Response gõ nghĩa không chứa `meaningText`; flashcard có nghĩa và ví dụ.
-- [ ] Phạm vi rỗng ⇒ `items: []`; cách ly A/B.
+- [x] Mỗi chế độ chọn đúng tập từ, kể cả "đến hạn hôm nay" theo múi giờ người dùng (test quanh nửa đêm).
+- [x] Response gõ nghĩa không chứa `meaningText`; flashcard có nghĩa và ví dụ.
+- [x] Phạm vi rỗng ⇒ `items: []`; cách ly A/B.
 
-**Kiểm chứng:** `./mvnw test -Dtest=ReviewSessionIT`.
+**Kiểm chứng:** `./mvnw verify -Dit.test=ReviewSessionIT -Dtest=skip -Dsurefire.failIfNoSpecifiedTests=false`.
+
+**Kết quả (05/12/2026):** `ReviewSessionIT` 11/11 xanh. Truy vấn chọn từ nằm trong `ReviewWordRepository` (native SQL, mọi câu có `user_id`) thay cho `WordSelector`. Item không có cột `user_id` nên `ReviewSessionItemRepository` luôn lọc qua chủ phiên. Phạm vi rỗng trả `200` với `id: null`, `items: []`, không tạo phiên và không bỏ dở phiên đang làm. Tổ hợp chế độ/phạm vi sai ⇒ `400` với `errors.scope = "InvalidForMode"`. `count` ở `/scopes` là số từ phiên sẽ có (đã áp trần 50, hoặc 10 với `RANDOM`). "Theo tuần" = hôm nay và 6 ngày trước theo múi giờ người dùng. Tài liệu API ở mục 4 của `docs/API_DESCRIPTION.md`.
 **Phụ thuộc:** Task 12, Task 16.
-**File chính:** `backend/.../review/ReviewSession*.java`, `WordSelector.java`, test IT.
+**File chính:** `backend/.../review/ReviewSession*.java`, `ReviewWordRepository.java`, test IT.
 **Quy mô:** M.
 
 #### Task 18: API trả lời, tổng hợp, ôn lại từ sai

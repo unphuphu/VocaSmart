@@ -411,3 +411,96 @@ Body thêm / sửa từ (gọi là `WordRequest`):
 - **Cần đăng nhập:** có. Cần CSRF.
 - **Output `204`:** không có body.
 - **Lỗi:** `404 NOT_FOUND`, `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+## 4. Ôn tập (`/review-sessions`)
+
+Màn hình: Kiểm tra (`review-daily.html`, `review-by-category.html`, `review-answer-correct.html`, `review-answer-wrong.html`), Flashcard (`review-flashcard.html`) và Tổng hợp kết quả (`review-summary.html`).
+
+Một phiên chứa tối đa 50 từ. Danh sách từ được chốt (lưu vào `review_session_item`) ngay lúc tạo, nên tải lại trang không mất tiến độ. Mỗi người chỉ có một phiên đang làm (`IN_PROGRESS`); tạo phiên mới thì phiên đang làm cũ chuyển sang `ABANDONED`. "Hôm nay" theo múi giờ người dùng: một từ "đến hạn hôm nay" khi `nextReviewAt` trước 00:00 ngày mai.
+
+**Chế độ và phạm vi** (kiến trúc mục 7.7):
+
+| `mode` | `scope` hợp lệ | `categoryId` | Tập từ | Thứ tự |
+| --- | --- | --- | --- | --- |
+| `FLASHCARD` | `DUE_TODAY` | tùy chọn | Đến hạn hôm nay | Hạn ôn sớm nhất trước |
+| `DAILY` | `LEARNED_TODAY` | không | Thêm hoặc ôn trong hôm nay | Ngẫu nhiên |
+| `DAILY` | `DUE_TODAY` | tùy chọn | Đến hạn hôm nay | Ngẫu nhiên |
+| `WEEKLY` | `ALL` | không | Thêm hoặc trả lời sai trong 7 ngày gần nhất (hôm nay và 6 ngày trước) | Ngẫu nhiên |
+| `RANDOM` | `ALL` | không | Toàn bộ kho, lấy 10 từ | Ngẫu nhiên |
+| `CATEGORY` | `CATEGORY` | bắt buộc | Mọi từ của danh mục | Ngẫu nhiên |
+
+Trạng thái một phiên (gọi là `ReviewSessionView`):
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `id` | uuid \| null | Mã phiên. `null` khi phạm vi rỗng (không tạo phiên) |
+| `mode`, `scope` | string | Như bảng trên |
+| `categoryId`, `categoryName` | uuid, string \| null | Danh mục đã chọn, nếu có |
+| `status` | `IN_PROGRESS` \| `COMPLETED` \| `ABANDONED` \| null | `null` khi phạm vi rỗng |
+| `total` | number | Số từ trong phiên (N) |
+| `answered` | number | Số từ đã trả lời |
+| `position` | number | Số thứ tự của từ hiện tại, đếm từ 1 (k trong "k / N") |
+| `current` | object \| null | Từ đang hỏi; `null` khi đã trả lời hết |
+| `current.itemId` | uuid | Gửi kèm khi trả lời |
+| `current.term`, `current.partOfSpeech`, `current.categoryName` | string | Mặt trước thẻ |
+| `current.example` | string \| null | Câu ví dụ, dùng cho nút *Gợi ý* |
+| `current.meaning`, `current.exampleMeaning` | string | **Chỉ có ở `FLASHCARD`** (mặt sau thẻ). Chế độ gõ nghĩa không trả nghĩa trước khi trả lời |
+| `upcoming` | string[] | Tối đa 3 từ tiếp theo chưa trả lời (hàng "Từ tiếp theo") |
+| `items` | array | Mọi từ trong phiên theo thứ tự: `itemId`, `position` (từ 0), `term`, `answered`, `correct` (null khi chưa trả lời). Không có nghĩa |
+| `stats` | object | `answered`, `correct`, `percentCorrect` (đúng / đã trả lời, làm tròn xuống), `mastered`, `needsReview`, `notRemembered` (đếm theo hộp sau khi chấm: 3–5, 1–2, 0) |
+
+### 4.1. `GET /api/v1/review-sessions/scopes?mode=`: lựa chọn phạm vi
+
+- **Mục đích:** điền ô "Phạm vi" kèm số từ của mỗi lựa chọn, để biết trước phạm vi nào rỗng.
+- **Màn hình:** Kiểm tra và Flashcard, phần chọn chế độ / phạm vi.
+- **Cần đăng nhập:** có.
+- **Input:** query `mode` (bắt buộc, một trong các chế độ ở bảng trên).
+- **Output `200`:** mảng lựa chọn. `count` là số từ phiên sẽ có (đã áp trần 50, hoặc 10 với `RANDOM`). `categoryId` null nghĩa là mọi danh mục.
+  - `FLASHCARD`: `DUE_TODAY` mọi danh mục, rồi `DUE_TODAY` từng danh mục.
+  - `DAILY`: `LEARNED_TODAY`, rồi các lựa chọn `DUE_TODAY` như trên.
+  - `WEEKLY`, `RANDOM`: một lựa chọn `ALL`.
+  - `CATEGORY`: mỗi danh mục một lựa chọn, `count` là số từ của danh mục.
+  - Danh mục sắp theo thứ tự ở màn Quản lý danh mục (mới tạo trước).
+
+```json
+[
+  { "scope": "DUE_TODAY", "categoryId": null, "categoryName": null, "count": 12 },
+  { "scope": "DUE_TODAY", "categoryId": "6f1c…", "categoryName": "Du lịch", "count": 5 }
+]
+```
+
+- **Lỗi:** `400 VALIDATION_ERROR` (thiếu hoặc sai `mode`), `401 UNAUTHENTICATED`.
+
+### 4.2. `POST /api/v1/review-sessions`: tạo phiên
+
+- **Mục đích:** bắt đầu một phiên ôn theo chế độ và phạm vi đã chọn.
+- **Màn hình:** Kiểm tra / Flashcard, nút bắt đầu; nút *Bắt đầu lượt mới* ở Tổng hợp.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:**
+
+```json
+{ "mode": "FLASHCARD", "scope": "DUE_TODAY", "categoryId": null }
+```
+
+- **Output `200`:** `ReviewSessionView` của phiên mới, đứng ở từ đầu tiên.
+  - **Phạm vi rỗng:** vẫn trả `200` với `id: null`, `status: null`, `total: 0`, `items: []`, `current: null`. Không tạo phiên và không bỏ dở phiên đang làm. Frontend hiện "Thêm từ mới" / "Chọn phạm vi khác".
+- **Lỗi:**
+  - `400 VALIDATION_ERROR`: thiếu `mode` hoặc `scope` (`errors.mode = "NotNull"`); tổ hợp sai (`errors.scope = "InvalidForMode"`); `CATEGORY` thiếu `categoryId` (`errors.categoryId = "NotNull"`).
+  - `404 NOT_FOUND`: `categoryId` không tồn tại hoặc của người khác.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 4.3. `GET /api/v1/review-sessions/active`: phiên đang làm
+
+- **Mục đích:** tiếp tục phiên dở khi mở lại màn Kiểm tra / Flashcard.
+- **Màn hình:** Kiểm tra, Flashcard.
+- **Cần đăng nhập:** có.
+- **Output:** `200` với `ReviewSessionView`, hoặc `204` (không body) khi không có phiên đang làm.
+- **Lỗi:** `401 UNAUTHENTICATED`.
+
+### 4.4. `GET /api/v1/review-sessions/{id}`: trạng thái phiên
+
+- **Mục đích:** từ hiện tại, "k / N", thống kê và 3 từ tiếp theo của một phiên (kể cả phiên đã xong hoặc đã bỏ dở).
+- **Màn hình:** Kiểm tra, Flashcard (tải lại trang).
+- **Cần đăng nhập:** có.
+- **Output `200`:** `ReviewSessionView`.
+- **Lỗi:** `404 NOT_FOUND` (không tồn tại hoặc của người khác), `401 UNAUTHENTICATED`.
