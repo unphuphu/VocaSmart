@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 
 import { Sidebar } from '@/app/layout/Sidebar'
+import { Toaster } from '@/components/shared/Toaster'
 import { useMe } from '@/features/auth/hooks'
 
 /**
@@ -17,6 +18,7 @@ export function AppShell() {
       <main className="flex min-w-0 flex-1 flex-col">
         <Outlet />
       </main>
+      <Toaster />
     </div>
   )
 }

@@ -12,13 +12,9 @@ export type GrammarTopic = Omit<Required<Schemas['GrammarTopicResponse']>, 'titl
   exampleVi: string | null
 }
 
-/**
- * Viết tay phần `counts` vì trong OpenAPI hai record lồng cùng tên `Counts` (danh mục và ngữ pháp) bị gộp
- * thành một schema; các trường đã đối chiếu với `GrammarListResponse` của backend.
- */
 export interface GrammarList {
   items: GrammarTopic[]
-  counts: { tenses: number; structures: number }
+  counts: Required<Schemas['GrammarTabCounts']>
 }
 
 export function fetchGrammarList(kind: GrammarKind, signal?: AbortSignal): Promise<GrammarList> {
@@ -34,6 +30,16 @@ export function updateGrammarProgress(id: string, status: GrammarStatus): Promis
     method: 'PUT',
     body: { status } satisfies Schemas['GrammarProgressRequest'],
   })
+}
+
+export type GrammarRequest = Schemas['GrammarRequest']
+
+export function createGrammarTopic(body: GrammarRequest): Promise<GrammarTopic> {
+  return apiRequest<GrammarTopic>('/grammar', { method: 'POST', body })
+}
+
+export function updateGrammarTopic(id: string, body: GrammarRequest): Promise<GrammarTopic> {
+  return apiRequest<GrammarTopic>(`/grammar/${encodeURIComponent(id)}`, { method: 'PUT', body })
 }
 
 export function deleteGrammarTopic(id: string): Promise<void> {

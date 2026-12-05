@@ -12,4 +12,5 @@ export const sharedMessages = {
   previousPage: 'Trước',
   nextPage: 'Sau',
   pageNumber: (page: number) => `Trang ${page}`,
+  closeToast: 'Đóng thông báo',
 } as const

@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
+  createGrammarTopic,
   deleteGrammarTopic,
   fetchGrammarList,
   fetchGrammarTopic,
   updateGrammarProgress,
+  updateGrammarTopic,
   type GrammarKind,
+  type GrammarRequest,
   type GrammarStatus,
   type GrammarTopic,
 } from '@/features/grammar/api'
@@ -67,6 +70,23 @@ export function useUpdateGrammarProgress(id: string) {
       Promise.all(
         [grammarKeys.lists, ['dashboard']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),
+  })
+}
+
+/**
+ * Thêm (không có `id`) hoặc sửa cấu trúc cá nhân. Xong thì ghi Chi tiết vào cache và làm mới danh sách, Tổng quan,
+ * để khi về `/grammar?tab=structures` thẻ mới hiện ngay.
+ */
+export function useSaveGrammarTopic(id?: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: GrammarRequest) => (id ? updateGrammarTopic(id, body) : createGrammarTopic(body)),
+    onSuccess: (topic) => {
+      queryClient.setQueryData(grammarKeys.detail(topic.id), topic)
+      return Promise.all(
+        [grammarKeys.lists, ['dashboard']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      )
+    },
   })
 }
 
