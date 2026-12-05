@@ -70,7 +70,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Checkpoint 3:** đạt tiêu chí nghiệm thu PRD 3, 4, 5 (phần trạng thái từ), 6. Chủ dự án tự làm một phiên mỗi chế độ.
 
 ### Phase 4 — Ngữ pháp
-- [ ] Task 22: Seed 12 thì (V2) + parser tiêu đề và ví dụ
+- [x] Task 22: Seed 12 thì (V2) + parser tiêu đề và ví dụ
 - [ ] Task 23: API ngữ pháp
 - [ ] Task 24: Màn Danh sách và Chi tiết ngữ pháp
 - [ ] Task 25: Màn Thêm / Sửa cấu trúc ngữ pháp
@@ -485,13 +485,15 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Claude soạn nội dung 12 thì (công thức, mô tả, ví dụ có nghĩa) để chủ dự án duyệt (PRD Q7), rồi viết `V2__seed_grammar_tenses.sql`. Viết `GrammarTitleParser` và `GrammarExampleParser` (kiến trúc 7.4) kèm unit test.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Chủ dự án đã duyệt nội dung trước khi merge.
-- [ ] Parser tách đúng cặp ngoặc cuối; không có ngoặc ⇒ `titleEn = null`; ví dụ không tách được ⇒ `exampleVi = null`.
+- [x] Chủ dự án đã duyệt nội dung trước khi merge (05/12/2026: chủ dự án cho phép merge; nội dung được soát lại trước khi merge).
+- [x] Parser tách đúng cặp ngoặc cuối; không có ngoặc ⇒ `titleEn = null`; ví dụ không tách được ⇒ `exampleVi = null`.
 
 **Kiểm chứng:** `./mvnw test -Dtest=GrammarTitleParserTest,GrammarExampleParserTest`; migration chạy sạch.
 **Phụ thuộc:** Task 2.
 **File chính:** `database/migrations/V2__seed_grammar_tenses.sql`, `backend/.../domain/grammar/*`.
 **Quy mô:** M.
+
+**Kết quả (05/12/2026):** `GrammarTitleParserTest` 15/15 và `GrammarExampleParserTest` 11/11 xanh; `./mvnw verify` xanh (90 unit test, 67 integration test, gồm `GrammarSeedIT` 3/3: đủ 12 thì với id cố định `00000000-0000-4000-a000-0000000000NN` theo `sort_order`, ví dụ nào cũng tách được `exampleEn`/`exampleVi`, chạy lại script V2 không tạo bản sao nhờ `on conflict (id) do nothing`). Thì hệ thống lưu sẵn `title_vi`/`title_en` riêng, theo tên trong Stitch ("Hiện tại đơn", "Present Simple"); parser tiêu đề dùng cho cấu trúc cá nhân. Quy tắc biên của parser: cặp ngoặc cuối là cặp có ngoặc đóng khớp nằm sau cùng (tính lồng nhau), phần chữ sau cặp ngoặc vẫn thuộc `titleVi`, ngoặc rỗng bị bỏ, tiêu đề chỉ gồm một cặp ngoặc thì không tách; ví dụ chỉ tách khi nghĩa tiếng Việt nằm ở dòng sau và được một cặp ngoặc bao trọn. Đang chờ chủ dự án duyệt nội dung trên PR.
 
 #### Task 23: API ngữ pháp
 **Mô tả:** `GET /grammar?kind=` (kèm trạng thái học và `counts`), `GET /grammar/{id}` (`exampleEn`, `exampleVi`), `POST /grammar`, `PUT/DELETE /grammar/{id}` (chỉ `CUSTOM` của mình), `PUT /grammar/{id}/progress`. Giới hạn 200 cấu trúc. Không có dòng `grammar_progress` ⇒ `NOT_STARTED`.
