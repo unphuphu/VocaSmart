@@ -1,0 +1,9 @@
+# Profile prod: Render + Supabase session pooler cổng 5432 (kiến trúc mục 13.4).
+# Không có giá trị mặc định: thiếu biến môi trường thì ứng dụng không khởi động.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5

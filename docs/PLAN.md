@@ -35,7 +35,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 
 ### Phase 0 — Nền móng & spike một origin
 - [x] Task 0: Thiết lập môi trường phát triển local (05/12/2026)
-- [ ] Task 1: Khung backend chạy local
+- [x] Task 1: Khung backend chạy local (05/12/2026)
 - [ ] Task 2: Schema V1 cho các bảng v1.0
 - [ ] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`)
 - [ ] Task 4: Khung frontend và design token
@@ -147,9 +147,11 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Tạo dự án Spring Boot 4.1 / Java 21 (Maven Wrapper, virtual threads), cấu hình profile `dev`/`prod`, Flyway đọc `../database/migrations` qua `pom.xml` (kiến trúc 2.1), `docker-compose.yml` cho PostgreSQL, `.env.example`, `.gitignore`. Bean `Clock`, header `Cache-Control: no-store` cho mọi response, `server.forward-headers-strategy=framework`, actuator chỉ public `health`. Lớp test cơ sở Testcontainers. Xác minh phiên bản springdoc hỗ trợ Boot 4.1 theo tài liệu chính thức.
 
 **Tiêu chí nghiệm thu:**
-- [ ] `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` chạy được với Postgres trong Docker; `GET /actuator/health` trả `UP`.
-- [ ] Mọi response có `Cache-Control: no-store`.
-- [ ] Một integration test Testcontainers khởi động context và gọi health thành công.
+- [x] `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` chạy được với Postgres trong Docker; `GET /actuator/health` trả `UP`.
+- [x] Mọi response có `Cache-Control: no-store`.
+- [x] Một integration test Testcontainers khởi động context và gọi health thành công.
+
+**Kết quả (05/12/2026):** Spring Boot 4.1.3, springdoc 3.2.0 (bản mới nhất build trên Boot 4.1; 3.2.1 đã chuyển sang Boot 4.2), Maven Wrapper 3.3.4 / Maven 3.10.2. `ApplicationSmokeIT` 4/4 xanh (health không lộ chi tiết, `no-store` cả với 404, chỉ public `health`, OpenAPI tắt ngoài `dev`). Image Postgres tạm dùng `postgres:17` ở `docker-compose.yml` và `TestcontainersConfiguration.POSTGRES_IMAGE`; Task 6 xác nhận lại theo major version của project Supabase.
 
 **Kiểm chứng:** `./mvnw verify`; chạy tay health check.
 **Phụ thuộc:** Task 0.

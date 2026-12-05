@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Trạng thái repo
 
-**Voca Smart** là ứng dụng học từ vựng tiếng Anh (giao diện tiếng Việt, desktop-only ≥ 1280px). Hiện repo **mới chỉ có tài liệu và thiết kế**; `backend/`, `frontend/`, `database/` chưa tồn tại. Các lệnh bên dưới là lệnh theo kiến trúc đã chốt (`docs/TECH_ARCHITECTURE.md` mục 13), chưa chạy được cho đến khi code được tạo.
+**Voca Smart** là ứng dụng học từ vựng tiếng Anh (giao diện tiếng Việt, desktop-only ≥ 1280px). Đang ở giai đoạn đầu: `backend/` mới có khung (Spring Boot 4.1.3, health, Flyway, Testcontainers), `database/migrations/` còn trống, `frontend/` chưa tồn tại. Xem tiến độ ở `docs/PLAN.md`. Lệnh frontend bên dưới chưa chạy được cho đến Task 4.
+
+Trên máy dev Windows, chạy `mvnw` từ Git Bash cần `JAVA_HOME` trỏ JDK 21 (Temurin) và Docker Desktop đang chạy (Testcontainers cần Docker). Integration test đặt tên `*IT` và chạy bằng failsafe ở pha `verify`, không chạy ở `./mvnw test`.
 
 ## Tài liệu là nguồn sự thật
 
@@ -22,8 +24,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 docker compose up -d postgres                # Postgres local ở cổng 5433 (5432 đã bị dịch vụ PostgreSQL 18 của Windows chiếm), cùng major version với Supabase
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 cd backend && ./mvnw verify                  # toàn bộ test BE (gồm Testcontainers)
-cd backend && ./mvnw test -Dtest=AnswerGraderTest            # một lớp test
+cd backend && ./mvnw test -Dtest=AnswerGraderTest            # một lớp unit test
 cd backend && ./mvnw test -Dtest=AnswerGraderTest#methodName # một method
+cd backend && ./mvnw verify -Dit.test=ApplicationSmokeIT -Dtest=skip -Dsurefire.failIfNoSpecifiedTests=false  # một integration test
 cd frontend && npm install && npm run dev    # proxy /api -> localhost:8080
 cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 cd frontend && npx vitest run path/to/file.test.ts           # một file test FE
