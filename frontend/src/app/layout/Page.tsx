@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { layoutMessages as m } from '@/app/layout/messages'
+import { StreakBadge } from '@/app/layout/StreakBadge'
 
 export interface BackLink {
   to: string
@@ -14,7 +15,7 @@ interface PageProps {
   subtitle?: string
   /** Có `back` ⇒ Topbar biến thể "quay lại" (category-create.html); không có ⇒ biến thể đầy đủ (dashboard.html). */
   back?: BackLink
-  /** Vùng bên phải Topbar: tìm kiếm (Task 29), streak (Task 26), nút thêm nhanh (Task 14). */
+  /** Vùng bên phải Topbar, sau streak: tìm kiếm (Task 29), nút thêm nhanh (Task 14). */
   actions?: ReactNode
   children: ReactNode
 }
@@ -42,7 +43,10 @@ export function Page({ title, subtitle, back, actions, children }: PageProps) {
               {subtitle && <p className="font-body text-body-md text-on-surface-variant">{subtitle}</p>}
             </div>
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
+          <div className="flex shrink-0 items-center gap-3">
+            <StreakBadge />
+            {actions}
+          </div>
         </div>
       </header>
       <div className="flex-1 px-8 py-8">

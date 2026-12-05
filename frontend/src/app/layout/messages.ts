@@ -6,4 +6,7 @@ export const layoutMessages = {
   logout: 'Đăng xuất',
   back: (label: string) => `Quay lại ${label}`,
   dashboardTitle: (name: string) => `Chào ${name}`,
+  streakLabel: 'Chuỗi ngày học liên tiếp:',
+  streakDays: (days: number) => `${days} ngày`,
+  streakHint: 'Học hoặc thêm ít nhất một từ mỗi ngày để giữ chuỗi',
 } as const

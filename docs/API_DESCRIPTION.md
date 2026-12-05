@@ -123,8 +123,8 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 
 ### 1.5. `GET /api/v1/auth/me`: thông tin người dùng hiện tại
 
-- **Mục đích:** kiểm tra còn đăng nhập không, lấy tên hiển thị, mục tiêu ngày, múi giờ, giao diện, cờ tính năng.
-- **Màn hình:** mọi màn sau đăng nhập. Dùng cho Sidebar (tên, chữ viết tắt), lời chào ở Tổng quan, ẩn hoặc hiện mục v1.1 theo `features`, chọn sáng/tối theo `theme`.
+- **Mục đích:** kiểm tra còn đăng nhập không, lấy tên hiển thị, mục tiêu ngày, múi giờ, giao diện, streak, cờ tính năng.
+- **Màn hình:** mọi màn sau đăng nhập. Dùng cho Sidebar (tên, chữ viết tắt), `StreakBadge` trên Topbar, lời chào ở Tổng quan, ẩn hoặc hiện mục v1.1 theo `features`, chọn sáng/tối theo `theme`.
 - **Cần đăng nhập:** có.
 - **Input:** không có.
 - **Output `200`:**
@@ -136,6 +136,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
   "dailyGoal": 25,
   "timezone": "Asia/Ho_Chi_Minh",
   "theme": "SYSTEM",
+  "streak": 3,
   "today": "2026-12-05",
   "features": { "translation": false, "chat": false, "shadowing": false },
   "inviteRequired": false
@@ -149,11 +150,13 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `dailyGoal` | number | Số từ mục tiêu mỗi ngày |
 | `timezone` | string | Múi giờ IANA, hiện chỉ có `Asia/Ho_Chi_Minh` |
 | `theme` | `LIGHT` \| `DARK` \| `SYSTEM` | Giao diện đã chọn |
-| `today` | date | "Hôm nay" theo múi giờ người dùng |
+| `streak` | number | Số ngày học liên tiếp tính đến `today`, hoặc đến hôm qua nếu hôm nay chưa học; 0 nếu cả hôm nay và hôm qua đều chưa học (kiến trúc mục 7.3). Ngày học là ngày có thêm hoặc ôn ít nhất một từ. Tính từ tối đa 400 ngày học gần nhất |
+| `today` | date | "Hôm nay" theo múi giờ người dùng (`timezone`), không theo giờ server |
 | `features` | object | Cờ bật/tắt tính năng v1.1 |
 | `inviteRequired` | boolean | Như ở `GET /auth/csrf` |
 
 - **Lỗi:** `401 UNAUTHENTICATED`. Frontend chuyển về Đăng nhập kèm `next`.
+- **Ghi chú:** frontend làm mới query `me` sau khi thêm từ và sau khi trả lời câu ôn để streak cập nhật.
 
 ---
 

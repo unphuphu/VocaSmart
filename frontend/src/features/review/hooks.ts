@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { authKeys } from '@/features/auth/hooks'
 import {
   createSession,
   fetchActiveSession,
@@ -18,15 +19,21 @@ export const reviewKeys = {
   summary: (id: string) => ['review', 'summary', id] as const,
 }
 
-/** Trả lời câu ôn đổi hộp, lịch ôn và tiến độ ngày: làm mới các màn khác hiển thị những số này. */
+/**
+ * Trả lời câu ôn đổi hộp, lịch ôn và tiến độ ngày: làm mới các màn khác hiển thị những số này. Các màn đó chỉ bị
+ * đánh dấu cũ (không gọi lại ngay, để phiên đang làm không bị nạp lại). Riêng `me` gọi lại ngay vì `StreakBadge`
+ * trên Topbar đang hiển thị streak; không chờ lời gọi này để phản hồi chấm bài không bị chậm thêm một lượt mạng.
+ */
 function useInvalidateLearningData() {
   const queryClient = useQueryClient()
-  return () =>
-    Promise.all(
-      [reviewKeys.all, ['words'], ['categories'], ['me'], ['dashboard']].map((queryKey) =>
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: authKeys.me })
+    return Promise.all(
+      [reviewKeys.all, ['words'], ['categories'], ['dashboard']].map((queryKey) =>
         queryClient.invalidateQueries({ queryKey, refetchType: 'none' }),
       ),
     )
+  }
 }
 
 export function useScopes(mode: ReviewMode) {

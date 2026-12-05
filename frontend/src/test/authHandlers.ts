@@ -6,6 +6,7 @@ export const ME = {
   dailyGoal: 25,
   timezone: 'Asia/Ho_Chi_Minh',
   theme: 'SYSTEM',
+  streak: 3,
   today: '2026-12-05',
   features: { translation: false, chat: false, shadowing: false },
   inviteRequired: false,
