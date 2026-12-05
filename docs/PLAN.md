@@ -82,7 +82,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 27: API Tổng quan và lịch học
 - [x] Task 28: Màn Tổng quan
 
-**Checkpoint 5:** mọi số trên Tổng quan khớp dữ liệu thật (PRD AC 5); vòng lặp học cốt lõi chạy trọn từ đầu đến cuối.
+**Checkpoint 5:** mọi số trên Tổng quan khớp dữ liệu thật (PRD AC 5); vòng lặp học cốt lõi chạy trọn từ đầu đến cuối. **Phase 5 đã xong (05/12/2026):** đủ Task 26–28 (PR #31, #33, #36). Đã chạy tay với backend thật từ `main` (cổng 8081 + Vite 5174 trỏ tới nó) ngày 05/12/2026:
+- Đăng ký: người mới thấy "Bạn chưa có từ nào, hãy tạo danh mục đầu tiên", 0 từ cần ôn, chuỗi 0 ngày, lịch 0/31.
+- Tạo danh mục "Du lịch", thêm 2 từ: chuỗi lên 1 ngày, Tổng quan báo 2 từ cần ôn, thẻ mẫu là từ đến hạn sớm nhất, danh mục "2 từ cần ôn hôm nay", lịch đánh dấu hôm nay (1/31).
+- Ôn Flashcard 2 thẻ (*Đã thuộc*, *Chưa nhớ*): tiến độ ngày 0/25 lên 2/25, còn 1 từ cần ôn (từ *Chưa nhớ*), danh mục "1 từ cần ôn hôm nay".
+- Console chỉ có 401 của `/auth/me` lúc chưa đăng nhập.
+
+Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có từ trước Task 28 (697 kB ở PR #33, 725 kB sau Task 28).
 
 ### Phase 6 — Tìm kiếm & cài đặt
 - [x] Task 29: Tìm kiếm toàn cục
