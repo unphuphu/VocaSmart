@@ -277,16 +277,24 @@ class GrammarIT {
 			.andExpect(jsonPath("$.errors.formula").value("NotBlank"))
 			.andExpect(jsonPath("$.errors.description").value("NotBlank"))
 			.andExpect(jsonPath("$.errors.example").value("NotBlank"));
-		mockMvc.perform(a.json(post(BASE), body("x".repeat(121), "x".repeat(201), "x".repeat(501), "x".repeat(501))))
+		mockMvc.perform(a.json(post(BASE), body("x".repeat(121), "x".repeat(201), "x", "x")))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors.title").value("Size"))
 			.andExpect(jsonPath("$.errors.formula").value("Size"))
-			.andExpect(jsonPath("$.errors.description").value("Size"))
-			.andExpect(jsonPath("$.errors.example").value("Size"));
-		// Đúng giới hạn sau khi cắt khoảng trắng thì hợp lệ.
-		mockMvc.perform(a.json(post(BASE),
-				body("  " + "t".repeat(120) + "  ", " " + "f".repeat(200) + " ", "d".repeat(500), "e".repeat(500))))
-			.andExpect(status().isCreated());
+			.andExpect(jsonPath("$.errors.description").doesNotExist())
+			.andExpect(jsonPath("$.errors.example").doesNotExist());
+		// Đúng giới hạn sau khi cắt khoảng trắng thì hợp lệ; mô tả và ví dụ không giới hạn độ dài (Q47).
+		String longDescription = "d".repeat(20_000);
+		String longExample = "e".repeat(20_000);
+		String created = mockMvc.perform(a.json(post(BASE),
+				body("  " + "t".repeat(120) + "  ", " " + "f".repeat(200) + " ", longDescription, longExample)))
+			.andExpect(status().isCreated())
+			.andReturn().getResponse().getContentAsString();
+		UUID longId = UUID.fromString(JsonPath.read(created, "$.id"));
+		assertThat(jdbc.queryForObject("select description from grammar_topic where id = ?", String.class, longId))
+			.isEqualTo(longDescription);
+		assertThat(jdbc.queryForObject("select example from grammar_topic where id = ?", String.class, longId))
+			.isEqualTo(longExample);
 		mockMvc.perform(a.json(post(BASE), """
 				{"title": "A", "formula": "B", "description": "C", "example": "D", "status": "MASTERED"}"""))
 			.andExpect(status().isBadRequest())

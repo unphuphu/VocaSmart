@@ -82,11 +82,10 @@ function serverMessage(error: unknown, setError: SetError): string | null {
       const fields = FIELDS.filter((field) => error.errors[field])
       fields.forEach((field, index) => {
         const blank = error.errors[field] === 'NotBlank'
-        setError(
-          field,
-          { type: blank ? 'too_small' : 'too_big', message: m.errors[blank ? (`${field}Required` as const) : (`${field}TooLong` as const)] },
-          { shouldFocus: index === 0 },
-        )
+        // Chỉ tiêu đề và công thức có giới hạn độ dài; mô tả và ví dụ chỉ có thể bị báo trống (Q47).
+        const message =
+          blank || (field !== 'title' && field !== 'formula') ? m.errors[`${field}Required`] : m.errors[`${field}TooLong`]
+        setError(field, { type: blank ? 'too_small' : 'too_big', message }, { shouldFocus: index === 0 })
       })
       return fields.length > 0 ? null : errorMessage(error)
     }

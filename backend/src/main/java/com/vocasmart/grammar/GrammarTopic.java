@@ -43,10 +43,10 @@ public class GrammarTopic {
 	@Column(nullable = false, length = 200)
 	private String formula;
 
-	@Column(nullable = false, length = 500)
+	@Column(nullable = false, columnDefinition = "text")
 	private String description;
 
-	@Column(nullable = false, length = 500)
+	@Column(nullable = false, columnDefinition = "text")
 	private String example;
 
 	@Column(name = "sort_order", nullable = false)

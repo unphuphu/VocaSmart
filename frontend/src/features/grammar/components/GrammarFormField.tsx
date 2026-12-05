@@ -7,9 +7,10 @@ type ControlProps = Omit<ComponentPropsWithRef<'input'> & ComponentPropsWithRef<
 interface GrammarFormFieldProps extends ControlProps {
   id: string
   label: string
-  /** Độ dài hiện tại (chưa cắt khoảng trắng) để hiện bộ đếm "n/tối đa". */
+  /** Độ dài hiện tại (chưa cắt khoảng trắng) để hiện bộ đếm "n/tối đa", hoặc "n ký tự" khi không giới hạn. */
   length: number
-  maxChars: number
+  /** Bỏ trống ⇒ không giới hạn độ dài (mô tả, ví dụ: Q47). */
+  maxChars?: number
   hint?: string
   error?: string
   /** `rows` ⇒ ô nhiều dòng. */
@@ -19,7 +20,8 @@ interface GrammarFormFieldProps extends ControlProps {
 }
 
 /**
- * Ô nhập của form ngữ pháp: nhãn, gợi ý, lỗi và bộ đếm ký tự gắn `aria-describedby`, `maxLength` chặn ký tự thừa.
+ * Ô nhập của form ngữ pháp: nhãn, gợi ý, lỗi và bộ đếm ký tự gắn `aria-describedby`; có `maxChars` thì `maxLength`
+ * chặn ký tự thừa.
  * Chuỗi class viết tĩnh, không qua `cn()`, vì `twMerge` mặc định bỏ mất cỡ chữ (`text-mono-md`) khi đi cùng class
  * màu chữ (SPEC-phase3-polish, UI-A); `TextField` dùng chung đi qua `cn()` nên không dùng được cho ô công thức.
  */
@@ -74,7 +76,9 @@ export function GrammarFormField({ id, label, length, maxChars, hint, error, row
           <span />
         )}
         <span id={counterId} className="shrink-0 font-mono text-label-sm text-on-surface-variant tabular-nums">
-          {grammarMessages.form.counter(length, maxChars)}
+          {maxChars === undefined
+            ? grammarMessages.form.counterUnlimited(length)
+            : grammarMessages.form.counter(length, maxChars)}
         </span>
       </div>
     </div>

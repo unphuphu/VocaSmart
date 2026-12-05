@@ -6,13 +6,13 @@ import jakarta.validation.constraints.Size;
 import com.vocasmart.grammar.GrammarStatus;
 
 /**
- * Thêm / sửa cấu trúc ngữ pháp cá nhân (PRD 4.5, kiến trúc mục 11): tiêu đề 1–120, công thức 1–200, mô tả 1–500, ví
- * dụ 1–500 ký tự, tính sau khi cắt khoảng trắng hai đầu. Xuống dòng bên trong ví dụ được giữ nguyên.
+ * Thêm / sửa cấu trúc ngữ pháp cá nhân (PRD 4.5, kiến trúc mục 11): tiêu đề 1–120, công thức 1–200 ký tự; mô tả và ví
+ * dụ bắt buộc nhưng không giới hạn độ dài (Q47). Tính sau khi cắt khoảng trắng hai đầu. Xuống dòng bên trong được giữ.
  *
  * @param status trạng thái học, không bắt buộc: thêm mới bỏ trống ⇒ {@code NOT_STARTED}; sửa bỏ trống ⇒ giữ nguyên
  */
 public record GrammarRequest(@NotBlank @Size(max = 120) String title, @NotBlank @Size(max = 200) String formula,
-		@NotBlank @Size(max = 500) String description, @NotBlank @Size(max = 500) String example,
+		@NotBlank String description, @NotBlank String example,
 		GrammarStatus status) {
 
 	public GrammarRequest {

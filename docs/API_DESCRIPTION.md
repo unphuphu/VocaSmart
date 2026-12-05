@@ -675,8 +675,8 @@ Mỗi mục có các trường sau (gọi là `GrammarTopicResponse`):
 | --- | --- | --- |
 | `title` | có | 1–120 ký tự sau khi cắt khoảng trắng hai đầu. Mẫu "Tên tiếng Việt (Tên tiếng Anh)"; lưu nguyên chuỗi, tách khi đọc |
 | `formula` | có | 1–200 ký tự sau khi cắt khoảng trắng |
-| `description` | có | 1–500 ký tự sau khi cắt khoảng trắng |
-| `example` | có | 1–500 ký tự sau khi cắt khoảng trắng hai đầu. Xuống dòng bên trong được giữ |
+| `description` | có | Không trống sau khi cắt khoảng trắng, không giới hạn độ dài (Q47) |
+| `example` | có | Không trống sau khi cắt khoảng trắng hai đầu, không giới hạn độ dài (Q47). Xuống dòng bên trong được giữ |
 | `status` | không | `NOT_STARTED` (mặc định), `REVIEWING`, `LEARNED` |
 
 - **Output `201`:** `GrammarTopicResponse` của cấu trúc vừa thêm.
