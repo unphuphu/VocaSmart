@@ -26,7 +26,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 ```
 
 - `code` là mã máy đọc. Frontend chọn câu tiếng Việt theo mã này (`frontend/src/lib/errors.ts`).
-- `errors` chỉ có ở lỗi dữ liệu: khóa là tên trường hoặc tham số query, giá trị là loại ràng buộc bị vi phạm (`NotBlank`, `Size`, `Pattern`, `NotNull`, `Min`, `Max`, `TypeMismatch`).
+- `errors` chỉ có ở lỗi dữ liệu: khóa là tên trường hoặc tham số query, giá trị là loại ràng buộc bị vi phạm (`NotBlank`, `Size`, `Pattern`, `NotNull`, `Min`, `Max`, `TypeMismatch`, `IanaTimezone`). Riêng `Incorrect` nghĩa là mật khẩu nhập lại không đúng (mục 8).
 - Một số lỗi có thêm trường riêng, ví dụ `limit` ở `LIMIT_EXCEEDED`.
 
 | Mã | HTTP | Ý nghĩa |
@@ -148,7 +148,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `displayName` | string | Tên hiển thị |
 | `initials` | string | Tối đa 2 chữ cái cho ảnh đại diện |
 | `dailyGoal` | number | Số từ mục tiêu mỗi ngày |
-| `timezone` | string | Múi giờ IANA, hiện chỉ có `Asia/Ho_Chi_Minh` |
+| `timezone` | string | Múi giờ IANA, mặc định `Asia/Ho_Chi_Minh`, đổi ở Cài đặt (mục 8.1) |
 | `theme` | `LIGHT` \| `DARK` \| `SYSTEM` | Giao diện đã chọn |
 | `streak` | number | Số ngày học liên tiếp tính đến `today`, hoặc đến hôm qua nếu hôm nay chưa học; 0 nếu cả hôm nay và hôm qua đều chưa học (kiến trúc mục 7.3). Ngày học là ngày có thêm hoặc ôn ít nhất một từ. Tính từ tối đa 400 ngày học gần nhất |
 | `today` | date | "Hôm nay" theo múi giờ người dùng (`timezone`), không theo giờ server |
@@ -856,3 +856,72 @@ Hành vi ô tìm đổi theo trang: trang **Ngữ pháp** lọc thẻ trong tab 
 - **Lỗi:** `400 VALIDATION_ERROR` khi thiếu `q` hoặc `q` ngoài 2–50 ký tự; `401 UNAUTHENTICATED`.
 - **Ghi chú:** chỉ trả từ của người gọi và cấu trúc cá nhân của người gọi; cấu trúc của người khác không bao giờ xuất hiện. Ký tự `%`, `_` trong `q` được hiểu là ký tự thường, không phải ký tự đại diện.
 
+---
+
+## 8. Cài đặt tài khoản (`/users/me`)
+
+Màn **Cài đặt** (`/settings`, chưa có thiết kế Stitch; PRD 4.10, kiến trúc mục 5.2 và 6.1). Cả ba API cần đăng nhập và CSRF. Mật khẩu không bao giờ được ghi log.
+
+### 8.1. `PATCH /api/v1/users/me/settings`: đổi cài đặt
+
+- **Mục đích:** đổi tên hiển thị, mục tiêu ngày, múi giờ, giao diện sáng/tối. Chỉ đổi trường được gửi; trường vắng mặt hoặc `null` giữ nguyên.
+- **Màn hình:** Cài đặt. Đổi giao diện thì frontend áp dụng ngay và lưu bản sao `theme` vào `localStorage` (kiến trúc mục 9.3).
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:** mọi trường tùy chọn, ví dụ:
+
+```json
+{ "displayName": "Trần Thị Bình", "dailyGoal": 40, "timezone": "America/New_York", "theme": "DARK" }
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `displayName` | không | 1–60 ký tự sau khi cắt khoảng trắng hai đầu (`"   "` ⇒ `Size`) |
+| `dailyGoal` | không | số nguyên 1–200 (`Min` / `Max`) |
+| `timezone` | không | ID múi giờ IANA, ví dụ `Asia/Ho_Chi_Minh`, `Europe/London`, `UTC`. Không nhận độ lệch như `+07:00`, `GMT+7` (`IanaTimezone`) |
+| `theme` | không | `LIGHT` \| `DARK` \| `SYSTEM` (giá trị khác ⇒ `400 VALIDATION_ERROR`, không có `errors`) |
+
+- **Output `200`:** hồ sơ sau khi đổi, giống hệt `GET /auth/me` (mục 1.5). Đổi múi giờ thì `today` và `streak` tính lại theo múi giờ mới. Body `{}` hợp lệ, trả hồ sơ hiện tại.
+- **Lỗi:** `400 VALIDATION_ERROR` (một trường sai thì không đổi trường nào), `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 8.2. `POST /api/v1/users/me/password`: đổi mật khẩu
+
+- **Mục đích:** đổi mật khẩu khi đã đăng nhập (v1 không có "Quên mật khẩu"). Phiên hiện tại vẫn dùng được; mọi phiên khác của người dùng (thiết bị, trình duyệt khác) bị đăng xuất.
+- **Màn hình:** Cài đặt, mục Đổi mật khẩu.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:**
+
+```json
+{ "currentPassword": "matkhau123", "newPassword": "matkhaumoi456" }
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `currentPassword` | có | tối đa 128 ký tự, phải đúng mật khẩu hiện tại |
+| `newPassword` | có | 8–128 ký tự |
+
+- **Output `204`:** không có body. Cookie `SESSION` và `XSRF-TOKEN` không đổi.
+- **Lỗi:**
+  - `400 VALIDATION_ERROR` với `errors.currentPassword = "Incorrect"`: mật khẩu hiện tại sai, không đổi gì, không hủy phiên nào.
+  - `400 VALIDATION_ERROR` với `errors.newPassword = "Size"` hoặc `"NotNull"`.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 8.3. `DELETE /api/v1/users/me`: xóa tài khoản
+
+- **Mục đích:** xóa tài khoản và toàn bộ dữ liệu: danh mục, từ vựng, phiên ôn và câu trả lời, ngày học, cấu trúc ngữ pháp cá nhân, tiến độ ngữ pháp, lịch sử đăng nhập theo tên đăng nhập, và mọi phiên đăng nhập. Không hoàn tác được.
+- **Màn hình:** Cài đặt, nút Xóa tài khoản trong hộp thoại xác nhận có ô nhập lại mật khẩu. Thành công thì frontend xóa cache truy vấn, gọi lại `GET /auth/csrf` và chuyển về Đăng nhập.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input (body JSON của request `DELETE`):**
+
+```json
+{ "password": "matkhau123" }
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `password` | có | tối đa 128 ký tự, phải đúng mật khẩu hiện tại |
+
+- **Output `204`:** không có body. Response xóa cookie `SESSION` và `XSRF-TOKEN` (`Max-Age=0`), giống đăng xuất. Các phiên khác của người dùng cũng bị hủy. Tên đăng nhập được giải phóng, có thể đăng ký lại.
+- **Lỗi:**
+  - `400 VALIDATION_ERROR` với `errors.password = "Incorrect"`: sai mật khẩu, không xóa gì, phiên còn nguyên.
+  - `400 VALIDATION_ERROR` với `errors.password = "NotNull"`: thiếu mật khẩu.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.

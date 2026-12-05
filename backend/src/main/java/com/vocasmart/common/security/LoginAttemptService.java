@@ -60,6 +60,12 @@ public class LoginAttemptService {
 		attempts.save(new LoginAttempt(usernameKey, clock.instant(), success));
 	}
 
+	/** Xóa mọi lần thử của một tên đăng nhập, dùng khi xóa tài khoản để không còn dữ liệu của người đó. */
+	@Transactional
+	public void forget(String usernameKey) {
+		attempts.deleteByKey(usernameKey);
+	}
+
 	/** Xóa bản ghi cũ hơn 7 ngày, chạy mỗi ngày lúc 03:15 UTC. */
 	@Scheduled(cron = "0 15 3 * * *", zone = "UTC")
 	@Transactional
