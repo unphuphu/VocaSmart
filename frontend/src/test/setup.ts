@@ -21,5 +21,8 @@ afterEach(() => {
   server.resetHandlers()
   cleanup()
   clearCookies()
+  // Chế độ tối (features/settings/theme.ts) ghi lên <html> và localStorage; dọn để test sau không bị ảnh hưởng.
+  document.documentElement.classList.remove('dark')
+  localStorage.clear()
 })
 afterAll(() => server.close())

@@ -16,6 +16,8 @@ interface ConfirmDialogProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   onConfirm: () => void
+  /** Nội dung thêm giữa mô tả và nút, ví dụ ô nhập lại mật khẩu khi xóa tài khoản. */
+  children?: ReactNode
 }
 
 /**
@@ -32,6 +34,7 @@ export function ConfirmDialog({
   open,
   onOpenChange,
   onConfirm,
+  children,
 }: ConfirmDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -41,6 +44,7 @@ export function ConfirmDialog({
         <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-lg">
           <Dialog.Title className="font-headline text-title-lg text-on-surface">{title}</Dialog.Title>
           <Dialog.Description className="text-body-md text-on-surface-variant">{description}</Dialog.Description>
+          {children}
           <div className="flex justify-end gap-3 pt-2">
             <Dialog.Close asChild>
               <button
