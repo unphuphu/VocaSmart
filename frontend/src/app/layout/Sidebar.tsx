@@ -88,29 +88,55 @@ export function Sidebar({ me }: { me: Me }) {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3 border-t border-outline-variant/50 pt-6">
-          <div
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-container font-headline text-title-md text-on-secondary-container"
-            aria-hidden="true"
+        <div className="flex flex-col gap-3 border-t border-outline-variant/50 pt-4">
+          {/* Lối vào Cài đặt (kiến trúc 9.2): ngoài `nav` chính vì không thuộc 7 mục của dashboard.html. */}
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              cn(
+                itemBase,
+                isActive
+                  ? 'bg-secondary-container text-on-secondary-container'
+                  : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
+              )
+            }
           >
-            {me.initials}
+            {({ isActive }) => (
+              <>
+                <span
+                  className={cn('material-symbols-outlined text-[20px]', isActive && 'icon-filled')}
+                  aria-hidden="true"
+                >
+                  settings
+                </span>
+                <span className="font-label text-label-lg">{m.settings}</span>
+              </>
+            )}
+          </NavLink>
+          <div className="flex items-center gap-3 pt-2">
+            <div
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-container font-headline text-title-md text-on-secondary-container"
+              aria-hidden="true"
+            >
+              {me.initials}
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate font-title text-label-lg text-on-surface">{me.displayName}</span>
+              <span className="font-body text-label-sm text-on-surface-variant">{m.dailyGoal(me.dailyGoal ?? 25)}</span>
+            </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              disabled={logout.isPending}
+              aria-label={m.logout}
+              title={m.logout}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface disabled:opacity-60"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                logout
+              </span>
+            </button>
           </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-title text-label-lg text-on-surface">{me.displayName}</span>
-            <span className="font-body text-label-sm text-on-surface-variant">{m.dailyGoal(me.dailyGoal ?? 25)}</span>
-          </div>
-          <button
-            type="button"
-            onClick={onLogout}
-            disabled={logout.isPending}
-            aria-label={m.logout}
-            title={m.logout}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface disabled:opacity-60"
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-              logout
-            </span>
-          </button>
         </div>
       </aside>
     </div>

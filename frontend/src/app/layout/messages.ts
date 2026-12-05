@@ -4,6 +4,7 @@ export const layoutMessages = {
   comingSoon: 'Sắp ra mắt',
   dailyGoal: (goal: number) => `Mục tiêu: ${goal} từ/ngày`,
   logout: 'Đăng xuất',
+  settings: 'Cài đặt',
   back: (label: string) => `Quay lại ${label}`,
   dashboardTitle: (name: string) => `Chào ${name}`,
   streakLabel: 'Chuỗi ngày học liên tiếp:',
