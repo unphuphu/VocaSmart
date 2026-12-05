@@ -853,7 +853,16 @@ Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không th�
   - 512 MB RAM, 0.1 CPU.
   - Ngủ sau 15 phút không có request; thức dậy mất tới khoảng 1 phút (JVM trên 0.1 CPU có thể lâu hơn, có nguy cơ chạm giới hạn 120 giây của Vercel).
   - 750 giờ chạy/tháng; có thể bị khởi động lại bất cứ lúc nào.
-- JVM cho máy 512 MB: `JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"`. Thời gian khởi động thực tế được đo trong spike kỹ thuật.
+- JVM cho máy 512 MB: `JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"`.
+- `backend/Dockerfile` tạo archive **CDS** (Class Data Sharing của JDK) lúc build bằng một lần chạy thử `spring.context.exit=onRefresh`, chạy thật với `-XX:SharedArchiveFile=app.jsa`. Không thêm thư viện.
+- **Đo khởi động lạnh (spike Task 6, 05/12/2026)**, Docker local giới hạn `--memory 512m`, Postgres local, tính đến khi `/actuator/health` trả 200:
+
+  | CPU | Không CDS | Có CDS |
+  |---|---|---|
+  | 0.1 (giả lập Free) | ~207 giây | ~117 giây |
+  | 0.5 (giả lập Starter) | — | ~30 giây |
+
+  RAM khi chạy ~185–220 MB / 512 MB. Ở 0.1 CPU, thời gian khởi động **sát hoặc vượt giới hạn 120 giây** của rewrite trên Vercel: request đánh thức có thể nhận `504` dù Render vẫn đang khởi động tiếp. Số đo trên Render thật: *(điền sau khi deploy)*.
 - Render **không gọi được địa chỉ IPv6** ⇒ không dùng kết nối trực tiếp của Supabase (mục 13.4).
 
 ### 13.4. Database trên Supabase (Q38, Q43)

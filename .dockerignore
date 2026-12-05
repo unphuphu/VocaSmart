@@ -1,0 +1,8 @@
+# Context build là gốc repo; chỉ cần backend/ và database/.
+*
+!backend/mvnw
+!backend/pom.xml
+!backend/.mvn/
+!backend/src/main/
+!database/migrations/
+backend/.mvn/wrapper/maven-wrapper.jar
