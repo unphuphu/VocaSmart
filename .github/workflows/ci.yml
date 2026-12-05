@@ -1,0 +1,62 @@
+# CI theo kiến trúc mục 13.6: chạy khi có PR hoặc push vào main.
+# Tên job ("Backend", "Frontend") được dùng làm required status check của nhánh main; đổi tên thì sửa cả bảo vệ nhánh.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Unit test (surefire) + integration test *IT với Testcontainers (failsafe); runner ubuntu có sẵn Docker.
+      - run: ./mvnw -B verify
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # Playwright + axe (kiến trúc mục 12): bật ở Task 33, chạy trên backend + Postgres khởi động trong job.
+  e2e:
+    name: E2E (Playwright)
+    if: false
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Bật ở Task 33"
