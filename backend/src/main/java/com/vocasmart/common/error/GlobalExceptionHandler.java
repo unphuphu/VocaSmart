@@ -13,6 +13,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -75,6 +76,14 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler({ HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class })
 	ResponseEntity<ProblemDetail> handleUnreadableBody(Exception ex) {
 		return problem(ErrorCode.VALIDATION_ERROR);
+	}
+
+	/** Thiếu tham số query bắt buộc (ví dụ {@code /search} không có {@code q}) ⇒ 400, {@code errors} theo tên tham số. */
+	@ExceptionHandler(MissingServletRequestParameterException.class)
+	ResponseEntity<ProblemDetail> handleMissingParameter(MissingServletRequestParameterException ex) {
+		ResponseEntity<ProblemDetail> response = problem(ErrorCode.VALIDATION_ERROR);
+		response.getBody().setProperty("errors", Map.of(ex.getParameterName(), "Missing"));
+		return response;
 	}
 
 	@ExceptionHandler({ NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class })

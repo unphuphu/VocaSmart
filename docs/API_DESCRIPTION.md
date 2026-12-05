@@ -812,3 +812,47 @@ Số liệu của màn Tổng quan (kiến trúc mục 7.6, PRD 4.2). Mọi số
 | `totalDays` | number | Y: số ngày của tháng (28–31) |
 
 - **Lỗi:** `400 VALIDATION_ERROR` khi `month` sai định dạng, ví dụ `2026-13`, `2026-1`, `2026-12-01` (`errors.month = "Pattern"`); `401 UNAUTHENTICATED`.
+
+---
+
+## 7. Tìm kiếm toàn cục (`/search`)
+
+Gợi ý cho ô tìm kiếm ở Topbar (PRD 4.9, kiến trúc mục 5.6). Tìm trong từ vựng của chính người gọi và nội dung ngữ pháp nhìn thấy được (12 thì hệ thống + cấu trúc cá nhân). Không phân biệt hoa thường và dấu tiếng Việt. Chỉ đọc, không cần CSRF.
+
+Hành vi ô tìm đổi theo trang: trang **Ngữ pháp** lọc thẻ trong tab đang mở ở frontend (không gọi API này); trang **Quản lý danh mục** lọc từ của danh mục đang chọn qua `?q=`; các trang khác gọi API này sau khi người dùng ngừng gõ 250 ms.
+
+### 7.1. `GET /api/v1/search?q=`: gợi ý từ vựng và ngữ pháp
+
+- **Mục đích:** trả tối đa 10 gợi ý dạng "từ tiếng Anh - nghĩa tiếng Việt" hoặc "tên tiếng Anh - tên tiếng Việt". Khớp đầu chuỗi xếp trước, sau đó theo độ tương đồng; hòa thì theo tiêu đề.
+- **Màn hình:** Topbar của Tổng quan, Ôn tập, biểu mẫu từ/danh mục/ngữ pháp và các trang còn lại.
+- **Cần đăng nhập:** có.
+- **Input (query):**
+
+| Tham số | Bắt buộc | Giá trị |
+| --- | --- | --- |
+| `q` | có | Từ khóa 2–50 ký tự. Tối thiểu tính sau khi cắt khoảng trắng hai đầu; tối đa tính trên chuỗi gửi lên. Thiếu ⇒ `errors.q = "Missing"`; ngắn hơn 2 hoặc dài hơn 50 ⇒ `errors.q = "Size"` |
+
+- **Output `200`:**
+
+```json
+{
+  "items": [
+    { "type": "WORD", "id": "4f1c…", "title": "Kiên cường", "subtitle": "resilient", "categoryId": "9a2e…" },
+    { "type": "TENSE", "id": "00000000-0000-4000-a000-000000000003", "title": "Present Perfect", "subtitle": "Hiện tại hoàn thành", "categoryId": null },
+    { "type": "STRUCTURE", "id": "7d31…", "title": "Second Conditional", "subtitle": "Câu điều kiện loại 2", "categoryId": null }
+  ]
+}
+```
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `items` | array | Tối đa 10 gợi ý. Không có kết quả ⇒ `[]` |
+| `items[].type` | `WORD` \| `TENSE` \| `STRUCTURE` | Loại gợi ý |
+| `items[].id` | uuid | ID từ vựng hoặc chủ đề ngữ pháp, dùng để mở chi tiết |
+| `items[].title` | string | Phần chính: từ tiếng Anh, tên tiếng Anh của thì/cấu trúc; cấu trúc không có tên tiếng Anh thì là tiêu đề người dùng nhập |
+| `items[].subtitle` | string | Nghĩa tiếng Việt, hoặc tên tiếng Việt của thì/cấu trúc; cấu trúc không tách được tên tiếng Anh thì là "Cấu trúc ngữ pháp" |
+| `items[].categoryId` | uuid \| null | Danh mục chứa từ (chỉ `WORD`). Frontend mở `/categories/{categoryId}?q={title}` để lọc đúng từ; ngữ pháp ⇒ `null`, mở `/grammar/{id}` |
+
+- **Lỗi:** `400 VALIDATION_ERROR` khi thiếu `q` hoặc `q` ngoài 2–50 ký tự; `401 UNAUTHENTICATED`.
+- **Ghi chú:** chỉ trả từ của người gọi và cấu trúc cá nhân của người gọi; cấu trúc của người khác không bao giờ xuất hiện. Ký tự `%`, `_` trong `q` được hiểu là ký tự thường, không phải ký tự đại diện.
+
