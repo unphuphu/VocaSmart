@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Trạng thái repo
 
-**Voca Smart** là ứng dụng học từ vựng tiếng Anh (giao diện tiếng Việt, desktop-only ≥ 1280px). Đang ở giai đoạn đầu: `backend/` mới có khung (Spring Boot 4.1.3, health, Flyway, Testcontainers), `database/migrations/` còn trống, `frontend/` chưa tồn tại. Xem tiến độ ở `docs/PLAN.md`. Lệnh frontend bên dưới chưa chạy được cho đến Task 4.
+**Voca Smart** là ứng dụng học từ vựng tiếng Anh (giao diện tiếng Việt, desktop-only ≥ 1280px). Đang ở giai đoạn đầu: `backend/` có khung, schema V1 và xác thực (Task 1–3); `frontend/` có khung Vite/React, design token từ Stitch và API client (Task 4), chưa có màn hình thật. Xem tiến độ ở `docs/PLAN.md`.
 
 Trên máy dev Windows, chạy `mvnw` từ Git Bash cần `JAVA_HOME` trỏ JDK 21 (Temurin) và Docker Desktop đang chạy (Testcontainers cần Docker). Integration test đặt tên `*IT` và chạy bằng failsafe ở pha `verify`, không chạy ở `./mvnw test`. Request thay đổi dữ liệu trong IT gửi CSRF bằng `RealCsrf.realCsrf(mockMvc)`; không dùng `SecurityMockMvcRequestPostProcessors.csrf()` vì nó thay `CsrfTokenRepository` dùng chung và làm hỏng các test chạy sau trong cùng context.
 
@@ -48,7 +48,7 @@ Những điều cần đọc nhiều file mới thấy:
 - **Schema.** Nguồn là `database/migrations/` (Flyway); Maven copy vào classpath `db/migration`. Không sửa migration đã merge, tạo `V{n+1}` mới. `ddl-auto=validate`. Bảng Spring Session tạo bằng Flyway. Hàm `unaccent` gọi qua `extensions.unaccent`, và index dùng `public.immutable_unaccent`.
 - **Supabase chỉ làm PostgreSQL.** Kết nối qua session pooler cổng 5432 (Render không có IPv6, transaction pooler 6543 không hợp với JDBC). Pool tối đa 5.
 - **AI (v1.1)** đi qua `AiGateway`/Spring AI, đổi nhà cung cấp bằng cấu hình. Từ vựng và kiểm tra phải chạy được khi AI lỗi. Không gửi `username`, `displayName`, `userId` tới AI. Có hạn mức theo người và trần chi phí hằng ngày.
-- **Frontend.** Component không gọi `fetch` trực tiếp; mọi lời gọi API đi qua `features/<feature>/api.ts` + `hooks.ts` (TanStack Query) + `lib/api/client.ts` (xử lý CSRF, đọc lại cookie `XSRF-TOKEN` trước mỗi request, và ProblemDetail). Kiểu TS sinh từ OpenAPI. Tailwind v4 cấu hình bằng CSS `@theme`, không có `tailwind.config.ts`. Không dùng thư viện i18n, chữ gom vào `messages.ts`. Nội dung người dùng và AI chỉ hiển thị dạng văn bản thuần, không dùng `dangerouslySetInnerHTML`, không render Markdown/HTML từ AI.
+- **Frontend.** Component không gọi `fetch` trực tiếp; mọi lời gọi API đi qua `features/<feature>/api.ts` + `hooks.ts` (TanStack Query) + `lib/api/client.ts` (xử lý CSRF, đọc lại cookie `XSRF-TOKEN` trước mỗi request, và ProblemDetail). Kiểu TS sinh từ OpenAPI. Tailwind v4 cấu hình bằng CSS `@theme` trong `src/styles/tokens.css`, không có `tailwind.config.ts`. Token màu theo ngữ nghĩa: khi chuyển HTML Stitch, bỏ tiền tố `light-`/`dark-` (`bg-light-primary` ⇒ `bg-primary`); chế độ tối bằng class `.dark`. Kiểu API sinh bằng `npm run gen:api` (cần backend `dev` chạy) vào `src/lib/api/schema.d.ts`. Không dùng thư viện i18n, chữ gom vào `messages.ts`. Nội dung người dùng và AI chỉ hiển thị dạng văn bản thuần, không dùng `dangerouslySetInnerHTML`, không render Markdown/HTML từ AI.
 
 ## Quy tắc bắt buộc
 
