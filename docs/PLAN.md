@@ -65,7 +65,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 18: API trả lời, tổng hợp, ôn lại từ sai
 - [x] Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
 - [x] Task 20: Chế độ Flashcard
-- [ ] Task 21: Màn Tổng hợp kết quả
+- [x] Task 21: Màn Tổng hợp kết quả
 
 **Checkpoint 3:** đạt tiêu chí nghiệm thu PRD 3, 4, 5 (phần trạng thái từ), 6. Chủ dự án tự làm một phiên mỗi chế độ.
 
@@ -469,10 +469,12 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Chuyển `review-summary.html` (`/review/sessions/:id/summary`): bảng Từ / Nghĩa / Nghĩa đã điền / Đúng-Sai, % đúng, lời động viên, nút *Ôn lại N từ sai* (ẩn khi N = 0) và *Bắt đầu lượt mới*.
 
 **Tiêu chí nghiệm thu:**
-- [ ] *Ôn lại N từ sai* tạo phiên mới chỉ gồm các từ sai.
-- [ ] Trạng thái đúng/sai có chữ hoặc icon, không chỉ dựa vào màu.
+- [x] *Ôn lại N từ sai* tạo phiên mới chỉ gồm các từ sai.
+- [x] Trạng thái đúng/sai có chữ hoặc icon, không chỉ dựa vào màu.
 
 **Kiểm chứng:** `npx vitest run src/features/review`; chạy tay.
+
+**Kết quả (05/12/2026):** `ReviewSummaryPage.test.tsx` 5/5 xanh. Toàn bộ FE 124 test, lint, typecheck, build xanh. Chưa chạy tay trên trình duyệt. Mỗi trạng thái có cả chữ và icon: *Đúng* (check), *Sai* (close), *Chưa làm* (schedule). Từ chưa làm không hiện nghĩa. Flashcard đổi cột "Nghĩa đã điền" thành "Mức tự chấm". *Ôn lại N từ sai* gọi `retry-wrong` rồi về `/review?mode=…`, nơi trang tiếp tục phiên mới. Phiên đang làm không giữ cache sau khi rời trang (`gcTime: 0`), để không dựng màn Kiểm tra từ dữ liệu cũ. Lời động viên dựa trên số câu đúng và sai.
 **Phụ thuộc:** Task 20.
 **File chính:** `frontend/src/features/review/pages/ReviewSummaryPage.tsx`.
 **Quy mô:** S.

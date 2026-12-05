@@ -33,12 +33,16 @@ export function useScopes(mode: ReviewMode) {
   return useQuery({ queryKey: reviewKeys.scopes(mode), queryFn: ({ signal }) => fetchScopes(mode, signal) })
 }
 
-/** Phiên đang làm, đọc một lần khi mở trang để tiếp tục (PRD AC 6). */
+/**
+ * Phiên đang làm, đọc một lần khi mở trang để tiếp tục (PRD AC 6). Không giữ cache sau khi rời trang (`gcTime: 0`)
+ * để lần mở sau luôn đọc phiên mới nhất thay vì dựng màn hình từ dữ liệu cũ.
+ */
 export function useActiveSession() {
   return useQuery({
     queryKey: reviewKeys.active,
     queryFn: ({ signal }) => fetchActiveSession(signal),
     staleTime: 0,
+    gcTime: 0,
     refetchOnWindowFocus: false,
   })
 }

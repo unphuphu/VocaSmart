@@ -167,7 +167,7 @@ interface Options {
   words?: FakeWord[]
   scopes?: (mode: ReviewMode) => ScopeOption[]
   /** Có sẵn một phiên đang làm (để thử tiếp tục phiên sau khi tải lại trang). */
-  active?: { mode: ReviewMode; scope: ReviewScope; answered?: number }
+  active?: { mode: ReviewMode; scope: ReviewScope; answered?: number; outcomes?: boolean[] }
 }
 
 /** Backend ôn tập trong bộ nhớ cho test: tạo phiên, chấm, tổng hợp, ôn lại từ sai. */
@@ -203,11 +203,16 @@ export function reviewHandlers({ words = [], scopes, active }: Options = {}) {
 
   if (active) {
     const session = start(active.mode, active.scope, null, words.map(fullWord))
-    session.items.slice(0, active.answered ?? 0).forEach((item) => {
-      item.answerText = item.word.meaning
-      item.correct = true
-      item.boxAfter = item.word.box + 1
+    // `outcomes[i]` là kết quả (đúng/sai) của từ thứ i; `answered` là số từ đầu tiên đã trả lời đúng.
+    const outcomes = active.outcomes ?? Array.from({ length: active.answered ?? 0 }, () => true)
+    outcomes.forEach((correct, index) => {
+      const item = session.items[index]
+      if (!item) return
+      item.answerText = correct ? item.word.meaning : 'không biết'
+      item.correct = correct
+      item.boxAfter = correct ? item.word.box + 1 : 0
     })
+    if (session.items.every((item) => item.correct !== null)) session.status = 'COMPLETED'
   }
 
   const find = (id: unknown) => sessions.find((s) => s.id === id)
