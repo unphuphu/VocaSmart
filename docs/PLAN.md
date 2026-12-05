@@ -100,7 +100,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 33: Playwright + axe (5 kịch bản)
 - [x] Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
 - [x] Task 35: Sao lưu hằng tuần và quan sát
-- [ ] Task 36: Phát hành v1.0
+- [x] Task 36: Phát hành v1.0
 
 **Checkpoint v1.0:** đạt tiêu chí nghiệm thu PRD 1–7, 10, 11; CI xanh; bản prod chạy với `FEATURE_*=false`; đã thử khôi phục từ bản sao lưu.
 
@@ -708,10 +708,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Kiểm tra biến môi trường prod (mục 13.7), mã mời, `FEATURE_*=false`, xóa endpoint SSE tạm của spike, smoke test trên bản prod bằng Safari và Chrome. Quyết định lên gói Render Starter khi mời nhóm dùng thật (Q42). Gắn tag `v1.0.0`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Smoke test luồng PRD 3.2 bước 1 và 2 trên prod đạt.
-- [ ] Mục v1.1 hiện "Sắp ra mắt"; endpoint v1.1 trả 404.
+- [x] Smoke test luồng PRD 3.2 bước 1 và 2 trên prod đạt.
+- [x] Mục v1.1 hiện "Sắp ra mắt"; endpoint v1.1 trả 404.
 
 **Kiểm chứng:** checklist tay trên prod.
+**Kết quả (06/12/2026):** Smoke test API trên prod bằng tài khoản tạm (đã xóa sau khi thử) đạt 29/29: đăng ký → Tổng quan trống → tạo danh mục → thêm 3 từ ⇒ "3 từ cần ôn" → phiên gõ nghĩa (chấm đúng/sai) → Tổng hợp → Ôn lại từ sai → streak 1 → Flashcard; đăng xuất, đăng nhập sai bị chặn, đăng nhập lại; tìm kiếm không dấu. `/auth/me` trả `features` đều `false`; `GET /translations`, `/conversations`, `/chat/suggested-topics`, `/shadowing/lessons` và `POST /translations` trả 404 khi đã đăng nhập. Playwright Chromium trên prod: sidebar có 3 mục "Sắp ra mắt", luồng đăng ký → danh mục → thêm từ chạy được. Chủ dự án thử tay trên Safari và Chrome: đạt. Endpoint SSE của spike đã xóa từ Task 6 (không còn trong `backend/src/main`). Response có `X-Request-Id`, `Cache-Control: no-store`. Trong lúc phát hành sửa lỗi lọc từ với từ khóa có `_`/`%` (PR #48). Còn để chủ dự án quyết định: đặt `REGISTRATION_INVITE_CODE` (prod đang mở đăng ký) và lên Render Starter khi mời nhóm dùng thật (Q42). Tag `v1.0.0`.
 **Phụ thuộc:** Task 32–35.
 **Quy mô:** S.
 
