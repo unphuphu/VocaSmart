@@ -26,7 +26,7 @@ describe('DashboardPage', () => {
 
     await greeting(7)
     expect(screen.getByText('Thứ Bảy, 05/12 • Duy trì nhịp học đều đặn mỗi ngày')).toBeInTheDocument()
-    expect(within(reviewCard()).getByLabelText('Đã ôn 3 trên 30 từ hôm nay')).toHaveTextContent('3 / 30')
+    expect(within(reviewCard()).getByText('Đã ôn 3 trên 30 từ hôm nay').parentElement).toHaveTextContent('3 / 30')
     expect(within(reviewCard()).getByText('7 thẻ cần ôn tập')).toBeInTheDocument()
   })
 
@@ -145,7 +145,7 @@ describe('DashboardPage', () => {
     expect(within(card).getByRole('link', { name: 'Tạo danh mục mới' })).toHaveAttribute('href', '/categories/new')
     expect(within(card).queryByRole('group', { name: 'Chế độ kiểm tra từ mới' })).not.toBeInTheDocument()
     expect(within(card).queryByRole('link', { name: 'Bắt đầu ôn Flashcard' })).not.toBeInTheDocument()
-    expect(within(card).getByLabelText('Đã ôn 0 trên 25 từ hôm nay')).toBeInTheDocument()
+    expect(within(card).getByText('Đã ôn 0 trên 25 từ hôm nay')).toBeInTheDocument()
     expect(within(categoriesCard()).getByText('Bạn chưa có danh mục nào.')).toBeInTheDocument()
   })
 

@@ -33,10 +33,9 @@ export function ReviewCard({ data }: { data: Dashboard }) {
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">{m.subtitle}</p>
         </div>
-        <p
-          aria-label={m.progressLabel(data.reviewedToday, data.dailyGoal)}
-          className="flex items-center gap-2 rounded-full bg-surface-container-low px-3.5 py-1.5"
-        >
+        {/* Thẻ <p> không được đặt aria-label (axe aria-prohibited-attr): câu đầy đủ cho trình đọc màn hình nằm trong sr-only. */}
+        <p className="flex items-center gap-2 rounded-full bg-surface-container-low px-3.5 py-1.5">
+          <span className="sr-only">{m.progressLabel(data.reviewedToday, data.dailyGoal)}</span>
           <span aria-hidden="true" className="font-mono text-mono-md text-primary tabular-nums">
             {m.progress(data.reviewedToday, data.dailyGoal)}
           </span>

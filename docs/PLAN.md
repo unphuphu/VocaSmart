@@ -97,7 +97,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 ### Phase 7 — Hoàn thiện & phát hành v1.0
 - [ ] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
-- [ ] Task 33: Playwright + axe (5 kịch bản)
+- [x] Task 33: Playwright + axe (5 kịch bản)
 - [ ] Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
 - [ ] Task 35: Sao lưu hằng tuần và quan sát
 - [ ] Task 36: Phát hành v1.0
@@ -665,8 +665,10 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Theo kiến trúc 12: đăng ký → tạo danh mục → thêm từ → làm phiên → tổng hợp; tải lại giữa phiên; flashcard; ngữ pháp; quét axe. Bật job Playwright trong CI với backend + Postgres khởi động trong job.
 
 **Tiêu chí nghiệm thu:**
-- [ ] 5 kịch bản xanh trong CI.
-- [ ] Không có lỗi axe mức `serious` / `critical`.
+- [x] 5 kịch bản xanh trong CI.
+- [x] Không có lỗi axe mức `serious` / `critical`.
+
+**Kết quả (05/12/2026):** `frontend/playwright.config.ts` (Chromium 1440×900, Vite tự bật ở `E2E_PORT` mặc định 5176, proxy `/api` tới `E2E_API_URL` qua biến `VITE_API_PROXY_TARGET` mà `vite.config.ts` đọc, mặc định 8080) và `frontend/e2e/`: `review-session`, `review-resume`, `flashcard`, `grammar`, `accessibility` (axe WCAG 2.2 A/AA trên 17 màn sáng + 6 màn tối, tách thành 2 test). Mỗi test đăng ký người dùng mới tên ngẫu nhiên. Local: 6/6 xanh. axe tìm 1 vi phạm `serious` (`aria-prohibited-attr`: `aria-label` trên `<p>` tiến độ ngày ở thẻ Kiểm tra từ mới của Tổng quan), đã sửa bằng chữ `sr-only`; không có vi phạm moderate/minor. Job `E2E (Playwright)` trong `ci.yml` bật: Postgres 17 service, backend profile `dev` (đăng ký mở), báo cáo upload khi lỗi. Vitest chỉ quét `src/`, `tsconfig.e2e.json` kiểm tra kiểu `e2e/`, oxlint quét cả `e2e/`.
 
 **Kiểm chứng:** `npx playwright test`; job CI.
 **Phụ thuộc:** Task 28, Task 25, Task 7.
