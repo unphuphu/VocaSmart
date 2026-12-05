@@ -26,15 +26,15 @@ interface WordRepository extends UserOwnedRepository<Word, UUID> {
 			select w.* from word w
 			where w.user_id = :userId and w.category_id = :categoryId
 			  and (cast(:pattern as text) is null
-			       or public.immutable_unaccent(lower(w.term)) like public.immutable_unaccent(cast(:pattern as text)) escape '\'
-			       or public.immutable_unaccent(lower(w.meaning_text)) like public.immutable_unaccent(cast(:pattern as text)) escape '\')
+			       or public.immutable_unaccent(lower(w.term)) like public.immutable_unaccent(cast(:pattern as text)) escape '\\'
+			       or public.immutable_unaccent(lower(w.meaning_text)) like public.immutable_unaccent(cast(:pattern as text)) escape '\\')
 			order by w.created_at desc, w.id desc
 			""", countQuery = """
 			select count(*) from word w
 			where w.user_id = :userId and w.category_id = :categoryId
 			  and (cast(:pattern as text) is null
-			       or public.immutable_unaccent(lower(w.term)) like public.immutable_unaccent(cast(:pattern as text)) escape '\'
-			       or public.immutable_unaccent(lower(w.meaning_text)) like public.immutable_unaccent(cast(:pattern as text)) escape '\')
+			       or public.immutable_unaccent(lower(w.term)) like public.immutable_unaccent(cast(:pattern as text)) escape '\\'
+			       or public.immutable_unaccent(lower(w.meaning_text)) like public.immutable_unaccent(cast(:pattern as text)) escape '\\')
 			""")
 	Page<Word> findInCategory(@Param("userId") UUID userId, @Param("categoryId") UUID categoryId,
 			@Param("pattern") String pattern, Pageable pageable);

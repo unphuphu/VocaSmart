@@ -156,6 +156,20 @@ class WordIT {
 			.andExpect(jsonPath("$.totalItems").value(0));
 	}
 
+	/** Ký tự đặc biệt của LIKE ({@code _}, {@code %}) được tìm như chữ thường, không phải ký tự đại diện. */
+	@Test
+	void filterMatchesLikeSpecialCharactersLiterally() throws Exception {
+		word(a, travel, "TEST_map", "bản đồ thử");
+		clock.advance(Duration.ofSeconds(1));
+		word(a, travel, "testXmap", "khác");
+		clock.advance(Duration.ofSeconds(1));
+		word(a, travel, "50% off", "giảm nửa giá");
+
+		assertFilter("TEST_map", "TEST_map");
+		assertFilter("t_m", "TEST_map");
+		assertFilter("%", "50% off");
+	}
+
 	@Test
 	void recentReturnsLatestWordsAcrossCategories() throws Exception {
 		UUID office = category(a, "Công sở");
