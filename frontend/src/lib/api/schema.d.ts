@@ -52,6 +52,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/review-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review-sessions/{id}/retry-wrong": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retryWrong"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review-sessions/{id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -61,7 +109,7 @@ export interface paths {
         };
         get: operations["list"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -108,6 +156,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["recent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review-sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review-sessions/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review-sessions/scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["scopes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review-sessions/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["active"];
         put?: never;
         post?: never;
         delete?: never;
@@ -237,6 +349,92 @@ export interface components {
             mastered?: boolean;
             completedToday?: boolean;
         };
+        CreateSessionRequest: {
+            /** @enum {string} */
+            mode: "FLASHCARD" | "DAILY" | "WEEKLY" | "RANDOM" | "CATEGORY";
+            /** @enum {string} */
+            scope: "DUE_TODAY" | "LEARNED_TODAY" | "ALL" | "CATEGORY";
+            /** Format: uuid */
+            categoryId?: string;
+        };
+        CurrentItem: {
+            /** Format: uuid */
+            itemId?: string;
+            /** Format: int32 */
+            position?: number;
+            term?: string;
+            partOfSpeech?: string;
+            categoryName?: string;
+            example?: string;
+            meaning?: string;
+            exampleMeaning?: string;
+        };
+        ItemSummary: {
+            /** Format: uuid */
+            itemId?: string;
+            /** Format: int32 */
+            position?: number;
+            term?: string;
+            answered?: boolean;
+            correct?: boolean;
+        };
+        ReviewSessionView: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            mode?: "FLASHCARD" | "DAILY" | "WEEKLY" | "RANDOM" | "CATEGORY";
+            /** @enum {string} */
+            scope?: "DUE_TODAY" | "LEARNED_TODAY" | "ALL" | "CATEGORY";
+            /** Format: uuid */
+            categoryId?: string;
+            categoryName?: string;
+            /** @enum {string} */
+            status?: "IN_PROGRESS" | "COMPLETED" | "ABANDONED";
+            /** Format: int32 */
+            total?: number;
+            /** Format: int32 */
+            answered?: number;
+            /** Format: int32 */
+            position?: number;
+            current?: components["schemas"]["CurrentItem"];
+            upcoming?: string[];
+            items?: components["schemas"]["ItemSummary"][];
+            stats?: components["schemas"]["SessionStats"];
+        };
+        SessionStats: {
+            /** Format: int32 */
+            answered?: number;
+            /** Format: int32 */
+            correct?: number;
+            /** Format: int32 */
+            percentCorrect?: number;
+            /** Format: int32 */
+            mastered?: number;
+            /** Format: int32 */
+            needsReview?: number;
+            /** Format: int32 */
+            notRemembered?: number;
+        };
+        AnswerRequest: {
+            /** Format: uuid */
+            itemId: string;
+            answerText?: string;
+            /** @enum {string} */
+            flashcardRating?: "NOT_REMEMBERED" | "NEED_REVIEW" | "MASTERED";
+        };
+        AnswerResult: {
+            correct?: boolean;
+            meaning?: string;
+            example?: string;
+            exampleMeaning?: string;
+            /** Format: int32 */
+            boxBefore?: number;
+            /** Format: int32 */
+            boxAfter?: number;
+            /** @enum {string} */
+            wordStatus?: "NOT_REMEMBERED" | "NEEDS_REVIEW" | "MASTERED";
+            session?: components["schemas"]["ReviewSessionView"];
+        };
         RegisterRequest: {
             displayName: string;
             username: string;
@@ -264,6 +462,48 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+        };
+        SessionSummary: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            mode?: "FLASHCARD" | "DAILY" | "WEEKLY" | "RANDOM" | "CATEGORY";
+            /** @enum {string} */
+            scope?: "DUE_TODAY" | "LEARNED_TODAY" | "ALL" | "CATEGORY";
+            /** Format: uuid */
+            categoryId?: string;
+            categoryName?: string;
+            /** @enum {string} */
+            status?: "IN_PROGRESS" | "COMPLETED" | "ABANDONED";
+            /** Format: int32 */
+            total?: number;
+            stats?: components["schemas"]["SessionStats"];
+            /** Format: int32 */
+            wrongCount?: number;
+            rows?: components["schemas"]["SummaryRow"][];
+        };
+        SummaryRow: {
+            /** Format: uuid */
+            itemId?: string;
+            /** Format: int32 */
+            position?: number;
+            term?: string;
+            meaning?: string;
+            answered?: boolean;
+            answerText?: string;
+            flashcardRating?: string;
+            correct?: boolean;
+            /** @enum {string} */
+            wordStatus?: "NOT_REMEMBERED" | "NEEDS_REVIEW" | "MASTERED";
+        };
+        ScopeOption: {
+            /** @enum {string} */
+            scope?: "DUE_TODAY" | "LEARNED_TODAY" | "ALL" | "CATEGORY";
+            /** Format: uuid */
+            categoryId?: string;
+            categoryName?: string;
+            /** Format: int64 */
+            count?: number;
         };
         CategoryListResponse: {
             items?: components["schemas"]["CategorySummary"][];
@@ -489,6 +729,84 @@ export interface operations {
             };
         };
     };
+    create_1: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewSessionView"];
+                };
+            };
+        };
+    };
+    retryWrong: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewSessionView"];
+                };
+            };
+        };
+    };
+    answer: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AnswerResult"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query: {
@@ -512,7 +830,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query: {
                 userId: string;
@@ -605,6 +923,99 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WordResponse"][];
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewSessionView"];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionSummary"];
+                };
+            };
+        };
+    };
+    scopes: {
+        parameters: {
+            query: {
+                userId: string;
+                mode: "FLASHCARD" | "DAILY" | "WEEKLY" | "RANDOM" | "CATEGORY";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScopeOption"][];
+                };
+            };
+        };
+    };
+    active: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewSessionView"];
                 };
             };
         };

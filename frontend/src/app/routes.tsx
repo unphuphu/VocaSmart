@@ -7,6 +7,7 @@ import { DashboardPlaceholder, UnderConstructionPage } from '@/app/placeholders'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { GuestOnly, RequireAuth } from '@/features/auth/RequireAuth'
+import { ReviewPage } from '@/features/review/pages/ReviewPage'
 import { CategoriesPage } from '@/features/vocabulary/pages/CategoriesPage'
 import { CategoryCreatePage } from '@/features/vocabulary/pages/CategoryCreatePage'
 import { WordCreatePage, WordEditPage } from '@/features/vocabulary/pages/WordFormPage'
@@ -34,7 +35,11 @@ export const routes: RouteObject[] = [
           { path: '/categories/:id?', element: <CategoriesPage /> },
           { path: '/words/new', element: <WordCreatePage /> },
           { path: '/words/:id/edit', element: <WordEditPage /> },
-          { path: '/review/*', element: <UnderConstructionPage title="Kiểm tra & Flashcard" icon="style" /> },
+          { path: '/review', element: <ReviewPage /> },
+          {
+            path: '/review/sessions/:id/summary',
+            element: <UnderConstructionPage title="Tổng hợp kết quả" icon="fact_check" />,
+          },
           { path: '/grammar/*', element: <UnderConstructionPage title="Ngữ pháp tiếng Anh" icon="menu_book" /> },
           { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate' }] },
           { element: <FeatureRoute feature="shadowing" />, children: [{ path: '/shadowing' }] },
