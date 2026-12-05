@@ -276,6 +276,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories/{categoryId}/words": {
         parameters: {
             query?: never;
@@ -594,6 +626,71 @@ export interface components {
             tenses?: number;
             /** Format: int64 */
             structures?: number;
+        };
+        CurrentTense: {
+            /** Format: uuid */
+            id?: string;
+            titleVi?: string;
+            titleEn?: string;
+        };
+        DashboardCategory: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** Format: int64 */
+            dueCount?: number;
+            /** Format: int64 */
+            wordCount?: number;
+        };
+        DashboardResponse: {
+            displayName?: string;
+            /** Format: date */
+            today?: string;
+            /** Format: int64 */
+            dueToday?: number;
+            /** Format: int64 */
+            reviewedToday?: number;
+            /** Format: int32 */
+            dailyGoal?: number;
+            /** Format: int64 */
+            totalWords?: number;
+            /** Format: int64 */
+            categoryCount?: number;
+            sampleCard?: components["schemas"]["SampleCard"];
+            categories?: components["schemas"]["DashboardCategory"][];
+            grammar?: components["schemas"]["GrammarSummary"];
+        };
+        GrammarSummary: {
+            /** Format: int64 */
+            tenseCount?: number;
+            /** Format: int64 */
+            structureCount?: number;
+            /** Format: int64 */
+            learnedTenses?: number;
+            currentTense?: components["schemas"]["CurrentTense"];
+        };
+        SampleCard: {
+            /** Format: uuid */
+            wordId?: string;
+            term?: string;
+            /** @enum {string} */
+            partOfSpeech?: "VERB" | "NOUN" | "ADJECTIVE" | "ADVERB" | "PHRASAL_VERB" | "PHRASE";
+            meaning?: string;
+            example?: string;
+            exampleMeaning?: string;
+            /** Format: uuid */
+            categoryId?: string;
+            categoryName?: string;
+        };
+        CalendarResponse: {
+            month?: string;
+            /** Format: date */
+            today?: string;
+            studiedDates?: string[];
+            /** Format: int32 */
+            studiedDays?: number;
+            /** Format: int32 */
+            totalDays?: number;
         };
         CategoryFilterCounts: {
             /** Format: int64 */
@@ -1257,6 +1354,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ReviewSessionView"];
+                };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DashboardResponse"];
+                };
+            };
+        };
+    };
+    calendar: {
+        parameters: {
+            query: {
+                userId: string;
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CalendarResponse"];
                 };
             };
         };

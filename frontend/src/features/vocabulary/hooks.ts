@@ -51,10 +51,13 @@ export function useCategory(id: string | undefined) {
   })
 }
 
-/** Sau mọi thay đổi, làm mới danh sách, ô chọn và chi tiết danh mục (kiến trúc mục 9.3). */
+/** Sau mọi thay đổi, làm mới danh sách, ô chọn, chi tiết danh mục và Tổng quan (kiến trúc mục 9.3). */
 function useInvalidateCategories() {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: categoryKeys.all })
+  return () =>
+    Promise.all(
+      [categoryKeys.all, ['dashboard']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    )
 }
 
 export function useCreateCategory() {
@@ -76,7 +79,9 @@ export function useDeleteCategory() {
     mutationFn: deleteCategory,
     onSuccess: (_result, id) => {
       queryClient.removeQueries({ queryKey: categoryKeys.detail(id) })
-      return queryClient.invalidateQueries({ queryKey: categoryKeys.all })
+      return Promise.all(
+        [categoryKeys.all, ['dashboard']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      )
     },
   })
 }
