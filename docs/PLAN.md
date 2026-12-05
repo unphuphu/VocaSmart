@@ -1,0 +1,650 @@
+# Voca Smart - Kế hoạch triển khai (PLAN)
+
+> Nguồn: `docs/PRD.md` (yêu cầu), `docs/TECH_ARCHITECTURE.md` (kiến trúc, mã `Qn`), `docs/DESIGN.md`, `.stitch/designs/`.
+> Thứ tự ưu tiên khi mâu thuẫn: `TECH_ARCHITECTURE.md` → `PRD.md` → `PLAN.md`. PLAN không đặt ra quy tắc nghiệp vụ hay kiến trúc mới.
+> Sau mỗi task: đánh dấu `[x]` ở danh sách bên dưới, ghi ngày hoàn thành, báo cáo thay đổi.
+
+## Tổng quan
+
+Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiểm tra & flashcard, ngữ pháp, tổng quan, streak, tìm kiếm, cài đặt, chế độ tối), sau đó v1.1 (Dịch, Chat AI, Shadowing). Monorepo gồm Spring Boot 4.1 (Java 21), React 19 + Vite, PostgreSQL. Deploy lên Vercel (FE), Render (BE), Supabase (DB). Một người làm cùng AI, khoảng 2–3 tháng cho v1 (Q1).
+
+**Cách chia:** mỗi tính năng cắt dọc thành task backend (API + test) rồi task frontend (màn hình + test), để hệ thống luôn chạy được sau mỗi task. Việc rủi ro cao làm trước: spike một origin (Phase 0) là cổng chặn, **chưa qua thì chưa viết tính năng**.
+
+## Định nghĩa hoàn thành (áp dụng cho mọi task)
+
+- Đạt mọi tiêu chí nghiệm thu của task; đã chạy thật, không chỉ biên dịch.
+- Test tương ứng chạy xanh (theo mức ở TECH_ARCHITECTURE mục 12); không tắt hay bỏ qua test.
+- Endpoint mới có integration test cách ly A/B (người dùng A gọi với ID của B ⇒ 404).
+- Màn hình mới có trạng thái trống, đang tải, lỗi; dùng được bằng bàn phím; chữ tiếng Việt viết hoa kiểu câu.
+- Không thêm thư viện ngoài bảng mục 1.3 của kiến trúc. Có thay đổi kiến trúc thì cập nhật `TECH_ARCHITECTURE.md` trước.
+- Chủ dự án duyệt trước khi merge vào `main`.
+
+## Lệnh kiểm chứng dùng trong các task
+
+| Mục đích | Lệnh |
+|---|---|
+| Test BE một lớp | `cd backend && ./mvnw test -Dtest=<TênLớpTest>` |
+| Toàn bộ BE (gồm Testcontainers) | `cd backend && ./mvnw verify` |
+| Test FE một file | `cd frontend && npx vitest run <đường dẫn file>` |
+| Toàn bộ FE | `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` |
+| E2E | `cd frontend && npx playwright test` |
+
+---
+
+## Danh sách task
+
+### Phase 0 — Nền móng & spike một origin
+- [x] Task 0: Thiết lập môi trường phát triển local (05/12/2026)
+- [ ] Task 1: Khung backend chạy local
+- [ ] Task 2: Schema V1 cho các bảng v1.0
+- [ ] Task 3: Xác thực backend (đăng ký, đăng nhập, đăng xuất, CSRF, `/auth/me`)
+- [ ] Task 4: Khung frontend và design token
+- [ ] Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
+- [ ] Task 6: Deploy thử và spike một origin trên Vercel + Render + Supabase
+- [ ] Task 7: CI trên GitHub Actions
+
+**Checkpoint 0 (cổng chặn):** spike đạt mọi mục ở Task 6 trên Safari và Chrome; CI xanh; kết quả đo khởi động lạnh đã ghi vào kiến trúc. Chủ dự án duyệt trước khi sang Phase 1.
+
+### Phase 1 — Khung ứng dụng
+- [ ] Task 8: Giới hạn đăng nhập sai
+- [ ] Task 9: `AppShell`, Sidebar, Topbar và component trạng thái dùng chung
+
+### Phase 2 — Danh mục & từ vựng
+- [ ] Task 10: API danh mục + `UserOwnedRepository`
+- [ ] Task 11: Màn Quản lý danh mục và Tạo danh mục
+- [ ] Task 12: API từ vựng + ghi ngày học khi thêm từ
+- [ ] Task 13: Danh sách từ trong danh mục + nút phát âm
+- [ ] Task 14: Màn Thêm từ mới và hộp thoại thêm nhanh
+
+**Checkpoint 2:** người dùng mới đăng ký, tạo danh mục, thêm 10 từ, sửa/xóa được; test A/B xanh cho mọi endpoint danh mục và từ.
+
+### Phase 3 — Kiểm tra & Flashcard
+- [ ] Task 15: `AnswerGrader` (domain)
+- [ ] Task 16: `LeitnerScheduler` (domain)
+- [ ] Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
+- [ ] Task 18: API trả lời, tổng hợp, ôn lại từ sai
+- [ ] Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
+- [ ] Task 20: Chế độ Flashcard
+- [ ] Task 21: Màn Tổng hợp kết quả
+
+**Checkpoint 3:** đạt tiêu chí nghiệm thu PRD 3, 4, 5 (phần trạng thái từ), 6. Chủ dự án tự làm một phiên mỗi chế độ.
+
+### Phase 4 — Ngữ pháp
+- [ ] Task 22: Seed 12 thì (V2) + parser tiêu đề và ví dụ
+- [ ] Task 23: API ngữ pháp
+- [ ] Task 24: Màn Danh sách và Chi tiết ngữ pháp
+- [ ] Task 25: Màn Thêm / Sửa cấu trúc ngữ pháp
+
+**Checkpoint 4:** đạt tiêu chí nghiệm thu PRD 7.
+
+### Phase 5 — Tổng quan, streak & lịch học
+- [ ] Task 26: `StreakCalculator` + streak trong `/auth/me` + `StreakBadge`
+- [ ] Task 27: API Tổng quan và lịch học
+- [ ] Task 28: Màn Tổng quan
+
+**Checkpoint 5:** mọi số trên Tổng quan khớp dữ liệu thật (PRD AC 5); vòng lặp học cốt lõi chạy trọn từ đầu đến cuối.
+
+### Phase 6 — Tìm kiếm & cài đặt
+- [ ] Task 29: Tìm kiếm toàn cục
+- [ ] Task 30: API cài đặt, đổi mật khẩu, xóa tài khoản
+- [ ] Task 31: Màn Cài đặt + chế độ tối
+
+### Phase 7 — Hoàn thiện & phát hành v1.0
+- [ ] Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
+- [ ] Task 33: Playwright + axe (5 kịch bản)
+- [ ] Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
+- [ ] Task 35: Sao lưu hằng tuần và quan sát
+- [ ] Task 36: Phát hành v1.0
+
+**Checkpoint v1.0:** đạt tiêu chí nghiệm thu PRD 1–7, 10, 11; CI xanh; bản prod chạy với `FEATURE_*=false`; đã thử khôi phục từ bản sao lưu.
+
+### Phase 8 — v1.1 (Dịch, Chat AI, Shadowing)
+- [ ] Task 37: Spike AI với Spring AI 2.0.3
+- [ ] Task 38: Migration bảng v1.1
+- [ ] Task 39: Nền tảng AI: `AiGateway`, hạn mức, trần chi phí
+- [ ] Task 40: Dịch (API + màn hình)
+- [ ] Task 41: Chat AI: mở đầu, danh sách, xóa hội thoại
+- [ ] Task 42: Chat AI: gửi tin qua SSE
+- [ ] Task 43: Màn Chat AI
+- [ ] Task 44: Nội dung và API Shadowing
+- [ ] Task 45: Màn Shadowing + chấm điểm
+- [ ] Task 46: Thẻ v1.1 trên Tổng quan và phát hành v1.1
+
+**Checkpoint v1.1:** đạt tiêu chí nghiệm thu PRD 8, 9, 11; tắt AI thì phần từ vựng và kiểm tra vẫn chạy.
+
+---
+
+## Chi tiết task
+
+### Phase 0 — Nền móng & spike một origin
+
+#### Task 0: Thiết lập môi trường phát triển local
+**Mô tả:** Cài và kiểm tra công cụ cần cho dev/test trên Windows, rồi ghi hướng dẫn vào `README.md` (mục "Chạy local"). Hiện trạng máy (kiểm tra ngày 05/12/2026): có Git, Node 24 + npm 11, IntelliJ IDEA, Chrome, Edge, PostgreSQL 18 cài trực tiếp; **thiếu** JDK 21 (đang có JDK 17), Docker, GitHub CLI.
+
+| Công cụ | Dùng cho | Ghi chú |
+|---|---|---|
+| JDK 21 (Temurin) | Build và chạy backend | Đặt `JAVA_HOME` trỏ JDK 21; JDK 17 giữ lại được |
+| Maven | Không cần cài | Dùng `./mvnw`; wrapper sinh từ Spring Initializr |
+| Docker Desktop (WSL 2) | `docker-compose.yml` Postgres và **Testcontainers** (bắt buộc, kiến trúc mục 12) | Cần bật WSL 2; máy có ~12 GB RAM nên giới hạn RAM cho WSL |
+| Node 24 + npm | Frontend | Đã có |
+| GitHub CLI (`gh`) | PR, xem CI, bảo vệ nhánh | Không bắt buộc nhưng nên có |
+| Playwright browsers | E2E (Chromium, WebKit) | `npx playwright install` khi tới Task 33 |
+| `psql` / `pg_dump` | Xem DB, thử khôi phục sao lưu | Có sẵn trong `C:\Program Files\PostgreSQL\18\bin`, thêm vào `PATH` |
+
+**Tiêu chí nghiệm thu:**
+- [x] `java -version` báo 21; `docker run --rm hello-world` chạy được; `docker compose version` có kết quả.
+- [x] Chọn map Postgres trong Docker ra cổng `5433` để không trùng dịch vụ `postgresql-x64-18` (áp dụng khi viết `docker-compose.yml` ở Task 1).
+- [x] `README.md` có các bước cài và lệnh chạy local.
+
+**Kết quả (05/12/2026):** Temurin 21.0.13, Docker 29.10.1 + Compose v5.8.1, WSL 3.0.5, `gh` 2.106.1 (đã đăng nhập), `psql` 18.3 trong `PATH`, Node 24.22 / npm 11.19.
+
+**Kiểm chứng:** chạy các lệnh kiểm tra phiên bản ở trên.
+**Phụ thuộc:** Không.
+**File chính:** `README.md`.
+**Quy mô:** S. **Cần chủ dự án:** cài phần mềm (cần quyền admin, khởi động lại máy khi bật WSL 2).
+
+#### Task 1: Khung backend chạy local
+**Mô tả:** Tạo dự án Spring Boot 4.1 / Java 21 (Maven Wrapper, virtual threads), cấu hình profile `dev`/`prod`, Flyway đọc `../database/migrations` qua `pom.xml` (kiến trúc 2.1), `docker-compose.yml` cho PostgreSQL, `.env.example`, `.gitignore`. Bean `Clock`, header `Cache-Control: no-store` cho mọi response, `server.forward-headers-strategy=framework`, actuator chỉ public `health`. Lớp test cơ sở Testcontainers. Xác minh phiên bản springdoc hỗ trợ Boot 4.1 theo tài liệu chính thức.
+
+**Tiêu chí nghiệm thu:**
+- [ ] `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` chạy được với Postgres trong Docker; `GET /actuator/health` trả `UP`.
+- [ ] Mọi response có `Cache-Control: no-store`.
+- [ ] Một integration test Testcontainers khởi động context và gọi health thành công.
+
+**Kiểm chứng:** `./mvnw verify`; chạy tay health check.
+**Phụ thuộc:** Task 0.
+**File chính:** `backend/pom.xml`, `backend/src/main/resources/application*.yml`, `backend/.../common/config/*`, `docker-compose.yml`, `.env.example`.
+**Quy mô:** M.
+
+#### Task 2: Schema V1 cho các bảng v1.0
+**Mô tả:** Viết `database/migrations/V1__init_schema.sql` theo kiến trúc mục 2.1, 4.1, 4.3, 14: extension `unaccent`, `pg_trgm` (schema `extensions`), hàm `public.immutable_unaccent`, bảng Spring Session (copy `schema-postgresql.sql`), mọi bảng v1.0 với `CHECK`, unique index, `ON DELETE CASCADE`, index hiệu năng và GIN trigram. Bảng v1.1 để sang Task 38.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Flyway chạy V1 sạch trên Postgres cùng major version với Supabase.
+- [ ] Ràng buộc chặn được dữ liệu sai (ví dụ `box` ngoài 0–5, `kind='TENSE'` có `owner_user_id`).
+- [ ] `spring.session.jdbc.initialize-schema=never`, `ddl-auto=validate`.
+
+**Kiểm chứng:** integration test chạy migration và kiểm tra vài ràng buộc bằng SQL.
+**Phụ thuộc:** Task 1.
+**File chính:** `database/migrations/V1__init_schema.sql`, `database/README.md`, một test trong `backend/src/test/.../it/`.
+**Quy mô:** M.
+
+#### Task 3: Xác thực backend
+**Mô tả:** `SecurityConfig` (Spring Security 7, Spring Session JDBC, CSRF cho SPA với cookie `XSRF-TOKEN`), cookie `SESSION` theo kiến trúc 6.1, argon2id. Endpoint `GET /auth/csrf`, `POST /auth/register` (mã mời so khớp thời gian không đổi), `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` (chưa có streak, sẽ thêm ở Task 26). `@CurrentUser`, `GlobalExceptionHandler` trả `ProblemDetail` có `code`, `ErrorCode`. `FeatureProperties` và object `features` trong `/auth/me`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Đăng ký hợp lệ ⇒ đã đăng nhập; trùng tên (không phân biệt hoa thường) ⇒ `409 USERNAME_TAKEN`; sai mã mời ⇒ `403 INVITE_CODE_INVALID`; dữ liệu sai giới hạn mục 11 ⇒ `400 VALIDATION_ERROR` kèm `errors`.
+- [ ] Sai mật khẩu hoặc tên không tồn tại đều trả `401 INVALID_CREDENTIALS`; thiếu CSRF ⇒ `403 CSRF_INVALID`; chưa đăng nhập ⇒ `401 UNAUTHENTICATED`.
+- [ ] Session ID đổi sau đăng nhập; đăng xuất hủy phiên.
+
+**Kiểm chứng:** `./mvnw test -Dtest=AuthIT`.
+**Phụ thuộc:** Task 2.
+**File chính:** `backend/.../auth/*`, `backend/.../common/security/*`, `backend/.../common/error/*`, `backend/.../common/config/SecurityConfig.java`.
+**Quy mô:** L (giữ trong một task vì các phần phụ thuộc chặt; nếu quá dài thì tách phần lỗi `ProblemDetail` thành task riêng).
+
+#### Task 4: Khung frontend và design token
+**Mô tả:** Vite + React 19 + TypeScript strict, Tailwind v4 (`@tailwindcss/vite`), `styles/tokens.css` từ `docs/DESIGN.md` (token ngữ nghĩa, `.dark`), font và Material Symbols tự host, shadcn/ui, TanStack Query, React Router, Vitest + RTL + MSW. `lib/api/client.ts` (đọc lại `XSRF-TOKEN` trước mỗi request, lấy lại token và thử lại 1 lần khi `CSRF_INVALID`, parse `ProblemDetail`), `lib/errors.ts`, script `gen:api` (openapi-typescript), proxy `/api` sang 8080. `vercel.json` (rewrite, tắt cache rewrite, SPA fallback, header bảo mật).
+
+**Tiêu chí nghiệm thu:**
+- [ ] `npm run dev` chạy, gọi được `/api/v1/auth/csrf` qua proxy.
+- [ ] Unit test `client.ts` cho gửi header CSRF, thử lại 1 lần, map `code` sang thông báo tiếng Việt.
+- [ ] `lint`, `typecheck`, `test`, `build` đều xanh.
+
+**Kiểm chứng:** `npx vitest run src/lib/api/client.test.ts`; `npm run build`.
+**Phụ thuộc:** Task 1 (để chạy thử proxy).
+**File chính:** `frontend/package.json`, `vite.config.ts`, `vercel.json`, `src/styles/tokens.css`, `src/lib/api/client.ts`, `src/app/*`.
+**Quy mô:** M.
+
+#### Task 5: Màn Đăng nhập, Đăng ký và `RequireAuth`
+**Mô tả:** Chuyển `login.html`, `register.html` sang React (feature `auth`): React Hook Form + Zod theo mục 11, nút hiện/ẩn mật khẩu, ô *Mã mời* khi `inviteRequired`, thông báo lỗi chung khi sai đăng nhập. `RequireAuth` chuyển về `/login?next=...` khi `401`; đã đăng nhập vào `/login` ⇒ `/`. Sửa chính tả "Chưa có tài khoản?" (kiến trúc 9.8 #10).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Đăng ký xong vào thẳng `/`; đăng nhập sai hiện "Tên đăng nhập hoặc mật khẩu không đúng".
+- [ ] Mọi trang trong ứng dụng chuyển về Đăng nhập khi chưa đăng nhập (PRD AC 1).
+- [ ] Form dùng được bằng bàn phím; lỗi gắn `aria-describedby`.
+
+**Kiểm chứng:** test Vitest cho schema Zod và form (MSW); chạy tay với backend local.
+**Phụ thuộc:** Task 3, Task 4.
+**File chính:** `frontend/src/features/auth/*`, `src/app/router.tsx`.
+**Quy mô:** M.
+
+#### Task 6: Deploy thử và spike một origin
+**Mô tả:** Theo kiến trúc 3.2 và 13: tạo project Supabase (ghi major version PostgreSQL vào `docker-compose.yml` và cấu hình Testcontainers), Render (Docker, context là gốc repo, `backend/Dockerfile`, `JAVA_TOOL_OPTIONS`), Vercel (thư mục `frontend/`). Thêm một endpoint SSE tạm chỉ để spike (chỉ bật bằng cờ cấu hình, xóa sau spike). Kiểm tra trên **Safari và Chrome**.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Đăng nhập, tải lại trang vẫn giữ phiên, request có CSRF thành công; `Set-Cookie` đi qua rewrite đúng (không có `Domain`).
+- [ ] SSE qua rewrite hiển thị từng event, không bị gom; response `/api/*` không bị cache.
+- [ ] Phần Safari thử trên thiết bị Apple thật (iPhone, iPad hoặc Mac). Playwright WebKit trên Windows không thay thế được chính sách cookie của Safari.
+- [ ] Đo thời gian khởi động lạnh trên Render Free và ghi vào kiến trúc mục 13.3. Có bước nào hỏng thì sửa kiến trúc mục 3.2 trước khi sang Phase 1.
+
+**Kiểm chứng:** checklist tay trên hai trình duyệt; ghi kết quả vào PR.
+**Phụ thuộc:** Task 5.
+**File chính:** `backend/Dockerfile`, `backend/src/main/resources/application-prod.yml`, `frontend/vercel.json`, `docs/TECH_ARCHITECTURE.md`.
+**Quy mô:** M. **Cần chủ dự án:** tạo tài khoản Supabase, Render, Vercel và đặt biến môi trường (mục 13.7).
+
+#### Task 7: CI trên GitHub Actions
+**Mô tả:** `.github/workflows/ci.yml` chạy khi có PR hoặc push vào `main`: BE `./mvnw verify`; FE `npm ci`, `lint`, `typecheck`, `test`, `build`. Job Playwright để trống, bật ở Task 33. Bật bảo vệ nhánh `main`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] CI xanh trên PR mẫu; một test cố tình hỏng làm CI đỏ.
+- [ ] `main` chỉ merge được khi CI xanh.
+
+**Kiểm chứng:** xem kết quả workflow trên GitHub.
+**Phụ thuộc:** Task 1, Task 4.
+**File chính:** `.github/workflows/ci.yml`.
+**Quy mô:** S.
+
+### Phase 1 — Khung ứng dụng
+
+#### Task 8: Giới hạn đăng nhập sai
+**Mô tả:** `LoginAttemptService` theo kiến trúc 6.1: sai 5 lần / 15 phút theo `lower(username)` ⇒ `429 TOO_MANY_ATTEMPTS` kèm `Retry-After`; thời gian phản hồi như nhau dù tên có tồn tại hay không; `@Scheduled` xóa bản ghi `login_attempt` cũ hơn 7 ngày.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Lần sai thứ 6 trong 15 phút bị chặn; sau 15 phút (dùng `Clock.fixed`) đăng nhập lại được.
+- [ ] FE hiện thông báo tiếng Việt cho `TOO_MANY_ATTEMPTS`.
+
+**Kiểm chứng:** `./mvnw test -Dtest=LoginAttemptIT`.
+**Phụ thuộc:** Task 3.
+**File chính:** `backend/.../common/security/LoginAttemptService.java`, `frontend/src/lib/errors.ts`.
+**Quy mô:** S.
+
+#### Task 9: `AppShell`, Sidebar, Topbar và component trạng thái dùng chung
+**Mô tả:** Theo kiến trúc 9.6 và `dashboard.html`: Sidebar 240px với 7 mục, mục v1.1 hiện "Sắp ra mắt" theo `features` từ `/auth/me`; cuối Sidebar là avatar, tên, mục tiêu ngày. Topbar hai biến thể (đầy đủ / quay lại); ô tìm kiếm và streak làm chỗ trống, nối ở Task 26 và 29. `ComingSoon`, `ServerWakingNotice` (request chờ quá 3 giây), `EmptyState`, `ErrorState`, `Skeleton`, `ConfirmDialog`, `StatusBadge`, `ChipGroup`. Chặn route v1.1 khi tính năng tắt. Logo thống nhất `auto_stories`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Điều hướng giữa các route bằng bàn phím; mục "Sắp ra mắt" không bấm được và có chữ, không chỉ dựa vào màu.
+- [ ] `ConfirmDialog` giữ focus, `Esc` đóng, trả focus về nút đã mở.
+- [ ] Unit test cho Sidebar theo `features` và cho `ServerWakingNotice`.
+
+**Kiểm chứng:** `npx vitest run src/app/layout`; chạy tay.
+**Phụ thuộc:** Task 5.
+**File chính:** `frontend/src/app/layout/*`, `frontend/src/components/shared/*`.
+**Quy mô:** M.
+
+### Phase 2 — Danh mục & từ vựng
+
+#### Task 10: API danh mục + `UserOwnedRepository`
+**Mô tả:** Tạo `UserOwnedRepository<T>` (kiến trúc 6.3) và feature `vocabulary` phần danh mục: `GET /categories?filter=` (kèm `counts` là số danh mục cho 3 chip, Q19), `GET /categories/options`, `POST`, `GET/PUT/DELETE /categories/{id}` (xóa trả `deletedWords`). Trạng thái suy ra theo kiến trúc 4.5, truy vấn bằng `COUNT ... FILTER`, không N+1. Giới hạn 100 danh mục kiểm tra cùng transaction, khóa `app_user` `FOR UPDATE`. Dựng sẵn helper test A/B dùng lại cho các task sau.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Trùng tên (không phân biệt hoa thường) ⇒ `409 CATEGORY_NAME_DUPLICATED`; danh mục thứ 101 ⇒ `422 LIMIT_EXCEEDED`, kể cả khi gửi song song.
+- [ ] Bộ lọc và `% đã thuộc` đúng định nghĩa kiến trúc 4.5.
+- [ ] Người dùng A gọi mọi endpoint với ID danh mục của B ⇒ 404.
+
+**Kiểm chứng:** `./mvnw test -Dtest=CategoryIT`.
+**Phụ thuộc:** Task 3.
+**File chính:** `backend/.../common/persistence/UserOwnedRepository.java`, `backend/.../vocabulary/Category*.java`, `backend/src/test/.../it/CategoryIT.java`.
+**Quy mô:** M.
+
+#### Task 11: Màn Quản lý danh mục và Tạo danh mục
+**Mô tả:** Chuyển `categories.html` (cột danh sách) và `category-create.html`: chip lọc Tất cả / Cần ôn hôm nay / Đã thuộc với số danh mục, "Đã hoàn thành hôm nay", nút *Ôn danh mục này* (dẫn tới `/review?mode=category`, nối ở Task 19). Tạo danh mục có thẻ xem trước theo thời gian thực; sửa; xóa với hộp thoại ghi "Danh mục này có N từ, xóa sẽ mất cả N từ". Hộp thoại tạo nhanh dùng chung schema và hook.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Tạo, sửa, xóa danh mục cập nhật danh sách ngay (`invalidateQueries`).
+- [ ] Danh sách rỗng có trạng thái trống hướng dẫn tạo danh mục đầu tiên.
+- [ ] Unit test schema Zod và form tạo danh mục.
+
+**Kiểm chứng:** `npx vitest run src/features/vocabulary`; chạy tay.
+**Phụ thuộc:** Task 9, Task 10.
+**File chính:** `frontend/src/features/vocabulary/{api,hooks,schemas,messages}.ts`, `pages/CategoriesPage.tsx`, `pages/CategoryCreatePage.tsx`.
+**Quy mô:** M.
+
+#### Task 12: API từ vựng + ghi ngày học khi thêm từ
+**Mô tả:** `GET /categories/{id}/words?page=&size=10&q=` (mới nhất trước, `q` lọc theo từ hoặc nghĩa), `GET /words/recent?limit=5`, `POST /words`, `GET/PUT/DELETE /words/{id}`. Từ mới: hộp 0, đến hạn hôm nay. Sửa không đổi lịch ôn. Giới hạn 5.000 từ. Tạo feature `activity` với `UserTimeService` và upsert `study_day` (`words_added + 1`) trong cùng transaction (kiến trúc 7.5, 10).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Trùng từ trong cùng danh mục ⇒ `409 WORD_DUPLICATED`; khác danh mục thì cho phép.
+- [ ] Thêm từ tạo hoặc cập nhật dòng `study_day` đúng ngày theo múi giờ người dùng (test với `Clock.fixed` quanh nửa đêm).
+- [ ] Cách ly A/B trên mọi endpoint từ; gắn từ vào danh mục của người khác ⇒ 404.
+
+**Kiểm chứng:** `./mvnw test -Dtest=WordIT`.
+**Phụ thuộc:** Task 10.
+**File chính:** `backend/.../vocabulary/Word*.java`, `backend/.../activity/*`, `backend/.../common/time/UserTimeService.java`.
+**Quy mô:** M.
+
+#### Task 13: Danh sách từ trong danh mục + nút phát âm
+**Mô tả:** Cột chi tiết của `categories.html` (`/categories/:id`): dòng từ gồm nút loa (`SpeakButton` dùng `speechSynthesis` giọng `en-US`), từ, từ loại kèm nghĩa, ví dụ, huy hiệu *Cần ôn* / *Đã thuộc* (hộp 0–2 / 3–5), nút sửa; phân trang 10 từ. Topbar trên trang này lọc từ qua `?q=` (kiến trúc 5.6).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Phân trang và lọc đúng; huy hiệu có icon + chữ.
+- [ ] Trình duyệt không hỗ trợ giọng đọc thì nút loa bị ẩn hoặc báo rõ, không lỗi.
+
+**Kiểm chứng:** `npx vitest run src/features/vocabulary`; chạy tay.
+**Phụ thuộc:** Task 11, Task 12.
+**File chính:** `frontend/src/features/vocabulary/components/WordList.tsx`, `src/components/shared/SpeakButton.tsx`.
+**Quy mô:** S.
+
+#### Task 14: Màn Thêm từ mới và hộp thoại thêm nhanh
+**Mô tả:** Chuyển `word-create.html` (`/words/new?categoryId=`): danh mục, từ, 6 từ loại (không bắt buộc, có *Cụm động từ*), nghĩa (nhiều nghĩa cách nhau bằng dấu phẩy), ví dụ, nghĩa ví dụ; thẻ xem trước, nút nghe, mục *Vừa thêm gần đây*. `QuickAddWordDialog` từ nút *Thêm từ mới* ở Topbar dùng chung schema và hook. Sửa từ dùng cùng form. Form mở trống, chỉ có placeholder.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Thêm từ trùng hiện "Từ này đã có trong danh mục".
+- [ ] Thêm xong cập nhật danh sách từ, danh mục, `me` (invalidate theo kiến trúc 9.1).
+- [ ] Unit test schema Zod theo giới hạn mục 11.
+
+**Kiểm chứng:** `npx vitest run src/features/vocabulary`; chạy tay luồng PRD 3.2 bước 1.
+**Phụ thuộc:** Task 13.
+**File chính:** `frontend/src/features/vocabulary/pages/WordCreatePage.tsx`, `src/app/layout/QuickAddWordDialog.tsx`, `schemas.ts`.
+**Quy mô:** M.
+
+### Phase 3 — Kiểm tra & Flashcard
+
+#### Task 15: `AnswerGrader` (domain)
+**Mô tả:** `VietnameseNormalizer` và `AnswerGrader.isCorrect` đúng kiến trúc 7.1 (nhận diện từ phủ định trước khi bỏ dấu). Chỉ dùng JDK.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Có `@ParameterizedTest` cho mọi ca bắt buộc ở kiến trúc 7.1, gồm "không khả thi" ⇒ sai và "dùng được" với đáp án "dùng" ⇒ đúng.
+- [ ] Ngưỡng 59% sai, 60% đúng; câu trả lời 2 ký tự sai; ô rỗng sai.
+
+**Kiểm chứng:** `./mvnw test -Dtest=AnswerGraderTest`.
+**Phụ thuộc:** Task 1.
+**File chính:** `backend/.../domain/grading/*`, `backend/src/test/.../domain/grading/AnswerGraderTest.java`.
+**Quy mô:** S.
+
+#### Task 16: `LeitnerScheduler` (domain)
+**Mô tả:** `ReviewResult`, `ReviewOutcome`, `LeitnerScheduler.apply` và hàm suy ra trạng thái từ theo hộp, đúng bảng kiến trúc 7.2 và 4.5.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Test đủ 5 kết quả × đến hạn / chưa đến hạn; hộp 5 không vượt; `FLASH_NEED_REVIEW` ở hộp 0 lên hộp 1.
+- [ ] `nextReviewDate` = hôm nay + {0,1,3,7,14,30}[hộp mới].
+
+**Kiểm chứng:** `./mvnw test -Dtest=LeitnerSchedulerTest`.
+**Phụ thuộc:** Task 1.
+**File chính:** `backend/.../domain/review/*`.
+**Quy mô:** S.
+
+#### Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
+**Mô tả:** `GET /review-sessions/scopes?mode=`, `POST /review-sessions`, `GET /review-sessions/active`, `GET /review-sessions/{id}`. Chọn từ theo kiến trúc 7.7, tối đa 50 từ, chụp vào `review_session_item`; mỗi người một phiên `IN_PROGRESS`, phiên dở cũ ⇒ `ABANDONED`. Chế độ gõ nghĩa không trả nghĩa trước khi trả lời (kiến trúc 5.4).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Mỗi chế độ chọn đúng tập từ, kể cả "đến hạn hôm nay" theo múi giờ người dùng (test quanh nửa đêm).
+- [ ] Response gõ nghĩa không chứa `meaningText`; flashcard có nghĩa và ví dụ.
+- [ ] Phạm vi rỗng ⇒ `items: []`; cách ly A/B.
+
+**Kiểm chứng:** `./mvnw test -Dtest=ReviewSessionIT`.
+**Phụ thuộc:** Task 12, Task 16.
+**File chính:** `backend/.../review/ReviewSession*.java`, `WordSelector.java`, test IT.
+**Quy mô:** M.
+
+#### Task 18: API trả lời, tổng hợp, ôn lại từ sai
+**Mô tả:** `POST /review-sessions/{id}/answers` (gõ nghĩa hoặc `flashcardRating`): chấm bằng `AnswerGrader`, cập nhật hộp bằng `LeitnerScheduler`, lưu `was_due`, `box_before/after`, `last_reviewed_at`, ghi `study_day.words_reviewed` (mỗi từ 1 lần/ngày). Thống kê theo kiến trúc 5.4. `GET /summary`, `POST /retry-wrong`. Từ bị xóa giữa phiên thì `N` giảm.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Trả lời lại item đã trả lời ⇒ `409 ITEM_ALREADY_ANSWERED`; chỉ nhận item hiện tại.
+- [ ] Flashcard: chỉ "Đã thuộc" tính là đúng (Q16); ôn từ chưa đến hạn không đổi lịch.
+- [ ] `words_reviewed` không tăng khi cùng một từ được ôn lần thứ hai trong ngày.
+
+**Kiểm chứng:** `./mvnw test -Dtest=ReviewAnswerIT`.
+**Phụ thuộc:** Task 15, Task 17.
+**File chính:** `backend/.../review/ReviewAnswerService.java`, `backend/.../activity/ActivityService.java`, test IT.
+**Quy mô:** M.
+
+#### Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
+**Mô tả:** Trang `/review?mode=` với máy trạng thái `useReducer` (kiến trúc 9.2): chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây, nút *Từ tiếp theo*) → hết phiên ⇒ route Tổng hợp. Chuyển `review-daily.html`, `review-by-category.html`, `review-answer-correct.html`, `review-answer-wrong.html`. Nút *Gợi ý* hiện câu ví dụ. Kết quả và đếm ngược qua `aria-live`. Có phiên dở thì tiếp tục. Sửa chính tả "Sai rồi! Nghĩa của từ là:".
+
+**Tiêu chí nghiệm thu:**
+- [ ] Unit test máy trạng thái: đúng, sai, hết 3 giây tự chuyển, bấm qua ngay, hết phiên.
+- [ ] Tải lại trang giữa phiên quay về đúng câu đang làm (PRD AC 6).
+- [ ] Phạm vi rỗng hiện "Thêm từ mới" / "Chọn phạm vi khác".
+
+**Kiểm chứng:** `npx vitest run src/features/review`; chạy tay 4 chế độ gõ nghĩa.
+**Phụ thuộc:** Task 18, Task 9.
+**File chính:** `frontend/src/features/review/{reducer.ts,api.ts,hooks.ts}`, `pages/ReviewPage.tsx`, `components/TypingCard.tsx`.
+**Quy mô:** M.
+
+#### Task 20: Chế độ Flashcard
+**Mô tả:** Chuyển `review-flashcard.html`: mặt trước (từ, từ loại, danh mục, nút loa), *Lật thẻ* (220ms, tôn trọng `prefers-reduced-motion`), tự chấm 3 mức. `SessionStatsPanel` (% đúng, Đã thuộc / Cần ôn / Chưa nhớ theo thời gian thực) và `UpNextQueue` (k / N, 3 từ tiếp theo) dùng chung với chế độ gõ nghĩa.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Lật thẻ và chấm điểm làm được hoàn toàn bằng bàn phím.
+- [ ] Số liệu panel khớp response backend sau mỗi câu.
+
+**Kiểm chứng:** `npx vitest run src/features/review`; chạy tay.
+**Phụ thuộc:** Task 19.
+**File chính:** `frontend/src/features/review/components/{FlashCard,SessionStatsPanel,UpNextQueue}.tsx`.
+**Quy mô:** M.
+
+#### Task 21: Màn Tổng hợp kết quả
+**Mô tả:** Chuyển `review-summary.html` (`/review/sessions/:id/summary`): bảng Từ / Nghĩa / Nghĩa đã điền / Đúng-Sai, % đúng, lời động viên, nút *Ôn lại N từ sai* (ẩn khi N = 0) và *Bắt đầu lượt mới*.
+
+**Tiêu chí nghiệm thu:**
+- [ ] *Ôn lại N từ sai* tạo phiên mới chỉ gồm các từ sai.
+- [ ] Trạng thái đúng/sai có chữ hoặc icon, không chỉ dựa vào màu.
+
+**Kiểm chứng:** `npx vitest run src/features/review`; chạy tay.
+**Phụ thuộc:** Task 20.
+**File chính:** `frontend/src/features/review/pages/ReviewSummaryPage.tsx`.
+**Quy mô:** S.
+
+### Phase 4 — Ngữ pháp
+
+#### Task 22: Seed 12 thì (V2) + parser tiêu đề và ví dụ
+**Mô tả:** Claude soạn nội dung 12 thì (công thức, mô tả, ví dụ có nghĩa) để chủ dự án duyệt (PRD Q7), rồi viết `V2__seed_grammar_tenses.sql`. Viết `GrammarTitleParser` và `GrammarExampleParser` (kiến trúc 7.4) kèm unit test.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Chủ dự án đã duyệt nội dung trước khi merge.
+- [ ] Parser tách đúng cặp ngoặc cuối; không có ngoặc ⇒ `titleEn = null`; ví dụ không tách được ⇒ `exampleVi = null`.
+
+**Kiểm chứng:** `./mvnw test -Dtest=GrammarTitleParserTest,GrammarExampleParserTest`; migration chạy sạch.
+**Phụ thuộc:** Task 2.
+**File chính:** `database/migrations/V2__seed_grammar_tenses.sql`, `backend/.../domain/grammar/*`.
+**Quy mô:** M.
+
+#### Task 23: API ngữ pháp
+**Mô tả:** `GET /grammar?kind=` (kèm trạng thái học và `counts`), `GET /grammar/{id}` (`exampleEn`, `exampleVi`), `POST /grammar`, `PUT/DELETE /grammar/{id}` (chỉ `CUSTOM` của mình), `PUT /grammar/{id}/progress`. Giới hạn 200 cấu trúc. Không có dòng `grammar_progress` ⇒ `NOT_STARTED`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Sửa/xóa thì hệ thống ⇒ `403 GRAMMAR_READONLY`; cấu trúc của người khác ⇒ 404.
+- [ ] Người dùng mới thấy 12 thì và 0 cấu trúc; trạng thái học lưu riêng từng người.
+
+**Kiểm chứng:** `./mvnw test -Dtest=GrammarIT`.
+**Phụ thuộc:** Task 22, Task 10 (dùng `UserOwnedRepository`).
+**File chính:** `backend/.../grammar/*`, test IT.
+**Quy mô:** M.
+
+#### Task 24: Màn Danh sách và Chi tiết ngữ pháp
+**Mô tả:** Chuyển `grammar-list.html` và `grammar-detail.html`: hai tab (12 / N), thẻ mở bằng click hoặc Enter/Space, Topbar lọc trong tab đang mở ở frontend (kiến trúc 5.6), trạng thái trống. Chi tiết lấy theo `:id`, ba nút trạng thái lưu ngay, *Sửa* / *Xóa* chỉ với cấu trúc cá nhân. Nhãn "Đã học" thay "Đã nắm".
+
+**Tiêu chí nghiệm thu:**
+- [ ] Đổi trạng thái ở Chi tiết, quay lại danh sách thấy huy hiệu đã đổi.
+- [ ] Tìm không thấy kết quả có thông báo tương ứng.
+
+**Kiểm chứng:** `npx vitest run src/features/grammar`; chạy tay.
+**Phụ thuộc:** Task 23, Task 9.
+**File chính:** `frontend/src/features/grammar/pages/{GrammarListPage,GrammarDetailPage}.tsx`, `components/GrammarCard.tsx`.
+**Quy mô:** M.
+
+#### Task 25: Màn Thêm / Sửa cấu trúc ngữ pháp
+**Mô tả:** Chuyển `grammar-create.html` (bỏ ô *Phân loại*): 4 trường bắt buộc + trạng thái học, xem trước theo thời gian thực, thông báo "Vui lòng nhập đầy đủ tiêu đề, công thức, mô tả và ví dụ.", lưu xong toast "Đã lưu cấu trúc ngữ pháp!" và về `/grammar?tab=structures`. Dùng lại cho `/grammar/:id/edit`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Unit test schema Zod (trống sau khi cắt khoảng trắng, giới hạn 120/200/500/500).
+- [ ] Thẻ mới xuất hiện ngay ở tab *Các cấu trúc ngữ pháp*.
+
+**Kiểm chứng:** `npx vitest run src/features/grammar`; chạy tay.
+**Phụ thuộc:** Task 24.
+**File chính:** `frontend/src/features/grammar/pages/GrammarFormPage.tsx`, `schemas.ts`.
+**Quy mô:** S.
+
+### Phase 5 — Tổng quan, streak & lịch học
+
+#### Task 26: `StreakCalculator` + streak trong `/auth/me` + `StreakBadge`
+**Mô tả:** `StreakCalculator.currentStreak` (kiến trúc 7.3) với unit test; `/auth/me` trả `streak`, `today` (nạp tối đa 400 ngày). `StreakBadge` trên Topbar, invalidate sau khi thêm từ hoặc trả lời.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Unit test: học hôm nay, chỉ học hôm qua, đứt quãng, chưa học ngày nào.
+- [ ] Integration test streak theo múi giờ người dùng quanh nửa đêm.
+
+**Kiểm chứng:** `./mvnw test -Dtest=StreakCalculatorTest,AuthMeIT`.
+**Phụ thuộc:** Task 18.
+**File chính:** `backend/.../domain/streak/*`, `backend/.../auth/AuthController.java`, `frontend/src/app/layout/StreakBadge.tsx`.
+**Quy mô:** S.
+
+#### Task 27: API Tổng quan và lịch học
+**Mô tả:** `GET /dashboard` theo kiến trúc 7.6 và `GET /dashboard/calendar?month=`. Ít truy vấn, dùng `COUNT ... FILTER`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Integration test với dữ liệu dựng sẵn: `dueToday`, `reviewedToday`, thẻ flashcard mẫu, 3 danh mục nhiều từ cần ôn nhất, dòng ngữ pháp đều đúng.
+- [ ] Lịch tháng trả đúng ngày đã học và "X / Y ngày".
+
+**Kiểm chứng:** `./mvnw test -Dtest=DashboardIT`.
+**Phụ thuộc:** Task 23, Task 26.
+**File chính:** `backend/.../dashboard/*`.
+**Quy mô:** M.
+
+#### Task 28: Màn Tổng quan
+**Mô tả:** Chuyển `dashboard.html`: lời chào, tiến độ ngày, khối Kiểm tra từ mới (chip chế độ, thẻ mẫu, *Bắt đầu ôn Flashcard*, *Làm bài kiểm tra*), khối Luyện tập kỹ năng (Dịch, Shadowing, Chat "Sắp ra mắt"), danh mục, `StudyCalendar`. Trạng thái trống cho người dùng mới (PRD 3.2).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Không có số viết cứng từ Stitch; mọi số lấy từ API.
+- [ ] Người mới thấy "Bạn chưa có từ nào, hãy tạo danh mục đầu tiên".
+
+**Kiểm chứng:** `npx vitest run src/features/dashboard`; chạy tay vòng lặp học cốt lõi.
+**Phụ thuộc:** Task 27, Task 21.
+**File chính:** `frontend/src/features/dashboard/*`, `src/components/shared/StudyCalendar.tsx`.
+**Quy mô:** M.
+
+### Phase 6 — Tìm kiếm & cài đặt
+
+#### Task 29: Tìm kiếm toàn cục
+**Mô tả:** `GET /search?q=` (kiến trúc 5.6): từ vựng của người dùng + 12 thì + cấu trúc của mình, không phân biệt hoa thường và dấu, khớp đầu chuỗi trước, ≤ 10 kết quả. `GlobalSearch` ở Topbar: gọi sau 250 ms, điều hướng bằng phím mũi tên/Enter/Esc, đổi hành vi theo trang.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Gõ "kien cuong" tìm được "Kiên cường"; không trả từ của người khác.
+- [ ] `q` ngoài 2–50 ký tự ⇒ `400`.
+- [ ] Combobox đúng chuẩn ARIA, dùng được hoàn toàn bằng bàn phím.
+
+**Kiểm chứng:** `./mvnw test -Dtest=SearchIT`; `npx vitest run src/features/search`.
+**Phụ thuộc:** Task 23, Task 12.
+**File chính:** `backend/.../search/*`, `frontend/src/features/search/*`, `src/app/layout/GlobalSearch.tsx`.
+**Quy mô:** M.
+
+#### Task 30: API cài đặt, đổi mật khẩu, xóa tài khoản
+**Mô tả:** `PATCH /users/me/settings` (tên hiển thị, mục tiêu ngày 1–200, múi giờ IANA hợp lệ, giao diện), `POST /users/me/password` (hủy các phiên khác), `DELETE /users/me` (nhập lại mật khẩu, xóa mọi dữ liệu và mọi phiên).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Đổi mật khẩu: phiên hiện tại còn, phiên khác bị đăng xuất.
+- [ ] Xóa tài khoản: mọi bảng không còn dữ liệu của người đó; sai mật khẩu ⇒ không xóa.
+- [ ] Múi giờ không hợp lệ ⇒ `400`.
+
+**Kiểm chứng:** `./mvnw test -Dtest=UserSettingsIT`.
+**Phụ thuộc:** Task 3.
+**File chính:** `backend/.../user/*`.
+**Quy mô:** M.
+
+#### Task 31: Màn Cài đặt + chế độ tối
+**Mô tả:** `/settings` (chưa có thiết kế, tự làm theo token): các mục ở Task 30. Chế độ tối bằng class `dark` trên `<html>`, lưu trong cài đặt và bản sao `localStorage` để không nháy màu lúc tải (kiến trúc 9.3).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Đổi giao diện áp dụng ngay; tải lại trang không nháy màu.
+- [ ] Xóa tài khoản có hộp thoại xác nhận, xong chuyển về Đăng nhập.
+- [ ] Tương phản đạt AA ở cả hai chế độ.
+
+**Kiểm chứng:** `npx vitest run src/features/settings`; chạy tay hai chế độ.
+**Phụ thuộc:** Task 30, Task 9.
+**File chính:** `frontend/src/features/settings/*`, `src/app/providers.tsx`, `index.html`.
+**Quy mô:** M.
+
+### Phase 7 — Hoàn thiện & phát hành v1.0
+
+#### Task 32: Rà soát cách ly dữ liệu trên mọi endpoint
+**Mô tả:** Một integration test liệt kê mọi endpoint v1.0 có ID, gọi bằng người dùng A với ID của B. Test thất bại nếu có endpoint mới chưa được đưa vào danh sách (so với mapping của Spring MVC).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Mọi endpoint trả 404 khi đoán ID (PRD AC 2).
+- [ ] Thêm endpoint mới mà quên khai báo thì test đỏ.
+
+**Kiểm chứng:** `./mvnw test -Dtest=DataIsolationIT`.
+**Phụ thuộc:** Task 29, Task 30.
+**File chính:** `backend/src/test/.../it/DataIsolationIT.java`.
+**Quy mô:** S.
+
+#### Task 33: Playwright + axe (5 kịch bản)
+**Mô tả:** Theo kiến trúc 12: đăng ký → tạo danh mục → thêm từ → làm phiên → tổng hợp; tải lại giữa phiên; flashcard; ngữ pháp; quét axe. Bật job Playwright trong CI với backend + Postgres khởi động trong job.
+
+**Tiêu chí nghiệm thu:**
+- [ ] 5 kịch bản xanh trong CI.
+- [ ] Không có lỗi axe mức `serious` / `critical`.
+
+**Kiểm chứng:** `npx playwright test`; job CI.
+**Phụ thuộc:** Task 28, Task 25, Task 7.
+**File chính:** `frontend/e2e/*.spec.ts`, `frontend/playwright.config.ts`, `.github/workflows/ci.yml`.
+**Quy mô:** M.
+
+#### Task 34: Rà soát trợ năng và đối chiếu thiết kế Stitch
+**Mô tả:** Duyệt từng màn hình với `.stitch/designs/` và bảng kiến trúc 9.8: bố cục, chữ, khoảng cách, chế độ tối, trạng thái trống/tải/lỗi, focus, `aria-*`, `prefers-reduced-motion`. Sửa lỗi tìm được.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Mọi mục ở kiến trúc 9.8 áp dụng cho v1.0 đã xử lý.
+- [ ] Dùng toàn bộ ứng dụng chỉ bằng bàn phím được (PRD AC 10).
+
+**Kiểm chứng:** checklist tay + kết quả axe ở Task 33.
+**Phụ thuộc:** Task 33.
+**File chính:** các component trong `frontend/src/`.
+**Quy mô:** M.
+
+#### Task 35: Sao lưu hằng tuần và quan sát
+**Mô tả:** `.github/workflows/backup.yml` (cron hằng tuần + chạy tay, `pg_dump --format=custom`, artifact giữ 90 ngày). Thử khôi phục một lần. Log JSON ra stdout có `requestId`, không chứa dữ liệu cá nhân.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Workflow chạy thành công, có artifact.
+- [ ] Đã khôi phục thử vào một database trống và kiểm tra được dữ liệu.
+
+**Kiểm chứng:** chạy tay workflow; ghi kết quả khôi phục vào PR.
+**Phụ thuộc:** Task 6.
+**File chính:** `.github/workflows/backup.yml`, `backend/src/main/resources/logback-spring.xml`.
+**Quy mô:** S. **Cần chủ dự án:** đặt secret `SUPABASE_DB_URL`.
+
+#### Task 36: Phát hành v1.0
+**Mô tả:** Kiểm tra biến môi trường prod (mục 13.7), mã mời, `FEATURE_*=false`, xóa endpoint SSE tạm của spike, smoke test trên bản prod bằng Safari và Chrome. Quyết định lên gói Render Starter khi mời nhóm dùng thật (Q42). Gắn tag `v1.0.0`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Smoke test luồng PRD 3.2 bước 1 và 2 trên prod đạt.
+- [ ] Mục v1.1 hiện "Sắp ra mắt"; endpoint v1.1 trả 404.
+
+**Kiểm chứng:** checklist tay trên prod.
+**Phụ thuộc:** Task 32–35.
+**Quy mô:** S.
+
+### Phase 8 — v1.1
+
+Phase này chia ở mức thô. Trước khi bắt đầu, chạy lại skill lập kế hoạch để tách chi tiết theo kết quả của Task 37.
+
+| Task | Nội dung | Tiêu chí nghiệm thu chính | Phụ thuộc |
+|---|---|---|---|
+| 37. Spike AI | Cách bật đúng starter Spring AI 2.0.3 cho Anthropic/OpenAI/Gemini/Ollama mà không bắt khai báo key không dùng; thử `ChatClient` theo `@Qualifier`, `.entity(...)`, usage khi stream | Cập nhật kiến trúc mục 8.1; một ví dụ chạy được với Ollama ở dev | v1.0 |
+| 38. Migration v1.1 | Bảng `conversation`, `chat_message`, `ai_usage_daily`, `ai_cost_daily`, `shadowing_*` (kiến trúc 4.4) | Migration chạy sạch, `ddl-auto=validate` qua | 37 |
+| 39. Nền tảng AI | `AiGateway`, `SpringAiGateway`, `FakeAiGateway`, `AiProperties` (thiếu giá ⇒ dừng khởi động), `AiQuotaService`, `AiCostGuard` | Test hạn mức 100/ngày theo ngày người dùng, hoàn lượt khi lỗi, trần chi phí ⇒ `503`; request không chứa tên người dùng | 38 |
+| 40. Dịch | `POST /translations` + màn `translation.html` (đảo chiều, đếm 500 ký tự, sao chép, *Lưu vào danh mục* qua `QuickAddWordDialog`) | PRD 4.7; AI lỗi ⇒ `502`, không trừ lượt | 39 |
+| 41. Chat: hội thoại | `GET /chat/suggested-topics`, `GET/POST/DELETE /conversations` | Mở đầu trả nhân vật, chủ đề, lời chào, 3 gợi ý; đủ 100 tin ⇒ `422` | 39 |
+| 42. Chat: SSE | `POST /conversations/{id}/messages` theo sơ đồ kiến trúc 8.4 | Event `ready` gửi ngay; lỗi giữa chừng không lưu gì và hoàn lượt; chỉ gửi 20 tin gần nhất | 41 |
+| 43. Màn Chat AI | `chat-start.html`, `chat-conversation.html`, lịch sử, `lib/api/sse.ts` | Hiển thị dần; gợi ý chỉ điền ô chat; lỗi giữ nội dung và có *Gửi lại* | 42 |
+| 44. Shadowing: nội dung + API | Claude soạn 9 bài (chủ dự án duyệt, Q33), migration seed, API bài và lưu điểm | Điểm bài = trung bình các câu đã luyện | 38 |
+| 45. Màn Shadowing | Trình phát từng câu 0.75/1.0/1.25x, `SpeechRecognition`, `scoring.ts` có unit test, thông báo quyền riêng tư | PRD AC 9; từ chối micro hoặc trình duyệt không hỗ trợ ⇒ báo rõ, vẫn nghe được | 44 |
+| 46. Phát hành v1.1 | Thẻ Dịch/Shadowing/Chat trên Tổng quan, bật `FEATURE_*`, chọn nhà cung cấp và đặt key trên Render | PRD AC 8, 9, 11; tắt AI thì phần lõi vẫn chạy | 40, 43, 45 |
+
+---
+
+## Song song hóa
+
+- Làm được song song: domain (Task 15, 16) với Phase 2; Task 22 (soạn nội dung 12 thì) bất cứ lúc nào sau Task 2; Task 30 với Phase 4–5.
+- Phải tuần tự: migration (V1 → V2 → migration v1.1); Task 17 → 18 → 19 → 20 → 21.
+- Cần thống nhất hợp đồng trước: mỗi cặp BE/FE dùng kiểu sinh từ OpenAPI (`npm run gen:api`) sau khi task BE merge.
+
+## Rủi ro và cách giảm
+
+| Rủi ro | Mức | Cách giảm |
+|---|---|---|
+| Cookie phiên, CSRF hoặc SSE hỏng qua Vercel rewrite (nhất là Safari) | Cao | Task 6 là cổng chặn; sửa kiến trúc 3.2 trước khi viết tính năng |
+| JVM khởi động lạnh trên Render Free vượt 120 giây của Vercel | Cao | Đo ở Task 6; `ServerWakingNotice`; lên Starter khi có người dùng thật |
+| springdoc / thư viện chưa hỗ trợ Spring Boot 4.1 | Trung bình | Xác minh ở Task 1 theo tài liệu chính thức; báo chủ dự án nếu phải đổi |
+| Lỗi múi giờ làm sai "hôm nay", streak, lịch ôn | Trung bình | `Clock` + `UserTimeService`; test quanh nửa đêm ở Task 12, 17, 26 |
+| Quên lọc `userId` | Trung bình | `UserOwnedRepository` không biên dịch được khi thiếu; test A/B ở mỗi task + Task 32 |
+| Nội dung 12 thì / 9 bài Shadowing chờ duyệt lâu | Thấp | Soạn sớm, song song với code |
+| Supabase Free bị tạm dừng hoặc mất dữ liệu | Thấp | Backup hằng tuần (Task 35) giữ project hoạt động |
+
+## Câu hỏi mở
+
+1. **Số thứ tự migration.** Kiến trúc mục 2.1 ghi `V3__seed_shadowing_lessons.sql`, nhưng bảng Shadowing là của v1.1 và chỉ được tạo ở Task 38. Đề xuất: V1 (bảng v1.0), V2 (12 thì), các migration v1.1 lấy số tiếp theo khi tới lượt. Coi danh sách ở mục 2.1 là ví dụ và cập nhật lại khi làm Task 38?
+2. **Tài khoản dịch vụ.** Task 6 cần chủ dự án tạo Supabase, Render, Vercel và kết nối repo GitHub. Khi nào làm được?
+3. **Danh sách múi giờ ở Cài đặt.** Dùng toàn bộ ID IANA (`Intl.supportedValuesOf('timeZone')`) hay một danh sách rút gọn?
