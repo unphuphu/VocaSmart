@@ -63,7 +63,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 16: `LeitnerScheduler` (domain)
 - [x] Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
 - [x] Task 18: API trả lời, tổng hợp, ôn lại từ sai
-- [ ] Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
+- [x] Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
 - [ ] Task 20: Chế độ Flashcard
 - [ ] Task 21: Màn Tổng hợp kết quả
 
@@ -440,11 +440,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Trang `/review?mode=` với máy trạng thái `useReducer` (kiến trúc 9.2): chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây, nút *Từ tiếp theo*) → hết phiên ⇒ route Tổng hợp. Chuyển `review-daily.html`, `review-by-category.html`, `review-answer-correct.html`, `review-answer-wrong.html`. Nút *Gợi ý* hiện câu ví dụ. Kết quả và đếm ngược qua `aria-live`. Có phiên dở thì tiếp tục. Sửa chính tả "Sai rồi! Nghĩa của từ là:".
 
 **Tiêu chí nghiệm thu:**
-- [ ] Unit test máy trạng thái: đúng, sai, hết 3 giây tự chuyển, bấm qua ngay, hết phiên.
-- [ ] Tải lại trang giữa phiên quay về đúng câu đang làm (PRD AC 6).
-- [ ] Phạm vi rỗng hiện "Thêm từ mới" / "Chọn phạm vi khác".
+- [x] Unit test máy trạng thái: đúng, sai, hết 3 giây tự chuyển, bấm qua ngay, hết phiên.
+- [x] Tải lại trang giữa phiên quay về đúng câu đang làm (PRD AC 6).
+- [x] Phạm vi rỗng hiện "Thêm từ mới" / "Chọn phạm vi khác".
 
 **Kiểm chứng:** `npx vitest run src/features/review`; chạy tay 4 chế độ gõ nghĩa.
+
+**Kết quả (05/12/2026):** `reducer.test.ts` (8 test) và `ReviewPage.test.tsx` (6 test) xanh; toàn bộ FE 118 test, lint, typecheck, build xanh. Chưa chạy tay trên trình duyệt. Máy trạng thái ở `reducer.ts` có các bước `choosing` → `answering` → `feedback` (đếm ngược 3 giây) → `finished`, cộng thêm `empty`. Flashcard bỏ qua bước phản hồi. Trang đọc `/review-sessions/active` một lần khi mở: có phiên dở cùng chế độ (hoặc URL không nêu chế độ) thì tiếp tục. Đổi chế độ hoặc phạm vi thì về bước chọn; phiên cũ chỉ bị bỏ dở khi bắt đầu phiên mới. Trả lời bị `409 ITEM_ALREADY_ANSWERED` (đã trả lời ở tab khác) thì tải lại phiên. Chế độ không phải Theo danh mục thì chọn phạm vi ở ô "Phạm vi:" rồi nhấn *Bắt đầu*; Theo danh mục dùng ô chọn + *Đồng ý* như Stitch. `SessionStatsPanel` và `UpNextQueue` làm luôn ở task này. Route Tổng hợp tạm là trang "đang xây dựng" cho tới Task 21. Backend in MSW ở `src/test/reviewHandlers.ts`.
 **Phụ thuộc:** Task 18, Task 9.
 **File chính:** `frontend/src/features/review/{reducer.ts,api.ts,hooks.ts}`, `pages/ReviewPage.tsx`, `components/TypingCard.tsx`.
 **Quy mô:** M.

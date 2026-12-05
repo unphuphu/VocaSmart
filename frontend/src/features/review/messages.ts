@@ -1,0 +1,92 @@
+import type { ReviewMode, ReviewScope } from '@/features/review/api'
+
+/** Chữ của màn Kiểm tra, Flashcard và Tổng hợp (theo review-*.html; sửa chính tả theo PRD 4.4). */
+export const reviewMessages = {
+  title: 'Kiểm tra từ mới',
+  subtitle: 'Ôn lại từ vựng theo lịch để nhớ lâu hơn',
+  modeLabel: 'Chế độ kiểm tra từ mới',
+  modes: {
+    FLASHCARD: 'Flashcard',
+    DAILY: 'Theo ngày',
+    WEEKLY: 'Theo tuần',
+    RANDOM: 'Từ mới ngẫu nhiên',
+    CATEGORY: 'Theo danh mục',
+  } satisfies Record<ReviewMode, string>,
+  stageTitles: {
+    FLASHCARD: 'Ôn tập Flashcard',
+    DAILY: 'Kiểm tra từ mới theo ngày',
+    WEEKLY: 'Kiểm tra từ mới theo tuần',
+    RANDOM: 'Kiểm tra từ mới ngẫu nhiên',
+    CATEGORY: 'Kiểm tra từ mới theo danh mục',
+  } satisfies Record<ReviewMode, string>,
+  scope: {
+    label: 'Phạm vi:',
+    loading: 'Đang tải phạm vi…',
+    words: (count: number) => `${count} từ`,
+    option: (name: string, count: number) => `${name} (${count} từ)`,
+    groups: {
+      LEARNED_TODAY: 'Từ học hôm nay',
+      DUE_TODAY: 'Đến hạn ôn hôm nay',
+      ALL: 'Toàn bộ kho',
+      CATEGORY: 'Danh mục',
+    } satisfies Record<ReviewScope, string>,
+    learnedToday: 'Từ học hôm nay',
+    allCategories: 'Tất cả danh mục',
+    weekly: 'Thêm hoặc làm sai trong 7 ngày qua',
+    random: 'Ngẫu nhiên trong toàn bộ kho',
+  },
+  start: {
+    heading: 'Sẵn sàng kiểm tra',
+    description: (count: number) =>
+      count === 0
+        ? 'Phạm vi này chưa có từ nào. Hãy chọn phạm vi khác hoặc thêm từ mới.'
+        : `Phiên này có ${count} từ. Gõ nghĩa tiếng Việt của từng từ rồi nhấn Kiểm tra.`,
+    flashcardDescription: (count: number) =>
+      count === 0
+        ? 'Phạm vi này chưa có từ nào. Hãy chọn phạm vi khác hoặc thêm từ mới.'
+        : `Phiên này có ${count} thẻ. Lật thẻ để xem nghĩa rồi tự chấm mức độ nhớ.`,
+    button: 'Bắt đầu',
+    starting: 'Đang tạo phiên…',
+    categoryHeading: 'Chọn danh mục muốn kiểm tra',
+    categoryDescription: 'Chọn một chủ đề từ vựng bên dưới rồi nhấn Đồng ý để bắt đầu làm bài kiểm tra',
+    categorySelect: 'Chọn danh mục từ mới',
+    confirm: 'Đồng ý',
+    noCategories: 'Bạn chưa có danh mục nào.',
+  },
+  progress: (position: number, total: number) => `${position} / ${total}`,
+  notStarted: 'Chưa bắt đầu',
+  typing: {
+    hint: 'Gợi ý',
+    hideHint: 'Ẩn gợi ý',
+    noHint: 'Từ này chưa có câu ví dụ',
+    example: (example: string) => `Ví dụ: "${example}"`,
+    answerLabel: 'Điền nghĩa tiếng Việt',
+    answerPlaceholder: 'Nhập nghĩa tiếng Việt của từ trên...',
+    check: 'Kiểm tra',
+    checking: 'Đang chấm…',
+    next: 'Từ tiếp theo',
+    correct: 'Chính xác',
+    wrong: (meaning: string) => `Sai rồi! Nghĩa của từ là: ${meaning}`,
+    countdown: (seconds: number) => `Chuyển sau ${seconds}s`,
+  },
+  stats: {
+    heading: 'Kết quả phiên học',
+    percent: (percent: number) => `${percent}% đúng`,
+    mastered: 'Đã thuộc',
+    needsReview: 'Cần ôn',
+    notRemembered: 'Chưa nhớ',
+  },
+  upNext: {
+    heading: 'Từ tiếp theo',
+    remaining: (count: number) => `Còn ${count} từ`,
+    none: 'Đây là từ cuối cùng.',
+  },
+  empty: {
+    title: 'Không có từ nào trong phạm vi này',
+    description: 'Thêm từ mới vào kho hoặc chọn một phạm vi khác để bắt đầu kiểm tra.',
+    addWord: 'Thêm từ mới',
+    otherScope: 'Chọn phạm vi khác',
+  },
+  loading: 'Đang tải phiên kiểm tra…',
+  flashcardComingSoon: 'Chế độ Flashcard đang được hoàn thiện.',
+}

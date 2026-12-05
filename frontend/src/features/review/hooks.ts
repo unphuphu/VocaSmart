@@ -1,0 +1,66 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import {
+  createSession,
+  fetchActiveSession,
+  fetchScopes,
+  fetchSummary,
+  retryWrong,
+  submitAnswer,
+  type AnswerRequest,
+  type ReviewMode,
+} from '@/features/review/api'
+
+export const reviewKeys = {
+  all: ['review'] as const,
+  scopes: (mode: ReviewMode) => ['review', 'scopes', mode] as const,
+  active: ['review', 'active'] as const,
+  summary: (id: string) => ['review', 'summary', id] as const,
+}
+
+/** Trả lời câu ôn đổi hộp, lịch ôn và tiến độ ngày: làm mới các màn khác hiển thị những số này. */
+function useInvalidateLearningData() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all(
+      [reviewKeys.all, ['words'], ['categories'], ['me'], ['dashboard']].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey, refetchType: 'none' }),
+      ),
+    )
+}
+
+export function useScopes(mode: ReviewMode) {
+  return useQuery({ queryKey: reviewKeys.scopes(mode), queryFn: ({ signal }) => fetchScopes(mode, signal) })
+}
+
+/** Phiên đang làm, đọc một lần khi mở trang để tiếp tục (PRD AC 6). */
+export function useActiveSession() {
+  return useQuery({
+    queryKey: reviewKeys.active,
+    queryFn: ({ signal }) => fetchActiveSession(signal),
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function useCreateSession() {
+  const invalidate = useInvalidateLearningData()
+  return useMutation({ mutationFn: createSession, onSuccess: invalidate })
+}
+
+export function useSubmitAnswer(sessionId: string) {
+  const invalidate = useInvalidateLearningData()
+  return useMutation({
+    mutationFn: (body: AnswerRequest) => submitAnswer(sessionId, body),
+    onSuccess: invalidate,
+  })
+}
+
+export function useSummary(id: string) {
+  return useQuery({ queryKey: reviewKeys.summary(id), queryFn: ({ signal }) => fetchSummary(id, signal) })
+}
+
+export function useRetryWrong() {
+  const invalidate = useInvalidateLearningData()
+  return useMutation({ mutationFn: retryWrong, onSuccess: invalidate })
+}
