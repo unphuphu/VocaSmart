@@ -50,7 +50,21 @@ export function WordList({ category }: { category: CategorySummary }) {
         </p>
       )
     }
-    return <EmptyState icon="note_add" title={m.detail.wordsEmptyTitle} description={m.detail.wordsEmptyDescription} />
+    return (
+      <EmptyState
+        icon="note_add"
+        title={m.detail.wordsEmptyTitle}
+        description={m.detail.wordsEmptyDescription}
+        action={
+          <Link
+            to={`/words/new?categoryId=${category.id}`}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-primary-container"
+          >
+            {m.wordForm.quickOpen}
+          </Link>
+        }
+      />
+    )
   }
 
   const from = page * WORDS_PAGE_SIZE + 1

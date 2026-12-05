@@ -9,6 +9,7 @@ import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { GuestOnly, RequireAuth } from '@/features/auth/RequireAuth'
 import { CategoriesPage } from '@/features/vocabulary/pages/CategoriesPage'
 import { CategoryCreatePage } from '@/features/vocabulary/pages/CategoryCreatePage'
+import { WordCreatePage, WordEditPage } from '@/features/vocabulary/pages/WordFormPage'
 
 /**
  * Bảng route (kiến trúc mục 9.2). Tách khỏi router.tsx để test dựng lại bằng createMemoryRouter.
@@ -31,6 +32,8 @@ export const routes: RouteObject[] = [
           { path: '/', element: <DashboardPlaceholder /> },
           { path: '/categories/new', element: <CategoryCreatePage /> },
           { path: '/categories/:id?', element: <CategoriesPage /> },
+          { path: '/words/new', element: <WordCreatePage /> },
+          { path: '/words/:id/edit', element: <WordEditPage /> },
           { path: '/review/*', element: <UnderConstructionPage title="Kiểm tra & Flashcard" icon="style" /> },
           { path: '/grammar/*', element: <UnderConstructionPage title="Ngữ pháp tiếng Anh" icon="menu_book" /> },
           { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate' }] },
