@@ -50,7 +50,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 - [x] Task 9: `AppShell`, Sidebar, Topbar và component trạng thái dùng chung
 
 ### Phase 2 — Danh mục & từ vựng
-- [ ] Task 10: API danh mục + `UserOwnedRepository`
+- [x] Task 10: API danh mục + `UserOwnedRepository`
 - [ ] Task 11: Màn Quản lý danh mục và Tạo danh mục
 - [ ] Task 12: API từ vựng + ghi ngày học khi thêm từ
 - [ ] Task 13: Danh sách từ trong danh mục + nút phát âm
@@ -306,11 +306,13 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** Tạo `UserOwnedRepository<T>` (kiến trúc 6.3) và feature `vocabulary` phần danh mục: `GET /categories?filter=` (kèm `counts` là số danh mục cho 3 chip, Q19), `GET /categories/options`, `POST`, `GET/PUT/DELETE /categories/{id}` (xóa trả `deletedWords`). Trạng thái suy ra theo kiến trúc 4.5, truy vấn bằng `COUNT ... FILTER`, không N+1. Giới hạn 100 danh mục kiểm tra cùng transaction, khóa `app_user` `FOR UPDATE`. Dựng sẵn helper test A/B dùng lại cho các task sau.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Trùng tên (không phân biệt hoa thường) ⇒ `409 CATEGORY_NAME_DUPLICATED`; danh mục thứ 101 ⇒ `422 LIMIT_EXCEEDED`, kể cả khi gửi song song.
-- [ ] Bộ lọc và `% đã thuộc` đúng định nghĩa kiến trúc 4.5.
-- [ ] Người dùng A gọi mọi endpoint với ID danh mục của B ⇒ 404.
+- [x] Trùng tên (không phân biệt hoa thường) ⇒ `409 CATEGORY_NAME_DUPLICATED`; danh mục thứ 101 ⇒ `422 LIMIT_EXCEEDED`, kể cả khi gửi song song.
+- [x] Bộ lọc và `% đã thuộc` đúng định nghĩa kiến trúc 4.5.
+- [x] Người dùng A gọi mọi endpoint với ID danh mục của B ⇒ 404.
 
-**Kiểm chứng:** `./mvnw test -Dtest=CategoryIT`.
+**Kiểm chứng:** `./mvnw verify -Dit.test=CategoryIT -Dtest=skip -Dsurefire.failIfNoSpecifiedTests=false` (IT chạy bằng failsafe).
+
+**Kết quả (05/12/2026):** `CategoryIT` 10/10 xanh, gồm 4 luồng gọi `CategoryService.create` song song khi đã có 99 danh mục (đúng 1 thành công, tổng dừng ở 100). Helper `TestAccounts` (đăng ký tài khoản thật, trả cookie phiên + CSRF) dùng lại cho test A/B các task sau. `ApiException` mang thêm thuộc tính (`limit`) vào ProblemDetail; tham số query sai giá trị ⇒ 400 `TypeMismatch`, ID đường dẫn không phải UUID ⇒ 404. Mô tả API ở `docs/API_DESCRIPTION.md`.
 **Phụ thuộc:** Task 3.
 **File chính:** `backend/.../common/persistence/UserOwnedRepository.java`, `backend/.../vocabulary/Category*.java`, `backend/src/test/.../it/CategoryIT.java`.
 **Quy mô:** M.

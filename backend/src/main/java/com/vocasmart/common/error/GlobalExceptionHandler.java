@@ -14,6 +14,8 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -27,6 +29,7 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(ApiException.class)
 	ResponseEntity<ProblemDetail> handleApi(ApiException ex) {
 		ResponseEntity<ProblemDetail> response = problem(ex.code());
+		ex.properties().forEach(response.getBody()::setProperty);
 		return ex.retryAfter()
 			.map(wait -> ResponseEntity.status(response.getStatusCode())
 				.header(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds(wait)))
@@ -59,6 +62,17 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler({ NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class })
 	ResponseEntity<ProblemDetail> handleNotFound(Exception ex) {
 		return problem(ErrorCode.NOT_FOUND);
+	}
+
+	/** ID trên đường dẫn sai định dạng ⇒ 404 (như không tồn tại); tham số query sai giá trị ⇒ 400. */
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	ResponseEntity<ProblemDetail> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+		if (ex.getParameter().hasParameterAnnotation(PathVariable.class)) {
+			return problem(ErrorCode.NOT_FOUND);
+		}
+		ResponseEntity<ProblemDetail> response = problem(ErrorCode.VALIDATION_ERROR);
+		response.getBody().setProperty("errors", Map.of(ex.getName(), "TypeMismatch"));
+		return response;
 	}
 
 	@ExceptionHandler(CsrfException.class)

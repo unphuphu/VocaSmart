@@ -14,6 +14,7 @@ Trên máy dev Windows, chạy `mvnw` từ Git Bash cần `JAVA_HOME` trỏ JDK 
 
 - `docs/TECH_ARCHITECTURE.md`: kiến trúc, DB, API, bảo mật, logic nghiệp vụ. Mỗi quyết định có mã `Qn` trỏ về nhật ký ở mục 18.
 - `docs/PRD.md`: yêu cầu và quy tắc nghiệp vụ. `docs/DESIGN.md`: design system rút từ Stitch.
+- `docs/API_DESCRIPTION.md`: mô tả từng API (mục đích, màn hình gọi, input/output, mã lỗi). Thêm hoặc sửa API backend thì cập nhật file này trong cùng PR.
 - `.stitch/designs/*.html`: 19 màn hình tham chiếu, không build. Khi Stitch khác PRD thì theo PRD (kiến trúc mục 9.8).
 - `docs/PLAN.md` là kế hoạch task (thay cho `tasks/plan.md` / `tasks/todo.md` mà skill `planning-and-task-breakdown` mặc định). Sau mỗi task phải cập nhật và đánh dấu hoàn thành. Task chỉ hoàn thành khi test tương ứng chạy xanh.
 - Không tự ý đổi kiến trúc, thêm thư viện ngoài bảng ở mục 1.3, hay refactor code không liên quan. Muốn đổi thì cập nhật `TECH_ARCHITECTURE.md` trước.
