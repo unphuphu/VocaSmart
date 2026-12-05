@@ -91,8 +91,11 @@ describe('GlobalSearch', () => {
     expect(combobox()).toHaveAttribute('aria-expanded', 'true')
     expect(await screen.findAllByRole('option')).toHaveLength(2)
     expect(api.queries).toEqual(['kien'])
-    expect(screen.getByRole('option', { name: 'Kiên cường - resilient' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Present Perfect - Hiện tại hoàn thành' })).toBeInTheDocument()
+    // Tên gợi ý lấy từ chữ đang hiển thị (tiêu đề, phụ đề, loại), không đặt aria-label riêng để khỏi lệch với chữ nhìn
+    // thấy (WCAG 2.5.3, axe label-content-name-mismatch).
+    for (const option of screen.getAllByRole('option')) expect(option).not.toHaveAttribute('aria-label')
+    expect(screen.getByRole('option', { name: /^Kiên cường\s*resilient\s*Từ vựng$/ })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /^Present Perfect\s*Hiện tại hoàn thành\s*Thì tiếng Anh$/ })).toBeInTheDocument()
   })
 
   it('không gọi API khi mới gõ một ký tự và không mở danh sách', async () => {

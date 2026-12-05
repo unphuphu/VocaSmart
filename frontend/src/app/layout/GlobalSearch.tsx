@@ -146,7 +146,6 @@ export function GlobalSearch() {
                     id={optionId(index)}
                     role="option"
                     aria-selected={active}
-                    aria-label={m.optionLabel(item.title, item.subtitle)}
                     onMouseDown={(event) => event.preventDefault()}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => select(item)}
@@ -161,7 +160,7 @@ export function GlobalSearch() {
                       <span className="truncate font-label text-label-lg text-on-surface">{item.title}</span>
                       <span className="truncate font-body text-label-sm text-on-surface-variant">{item.subtitle}</span>
                     </span>
-                    <span className="shrink-0 font-body text-label-sm text-outline">{m.type[item.type]}</span>
+                    <span className="shrink-0 font-body text-label-sm text-on-surface-variant">{m.type[item.type]}</span>
                   </li>
                 )
               })}

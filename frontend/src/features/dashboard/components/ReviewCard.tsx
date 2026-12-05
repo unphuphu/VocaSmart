@@ -57,19 +57,21 @@ export function ReviewCard({ data }: { data: Dashboard }) {
           />
           <div className="flex flex-col gap-4 rounded-lg border border-outline-variant/60 bg-surface-container-low p-6">
             {data.sampleCard ? (
-              <SamplePreview card={data.sampleCard} />
+              <SamplePreview card={data.sampleCard} summary={m.summary[mode](data.dueToday, data.categoryCount)} />
             ) : (
-              <div className="flex flex-col items-center gap-2 py-4 text-center">
-                <span className="material-symbols-outlined text-[32px] text-primary" aria-hidden="true">
-                  task_alt
-                </span>
-                <p className="font-headline text-title-lg text-on-surface">{m.noDueTitle}</p>
-                <p className="max-w-prose text-body-md text-on-surface-variant">{m.noDueDescription}</p>
-              </div>
+              <>
+                <div className="flex flex-col items-center gap-2 py-4 text-center">
+                  <span className="material-symbols-outlined text-[32px] text-primary" aria-hidden="true">
+                    task_alt
+                  </span>
+                  <p className="font-headline text-title-lg text-on-surface">{m.noDueTitle}</p>
+                  <p className="max-w-prose text-body-md text-on-surface-variant">{m.noDueDescription}</p>
+                </div>
+                <p className={`${summaryRow} justify-end`}>
+                  <span className={summaryText}>{m.summary[mode](data.dueToday, data.categoryCount)}</span>
+                </p>
+              </>
             )}
-            <p className="border-t border-outline-variant/50 pt-2 text-right font-body text-label-sm text-on-surface-variant">
-              {m.summary[mode](data.dueToday, data.categoryCount)}
-            </p>
           </div>
           <footer className="flex flex-wrap items-center gap-3">
             <Link to={`/review?mode=${mode}`} className={primaryButton}>
@@ -85,7 +87,11 @@ export function ReviewCard({ data }: { data: Dashboard }) {
   )
 }
 
-function SamplePreview({ card }: { card: SampleCard }) {
+/** Hàng cuối thẻ mẫu (dashboard.html): nút lật bên trái, dòng tóm tắt chế độ bên phải, kẻ trên. */
+const summaryRow = 'flex items-center justify-between gap-3 border-t border-outline-variant/50 pt-2'
+const summaryText = 'font-body text-label-sm text-on-surface-variant'
+
+function SamplePreview({ card, summary }: { card: SampleCard; summary: string }) {
   const [flipped, setFlipped] = useState(false)
   const badge = [card.categoryName, card.partOfSpeech ? POS[card.partOfSpeech] : null].filter(Boolean).join(' • ')
 
@@ -118,7 +124,7 @@ function SamplePreview({ card }: { card: SampleCard }) {
           </p>
         )}
       </div>
-      <div>
+      <div className={summaryRow}>
         <button
           type="button"
           onClick={() => setFlipped((value) => !value)}
@@ -129,6 +135,7 @@ function SamplePreview({ card }: { card: SampleCard }) {
           </span>
           {flipped ? m.unflip : m.flip}
         </button>
+        <span className={summaryText}>{summary}</span>
       </div>
     </>
   )

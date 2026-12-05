@@ -60,7 +60,7 @@ describe('CategoryCreatePage', () => {
     )
   })
 
-  it('tạo xong thì gửi đúng dữ liệu và chuyển tới danh mục mới', async () => {
+  it('tạo xong thì gửi đúng dữ liệu, báo thành công và chuyển tới danh mục mới', async () => {
     const api = categoryHandlers()
     server.use(...signedInHandlers(), ...api.handlers)
     const { router } = renderApp('/categories/new')
@@ -73,6 +73,7 @@ describe('CategoryCreatePage', () => {
     expect(api.store[0]).toMatchObject({ name: 'Du lịch', description: null })
     await waitFor(() => expect(currentUrl(router)).toBe(`/categories/${api.store[0]!.id}`))
     expect(await screen.findByRole('heading', { level: 2, name: 'Du lịch' })).toBeInTheDocument()
+    expect(screen.getByText('Đã tạo danh mục mới thành công!')).toBeInTheDocument()
   })
 
   it('đã có 100 danh mục thì báo vượt hạn mức', async () => {

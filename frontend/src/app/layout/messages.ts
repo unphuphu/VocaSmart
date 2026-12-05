@@ -1,4 +1,5 @@
 export const layoutMessages = {
+  skipToContent: 'Bỏ qua, đến nội dung chính',
   home: 'Voca Smart, về Tổng quan',
   mainNav: 'Điều hướng chính',
   comingSoon: 'Sắp ra mắt',

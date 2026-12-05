@@ -78,6 +78,8 @@ export const vocabularyMessages = {
     descriptionPlaceholder: 'Ghi chú ngữ cảnh sử dụng hoặc mục tiêu của bộ từ này...',
     cancel: 'Hủy',
     submitCreate: 'Tạo danh mục',
+    /** Toast sau khi tạo (banner của category-create.html). */
+    created: 'Đã tạo danh mục mới thành công!',
     submitUpdate: 'Lưu thay đổi',
     pending: 'Đang lưu…',
     editTitle: 'Sửa danh mục',

@@ -285,7 +285,7 @@ function GrammarPreview({ title, formula, description, example, status }: Previe
       >
         <h3 className="font-headline text-title-lg break-words text-on-surface">{title || m.previewTitlePlaceholder}</h3>
         <div className="rounded-md border border-outline-variant/50 bg-surface-container-lowest px-3.5 py-2">
-          <span className="font-mono text-mono-md break-words text-primary">
+          <span lang={formula ? 'en' : undefined} className="font-mono text-mono-md break-words text-primary">
             {formula || m.previewFormulaPlaceholder}
           </span>
         </div>

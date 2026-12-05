@@ -51,7 +51,7 @@ export function UpNextQueue({ upcoming, remaining }: UpNextQueueProps) {
       ) : (
         <ol className="flex flex-col divide-y divide-outline-variant/40">
           {upcoming.map((term, index) => (
-            <li key={`${index}-${term}`} className="py-3 font-title text-title-md text-on-surface first:pt-0 last:pb-0">
+            <li key={`${index}-${term}`} lang="en" className="py-3 font-title text-title-md text-on-surface first:pt-0 last:pb-0">
               {term}
             </li>
           ))}

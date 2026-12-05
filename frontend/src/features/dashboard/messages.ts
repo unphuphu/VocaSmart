@@ -66,9 +66,9 @@ export const dashboardMessages = {
       allLearned: 'Đã học xong các thì',
       learned: (learned: number, total: number) => `${learned}/${total} thì`,
     },
-    translation: { title: 'Dịch tiếng Anh', description: 'Dịch song ngữ Anh – Việt kèm giải thích ngữ cảnh' },
+    translation: { title: 'Dịch tiếng Anh', description: 'Dịch song ngữ Anh – Việt, lưu từ vựng nổi bật vào danh mục' },
     shadowing: { title: 'Luyện Shadowing', description: 'Nghe và nhại theo ngữ điệu chuẩn từng câu' },
-    chat: { title: 'Chat AI', description: 'Thực hành hội thoại tự nhiên và sửa lỗi câu' },
+    chat: { title: 'Chat AI', description: 'Trò chuyện tiếng Anh theo chủ đề, AI đóng vai và gợi ý câu trả lời' },
   },
 
   categories: {
