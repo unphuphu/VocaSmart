@@ -1,0 +1,13 @@
+# Profile dev: PostgreSQL trong Docker (docker-compose.yml ở gốc repo, cổng 5433).
+# Giá trị mặc định dưới đây chỉ dành cho container local, không phải bí mật.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/vocasmart}
+    username: ${DB_USERNAME:vocasmart}
+    password: ${DB_PASSWORD:vocasmart}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

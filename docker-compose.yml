@@ -1,0 +1,22 @@
+# PostgreSQL cho dev local. Major version phải trùng project Supabase
+# và TestcontainersConfiguration.POSTGRES_IMAGE (kiến trúc mục 13.4).
+# Map ra cổng 5433 vì máy dev có thể đã có PostgreSQL chạy ở 5432.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: vocasmart
+      POSTGRES_USER: vocasmart
+      POSTGRES_PASSWORD: vocasmart
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vocasmart -d vocasmart"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
