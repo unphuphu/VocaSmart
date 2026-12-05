@@ -59,7 +59,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Checkpoint 2:** người dùng mới đăng ký, tạo danh mục, thêm 10 từ, sửa/xóa được; test A/B xanh cho mọi endpoint danh mục và từ.
 
 ### Phase 3 — Kiểm tra & Flashcard
-- [ ] Task 15: `AnswerGrader` (domain)
+- [x] Task 15: `AnswerGrader` (domain)
 - [ ] Task 16: `LeitnerScheduler` (domain)
 - [ ] Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
 - [ ] Task 18: API trả lời, tổng hợp, ôn lại từ sai
@@ -382,10 +382,12 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `VietnameseNormalizer` và `AnswerGrader.isCorrect` đúng kiến trúc 7.1 (nhận diện từ phủ định trước khi bỏ dấu). Chỉ dùng JDK.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Có `@ParameterizedTest` cho mọi ca bắt buộc ở kiến trúc 7.1, gồm "không khả thi" ⇒ sai và "dùng được" với đáp án "dùng" ⇒ đúng.
-- [ ] Ngưỡng 59% sai, 60% đúng; câu trả lời 2 ký tự sai; ô rỗng sai.
+- [x] Có `@ParameterizedTest` cho mọi ca bắt buộc ở kiến trúc 7.1, gồm "không khả thi" ⇒ sai và "dùng được" với đáp án "dùng" ⇒ đúng.
+- [x] Ngưỡng 59% sai, 60% đúng; câu trả lời 2 ký tự sai; ô rỗng sai.
 
 **Kiểm chứng:** `./mvnw test -Dtest=AnswerGraderTest`.
+
+**Kết quả (05/12/2026):** `AnswerGraderTest` 28/28 xanh. Độ dài so ngưỡng tính trên chuỗi đã chuẩn hóa (gồm khoảng trắng giữa các từ): "quan he khach" 13/22 ký tự = 59% ⇒ sai, "an com" 6/10 = 60% ⇒ đúng. Từ phủ định nhận diện trên danh sách từ còn dấu, khớp vị trí với danh sách từ đã bỏ dấu; chỉ xét từ nằm ngoài đoạn khớp với đáp án.
 **Phụ thuộc:** Task 1.
 **File chính:** `backend/.../domain/grading/*`, `backend/src/test/.../domain/grading/AnswerGraderTest.java`.
 **Quy mô:** S.
