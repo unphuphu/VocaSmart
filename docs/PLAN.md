@@ -60,7 +60,7 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 
 ### Phase 3 — Kiểm tra & Flashcard
 - [x] Task 15: `AnswerGrader` (domain)
-- [ ] Task 16: `LeitnerScheduler` (domain)
+- [x] Task 16: `LeitnerScheduler` (domain)
 - [ ] Task 17: API tạo phiên ôn tập và chọn từ theo chế độ
 - [ ] Task 18: API trả lời, tổng hợp, ôn lại từ sai
 - [ ] Task 19: Màn Kiểm tra: chọn chế độ, phạm vi và chế độ gõ nghĩa
@@ -396,10 +396,12 @@ Xây dựng Voca Smart v1.0 (lõi: tài khoản, danh mục & từ vựng, kiể
 **Mô tả:** `ReviewResult`, `ReviewOutcome`, `LeitnerScheduler.apply` và hàm suy ra trạng thái từ theo hộp, đúng bảng kiến trúc 7.2 và 4.5.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Test đủ 5 kết quả × đến hạn / chưa đến hạn; hộp 5 không vượt; `FLASH_NEED_REVIEW` ở hộp 0 lên hộp 1.
-- [ ] `nextReviewDate` = hôm nay + {0,1,3,7,14,30}[hộp mới].
+- [x] Test đủ 5 kết quả × đến hạn / chưa đến hạn; hộp 5 không vượt; `FLASH_NEED_REVIEW` ở hộp 0 lên hộp 1.
+- [x] `nextReviewDate` = hôm nay + {0,1,3,7,14,30}[hộp mới].
 
 **Kiểm chứng:** `./mvnw test -Dtest=LeitnerSchedulerTest`.
+
+**Kết quả (05/12/2026):** `LeitnerSchedulerTest` 31/31 xanh. Lịch không đổi trả `ReviewOutcome.unchanged(box)` (`nextReviewDate = null`, `scheduleChanged = false`). Hộp 0 luôn được coi là đến hạn ngay trong `apply`, nên service không phải tự xử lý trường hợp này. Hộp ngoài 0–5 ném `IllegalArgumentException`. `WordStatus.of(box)` suy ra *Chưa nhớ* / *Cần ôn* / *Đã thuộc* theo mục 4.5.
 **Phụ thuộc:** Task 1.
 **File chính:** `backend/.../domain/review/*`.
 **Quy mô:** S.
