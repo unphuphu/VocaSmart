@@ -407,7 +407,7 @@ erDiagram
 | `LIMIT_EXCEEDED` | 422 | Vượt giới hạn số lượng (mục 11), kèm `limit` |
 | `CONVERSATION_FULL` | 422 | Hội thoại đủ 100 tin |
 | `TOO_MANY_ATTEMPTS` | 429 | Sai mật khẩu quá nhiều, kèm `Retry-After` |
-| `AI_QUOTA_EXCEEDED` | 429 | Hết lượt chat/dịch trong ngày |
+| `AI_QUOTA_EXCEEDED` | 429 | Người dùng hết lượt chat/dịch của mình trong ngày. FE: "Bạn đã dùng hết lượt hôm nay, quay lại vào ngày mai" |
 | `AI_UNAVAILABLE` | 502 | Mọi nhà cung cấp còn lượt trong chuỗi đều lỗi, timeout hoặc sai định dạng (đã hoàn lượt) |
 | `AI_CAPACITY_EXHAUSTED` | 503 | Mọi nhà cung cấp trong chuỗi đang hết hạn mức free (đã hoàn lượt), kèm `Retry-After` nếu biết. FE hiện "Tạm hết lượt, quay lại sau" (Q49) |
 | `AI_DISABLED` | 503 | Vượt trần chi phí hoặc chưa cấu hình AI |
@@ -590,28 +590,32 @@ vocasmart:
         type: openai-compatible
         base-url: https://api.groq.com/openai     # base-url chính xác chốt ở spike
         api-key: ${AI_GROQ_API_KEY:}
-        daily-reset: rolling                     # cửa sổ 24 giờ từ request đầu tiên
+        quota-window: rolling-24h                # hạn mức ngày hồi phục 24 giờ sau request đầu tiên
       mistral:
         type: openai-compatible
         base-url: https://api.mistral.ai
         api-key: ${AI_MISTRAL_API_KEY:}
-        daily-reset: rolling                     # xác nhận ở spike
+        quota-window: monthly                    # hạn mức token theo tháng + giới hạn mỗi giây; xác nhận ở spike
+        quota-reset-zone: UTC
       cloudflare:
         type: openai-compatible
         base-url: https://api.cloudflare.com/client/v4/accounts/${AI_CLOUDFLARE_ACCOUNT_ID:}/ai
         api-key: ${AI_CLOUDFLARE_API_TOKEN:}
-        daily-reset: fixed
-        daily-reset-zone: UTC
+        quota-window: daily                      # reset vào một giờ cố định mỗi ngày
+        quota-reset-zone: UTC
       gemini:
         type: google-genai
         api-key: ${AI_GEMINI_API_KEY:}
-        daily-reset: fixed
-        daily-reset-zone: America/Los_Angeles    # xác nhận ở spike
+        quota-window: daily
+        quota-reset-zone: America/Los_Angeles    # xác nhận ở spike
       nvidia:
         type: openai-compatible
         base-url: https://integrate.api.nvidia.com
         api-key: ${AI_NVIDIA_API_KEY:}
         dev-only: true                           # điều khoản chỉ cho thử nghiệm
+      fake:
+        type: fake                               # trả lời mẫu cố định, không gọi mạng; cho dev không có key và Playwright
+        dev-only: true
     chains:                                      # thứ tự thử; mỗi mục = nhà cung cấp + model
       chat:           [ { provider: groq, model: ... }, { provider: mistral, model: ... }, ... ]
       chat-opening:   [ ... ]
@@ -619,13 +623,15 @@ vocasmart:
     pricing:                                     # USD / 1 triệu token, theo "provider/model"
       groq/<model>: { input: 0, output: 0 }      # gói free ghi 0; mỗi mục trong chuỗi phải có một dòng
     daily-cost-cap-usd: ${AI_DAILY_COST_CAP_USD:0.66}
-    request-timeout: 30s                         # cho cả chuỗi, không phải mỗi nhà cung cấp
+    attempt-timeout: 10s                         # mỗi lần thử: tới phản hồi (hoặc delta đầu tiên khi stream)
+    request-timeout: 30s                         # tổng cho cả chuỗi
     chat:
       history-window: ${AI_CHAT_HISTORY_WINDOW:6}   # Q52
-      max-output-tokens: 300
+      max-output-tokens: 600                     # gồm câu trả lời + khối gợi ý (+ token suy luận nếu model có)
 ```
 
-- Đổi thứ tự hoặc model trong chuỗi bằng biến môi trường trên Render rồi deploy lại, không sửa code (Q10). Định dạng biến cụ thể chốt ở Task 45.
+- Đổi thứ tự hoặc model trong chuỗi bằng biến môi trường trên Render rồi deploy lại, không sửa code (Q10). Định dạng biến cụ thể chốt ở Task 45. `application-dev.yml` đặt chuỗi riêng cho dev (NVIDIA NIM hoặc `fake`).
+- **Model có suy luận** (gpt-oss, Qwen 3.x): token suy luận tính vào giới hạn đầu ra. Đặt mức suy luận thấp nhất (hoặc tắt) qua tùy chọn của từng nhà cung cấp, nếu không câu trả lời có thể rỗng hoặc mất khối gợi ý. Cách đặt chốt ở spike.
 - Khi khởi động, nếu một tính năng AI đang bật mà (a) chuỗi của nó rỗng, (b) một mục trong chuỗi **không có đơn giá trong `pricing`**, (c) nhà cung cấp trong chuỗi thiếu key, hoặc (d) profile `prod` dùng nhà cung cấp `dev-only` ⇒ ứng dụng **dừng khởi động** với thông báo rõ ràng (Q12).
 - Chỉ dùng gói free không cần thẻ tín dụng (Q49). Gói free đổi điều khoản thường xuyên, nên mọi giá trị (model, base-url, thứ tự) nằm trong cấu hình.
 
@@ -671,10 +677,12 @@ sequenceDiagram
 - Prompt yêu cầu kết thúc bằng `<suggestions>[{"en":"...","vi":"..."}]</suggestions>`. Backend không stream phần này cho FE; parse ở cuối và gửi qua event `suggestions`. Parse lỗi ⇒ danh sách rỗng, câu trả lời vẫn được lưu.
 - Hội thoại đủ 100 tin ⇒ `422 CONVERSATION_FULL`.
 - **Tiết kiệm token (Q52):** chỉ gửi kèm **6 tin gần nhất** (`history-window`, cấu hình được) cùng tin mới. System prompt luôn mang bối cảnh cố định (`character_name`, `topic_en`, quy tắc đóng vai), nên AI giữ đúng vai mà không cần lời chào đầu trong lịch sử. Lịch sử gửi đi **không chứa khối `<suggestions>`** (gợi ý đã lưu riêng ở cột `suggestions`). Prompt yêu cầu trả lời ngắn 1–3 câu, `max-output-tokens` 300. Không tóm tắt hội thoại cũ (tốn thêm một lời gọi AI).
-- Chuyển nhà cung cấp khi gửi tin chỉ xảy ra **trước khi gửi `delta` đầu tiên** cho FE (mục 8.6).
+- Cửa sổ lịch sử **luôn bắt đầu bằng tin `USER`** (một số API từ chối khi tin đầu sau system prompt là của AI). Tin luôn được lưu theo cặp nên 6 tin gần nhất thường đã thỏa; nếu không thì bỏ tin `ASSISTANT` ở đầu.
+- **Ẩn khối gợi ý khi stream:** thẻ `<suggestions>` có thể bị cắt giữa hai `delta`. Backend giữ lại phần đuôi có thể là đầu thẻ (tối đa độ dài `<suggestions>`) cho tới khi chắc chắn không phải thẻ rồi mới gửi `delta`; từ khi gặp thẻ thì không gửi nữa.
+- Chuyển nhà cung cấp khi gửi tin chỉ xảy ra **trước khi gửi `delta` đầu tiên** cho FE (mục 8.6). Các model khác nhau có thể có giọng hơi khác nhau trong cùng hội thoại; chấp nhận được vì system prompt giữ nhân vật và chủ đề.
 
 ### 8.5. Dịch
-- Không stream. Model trả `{ translation, highlights: [{ term, meaning, partOfSpeech? }] }`, validate độ dài; sai định dạng ⇒ `502` và hoàn lượt.
+- Không stream. Model trả `{ translation, highlights: [{ term, meaning, partOfSpeech? }] }`, validate độ dài và `partOfSpeech` thuộc 6 từ loại (sai từ loại ⇒ bỏ trường đó). Sai định dạng ⇒ thử mục kế tiếp trong chuỗi (mục 8.6); hết chuỗi ⇒ `502` và hoàn lượt.
 - Nút *Lưu vào danh mục* mở `QuickAddWordDialog` điền sẵn, lưu qua `POST /words`.
 
 ### 8.6. Chuỗi nhà cung cấp và dự phòng (Q49)
@@ -688,27 +696,29 @@ Mỗi tính năng (`chat`, `chat-opening`, `translation`) có một **chuỗi** 
 | `chat` (SSE) | Groq gpt-oss-120b → Groq qwen-3.8-27b → Mistral → Groq gpt-oss-20b → Cloudflare Workers AI | Chat bằng tiếng Anh, cần nhanh; Mistral có hạn mức free lớn nhất |
 | `chat-opening` (JSON) | Gemini Flash-Lite → Mistral → Groq gpt-oss-120b | Phải hiểu chủ đề tiếng Việt và trả đúng JSON |
 | `translation` (JSON) | Gemini Flash-Lite → Mistral → Groq gpt-oss-120b | Chất lượng tiếng Việt quan trọng nhất |
-| dev | NVIDIA NIM hoặc key free của chủ dự án | `dev-only`, không dùng trên prod |
+| dev | NVIDIA NIM, key free của chủ dự án, hoặc `fake` | `dev-only`, không dùng trên prod |
+| e2e (Playwright trong CI) | `fake` | Không gọi mạng, kết quả ổn định |
 
 **Khi nào chuyển sang mục kế tiếp:**
 
 | Kết quả từ nhà cung cấp | Xử lý |
 |---|---|
 | `429` hết hạn mức phút | Bỏ qua mục đó trong thời gian header cho biết, không có thì 60 giây |
-| `429` hết hạn mức ngày | Bỏ qua tới lúc hồi phục (xem dưới) |
+| `429` hết hạn mức ngày hoặc tháng | Bỏ qua tới lúc hồi phục (xem dưới) |
 | `5xx`, timeout, lỗi kết nối | Thử mục kế tiếp; bỏ qua mục lỗi 60 giây |
 | Output sai định dạng (JSON hỏng, thiếu trường) | Thử mục kế tiếp; không bỏ qua mục đó |
 | `401`/`403` | Không thử lại mục đó tới khi khởi động lại; log ERROR (sai key hoặc hết quyền) |
 
 **Tính thời điểm hồi phục**, từ chính xác nhất:
 1. Header của nhà cung cấp (`Retry-After`, `x-ratelimit-reset-*`). Nếu header cho biết số lượt còn lại = 0 thì **bỏ qua chủ động**, không đợi `429` (nếu spike xác nhận đọc được header).
-2. `daily-reset: rolling` (Groq: hạn mức phút hồi phục sau 60 giây, hạn mức ngày sau 24 giờ, tính từ request đầu tiên của cửa sổ): `ProviderCooldownRegistry` nhớ thời điểm request đầu tiên của cửa sổ hiện tại theo từng mục, bỏ qua tới thời điểm đó + 24 giờ.
-3. `daily-reset: fixed`: bỏ qua tới giờ reset kế tiếp theo `daily-reset-zone`.
+2. `quota-window: rolling-24h` (Groq: hạn mức phút hồi phục sau 60 giây, hạn mức ngày sau 24 giờ, tính từ request đầu tiên của cửa sổ): `ProviderCooldownRegistry` nhớ thời điểm request đầu tiên của cửa sổ hiện tại theo từng mục, bỏ qua tới thời điểm đó + 24 giờ.
+3. `quota-window: daily`: bỏ qua tới 0h kế tiếp theo `quota-reset-zone`. `quota-window: monthly`: bỏ qua tới 0h ngày 1 tháng sau.
 4. Không biết thời điểm bắt đầu cửa sổ (vừa khởi động lại): thử lại mỗi 1 giờ.
 
 **Quy tắc khác:**
 - Trạng thái bỏ qua lưu **trong bộ nhớ** (`ConcurrentHashMap`); Render chạy một instance. Khởi động lại thì thử lại từ đầu, không có hại.
-- `request-timeout` 30 giây tính cho **cả chuỗi**. Với chat là thời gian tới `delta` đầu tiên; cả stream vẫn giới hạn 60 giây (`SseEmitter`).
+- Mỗi lần thử tối đa `attempt-timeout` 10 giây (tới phản hồi, hoặc tới `delta` đầu tiên khi stream); cả chuỗi tối đa `request-timeout` 30 giây. Nhờ vậy một nhà cung cấp treo không ăn hết thời gian của các mục sau. Cả stream vẫn giới hạn 60 giây (`SseEmitter`).
+- Không thử lại cùng một mục trong một request; chuyển thẳng sang mục kế tiếp.
 - Chat stream: **chỉ chuyển trước khi gửi `delta` đầu tiên** cho FE. Lỗi sau đó ⇒ `event: error`, không lưu gì, hoàn lượt (mục 8.4).
 - Mỗi lần chuyển ghi log WARN gồm `id` nhà cung cấp, model, lý do; không ghi nội dung người dùng.
 - Hết chuỗi: mọi mục đang bị bỏ qua vì hết hạn mức ⇒ `503 AI_CAPACITY_EXHAUSTED` (FE: "Tạm hết lượt, quay lại sau"); còn lại ⇒ `502 AI_UNAVAILABLE`. Cả hai đều hoàn lượt.
@@ -895,7 +905,7 @@ Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đ�
 |---|---|---|
 | **Bắt buộc** | Unit test `domain` (JUnit 5 + AssertJ, `@ParameterizedTest`) | `AnswerGrader`, `LeitnerScheduler`, `StreakCalculator`, các parser: mọi quy tắc và ví dụ ở mục 7 |
 | **Bắt buộc** | Integration test (`@SpringBootTest` + Testcontainers PostgreSQL, gọi API qua MockMvc) | Mọi endpoint: validate, mã lỗi, CSRF, 401; truy vấn chọn từ theo múi giờ; giới hạn khi request song song; **cách ly dữ liệu A/B trên mọi endpoint** |
-| **Bắt buộc** (v1.1) | Test AI với `FakeAiGateway` | Stream thành công, lỗi giữa chừng, JSON sai, hoàn lượt, không gửi tên người dùng; request chat chỉ gồm system prompt + 6 tin gần nhất + tin mới, không có khối gợi ý. Unit test `ProviderChain` (mục 8.6). CI không bao giờ gọi AI thật |
+| **Bắt buộc** (v1.1) | Test AI với `FakeAiGateway` | Stream thành công, lỗi giữa chừng, JSON sai, hoàn lượt, không gửi tên người dùng; request chat chỉ gồm system prompt + 6 tin gần nhất + tin mới, không có khối gợi ý. Unit test `ProviderChain` (mục 8.6). CI không bao giờ gọi AI thật; Playwright dùng nhà cung cấp `fake` |
 | **Bắt buộc** | Unit test FE (Vitest + RTL + MSW) | Máy trạng thái màn Kiểm tra, form và schema Zod, `scoring.ts` (v1.1) |
 | **Tối thiểu** | Playwright + axe, khoảng 5 kịch bản | Đăng ký → tạo danh mục → thêm từ → làm phiên → tổng hợp; tải lại giữa phiên; flashcard; ngữ pháp; không có lỗi axe mức `serious`/`critical` |
 | **Bỏ ở v1** | `@WebMvcTest` riêng | Integration test đã bao phủ |
@@ -981,7 +991,7 @@ Profile dev (v1.1) dùng NVIDIA NIM (`dev-only`) hoặc key free của chủ d�
 | `JAVA_TOOL_OPTIONS` | Render | Mục 13.3 |
 | `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | Render | `false` ở v1.0 |
 | `AI_GROQ_API_KEY`, `AI_MISTRAL_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` | Render, `.env` local | v1.1. Chỉ gói free không cần thẻ (Q49); chỉ cần key của nhà cung cấp có trong chuỗi |
-| Biến đổi chuỗi/model (định dạng chốt ở Task 45), `AI_CHAT_HISTORY_WINDOW` | Render | v1.1, mặc định theo mục 8.2 |
+| Biến cấu hình chuỗi và model (định dạng chốt ở Task 45), `AI_CHAT_HISTORY_WINDOW` | Render | v1.1, mặc định theo mục 8.2 |
 | `AI_NVIDIA_API_KEY` | `.env` local | Chỉ dev |
 | `UNREAL_SPEECH_API_KEY` | `.env` local | Chỉ cho script tạo âm thanh Shadowing (Q50), không đặt trên Render |
 | `AI_DAILY_COST_CAP_USD` | Render | `0.66` |
@@ -1120,7 +1130,7 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q46 | 12 thì có bài học chi tiết trong cột `details` (`text`, không giới hạn độ dài), hiển thị ở màn Chi tiết; `description`/`example` vẫn là bản ngắn cho thẻ (05/12/2026, chủ dự án yêu cầu) |
 | Q47 | Mô tả và ví dụ của cấu trúc cá nhân không giới hạn độ dài (cột `text`, bỏ `@Size(max = 500)`); tiêu đề 120, công thức 200 giữ nguyên (05/12/2026, chủ dự án yêu cầu) |
 | Q48 | Cấu trúc cá nhân cũng có bài học chi tiết (`details`, không bắt buộc, không giới hạn), soạn ở form Thêm/Sửa với thanh chèn ký hiệu và khung xem trước (05/12/2026, chủ dự án yêu cầu) |
-| Q49 | Chỉ dùng gói AI free không cần thẻ tín dụng, nhiều nhà cung cấp (Groq, Mistral, Gemini, Cloudflare Workers AI; NVIDIA NIM chỉ ở dev) xếp thành chuỗi theo từng tính năng, tự chuyển khi hết lượt, lỗi hoặc sai định dạng; hết chuỗi thì báo "Tạm hết lượt, quay lại sau". Hồi phục theo header, hoặc cửa sổ trượt 24 giờ (Groq), hoặc giờ reset cố định. Khoảng 5 người dùng hằng ngày, giữ 100 lượt/ngày/người. Thay Q11, Q13 (07/12/2026, chủ dự án yêu cầu) |
+| Q49 | Chỉ dùng gói AI free không cần thẻ tín dụng, nhiều nhà cung cấp (Groq, Mistral, Gemini, Cloudflare Workers AI; NVIDIA NIM chỉ ở dev) xếp thành chuỗi theo từng tính năng, tự chuyển khi hết lượt, lỗi hoặc sai định dạng; hết chuỗi thì báo "Tạm hết lượt, quay lại sau". Hồi phục theo header, hoặc cửa sổ trượt 24 giờ (Groq), hoặc giờ reset cố định theo ngày/tháng. Nhà cung cấp `fake` cho dev và e2e. Khoảng 5 người dùng hằng ngày, giữ 100 lượt/ngày/người. Thay Q11, Q13 (07/12/2026, chủ dự án yêu cầu) |
 | Q50 | Giọng mẫu Shadowing tạo sẵn một lần bằng Unreal Speech, lưu mp3 trong `frontend/public`, giọng trình duyệt làm dự phòng; nút loa phát âm từ vẫn dùng giọng trình duyệt (07/12/2026) |
 | Q51 | Màn Chat và Dịch hiện thông báo nội dung có thể được dịch vụ AI free dùng để cải thiện dịch vụ (07/12/2026) |
 | Q52 | Chat chỉ gửi kèm 6 tin gần nhất (cấu hình được), bối cảnh nhân vật trong system prompt, không gửi lại khối gợi ý, trả lời 1–3 câu (07/12/2026, chủ dự án yêu cầu để tiết kiệm token) |

@@ -183,7 +183,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 *   **Trải nghiệm:** Trả lời hiển thị dần (streaming). Bong bóng người dùng bên phải, AI bên trái.
 *   **Lịch sử:** Lưu hội thoại theo người dùng, xem lại và bắt đầu hội thoại mới.
 *   **Lịch sử:** Người dùng xóa được từng hội thoại (có hộp thoại xác nhận). Mỗi hội thoại tối đa 100 tin nhắn; đến giới hạn thì báo "Hội thoại đã dài, hãy bắt đầu hội thoại mới".
-*   **Giới hạn:** Tin nhắn tối đa 500 ký tự, 100 lượt mỗi ngày mỗi người. Mỗi tin nhắn gửi đi và mỗi lần bắt đầu hội thoại mới tính 1 lượt. Lượt tính theo ngày của người dùng. Khi AI lỗi: không trừ lượt, có nút gửi lại, không mất tin đã nhập. Khi mọi dịch vụ AI miễn phí tạm hết lượt: báo "Tạm hết lượt, quay lại sau" (mục 6.4).
+*   **Giới hạn:** Tin nhắn tối đa 500 ký tự, 100 lượt mỗi ngày mỗi người. Mỗi tin nhắn gửi đi và mỗi lần bắt đầu hội thoại mới tính 1 lượt. Lượt tính theo ngày của người dùng. Khi AI lỗi: không trừ lượt, có nút gửi lại, không mất tin đã nhập. Hai thông báo khác nhau: người dùng hết lượt của mình ⇒ "Bạn đã dùng hết lượt hôm nay, quay lại vào ngày mai"; mọi dịch vụ AI miễn phí tạm hết lượt (mục 6.4) ⇒ "Tạm hết lượt, quay lại sau". Cả hai trường hợp không mất tin đã nhập.
 *   **Ngữ cảnh:** AI giữ đúng nhân vật và chủ đề trong suốt hội thoại, nhưng chỉ nhớ vài lượt trao đổi gần nhất để tiết kiệm chi phí. Câu trả lời của AI ngắn (1–3 câu) để người học nói nhiều hơn.
 *   **Quyền riêng tư:** Dưới ô chat luôn có dòng thông báo ở mục 6.2.
 
@@ -192,7 +192,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 *   **Ô nhập:** Tối đa 500 ký tự có bộ đếm "x / 500", nút *Xóa văn bản* và nút nghe phát âm cho tiếng Anh.
 *   **Kết quả:** Bấm *Dịch ngay*, bản dịch hiện ở khung bên phải, nút *Sao chép* đổi thành "Đã sao chép" trong 1,5 giây.
 *   **Từ vựng nổi bật:** Các cặp từ và nghĩa rút ra từ câu dịch, có nút lưu vào danh mục.
-*   **Hạn mức:** 100 lượt dịch mỗi ngày mỗi người, tính theo ngày của người dùng. Dịch lỗi thì không trừ lượt. Khi mọi dịch vụ AI miễn phí tạm hết lượt: báo "Tạm hết lượt, quay lại sau".
+*   **Hạn mức:** 100 lượt dịch mỗi ngày mỗi người, tính theo ngày của người dùng. Dịch lỗi thì không trừ lượt. Thông báo hết lượt như mục 4.6.
 *   **Quyền riêng tư:** Dưới ô nhập luôn có dòng thông báo ở mục 6.2.
 
 ### 4.8. Shadowing (Speaking Practice)
@@ -235,7 +235,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 
 ### 6.1. Hiệu năng & Tương thích (Performance & Compatibility)
 - **Tốc độ tải:** Trang chính tải dưới 2,5 giây (LCP) trên mạng 4G. Thao tác trong ứng dụng phản hồi dưới 200 ms. Token đầu tiên của chat dưới 3 giây.
-- **Trình duyệt:** Ưu tiên Chrome và Edge bản mới nhất. Firefox và Safari dùng được, trừ Shadowing.
+- **Trình duyệt:** Ưu tiên Chrome và Edge bản mới nhất. Firefox và Safari dùng được; riêng Shadowing chỉ nghe được, ghi âm và chấm điểm chỉ có trên Chrome và Edge.
 - **Màn hình:** Bản v1 chỉ cho máy tính để bàn (thiết kế Stitch rộng 1280px). Chưa hỗ trợ di động.
 
 ### 6.2. Bảo mật & Quyền riêng tư (Security & Privacy)
@@ -284,7 +284,7 @@ Tiêu chí 1–7, 10 và 11 áp dụng cho v1.0. Tiêu chí 8 và 9 áp dụng c
 5.  Trạng thái từ (Chưa nhớ / Cần ôn / Đã thuộc) và lịch ôn thay đổi đúng sau mỗi lần ôn. Mọi số trên Tổng quan khớp với dữ liệu thật.
 6.  Tải lại trang giữa phiên kiểm tra không làm mất tiến độ.
 7.  Ngữ pháp hiển thị đủ 12 thì cho mọi người dùng. Người dùng mới có danh sách cấu trúc trống, tự thêm, xem, sửa, xóa được cấu trúc của mình và không thấy cấu trúc của người khác. Trạng thái học lưu theo từng người.
-8.  Chat AI đóng vai đúng chủ đề, có gợi ý trả lời, hiển thị dần, báo rõ khi hết hạn mức hoặc lỗi. Dịch hoạt động hai chiều trong giới hạn 500 ký tự.
+8.  Chat AI đóng vai đúng chủ đề, có gợi ý trả lời, hiển thị dần, báo rõ khi hết hạn mức hoặc lỗi. Một dịch vụ AI hết lượt thì tự chuyển sang dịch vụ khác mà người dùng không phải làm gì. Dịch hoạt động hai chiều trong giới hạn 500 ký tự.
 9.  Shadowing phát đúng tốc độ, ghi âm được và hiển thị điểm. Báo rõ khi từ chối micro hoặc trình duyệt không hỗ trợ.
 10. Mọi màn hình dùng được bằng bàn phím, đạt kiểm tra trợ năng tự động không có lỗi nghiêm trọng, và khớp thiết kế Stitch.
 11. Khi dịch vụ AI không dùng được, phần từ vựng và kiểm tra vẫn hoạt động bình thường.

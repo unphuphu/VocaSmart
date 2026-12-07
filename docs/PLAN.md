@@ -734,7 +734,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - Giọng mẫu Shadowing tạo sẵn bằng Unreal Speech (Q50). Chấm/sửa câu bằng AI và nhận dạng giọng nói ở backend để sau v1.1 (Q53).
 - Khoảng 5 người dùng hằng ngày, giữ 100 lượt chat và 100 lượt dịch mỗi ngày mỗi người.
 - Shadowing không dùng AI nên tách thành luồng A, làm song song hoặc trước luồng B. Mỗi tính năng bật cờ `FEATURE_*` riêng khi xong, không đợi phát hành chung.
-- Số migration lấy số tiếp theo khi tới lượt (hiện có tới V4).
+- Số migration lấy số tiếp theo khi tới lượt (hiện có tới V4). Hai luồng chạy song song nên số trong task là số tạm: trước khi merge, rebase lên `main` và đổi tên file nếu trùng số; không sửa migration đã merge.
 
 **Định nghĩa hoàn thành bổ sung cho Phase 8:** test và CI không bao giờ gọi AI thật (dùng `FakeAiGateway` hoặc `ChatModel` giả); không commit key; request gửi tới AI không có `username`, `displayName`, `userId`.
 
@@ -808,10 +808,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 #### Task 42: Spike AI với các gói free
 **Mô tả:** Chủ dự án đăng ký Groq, Mistral, Google AI Studio, Cloudflare, NVIDIA (không thẻ) và đặt key vào `.env`. Spike trên nhánh riêng, không merge code, chỉ cập nhật tài liệu:
 1. Tạo nhiều `OpenAiChatModel` khác `base-url` (Groq, Mistral, Cloudflare, NVIDIA) và một model Gemini trong cùng ứng dụng với `spring.ai.chat.client.enabled=false`; khởi động được khi thiếu key của nhà cung cấp không dùng.
-2. Khi gặp `429`: đọc được mã lỗi, header (`Retry-After`, `x-ratelimit-*`) và nội dung lỗi để phân biệt hết hạn mức phút/ngày, cả khi gọi thường lẫn khi stream. Ghi lại header của từng nhà cung cấp và kiểu reset (Mistral, Gemini).
-3. Usage (token) có trả về khi stream với từng nhà cung cấp không; hủy stream giữa chừng có dừng lời gọi tới nhà cung cấp không.
-4. `.call().entity(...)` có chạy với từng model không; thử chất lượng dịch Anh–Việt và mở đầu hội thoại (5 câu mẫu mỗi chiều) để chốt chuỗi.
-5. Chốt base-url và tên model chính xác.
+2. Khi gặp `429`: đọc được mã lỗi, header (`Retry-After`, `x-ratelimit-*`) và nội dung lỗi để phân biệt hết hạn mức phút/ngày/tháng, cả khi gọi thường lẫn khi stream. Ghi lại header của từng nhà cung cấp và kiểu `quota-window` (Mistral, Gemini, Cloudflare).
+3. Model có suy luận (gpt-oss, Qwen): cách đặt mức suy luận thấp/tắt; với `max-output-tokens` 600 câu trả lời và khối gợi ý không bị cắt.
+4. Usage (token) có trả về khi stream với từng nhà cung cấp không; hủy stream giữa chừng có dừng lời gọi tới nhà cung cấp không.
+5. `.call().entity(...)` có chạy với từng model không; thử chất lượng dịch Anh–Việt và mở đầu hội thoại (5 câu mẫu mỗi chiều) để chốt chuỗi.
+6. Chốt base-url và tên model chính xác.
 
 **Tiêu chí nghiệm thu:**
 - [ ] Cập nhật kiến trúc 8.1, 8.2, 8.6 theo kết quả (hoặc ghi rõ phương án thay thế nếu một nhà cung cấp không nối được).
@@ -828,22 +829,22 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [ ] Migration chạy sạch; `ddl-auto=validate` qua; xóa tài khoản xóa hội thoại, tin nhắn, `ai_usage_daily` của người đó.
 
 **Kiểm chứng:** `./mvnw verify`.
-**Phụ thuộc:** Task 42.
+**Phụ thuộc:** v1.0 (không cần chờ spike; bảng không phụ thuộc nhà cung cấp).
 **Quy mô:** S.
 
 #### Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
-**Mô tả:** `AiProperties` (nhà cung cấp, chuỗi, `pricing`, `history-window`, timeout) với kiểm tra lúc khởi động (kiến trúc 8.2: chuỗi rỗng, thiếu giá, thiếu key, `dev-only` trên prod ⇒ dừng). Interface `AiGateway`, `FakeAiGateway` cho test, prompt template ở `resources/prompts/`.
+**Mô tả:** `AiProperties` (nhà cung cấp, chuỗi, `pricing`, `quota-window`, `history-window`, timeout) với kiểm tra lúc khởi động (kiến trúc 8.2: chuỗi rỗng, thiếu giá, thiếu key, `dev-only` trên prod ⇒ dừng). Interface `AiGateway`, `FakeAiGateway` cho test, nhà cung cấp `fake` trong code chính (chỉ dev/e2e) cho dev không có key và Playwright, prompt template ở `resources/prompts/`.
 
 **Tiêu chí nghiệm thu:**
 - [ ] Mỗi điều kiện dừng khởi động có test và thông báo rõ.
 - [ ] Mọi tính năng AI tắt thì ứng dụng khởi động không cần key nào.
 
 **Kiểm chứng:** `./mvnw test -Dtest=AiPropertiesTest`.
-**Phụ thuộc:** Task 43.
+**Phụ thuộc:** Task 42, Task 43.
 **Quy mô:** S.
 
 #### Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
-**Mô tả:** `SpringAiGateway`, `ProviderChain`, `ProviderCooldownRegistry` theo kiến trúc 8.6: chuyển mục khi `429`/`5xx`/timeout/sai định dạng, tính thời điểm hồi phục (header, `rolling` 24 giờ, `fixed` theo múi giờ, thử lại mỗi giờ), timeout 30 giây cho cả chuỗi, stream chỉ chuyển trước `delta` đầu tiên, log WARN khi chuyển. Chốt định dạng biến môi trường cho chuỗi.
+**Mô tả:** `SpringAiGateway`, `ProviderChain`, `ProviderCooldownRegistry` theo kiến trúc 8.6: chuyển mục khi `429`/`5xx`/timeout/sai định dạng, tính thời điểm hồi phục (header, `rolling-24h`, `daily`, `monthly`, thử lại mỗi giờ), timeout 10 giây mỗi lần thử và 30 giây cho cả chuỗi, stream chỉ chuyển trước `delta` đầu tiên, log WARN khi chuyển. Chốt định dạng biến môi trường cho chuỗi.
 
 **Tiêu chí nghiệm thu:**
 - [ ] Unit test với `ChatModel` giả và `Clock` cố định cho mọi dòng của bảng "Khi nào chuyển" và cách tính hồi phục.
@@ -902,7 +903,8 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `POST /conversations/{id}/messages` theo kiến trúc 8.4: kiểm tra và trừ lượt trong transaction ngắn, stream ngoài transaction (không giữ kết nối DB, pool prod chỉ 5), lưu tin USER + ASSISTANT trong transaction ngắn khi xong; event `ready` ngay; tách khối `<suggestions>`; hủy lời gọi tới nhà cung cấp khi người dùng rời trang.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Hội thoại 30 tin ⇒ request tới AI gồm đúng system prompt + 6 tin gần nhất + tin mới, không có khối gợi ý, không có tên người dùng (Q52).
+- [ ] Hội thoại 30 tin ⇒ request tới AI gồm đúng system prompt + 6 tin gần nhất (bắt đầu bằng tin `USER`) + tin mới, không có khối gợi ý, không có tên người dùng (Q52).
+- [ ] Thẻ `<suggestions>` bị cắt giữa hai `delta` vẫn không lọt ra FE (test với `FakeAiGateway` chia nhỏ từng ký tự).
 - [ ] Lỗi giữa chừng không lưu gì và hoàn lượt; đủ 100 tin ⇒ `422 CONVERSATION_FULL`.
 - [ ] 6 stream cùng lúc mà các API khác vẫn trả lời bình thường (không cạn pool).
 - [ ] Thử thật qua Vercel rewrite một stream dài 30–60 giây.
@@ -923,7 +925,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Quy mô:** M.
 
 #### Task 52: Phát hành v1.1
-**Mô tả:** Bật `FEATURE_CHAT=true`; thẻ Chat trên Tổng quan; Playwright cho Dịch và Chat (dùng `FakeAiGateway` ở profile e2e). Kiểm tra lại hạn mức thật của từng nhà cung cấp trong console. Gắn tag `v1.1.0`.
+**Mô tả:** Bật `FEATURE_CHAT=true`; thẻ Chat trên Tổng quan; Playwright cho Dịch và Chat (backend trong CI dùng nhà cung cấp `fake`). Kiểm tra lại hạn mức thật của từng nhà cung cấp trong console. Gắn tag `v1.1.0`.
 
 **Tiêu chí nghiệm thu:**
 - [ ] PRD AC 8, 9, 11; tắt mọi key AI thì phần từ vựng và kiểm tra vẫn chạy.
