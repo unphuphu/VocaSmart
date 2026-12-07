@@ -111,7 +111,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 38: Nội dung 9 bài + âm thanh mẫu tạo sẵn
 - [x] Task 39: API Shadowing
 - [x] Task 40: Màn Shadowing + chấm điểm
-- [ ] Task 41: Phát hành Shadowing
+- [x] Task 41: Phát hành Shadowing
 
 *Luồng B — AI (Dịch, Chat):*
 - [ ] Task 42: Spike AI với các gói free
@@ -804,8 +804,8 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 **Tiêu chí nghiệm thu:**
 - [x] Playwright: Shadowing mở được từ Sidebar và Tổng quan, nghe/đổi tốc độ/ẩn nghĩa/đổi chủ đề; Dịch và Chat vẫn "Sắp ra mắt", API Chat trả 404; axe sáng và tối không có lỗi `serious`/`critical`.
-- [ ] Chủ dự án bật `FEATURE_SHADOWING=true` trên Render sau khi Task 40, 41 merge.
-- [ ] Shadowing chạy trên prod (Chrome, Edge); Dịch và Chat vẫn "Sắp ra mắt" và trả 404.
+- [x] Chủ dự án bật `FEATURE_SHADOWING=true` trên Render sau khi Task 40, 41 merge.
+- [x] Shadowing chạy trên prod (Chrome, Edge); Dịch và Chat vẫn "Sắp ra mắt" và trả 404.
 
 **Kiểm chứng:** checklist tay trên prod; Playwright.
 **Phụ thuộc:** Task 40.
