@@ -959,6 +959,8 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [ ] 6 stream cùng lúc mà các API khác vẫn trả lời bình thường (không cạn pool).
 - [ ] Thử thật qua Vercel rewrite một stream dài 30–60 giây.
 
+**Giả định của Task 51 về `data` SSE (Task 50 cần xác nhận hoặc báo FE sửa):** `ready` = `{}`; `delta` = `{"text":"<đoạn chữ>"}`; `suggestions` = `{"suggestions":[{"en","vi"}]}` (FE cũng nhận mảng trần); `done` = `{"remainingToday"?: number, ...}` (trường nào cũng tùy chọn); `error` = `{"code":"AI_UNAVAILABLE","message"?}` với `code` là mã ở kiến trúc 5.5. FE coi stream đóng mà không có `done` là lỗi mạng. Nơi đọc: `frontend/src/features/chat/api.ts` (`toChatEvent`).
+
 **Kiểm chứng:** `ChatStreamIT` với `FakeAiGateway`; thử tay trên prod.
 **Phụ thuộc:** Task 49.
 **Quy mô:** M.
@@ -972,6 +974,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 **Kiểm chứng:** Vitest/MSW cho `sse.ts` và màn hình.
 **Phụ thuộc:** Task 50.
+**Tiến độ (07/12/2026):** Xong phần frontend, task **chưa hoàn thành**. Đã có: `lib/api/sse.ts` (`parseSseStream`, `postSse`: POST + CSRF đọc lại từ cookie, thử lại 1 lần khi `CSRF_INVALID`, `AbortSignal`, lỗi HTTP thành `ApiError`); `features/chat` (`api.ts` kiểu viết tay theo hợp đồng Task 49 và giả định `data` SSE ở Task 50, `hooks.ts` gồm `useChatStream` hiển thị dần, tạo/xóa/danh sách hội thoại, `messages.ts`); màn `/chat` (ô chủ đề, 3 chủ đề gợi ý bấm là bắt đầu ngay, lịch sử có phân trang và xóa có xác nhận) và `/chat/:id` (bong bóng hiển thị dần, gợi ý chỉ điền ô chat, *Gửi lại*, lỗi theo từng mã, khóa ô nhập khi đủ 100 tin, `aria-live` cho tin đã lưu); thông báo quyền riêng tư (PRD 6.2); route `/chat` và `/chat/:id` qua `FeatureRoute`. Test: `sse.test.ts` (18), `ChatStartPage.test.tsx` (14), `ChatConversationPage.test.tsx` (19) bằng MSW với backend giả ở `src/test/chatHandlers.ts`. Chưa có axe trong Vitest và chưa thêm e2e (CI chưa bật `FEATURE_CHAT`). Còn chờ: Task 49/50 merge để chạy `npm run gen:api` và thay kiểu viết tay trong `api.ts`, đối chiếu định dạng `data` SSE ở trên, thử tay một stream dài qua Vercel; Task 52 bật cờ và thêm Playwright/axe.
 **Quy mô:** M.
 
 #### Task 52: Phát hành v1.1

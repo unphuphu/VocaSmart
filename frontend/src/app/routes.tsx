@@ -6,6 +6,8 @@ import { NotFoundPage } from '@/app/NotFoundPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { GuestOnly, RequireAuth } from '@/features/auth/RequireAuth'
+import { ChatConversationPage } from '@/features/chat/pages/ChatConversationPage'
+import { ChatStartPage } from '@/features/chat/pages/ChatStartPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { GrammarDetailPage } from '@/features/grammar/pages/GrammarDetailPage'
 import { GrammarFormPage } from '@/features/grammar/pages/GrammarFormPage'
@@ -51,7 +53,12 @@ export const routes: RouteObject[] = [
           { path: '/settings', element: <SettingsPage /> },
           { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate', element: <TranslatePage /> }] },
           { element: <FeatureRoute feature="shadowing" />, children: [{ path: '/shadowing', element: <ShadowingPage /> }] },
-          { element: <FeatureRoute feature="chat" />, children: [{ path: '/chat/*' }] },
+          { element: <FeatureRoute feature="chat" />, 
+            children: [
+              { path: '/chat', element: <ChatStartPage /> },
+              { path: '/chat/:id', element: <ChatConversationPage /> },
+            ],
+          },
         ],
       },
     ],

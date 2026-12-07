@@ -10,8 +10,8 @@
 
 export const API_BASE = '/api/v1'
 
-const CSRF_COOKIE = 'XSRF-TOKEN'
-const CSRF_HEADER = 'X-XSRF-TOKEN'
+export const CSRF_COOKIE = 'XSRF-TOKEN'
+export const CSRF_HEADER = 'X-XSRF-TOKEN'
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 export type FieldErrors = Record<string, string>
@@ -113,7 +113,7 @@ async function send<T>(path: string, options: RequestOptions & { method: string 
   return (text ? JSON.parse(text) : undefined) as T
 }
 
-async function toApiError(response: Response): Promise<ApiError> {
+export async function toApiError(response: Response): Promise<ApiError> {
   const retryAfter = parseRetryAfter(response.headers.get('Retry-After'))
   try {
     const problem = (await response.json()) as { code?: unknown; errors?: unknown }
