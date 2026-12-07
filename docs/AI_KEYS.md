@@ -77,9 +77,12 @@ Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, t
 
 | Dịch vụ | Model | RPM | RPD | Token/phút | Token/ngày hoặc tháng | Reset (cửa sổ trượt / 0h UTC / đầu tháng) | Dữ liệu dùng để huấn luyện? |
 |---|---|---|---|---|---|---|---|
-| Groq | gpt-oss-120b | | | | | | |
-| Groq | qwen-3.8-27b | | | | | | |
-| Groq | gpt-oss-20b | | | | | | |
+| Groq | `openai/gpt-oss-120b` | 30 | 1.000 | 8.000 | 200.000/ngày | Cửa sổ trượt (60 giây / 24 giờ từ request đầu) | Chưa rõ |
+| Groq | `qwen/qwen3.8-27b` | 30 | 1.000 | 8.000 | 200.000/ngày | như trên | Chưa rõ |
+| Groq | `openai/gpt-oss-20b` | 30 | 1.000 | 8.000 | 200.000/ngày | như trên | Chưa rõ |
+| Groq | `whisper-large-v3(-turbo)` (để sau, Q53) | 20 | 2.000 | — | 28.800 giây âm thanh/ngày | như trên | Chưa rõ |
+
+*Groq: số liệu chủ dự án đọc trong console ngày 07/12/2026. Thông báo của Groq dự kiến giảm còn 10 RPM / 100 RPD mỗi model từ 14/12/2026. Không dùng: `allam-2-7b` (model thiên về tiếng Ả Rập), `llama-prompt-guard-*` và `gpt-oss-safeguard-20b` (model phân loại an toàn, không dùng để chat), `orpheus-*` (TTS, chỉ 100 request và 3.600 token/ngày, không đủ thay Unreal Speech).*
 | Gemini | Flash-Lite | | | | | | |
 | Mistral | (model đề xuất) | | | | | | |
 | Cloudflare | (model đề xuất) | | | | | | |
