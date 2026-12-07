@@ -13,6 +13,8 @@ interface Options {
   /** Có từ ⇒ sửa; không có ⇒ thêm mới. */
   word?: Word
   defaultCategoryId?: string
+  /** Điền sẵn từ, nghĩa và từ loại khi thêm mới (ví dụ lưu từ nổi bật từ màn Dịch). */
+  initial?: Partial<Pick<WordInput, 'term' | 'meaning' | 'partOfSpeech'>>
   onSaved: (word: Word, values: WordValues) => void
 }
 
@@ -35,7 +37,7 @@ function toRequest(values: WordValues): WordRequest {
  * Form thêm / sửa từ dùng chung cho trang Thêm từ mới, trang Sửa từ và hộp thoại thêm nhanh. Form thêm mới mở trống,
  * chỉ có placeholder. Lỗi của backend được đưa về đúng ô (trùng từ, danh mục mất) hoặc thông báo chung.
  */
-export function useWordForm({ word, defaultCategoryId, onSaved }: Options) {
+export function useWordForm({ word, defaultCategoryId, initial, onSaved }: Options) {
   const create = useCreateWord()
   const update = useUpdateWord()
   const [formError, setFormError] = useState<string | null>(null)
@@ -51,7 +53,7 @@ export function useWordForm({ word, defaultCategoryId, onSaved }: Options) {
           example: word.example ?? '',
           exampleMeaning: word.exampleMeaning ?? '',
         }
-      : emptyWordInput(defaultCategoryId),
+      : { ...emptyWordInput(defaultCategoryId), ...initial },
   })
 
   const onSubmit = form.handleSubmit(async (values) => {

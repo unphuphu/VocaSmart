@@ -934,6 +934,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 **Kiểm chứng:** Vitest/MSW; checklist tay trên prod.
 **Phụ thuộc:** Task 47.
+**Tiến độ (08/12/2026):** Xong phần frontend, task **chưa hoàn thành**. Đã có: màn `/translate` (`features/translation`: `api.ts` với kiểu viết tay theo kiến trúc 8.5, `hooks.ts` `useTranslate`, `messages.ts`, `TranslatePage`) với đảo chiều, đếm "x / 500" và chặn quá 500, xóa văn bản, nghe phát âm tiếng Anh, *Dịch ngay*, *Sao chép* ("Đã sao chép" 1,5 giây, `role="status"`), từ vựng nổi bật + *Lưu vào danh mục*, dòng "Hôm nay còn N lượt dịch", thông báo quyền riêng tư (PRD 6.2), lỗi theo từng mã; `QuickAddWordDialog` tách thành hộp thoại điều khiển được, nhận từ/nghĩa điền sẵn; 15 test Vitest + MSW (`TranslatePage.test.tsx`, `src/test/translationHandlers.ts`). Chưa có axe trong Vitest (repo chỉ có axe qua Playwright) và chưa thêm e2e vì CI e2e chưa bật `FEATURE_TRANSLATION`. Còn chờ: Task 47 merge để chạy `npm run gen:api` và thay kiểu viết tay trong `api.ts`; chủ dự án đặt key và chuỗi trên Render, bật `FEATURE_TRANSLATION=true`; smoke test prod và thêm màn Dịch vào axe/Playwright khi CI bật cờ.
 **Quy mô:** M. **Cần chủ dự án:** đặt key trên Render.
 
 #### Task 49: Chat: mở đầu, danh sách, xóa hội thoại
