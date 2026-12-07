@@ -83,7 +83,8 @@ database/
 │   ├── V4__grammar_unlimited_text.sql   # description, example sang text, bỏ giới hạn 500 (Q47)
 │   ├── V5__shadowing.sql                # Bảng Shadowing (mục 4.4)
 │   ├── V6__seed_shadowing.sql           # 9 bài Shadowing, sinh bởi frontend/scripts/generate-shadowing-audio.mjs (Q50)
-│   └── V7+...                           # v1.1: bảng AI và Chat; số lấy tiếp khi tới lượt
+│   ├── V7__ai_chat.sql                  # Bảng AI và Chat (mục 4.4)
+│   └── V8+...                           # số lấy tiếp khi cần migration mới
 ├── seed/
 │   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho dev, không bao giờ chạy trên Supabase
 └── README.md                            # ERD, quy ước đặt tên, cách chạy

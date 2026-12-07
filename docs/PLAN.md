@@ -115,8 +115,8 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 *Luồng B — AI (Dịch, Chat):*
 - [x] Task 42: Spike AI với các gói free (xong 07/12/2026 trên nhánh `spike/task-42-ai-providers`: Groq, Gemini, Cloudflare; NVIDIA bỏ qua)
-- [ ] Task 43: Migration bảng AI và Chat
-- [ ] Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
+- [x] Task 43: Migration bảng AI và Chat
+- [x] Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
 - [ ] Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
 - [ ] Task 46: Nền tảng AI (3): hạn mức người dùng và trần chi phí
 - [ ] Task 47: API Dịch
@@ -868,7 +868,9 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Migration tạo `conversation`, `chat_message`, `ai_usage_daily`, `ai_cost_daily` theo kiến trúc 4.4. Entity và repository (dữ liệu người dùng kế thừa `UserOwnedRepository`).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Migration chạy sạch; `ddl-auto=validate` qua; xóa tài khoản xóa hội thoại, tin nhắn, `ai_usage_daily` của người đó.
+- [x] Migration chạy sạch; `ddl-auto=validate` qua; xóa tài khoản xóa hội thoại, tin nhắn, `ai_usage_daily` của người đó.
+
+**Kết quả (07/12/2026):** `V7__ai_chat.sql` (4 bảng đúng mục 4.4, không lệch kiến trúc; chỉ cập nhật cây thư mục ở mục 2). Ràng buộc thêm: `topic_input` 1–100 ký tự (PRD 4.6), `message_count` 0–100 (Q32), `role` USER/ASSISTANT, `content` không rỗng, `suggestions` null hoặc mảng JSON, bộ đếm và token không âm, `ai_cost_daily` không có `user_id`. Index `conversation (user_id, updated_at desc)` và `chat_message (conversation_id, created_at, id)`. Entity/repository: `com.vocasmart.chat` (`Conversation`, `ChatMessage`, `ChatRole`, `ConversationRepository` kế thừa `UserOwnedRepository`; `ChatMessageRepository` không có `user_id` nên mọi truy vấn nối `conversation` để lọc `userId`), `com.vocasmart.ai` (`AiUsageDaily`, `AiUsageDailyRepository` kế thừa `UserOwnedRepository` và khai báo tường minh `findByIdAndUserId` vì khóa kép `@IdClass` không có thuộc tính `id`; `AiCostDaily`, `AiCostDailyRepository`). Chưa có service/API. `SchemaAiChatIT` 20 test (ràng buộc, cascade, repository), `UserSettingsIT` mở rộng kiểm xóa tài khoản xóa hội thoại, tin nhắn, `ai_usage_daily`. `./mvnw verify`: 130 test đơn vị + 193 IT xanh.
 
 **Kiểm chứng:** `./mvnw verify`.
 **Phụ thuộc:** v1.0 (không cần chờ spike; bảng không phụ thuộc nhà cung cấp).
@@ -884,6 +886,8 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Kiểm chứng:** `./mvnw test -Dtest=AiPropertiesTest`.
 **Phụ thuộc:** Task 42, Task 43.
 **Quy mô:** S.
+
+**Kết quả (08/12/2026):** Chưa phụ thuộc Task 42 vì spike chưa chạy (chưa có key): không thêm Spring AI hay phụ thuộc Maven nào, không gọi mạng; **Task 45 phải rà lại base-url, tên model Gemini/Cloudflare và biến môi trường** sau spike (hiện là mặc định tạm có chú thích trong `application.yml`). Package `com.vocasmart.ai.config`: `AiProperties` (prefix `vocasmart.ai`: `providers`, `chains.{chat,chat-opening,translation}`, `pricing` khóa `provider/model` viết `"[groq/openai/gpt-oss-120b]"` trong YAML, `daily-cost-cap-usd`, `attempt-timeout` 10s, `request-timeout` 30s, `chat.history-window` mặc định 6 từ `AI_CHAT_HISTORY_WINDOW`, `chat.max-output-tokens` 600 theo mục 8.2; `quota-window` chỉ `rolling-24h`/`daily`, không có `mistral`), `AiConfigurationValidator` (dừng khởi động, gộp mọi lỗi vào một `AiConfigurationException`, thông báo không chứa key; chỉ xét chuỗi của tính năng đang bật: chat bật ⇒ `chat` + `chat-opening`, dịch bật ⇒ `translation`; tính năng AI tắt ⇒ không đòi gì), `PromptTemplates`. Package `com.vocasmart.ai.gateway`: `AiGateway` (`openConversation`, `translate`, `streamChat`) cùng `ConversationOpening`, `TranslationResult`, `ChatContext`, `ChatStreamListener`, `Usage`, `Direction`; `FakeAiGateway` trả lời cố định (bean chỉ có khi khai báo provider `fake`, tức `application-dev.yml`; prod bị validator chặn). Thêm `ErrorCode.AI_CAPACITY_EXHAUSTED` (503); `AI_QUOTA_EXCEEDED`, `AI_UNAVAILABLE`, `AI_DISABLED` đã có. Prompt ở `resources/prompts/` (`translation`, `conversation-opening`, `chat-system`), không có biến nào cho `username`/`displayName`/`userId`. Test: `AiPropertiesTest` (13: mỗi điều kiện dừng 1 test: chuỗi rỗng, thiếu pricing, thiếu api-key, provider không khai báo, `dev-only`/`fake` ở prod; cộng test tính năng tắt, không đòi key provider không dùng, gộp lỗi), `AiStartupTest` (6, nạp `application.yml` thật bằng `ApplicationContextRunner`, không cần Docker: tắt hết khởi động không key và không có bean gateway, bind chuỗi/giá mặc định, bật chat thiếu key thì dừng, dev + `fake` khởi động không key, prod + `fake` bị chặn), `FakeAiGatewayTest` (6). `./mvnw verify` xanh.
 
 #### Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
 **Mô tả:** `SpringAiGateway`, `ProviderChain`, `ProviderCooldownRegistry` theo kiến trúc 8.6: chuyển mục khi `429`/`5xx`/timeout/sai định dạng, tính thời điểm hồi phục (header, `rolling-24h`, `daily` theo múi giờ của nhà cung cấp, thử lại mỗi giờ), timeout 10 giây mỗi lần thử và 30 giây cho cả chuỗi, stream chỉ chuyển trước `delta` đầu tiên, log WARN khi chuyển. Chốt định dạng biến môi trường cho chuỗi.

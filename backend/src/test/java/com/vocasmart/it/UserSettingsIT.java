@@ -267,6 +267,12 @@ class UserSettingsIT {
 			.isEqualTo(12);
 		// Bài Shadowing là dữ liệu chung nên vẫn còn; chỉ lượt luyện của A bị xóa.
 		assertThat(jdbc.queryForObject("select count(*) from shadowing_lesson", Integer.class)).isPositive();
+		// Tin nhắn của A bị xóa theo hội thoại; của B còn nguyên.
+		String messagesOf = """
+				select count(*) from chat_message m join conversation c on c.id = m.conversation_id
+				where c.user_id = ?""";
+		assertThat(jdbc.queryForObject(messagesOf, Integer.class, a.id())).isZero();
+		assertThat(jdbc.queryForObject(messagesOf, Integer.class, b.id())).isPositive();
 	}
 
 	// ---------------------------------------------------------------- CSRF, 401
@@ -384,6 +390,16 @@ class UserSettingsIT {
 				insert into shadowing_attempt
 				    (user_id, lesson_id, pronunciation_score, speed_score, total_score, sentences_practiced)
 				values (?, ?, 80, 70, 75, 3)""", account.id(), lesson);
+
+		// Chat AI (v1.1) chưa có API (Task 49): ghi thẳng một hội thoại, một tin nhắn và hạn mức trong ngày.
+		UUID conversation = jdbc.queryForObject("""
+				insert into conversation (user_id, topic_input, topic_en, topic_vi, character_name, message_count)
+				values (?, 'du lịch', 'Travel', 'Du lịch', 'Tom', 1)
+				returning id""", UUID.class, account.id());
+		jdbc.update("insert into chat_message (conversation_id, role, content) values (?, 'USER', 'Hello')",
+				conversation);
+		jdbc.update("insert into ai_usage_daily (user_id, day, chat_count) values (?, current_date, 1)",
+				account.id());
 	}
 
 	/**
