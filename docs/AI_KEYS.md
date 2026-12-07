@@ -1,0 +1,90 @@
+# Hướng dẫn lấy API key AI (v1.1)
+
+> Liên quan: kiến trúc mục 8.2, 8.6, 13.7 và quyết định Q49, Q50. Chỉ dùng gói **free không cần thẻ tín dụng**.
+> File này **không bao giờ chứa key**. Key chỉ nằm ở hai nơi: file `.env` trên máy anh và biến môi trường trên Render (khi phát hành).
+
+## 1. Chỗ lưu key
+
+1. Ở thư mục gốc repo, sao chép `.env.example` thành `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Điền từng key vào `.env` theo các bước ở mục 2. `.env` đã có trong `.gitignore` nên Git bỏ qua; chạy `git status` để chắc chắn `.env` không hiện ra.
+3. Lưu thêm một bản trong trình quản lý mật khẩu (Bitwarden, 1Password, trình quản lý của trình duyệt...) để không mất khi đổi máy.
+4. Không dán key vào chat với AI, issue, PR, ảnh chụp màn hình. Lỡ lộ thì vào trang của nhà cung cấp **xóa key đó và tạo key mới**.
+
+Dùng key khi chạy local:
+```bash
+# Backend (Git Bash): nạp .env vào biến môi trường rồi chạy
+set -a; source .env; set +a
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+
+# Script tạo âm thanh Shadowing (Node 22)
+cd frontend && node --env-file=../.env scripts/generate-shadowing-audio.mjs
+```
+
+Trên Render (chỉ khi tới task phát hành): Dashboard → service backend → **Environment** → thêm từng biến cùng tên như trong `.env` (trừ `AI_NVIDIA_API_KEY` và `UNREAL_SPEECH_API_KEY`).
+
+## 2. Lấy key, theo thứ tự nên làm
+
+Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, tìm mục "API keys" trong trang quản lý.
+
+| # | Dịch vụ | Dùng cho | Biến trong `.env` |
+|---|---|---|---|
+| 1 | Unreal Speech | Âm thanh mẫu Shadowing (Task 38, cần sớm nhất) | `UNREAL_SPEECH_API_KEY` |
+| 2 | Groq | Chat (chính) | `AI_GROQ_API_KEY` |
+| 3 | Google AI Studio | Dịch, mở đầu hội thoại | `AI_GEMINI_API_KEY` |
+| 4 | Mistral | Dự phòng chính | `AI_MISTRAL_API_KEY` |
+| 5 | Cloudflare Workers AI | Dự phòng chat | `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` |
+| 6 | NVIDIA NIM | Chỉ dev | `AI_NVIDIA_API_KEY` |
+
+### 2.1. Unreal Speech
+1. Vào `unrealspeech.com`, đăng ký gói Free (không nhập thẻ; nếu bị đòi thẻ thì dừng và báo lại).
+2. Trong dashboard, mở mục API key, sao chép key vào `UNREAL_SPEECH_API_KEY`.
+3. Ghi lại: hạn mức ký tự mỗi tháng, gói free có yêu cầu ghi nguồn ("attribution") không, có cho dùng phi thương mại không.
+
+### 2.2. Groq
+1. Vào `console.groq.com`, đăng nhập (Google/GitHub/email).
+2. **API Keys** → **Create API Key**, đặt tên `vocasmart`, sao chép ngay (chỉ hiện một lần) vào `AI_GROQ_API_KEY`.
+3. Mở **Settings → Limits**: ghi lại RPM, RPD, TPM, TPD của `gpt-oss-120b`, `gpt-oss-20b`, `qwen-3.8-27b` (từ 14/12/2026 dự kiến giảm còn 10 RPM / 100 RPD mỗi model).
+
+### 2.3. Google AI Studio (Gemini)
+1. Vào `aistudio.google.com`, đăng nhập tài khoản Google.
+2. **Get API key** → **Create API key** (tạo trong một project mới, ví dụ `vocasmart`), sao chép vào `AI_GEMINI_API_KEY`.
+3. **Không bật Billing** cho project này (bật billing sẽ chuyển sang gói trả phí).
+4. Ghi lại hạn mức của model Flash-Lite và Flash trong trang rate limit của project.
+
+### 2.4. Mistral
+1. Vào `console.mistral.ai`, đăng ký.
+2. Vào trang gói (subscription/billing), chọn **Experiment for free**; xác minh số điện thoại (không cần thẻ).
+3. **API Keys** → **Create new key**, sao chép vào `AI_MISTRAL_API_KEY`. Key mới có thể mất vài phút mới dùng được.
+4. Ghi lại: hạn mức (request/giây, token/tháng) và cài đặt cho phép dùng dữ liệu để huấn luyện (bật/tắt được không).
+
+### 2.5. Cloudflare Workers AI
+1. Vào `dash.cloudflare.com`, đăng ký tài khoản Free.
+2. **Account ID**: ở trang tổng quan tài khoản (cột bên phải, hoặc mục Workers & Pages) → sao chép vào `AI_CLOUDFLARE_ACCOUNT_ID`.
+3. **API token**: biểu tượng tài khoản → **My Profile → API Tokens → Create Token** → chọn mẫu **Workers AI** (hoặc Custom token với quyền *Account → Workers AI → Read* và *Edit*) → giới hạn vào tài khoản của anh → tạo, sao chép vào `AI_CLOUDFLARE_API_TOKEN`.
+4. Gói free: 10.000 Neurons/ngày, reset 0h UTC.
+
+### 2.6. NVIDIA NIM (chỉ dev)
+1. Vào `build.nvidia.com`, đăng nhập/tham gia NVIDIA Developer Program (có thể phải xác minh số điện thoại).
+2. Mở một model bất kỳ → **Get API Key** → sao chép vào `AI_NVIDIA_API_KEY`.
+3. Điều khoản chỉ cho thử nghiệm: **không đặt key này trên Render**.
+
+## 3. Ghi lại hạn mức (không ghi key)
+
+Điền sau khi đăng ký, rồi gửi lại cho Claude để chốt cấu hình ở spike Task 42.
+
+| Dịch vụ | Model | RPM | RPD | Token/phút | Token/ngày hoặc tháng | Reset (cửa sổ trượt / 0h UTC / đầu tháng) | Dữ liệu dùng để huấn luyện? |
+|---|---|---|---|---|---|---|---|
+| Groq | gpt-oss-120b | | | | | | |
+| Groq | qwen-3.8-27b | | | | | | |
+| Groq | gpt-oss-20b | | | | | | |
+| Gemini | Flash-Lite | | | | | | |
+| Mistral | (model đề xuất) | | | | | | |
+| Cloudflare | (model đề xuất) | | | | | | |
+| Unreal Speech | — | — | — | — | ký tự/tháng: | | Ghi nguồn? |
+
+## 4. Kiểm tra key (không lộ key)
+
+Sau khi điền `.env`, Claude sẽ cung cấp lệnh kiểm tra ở spike Task 42. Lệnh đọc key từ `.env`, chỉ in mã HTTP (200 = đúng, 401 = sai key, 429 = hết lượt), không in key.
