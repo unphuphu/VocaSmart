@@ -118,7 +118,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 43: Migration bảng AI và Chat
 - [x] Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
 - [ ] Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
-- [ ] Task 46: Nền tảng AI (3): hạn mức người dùng và trần chi phí
+- [x] Task 46: Nền tảng AI (3): hạn mức người dùng và trần chi phí
 - [ ] Task 47: API Dịch
 - [ ] Task 48: Màn Dịch + phát hành Dịch
 - [ ] Task 49: Chat: mở đầu, danh sách, xóa hội thoại
@@ -905,8 +905,10 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `AiQuotaService` (`UPDATE ... WHERE count < 100 RETURNING`, ngày theo múi giờ người dùng, hoàn lượt khi lỗi hoặc hết chuỗi) và `AiCostGuard` (ghi token/chi phí theo `provider/model` vào `ai_cost_daily`, chặn khi vượt trần, WARN ở 80%).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Test hạn mức 100/ngày quanh nửa đêm giờ người dùng; 2 request song song khi còn 1 lượt ⇒ chỉ 1 qua.
-- [ ] Hoàn lượt khi `502`/`503`; vượt trần ⇒ `503 AI_DISABLED`.
+- [x] Test hạn mức 100/ngày quanh nửa đêm giờ người dùng; 2 request song song khi còn 1 lượt ⇒ chỉ 1 qua.
+- [x] Hoàn lượt khi `502`/`503`; vượt trần ⇒ `503 AI_DISABLED`.
+
+**Kết quả (07/12/2026):** Package `com.vocasmart.ai.usage`: `AiQuotaService.acquire(userId, zone, kind)` trả `AiQuotaTicket` (mang `day` lúc tăng, `used`, `limit`, `remaining()`), `refund(ticket)`; `AiCostGuard.checkAvailable()` (⇒ `503 AI_DISABLED`) và `record(provider, model, Usage)`; `CostCalculator` (hàm thuần, làm tròn lên 6 chữ số); `AiQuotaProperties` (`vocasmart.ai.quota.chat-per-day`/`translate-per-day`, mặc định 100, không cần sửa `AiProperties`/`application.yml`). SQL ở `AiUsageDailyRepository` (`incrementChat/Translate` là `INSERT ... ON CONFLICT DO UPDATE ... WHERE count < :limit RETURNING`, một câu nên song song không vượt trần; `refundChat/Translate` trừ 1, không âm) và `AiCostDailyRepository.addUsage` (upsert cộng dồn). Mỗi lời gọi là một transaction ngắn, không gọi từ trong transaction dài. Quy ước lượt (Task 47/49/50 tuân theo): mỗi tin nhắn = 1 lượt chat, tạo hội thoại = 1 lượt chat, mỗi lần dịch = 1 lượt dịch; AI lỗi hoặc hết chuỗi (`502`/`503`) thì `refund`. Test: `CostCalculatorTest` (6), `AiQuotaIT` (10: lượt 101 bị chặn, chat/dịch tách biệt, hoàn lượt, nửa đêm giờ Việt Nam và Los Angeles với `MutableClock`, hoàn đúng ngày của vé, cách ly A/B, 2 luồng khi còn 1 lượt ⇒ 1 qua, 160 lần trên 8 luồng ⇒ đúng 100 qua), `AiCostGuardIT` (4: cộng dồn token theo provider/model, chặn khi tổng các nhà cung cấp ≥ trần, ngày UTC).
 
 **Kiểm chứng:** `AiQuotaIT`.
 **Phụ thuộc:** Task 45.
