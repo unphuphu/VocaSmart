@@ -107,7 +107,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 ### Phase 8 — v1.1 (Shadowing, Dịch, Chat AI)
 
 *Luồng A — Shadowing (không dùng AI):*
-- [ ] Task 37: Migration bảng Shadowing
+- [x] Task 37: Migration bảng Shadowing
 - [ ] Task 38: Nội dung 9 bài + âm thanh mẫu tạo sẵn
 - [ ] Task 39: API Shadowing
 - [ ] Task 40: Màn Shadowing + chấm điểm
@@ -744,10 +744,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Migration tạo `shadowing_lesson`, `shadowing_sentence`, `shadowing_attempt` theo kiến trúc 4.4 (`audio_url` là đường dẫn mp3 tạo sẵn, Q50). Entity JPA tương ứng; `shadowing_attempt` thuộc người dùng nên repository kế thừa `UserOwnedRepository`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Migration chạy sạch trên database trống và trên database có dữ liệu v1.0.
-- [ ] `ddl-auto=validate` qua; xóa tài khoản xóa luôn `shadowing_attempt` của người đó.
+- [x] Migration chạy sạch trên database trống và trên database có dữ liệu v1.0.
+- [x] `ddl-auto=validate` qua; xóa tài khoản xóa luôn `shadowing_attempt` của người đó.
 
 **Kiểm chứng:** `./mvnw verify`.
+**Kết quả (07/12/2026):** `V5__shadowing.sql` tạo `shadowing_lesson` (unique `(topic, sort_order)`), `shadowing_sentence` (unique `(lesson_id, position)`, `audio_url` NULL được), `shadowing_attempt` (`user_id`/`lesson_id` `ON DELETE CASCADE`, điểm `CHECK` 0–100, index `(user_id, lesson_id, created_at desc)`). Package `shadowing`: entity 3 bảng, `ShadowingTopic`, repository chỉ đọc cho bài/câu, `ShadowingAttemptRepository` kế thừa `UserOwnedRepository`. Luồng xóa tài khoản không phải sửa (xóa `app_user`, PostgreSQL cascade). `SchemaShadowingIT` (14 test): ràng buộc chủ đề, tiêu đề/câu rỗng, trùng thứ tự/vị trí, điểm ngoài 0–100, cascade khi xóa người dùng/bài, index, và nâng cấp database riêng có dữ liệu v1.0 (Flyway tới V4 rồi chạy tiếp). `UserSettingsIT` ghi thêm một lượt Shadowing để phép kiểm xóa tài khoản phủ bảng mới. `DataIsolationIT` chưa đổi vì chưa có endpoint (Task 39). `./mvnw verify` xanh (112 unit + 155 IT).
 **Phụ thuộc:** v1.0.
 **File chính:** `database/migrations/V5__shadowing.sql` (số tạm), `backend/.../shadowing/*`.
 **Quy mô:** S.
