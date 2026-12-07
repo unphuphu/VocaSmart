@@ -523,6 +523,7 @@ public static int currentStreak(SortedSet<LocalDate> studyDays, LocalDate today)
 Trong **cùng transaction** với thêm từ hoặc trả lời câu ôn, service `activity` chạy `INSERT ... ON CONFLICT (user_id, day) DO UPDATE` vào `study_day`:
 - Thêm từ ⇒ `words_added + 1`.
 - Trả lời câu ôn ⇒ `words_reviewed + 1` chỉ khi `last_reviewed_at` của từ chưa nằm trong hôm nay (một từ chỉ tính 1 lần mỗi ngày).
+- Nộp lượt luyện Shadowing (v1.1) ⇒ `INSERT ... ON CONFLICT DO NOTHING`: tạo dòng ngày học nếu chưa có, không đổi `words_added`/`words_reviewed` (Q54).
 - Tiến độ ngày = `words_reviewed` hôm nay / `daily_goal`. Ngày học = có dòng `study_day`.
 
 ### 7.6. Số liệu Tổng quan (`GET /dashboard`)
@@ -1137,3 +1138,4 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q51 | Màn Chat và Dịch hiện thông báo nội dung có thể được dịch vụ AI free dùng để cải thiện dịch vụ (07/12/2026) |
 | Q52 | Chat chỉ gửi kèm 6 tin gần nhất (cấu hình được), bối cảnh nhân vật trong system prompt, không gửi lại khối gợi ý, trả lời 1–3 câu (07/12/2026, chủ dự án yêu cầu để tiết kiệm token) |
 | Q53 | Để sau v1.1: chấm/sửa câu bằng AI, nhận dạng giọng nói ở backend (Groq Whisper) (07/12/2026) |
+| Q54 | Nộp lượt luyện Shadowing tính là ngày học (giữ streak) nhưng không cộng vào tiến độ ngày; chỉ lưu và trả lượt gần nhất, không có màn lịch sử (07/12/2026, chủ dự án quyết định) |

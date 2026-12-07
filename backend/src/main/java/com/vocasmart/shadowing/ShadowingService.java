@@ -1,6 +1,7 @@
 package com.vocasmart.shadowing;
 
 import java.time.Clock;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -14,6 +15,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vocasmart.activity.ActivityService;
 import com.vocasmart.common.error.ApiException;
 import com.vocasmart.common.error.ErrorCode;
 import com.vocasmart.domain.shadowing.LessonScore;
@@ -27,10 +29,12 @@ import com.vocasmart.shadowing.dto.ShadowingLessonListResponse;
 import com.vocasmart.shadowing.dto.ShadowingLessonResponse;
 import com.vocasmart.shadowing.dto.ShadowingLessonResponse.ShadowingSentenceResponse;
 import com.vocasmart.shadowing.dto.ShadowingLessonSummary;
+import com.vocasmart.user.AppUser;
+import com.vocasmart.user.AppUserRepository;
 
 /**
- * Bài Shadowing (dữ liệu chung, chỉ đọc) và lượt luyện của từng người (PRD 4.8, kiến trúc mục 5.3, Q34). Lượt luyện
- * không ghi ngày học: PRD 4.10 chỉ tính ngày có từ được ôn hoặc được thêm.
+ * Bài Shadowing (dữ liệu chung, chỉ đọc) và lượt luyện của từng người (PRD 4.8, kiến trúc mục 5.3, Q34). Nộp một lượt
+ * luyện ghi hôm nay là ngày học (PRD 4.10, kiến trúc mục 7.5, Q54) trong cùng transaction.
  */
 @Service
 public class ShadowingService {
@@ -46,12 +50,18 @@ public class ShadowingService {
 
 	private final Clock clock;
 
+	private final AppUserRepository users;
+
+	private final ActivityService activity;
+
 	ShadowingService(ShadowingLessonRepository lessons, ShadowingSentenceRepository sentences,
-			ShadowingAttemptRepository attempts, Clock clock) {
+			ShadowingAttemptRepository attempts, Clock clock, AppUserRepository users, ActivityService activity) {
 		this.lessons = lessons;
 		this.sentences = sentences;
 		this.attempts = attempts;
 		this.clock = clock;
+		this.users = users;
+		this.activity = activity;
 	}
 
 	/** Bài theo chủ đề (hoặc mọi chủ đề) kèm lượt gần nhất của {@code userId}; 3 truy vấn, không phụ thuộc số bài. */
@@ -127,6 +137,8 @@ public class ShadowingService {
 		ShadowingAttempt saved = attempts.saveAndFlush(new ShadowingAttempt(userId, lessonId, score.pronunciation(),
 				score.speed(), score.total(), score.sentencesPracticed(),
 				clock.instant().truncatedTo(ChronoUnit.MICROS)));
+		ZoneId zone = users.findById(userId).map(AppUser::zone).orElseThrow(ApiException::notFound);
+		activity.recordShadowingPracticed(userId, zone);
 		return toResponse(saved);
 	}
 

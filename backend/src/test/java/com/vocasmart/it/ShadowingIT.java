@@ -276,12 +276,20 @@ class ShadowingIT {
 	}
 
 	@Test
-	void submittingDoesNotRecordAStudyDay() throws Exception {
+	void submittingRecordsTodayAsStudyDayWithoutChangingWordCounts() throws Exception {
 		mockMvc.perform(a.json(post(BASE + "/" + office1 + "/attempts"), scores("[1, 80, 80, 80]")))
 			.andExpect(status().isCreated());
-		// PRD 4.10: ngày học là ngày có từ được ôn hoặc được thêm; Shadowing không tính.
-		assertThat(jdbc.queryForObject("select count(*) from study_day where user_id = ?", Integer.class, a.id()))
-			.isZero();
+		mockMvc.perform(a.json(post(BASE + "/" + office1 + "/attempts"), scores("[2, 70, 70, 70]")))
+			.andExpect(status().isCreated());
+		// PRD 4.10 (Q54): hoàn thành bài Shadowing là ngày học; tiến độ ngày (số từ đã ôn) không đổi.
+		Map<String, Object> day = jdbc.queryForMap(
+				"select count(*) as days, sum(words_reviewed) as reviewed, sum(words_added) as added"
+						+ " from study_day where user_id = ?",
+				a.id());
+		assertThat(((Number) day.get("days")).intValue()).isEqualTo(1);
+		assertThat(((Number) day.get("reviewed")).intValue()).isZero();
+		assertThat(((Number) day.get("added")).intValue()).isZero();
+		mockMvc.perform(get("/api/v1/auth/me").with(a.session())).andExpect(jsonPath("$.streak").value(1));
 	}
 
 	private void expectInvalid(String url, String body, String field, String code) throws Exception {

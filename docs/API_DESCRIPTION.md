@@ -150,7 +150,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `dailyGoal` | number | Số từ mục tiêu mỗi ngày |
 | `timezone` | string | Múi giờ IANA, mặc định `Asia/Ho_Chi_Minh`, đổi ở Cài đặt (mục 8.1) |
 | `theme` | `LIGHT` \| `DARK` \| `SYSTEM` | Giao diện đã chọn |
-| `streak` | number | Số ngày học liên tiếp tính đến `today`, hoặc đến hôm qua nếu hôm nay chưa học; 0 nếu cả hôm nay và hôm qua đều chưa học (kiến trúc mục 7.3). Ngày học là ngày có thêm hoặc ôn ít nhất một từ. Tính từ tối đa 400 ngày học gần nhất |
+| `streak` | number | Số ngày học liên tiếp tính đến `today`, hoặc đến hôm qua nếu hôm nay chưa học; 0 nếu cả hôm nay và hôm qua đều chưa học (kiến trúc mục 7.3). Ngày học là ngày có thêm hoặc ôn ít nhất một từ, hoặc nộp một lượt luyện Shadowing (Q54). Tính từ tối đa 400 ngày học gần nhất |
 | `today` | date | "Hôm nay" theo múi giờ người dùng (`timezone`), không theo giờ server |
 | `features` | object | Cờ bật/tắt tính năng v1.1 |
 | `inviteRequired` | boolean | Như ở `GET /auth/csrf` |
@@ -930,7 +930,7 @@ Màn **Cài đặt** (`/settings`, chưa có thiết kế Stitch; PRD 4.10, ki�
 
 ## 9. Shadowing (`/shadowing`, v1.1)
 
-Luyện nghe và nhại lại theo từng câu (PRD 4.8, kiến trúc mục 9.5). **Bài** và **câu** là dữ liệu chung, seed bằng migration (9 bài: 3 chủ đề × 3 bài, mỗi bài 4–8 câu; Q33, Q50); người dùng không thêm hay sửa bài. **Lượt luyện** thuộc từng người: điểm từng câu do frontend chấm (`scoring.ts`), backend tính điểm bài = trung bình các câu đã luyện và lưu (Q34). Không lưu âm thanh. Lượt luyện không tính là ngày học và không ảnh hưởng streak (PRD 4.10: ngày học là ngày có từ được ôn hoặc được thêm).
+Luyện nghe và nhại lại theo từng câu (PRD 4.8, kiến trúc mục 9.5). **Bài** và **câu** là dữ liệu chung, seed bằng migration (9 bài: 3 chủ đề × 3 bài, mỗi bài 4–8 câu; Q33, Q50); người dùng không thêm hay sửa bài. **Lượt luyện** thuộc từng người: điểm từng câu do frontend chấm (`scoring.ts`), backend tính điểm bài = trung bình các câu đã luyện và lưu (Q34). Không lưu âm thanh. Nộp lượt luyện ghi hôm nay (theo múi giờ người dùng) là ngày học nên giữ được streak, nhưng không đổi số từ đã ôn/thêm, tức không cộng vào tiến độ ngày (PRD 4.10, Q54).
 
 **Cờ tính năng:** khi `vocasmart.features.shadowing=false` (mặc định ở v1.0, `GET /auth/me` trả `features.shadowing = false`) cả 3 endpoint trả `404 NOT_FOUND`, kể cả khi tham số hay body sai. Kiểm tra cờ chạy sau xác thực và CSRF, nên chưa đăng nhập vẫn là `401`, thiếu CSRF vẫn là `403`.
 
@@ -1036,7 +1036,7 @@ Các trường còn lại như ở danh sách (mục 9.1).
 
 ### 9.3. `POST /api/v1/shadowing/lessons/{id}/attempts`: nộp điểm bài
 
-- **Mục đích:** lưu một lượt luyện khi bấm *Hoàn thành bài*. Frontend gửi điểm các câu **đã luyện** (không cần đủ mọi câu); backend tính điểm bài và lưu với người dùng của phiên. Mỗi lần nộp tạo một lượt mới; danh sách và chi tiết hiện lượt mới nhất.
+- **Mục đích:** lưu một lượt luyện khi bấm *Hoàn thành bài*. Frontend gửi điểm các câu **đã luyện** (không cần đủ mọi câu); backend tính điểm bài và lưu với người dùng của phiên. Mỗi lần nộp tạo một lượt mới; danh sách và chi tiết hiện lượt mới nhất. Trong cùng giao dịch, ghi hôm nay là ngày học (không đổi số từ) nên frontend cần làm mới `me` để cập nhật streak (Q54).
 - **Màn hình:** Shadowing, nút *Hoàn thành bài*.
 - **Cần đăng nhập:** có. Cần CSRF.
 - **Input:** `id` của bài trên đường dẫn và body:

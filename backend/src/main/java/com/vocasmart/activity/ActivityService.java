@@ -43,6 +43,15 @@ public class ActivityService {
 		studyDays.incrementWordsReviewed(userId, userTime.today(zone));
 	}
 
+	/**
+	 * Hoàn thành một bài Shadowing ⇒ hôm nay là ngày học (PRD 4.10). Không đổi {@code words_added} và
+	 * {@code words_reviewed}, nên tiến độ ngày (số từ đã ôn) không đổi.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void recordShadowingPracticed(UUID userId, ZoneId zone) {
+		studyDays.markStudied(userId, userTime.today(zone));
+	}
+
 	/** Streak tính đến {@code today} (ngày theo múi giờ người dùng), nạp tối đa 400 ngày học gần nhất. */
 	@Transactional(readOnly = true)
 	public int currentStreak(UUID userId, LocalDate today) {
