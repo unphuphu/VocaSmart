@@ -119,7 +119,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
 - [ ] Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
 - [x] Task 46: Nền tảng AI (3): hạn mức người dùng và trần chi phí
-- [ ] Task 47: API Dịch
+- [x] Task 47: API Dịch
 - [ ] Task 48: Màn Dịch + phát hành Dịch
 - [ ] Task 49: Chat: mở đầu, danh sách, xóa hội thoại
 - [ ] Task 50: Chat: gửi tin qua SSE
@@ -918,10 +918,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `POST /translations` (kiến trúc 8.5) qua chuỗi `translation`. Cập nhật `API_DESCRIPTION.md`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] PRD 4.7: hai chiều, ≤ 500 ký tự, trả `remainingToday`; sai định dạng ⇒ thử mục kế tiếp.
-- [ ] Mã lỗi `429 AI_QUOTA_EXCEEDED`, `502`, `503` đúng và hoàn lượt; tắt cờ ⇒ 404; request tới AI không có tên người dùng.
+- [x] PRD 4.7: hai chiều, ≤ 500 ký tự, trả `remainingToday`; sai định dạng ⇒ thử mục kế tiếp.
+- [x] Mã lỗi `429 AI_QUOTA_EXCEEDED`, `502`, `503` đúng và hoàn lượt; tắt cờ ⇒ 404; request tới AI không có tên người dùng.
 
 **Kiểm chứng:** `TranslationIT` với `FakeAiGateway`.
+**Kết quả (07/12/2026):** `POST /api/v1/translations` (`com.vocasmart.translation`: `TranslationController` có `@RequiresFeature(Feature.TRANSLATION)`, `TranslationService`, DTO `TranslationRequest`/`TranslationResponse`/`TranslationDirection`). Luồng: `AiCostGuard.checkAvailable()` (503 `AI_DISABLED`) ⇒ `AiQuotaService.acquire(userId, zone, TRANSLATE)` (429) ⇒ `AiGateway.translate(text.strip(), direction)` ngoài transaction ⇒ `AiCostGuard.record` ⇒ `remainingToday = ticket.remaining()`. `ApiException` từ gateway (502/503) và mọi `RuntimeException` (⇒ 502 `AI_UNAVAILABLE`) hoặc bản dịch rỗng đều `refund` vé trước khi ném. Chuẩn hóa: `partOfSpeech` ngoài 6 từ loại (so không phân biệt hoa thường, dấu cách/gạch nối ⇒ `_`) ⇒ bỏ trường (`@JsonInclude(NON_NULL)`); tối đa 10 `highlights`, bỏ phần tử thiếu `term`/`meaning`, cắt `term` 100 và `meaning` 200 ký tự (kiến trúc 8.5 chưa nêu số, đã ghi vào API_DESCRIPTION mục 10). Không có bean `AiGateway` (chưa cấu hình provider) ⇒ 503 `AI_DISABLED`. Thay đổi nhỏ ở package gateway: `TranslationResult` thêm `Optional<Usage> usage` và `providerModelKey` (giữ constructor 2 tham số cũ) vì `AiGateway.translate` không có đường nào khác để báo token cho `AiCostGuard.record`; `FakeAiGateway` điền `Usage(0, 0)` và `fake/fake-1`. Task 45 cần điền hai trường này khi gọi nhà cung cấp thật. Test: `TranslationIT` (16: hai chiều + `remainingToday` giảm, trim, 500/501 ký tự, đầu vào sai ⇒ 400 không tốn lượt, lượt 101 ⇒ 429 và không gọi gateway, hạn mức theo người, `AI_UNAVAILABLE`/`AI_CAPACITY_EXHAUSTED`/ngoại lệ lạ/bản dịch rỗng ⇒ hoàn lượt, trần chi phí ⇒ 503, ghi token, chuẩn hóa highlight, gateway chỉ nhận `(text, direction)`, 401, 403 CSRF; dùng gateway ghi lại tham số qua `@TestConfiguration`, key giả chỉ để qua `AiConfigurationValidator`), `TranslationDisabledIT` (3: cờ tắt ⇒ 404 kể cả body sai, không tốn lượt). `DataIsolationIT`: thêm `POST /api/v1/translations` vào `EXEMPT`. Frontend: `api.ts` màn Dịch còn kiểu viết tay, thay bằng kiểu sinh ra khi chạy `npm run gen:api` (Task 48).
 **Phụ thuộc:** Task 46.
 **Quy mô:** S.
 
