@@ -1,0 +1,226 @@
+{
+  "daily-1/01.mp3": {
+    "hash": "d08de7b5dc74be87b2bc57429e908473be3bf7ca772514d4b83cc9fb0df682c6",
+    "bytes": 71468
+  },
+  "daily-1/02.mp3": {
+    "hash": "f6bba6d100f793d69d909bb9574f2a6d257b917f1d98afeadecd3b8bb63b5741",
+    "bytes": 52268
+  },
+  "daily-1/03.mp3": {
+    "hash": "7324badbdcc2646e603a83d328ed74eee593fc2e87b4b5e41db732811e122700",
+    "bytes": 71468
+  },
+  "daily-1/04.mp3": {
+    "hash": "cf2733f4fcb4b4b96096400d85f784fd576f35fca056dc2a78f95ad7a76e01c5",
+    "bytes": 66092
+  },
+  "daily-1/05.mp3": {
+    "hash": "100cc2c9ceb8e01e629572caa77bbc6a632110a7398e47dfe8bc9682917e4bf9",
+    "bytes": 68780
+  },
+  "daily-1/06.mp3": {
+    "hash": "ab0bb4b77ece56e86b6fec94144aba34e291a9e09e7b8a7fe7abad3c8b6095df",
+    "bytes": 72236
+  },
+  "daily-2/01.mp3": {
+    "hash": "6414ed6b074f778890de745139f39666e4c176a9aca8a7a4f7cbc6cb072383f0",
+    "bytes": 85676
+  },
+  "daily-2/02.mp3": {
+    "hash": "54f2711e920ee6db185e41c8b5960f93f533a50134edd95c05e360315953d1ea",
+    "bytes": 63788
+  },
+  "daily-2/03.mp3": {
+    "hash": "bcf0af9f8aaf75a9b1c5069e23147dbf40286eb12e1b63a8fd702226801b70d0",
+    "bytes": 76844
+  },
+  "daily-2/04.mp3": {
+    "hash": "396879b0e8b8a53139de02280b12ef1f69d0026a6b70e488786535b0cbbe4938",
+    "bytes": 65324
+  },
+  "daily-2/05.mp3": {
+    "hash": "8c334f104c60d1b0007b863c55675ca7971f3cda079c48d156147489162f9250",
+    "bytes": 62252
+  },
+  "daily-2/06.mp3": {
+    "hash": "c23ee283028d6fa2907fc9d16f4fff0f6fcb21b0669e1193cf3f73c3b95a881d",
+    "bytes": 69932
+  },
+  "daily-3/01.mp3": {
+    "hash": "5ca45f9feb5763fab5d83fa151ba6c40ca43619adf120d7f1cb506588a2e1714",
+    "bytes": 75308
+  },
+  "daily-3/02.mp3": {
+    "hash": "6ad32bc15f4aaa74c3e32a05484e2164f586992aa538f144270e3cf276056939",
+    "bytes": 80300
+  },
+  "daily-3/03.mp3": {
+    "hash": "370b8cb0121532f1f12f80c7c9ae07f8d9cb50cb8093e13d5b749b4c350f31ad",
+    "bytes": 64556
+  },
+  "daily-3/04.mp3": {
+    "hash": "59e099537b2708b8a8b0eefbe5af1760a4abe04403da1cb08d54273f68430002",
+    "bytes": 68012
+  },
+  "daily-3/05.mp3": {
+    "hash": "21fe01ac6d53c5cc044c572716a18d02a8b9d8d7809ad77ea7c0042668a8bc8d",
+    "bytes": 62636
+  },
+  "daily-3/06.mp3": {
+    "hash": "0b36e3303034946f77ba2fa97b41ebb08ee8116ed4e2579beb3bc01faa3e48ab",
+    "bytes": 75692
+  },
+  "ielts-1/01.mp3": {
+    "hash": "5998fb689e1a8d9d33426c91a16ec8008844a40dbdf3082a32c075c0ae0d7f6d",
+    "bytes": 79148
+  },
+  "ielts-1/02.mp3": {
+    "hash": "089f3f414039ea10f89a9a6c02ac90b0640a4e15bcd45c980f7e4d4f460ca7da",
+    "bytes": 72236
+  },
+  "ielts-1/03.mp3": {
+    "hash": "537eb6f1df7eae815cc69607ab02682ca75d26aecc80ebe38e319ba9d9f6ab00",
+    "bytes": 76460
+  },
+  "ielts-1/04.mp3": {
+    "hash": "1d4893e25d7ce5d3ad4bf41ab0cdc3f378b3ae3277ef18beee69f5beebca9aae",
+    "bytes": 76076
+  },
+  "ielts-1/05.mp3": {
+    "hash": "bb3c1dd8e4c9b89250bbde467f735c543030cb39413262042486d438d4a911af",
+    "bytes": 81452
+  },
+  "ielts-1/06.mp3": {
+    "hash": "a6e22e6e5f4a8f8cd8167da1934a01b2b0889a22dd669a0cdb08bdeaf9068134",
+    "bytes": 81068
+  },
+  "ielts-2/01.mp3": {
+    "hash": "0da647c6876a3adc56ed6d9b73153795a554932d1c45f30ad04e90e6f54ad0e0",
+    "bytes": 78380
+  },
+  "ielts-2/02.mp3": {
+    "hash": "e345c234fae022e8e154c5415e2b31a51600584bb9d3e4219aa77874dcc98ee4",
+    "bytes": 78380
+  },
+  "ielts-2/03.mp3": {
+    "hash": "c3b88a8cf15ae4b0fd7fb63c249c9cf762b0a0284fee73304723f7db40f08992",
+    "bytes": 95660
+  },
+  "ielts-2/04.mp3": {
+    "hash": "401345738e4387f74239ba31818e8fdf080bbcd343dade99a8a09d33acd32e84",
+    "bytes": 80300
+  },
+  "ielts-2/05.mp3": {
+    "hash": "74751ff3fad438c0f05a58a74396ec1c5b01b2896098d475dd9e733432bb7103",
+    "bytes": 72620
+  },
+  "ielts-2/06.mp3": {
+    "hash": "d45d6b8cf397a19a4358aa65f4ed16dc2704c246db7cc98bd8ed6a301d4a7e24",
+    "bytes": 82220
+  },
+  "ielts-2/07.mp3": {
+    "hash": "3912b8dde2c9f3aba86643e0d644f11b2b403bd45dc0eddfd70685b4d65e3ce1",
+    "bytes": 75692
+  },
+  "ielts-3/01.mp3": {
+    "hash": "925badc9d929651b11b3bd409706329040347efe371d4e2dce155bbad5d0f2b2",
+    "bytes": 89132
+  },
+  "ielts-3/02.mp3": {
+    "hash": "fc8e99ca88cff6dd889fefd92129c03c90ba4374e055fe2a1dad897d4d994acf",
+    "bytes": 81836
+  },
+  "ielts-3/03.mp3": {
+    "hash": "0086b907cb6f821e3cfab08b0c95eab528d42754f16265eeb5167dbbef7b450b",
+    "bytes": 80300
+  },
+  "ielts-3/04.mp3": {
+    "hash": "ac2928485cfff8715fe0928d8c205de6c46fdf3ab4a89132382cc832e1c6315c",
+    "bytes": 77612
+  },
+  "ielts-3/05.mp3": {
+    "hash": "8470313d56efce8549d8914cfefd5210512dde4a0cb1738cf685c4de6fcc096f",
+    "bytes": 83372
+  },
+  "ielts-3/06.mp3": {
+    "hash": "e563f06dac769e6ebac7d95a4ab42eccf17d0058a84ea355912a6dabe7c188b9",
+    "bytes": 77612
+  },
+  "office-1/01.mp3": {
+    "hash": "8e33977e3217f7f93eff44e5ae71692ee34d4015d5ea08a98b96dc5988ce6356",
+    "bytes": 83372
+  },
+  "office-1/02.mp3": {
+    "hash": "1a7b0c504cc9ab4db34da40802a0335ef2e12917bd886572d2eb5e92f7a61b27",
+    "bytes": 77612
+  },
+  "office-1/03.mp3": {
+    "hash": "00852e6ca572b566f1f4a432027b0444c4746c36e5bd93d5d7ce7d00b43d185b",
+    "bytes": 71084
+  },
+  "office-1/04.mp3": {
+    "hash": "198fd8f069564a5dfbf3ddeebdbde0a6dcb6c0834bc2d793674c05e7632952c9",
+    "bytes": 79148
+  },
+  "office-1/05.mp3": {
+    "hash": "c04b774c05abdbbdabd2bb95462b990eff267f0a92b0b60a82af64051e94e46b",
+    "bytes": 75308
+  },
+  "office-1/06.mp3": {
+    "hash": "b03101333547b389b97543f4b3d1f9d547ad59ef4832f0d0cc1821d5c6ee5f76",
+    "bytes": 78764
+  },
+  "office-2/01.mp3": {
+    "hash": "aa8f724c114b52f15ecaceec2610a310a2bf46b4e7f4f479ed52a3a81ee0b78a",
+    "bytes": 82220
+  },
+  "office-2/02.mp3": {
+    "hash": "b841a35ad32cca711e53dbdd2cd264d26c88a95f45064a72f9d1186f402a5b91",
+    "bytes": 81452
+  },
+  "office-2/03.mp3": {
+    "hash": "4165ff41a8d9825af6d8c5cd221e89bb819cb561f7feb28879a001a84d53069d",
+    "bytes": 71468
+  },
+  "office-2/04.mp3": {
+    "hash": "7c63fe398f6a7ae7585e5f77c49fcb60833c485d13e5dc40db46f4428626654f",
+    "bytes": 64556
+  },
+  "office-2/05.mp3": {
+    "hash": "922249dc3f6cfab3bcd39f0e33f249c9adbb96947951cd59155dceff4f7e793d",
+    "bytes": 78764
+  },
+  "office-2/06.mp3": {
+    "hash": "09e3ba1a265e0f038f3528d91ad516c8868090abeeab5b295f59ae3c25319579",
+    "bytes": 71852
+  },
+  "office-3/01.mp3": {
+    "hash": "a11086c5020a8259a15a085a5b32096d6524898de40da79b2fb978871c4b14f9",
+    "bytes": 81836
+  },
+  "office-3/02.mp3": {
+    "hash": "2c084f45607be5b482b8bbb9bf752b6fb54034cadefcb58ffa3aa6ddfb4e0641",
+    "bytes": 79148
+  },
+  "office-3/03.mp3": {
+    "hash": "c3155eb504772c74661316f7ad2f7aa7553aa7817b08f7fabdb574b5fc415b7b",
+    "bytes": 78764
+  },
+  "office-3/04.mp3": {
+    "hash": "228adc0001e008ae4c64a00ddffd7fb08ff590ef5d61b8bd4d1cda020bb12498",
+    "bytes": 70316
+  },
+  "office-3/05.mp3": {
+    "hash": "82e95c9e8ad0e6cbc662b90a8286bf2d359d3a944c37d156abf34298526dd0e8",
+    "bytes": 71852
+  },
+  "office-3/06.mp3": {
+    "hash": "7e4941896740f77a4c172a8cfbb10b71772c136ce3f8950396832629ea393b16",
+    "bytes": 71084
+  },
+  "office-3/07.mp3": {
+    "hash": "575e3fd0fc739ae77b7b26a36750021f003b18a0e70ebef4088ba3d04efff0ed",
+    "bytes": 54956
+  }
+}

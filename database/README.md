@@ -40,7 +40,7 @@ Nguồn nội dung là `content/shadowing-lessons.json` (9 bài = 3 chủ đề 
    node scripts/generate-shadowing-audio.mjs --dry-run   # kiểm tra JSON, in số ký tự sẽ gửi; không gọi mạng, không ghi file
    npm run test:scripts                                  # test của script (node:test)
    ```
-2. **Đặt key.** Đăng ký Unreal Speech (gói free), đọc điều khoản (có cần ghi nguồn không, xem PLAN Task 38), thêm `UNREAL_SPEECH_API_KEY=...` vào `.env` ở gốc repo. Không commit `.env`, không đặt key trên Render.
+2. **Đặt key.** Đăng ký Unreal Speech (gói free), đọc điều khoản (có cần ghi nguồn không, xem PLAN Task 38), thêm `UNREAL_SPEECH_API_KEY=...` vào `.env` ở gốc repo. Không commit `.env`, không đặt key trên Render. Chạy trong môi trường có proxy HTTPS (ví dụ phiên Claude Code trên cloud, key lưu làm network secret) thì thêm `NODE_USE_ENV_PROXY=1` và đặt `UNREAL_SPEECH_API_KEY=proxy-injected` vì `fetch` của Node không tự dùng proxy.
 3. **Chạy script.** Lần đầu nên xác nhận các hằng số ở đầu script (endpoint, tên giọng, `Bitrate`, `Codec`) với tài liệu chính thức.
    ```bash
    cd frontend
