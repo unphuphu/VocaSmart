@@ -42,6 +42,61 @@ vocasmart:
     translation: ${FEATURE_TRANSLATION:false}
     chat: ${FEATURE_CHAT:false}
     shadowing: ${FEATURE_SHADOWING:false}
+  # AI v1.1 (kiến trúc mục 8.2, 8.6). Chỉ kiểm tra khi tính năng tương ứng đang bật; mọi tính năng AI tắt thì không cần key.
+  # Task 44 chưa phụ thuộc spike Task 42: model Gemini/Cloudflare và mọi base-url là mặc định tạm, Task 45 phải rà lại.
+  # Khóa pricing dạng "provider/model" chứa dấu "/" nên viết trong ngoặc vuông.
+  ai:
+    providers:
+      groq:
+        type: openai-compatible
+        base-url: https://api.groq.com/openai
+        api-key: ${AI_GROQ_API_KEY:}
+        quota-window: rolling-24h
+      cloudflare:
+        type: openai-compatible
+        base-url: https://api.cloudflare.com/client/v4/accounts/${AI_CLOUDFLARE_ACCOUNT_ID:}/ai
+        api-key: ${AI_CLOUDFLARE_API_TOKEN:}
+        quota-window: daily
+        quota-reset-zone: UTC
+      gemini:
+        type: google-genai
+        api-key: ${AI_GEMINI_API_KEY:}
+        quota-window: daily
+        quota-reset-zone: America/Los_Angeles
+      nvidia:
+        type: openai-compatible
+        base-url: https://integrate.api.nvidia.com
+        api-key: ${AI_NVIDIA_API_KEY:}
+        dev-only: true
+    chains:
+      chat:
+        - { provider: groq, model: openai/gpt-oss-120b }
+        - { provider: groq, model: qwen/qwen3.8-27b }
+        - { provider: groq, model: openai/gpt-oss-20b }
+        - { provider: cloudflare, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" } # tạm, chốt ở spike
+      chat-opening:
+        - { provider: gemini, model: gemini-2.5-flash-lite } # tạm, chốt ở spike
+        - { provider: gemini, model: gemini-2.5-flash } # tạm, chốt ở spike
+        - { provider: groq, model: openai/gpt-oss-120b }
+        - { provider: cloudflare, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" }
+      translation:
+        - { provider: gemini, model: gemini-2.5-flash-lite }
+        - { provider: gemini, model: gemini-2.5-flash }
+        - { provider: groq, model: openai/gpt-oss-120b }
+        - { provider: cloudflare, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" }
+    pricing:
+      "[groq/openai/gpt-oss-120b]": { input: 0, output: 0 }
+      "[groq/qwen/qwen3.8-27b]": { input: 0, output: 0 }
+      "[groq/openai/gpt-oss-20b]": { input: 0, output: 0 }
+      "[cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast]": { input: 0, output: 0 }
+      "[gemini/gemini-2.5-flash-lite]": { input: 0, output: 0 }
+      "[gemini/gemini-2.5-flash]": { input: 0, output: 0 }
+    daily-cost-cap-usd: ${AI_DAILY_COST_CAP_USD:0.66}
+    attempt-timeout: 10s
+    request-timeout: 30s
+    chat:
+      history-window: ${AI_CHAT_HISTORY_WINDOW:6}
+      max-output-tokens: 600
 
 # Log dạng chữ (dev, test) hiện requestId của RequestIdFilter; prod ghi JSON theo logback-spring.xml (kiến trúc mục 13.8).
 logging:
