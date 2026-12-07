@@ -27,6 +27,8 @@ Trên Render (chỉ khi tới task phát hành): Dashboard → service backend �
 
 ## 2. Lấy key, theo thứ tự nên làm
 
+**Không dùng Mistral** (Q55): gói Free Mode không cho gọi API, phải bật Pay-as-you-go có thẻ. Nếu đã tạo key Mistral thì có thể xóa.
+
 Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, tìm mục "API keys" trong trang quản lý.
 
 | # | Dịch vụ | Dùng cho | Biến trong `.env` |
@@ -34,9 +36,8 @@ Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, t
 | 1 | Unreal Speech | Âm thanh mẫu Shadowing (Task 38, cần sớm nhất) | `UNREAL_SPEECH_API_KEY` |
 | 2 | Groq | Chat (chính) | `AI_GROQ_API_KEY` |
 | 3 | Google AI Studio | Dịch, mở đầu hội thoại | `AI_GEMINI_API_KEY` |
-| 4 | Mistral | Dự phòng chính | `AI_MISTRAL_API_KEY` |
-| 5 | Cloudflare Workers AI | Dự phòng chat | `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` |
-| 6 | NVIDIA NIM | Chỉ dev | `AI_NVIDIA_API_KEY` |
+| 4 | Cloudflare Workers AI | Dự phòng cuối cho chat và dịch | `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` |
+| 5 | NVIDIA NIM | Chỉ dev | `AI_NVIDIA_API_KEY` |
 
 ### 2.1. Unreal Speech
 1. Vào `unrealspeech.com`, đăng ký gói Free (không nhập thẻ; nếu bị đòi thẻ thì dừng và báo lại).
@@ -54,19 +55,13 @@ Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, t
 3. **Không bật Billing** cho project này (bật billing sẽ chuyển sang gói trả phí).
 4. Ghi lại hạn mức của model Flash-Lite và Flash trong trang rate limit của project.
 
-### 2.4. Mistral
-1. Vào `console.mistral.ai`, đăng ký.
-2. Vào trang gói (subscription/billing), chọn **Experiment for free**; xác minh số điện thoại (không cần thẻ).
-3. **API Keys** → **Create new key**, sao chép vào `AI_MISTRAL_API_KEY`. Key mới có thể mất vài phút mới dùng được.
-4. Ghi lại: hạn mức (request/giây, token/tháng) và cài đặt cho phép dùng dữ liệu để huấn luyện (bật/tắt được không).
-
-### 2.5. Cloudflare Workers AI
+### 2.4. Cloudflare Workers AI
 1. Vào `dash.cloudflare.com`, đăng ký tài khoản Free.
 2. **Account ID**: ở trang tổng quan tài khoản (cột bên phải, hoặc mục Workers & Pages) → sao chép vào `AI_CLOUDFLARE_ACCOUNT_ID`.
 3. **API token**: biểu tượng tài khoản → **My Profile → API Tokens → Create Token** → chọn mẫu **Workers AI** (hoặc Custom token với quyền *Account → Workers AI → Read* và *Edit*) → giới hạn vào tài khoản của anh → tạo, sao chép vào `AI_CLOUDFLARE_API_TOKEN`.
 4. Gói free: 10.000 Neurons/ngày, reset 0h UTC.
 
-### 2.6. NVIDIA NIM (chỉ dev)
+### 2.5. NVIDIA NIM (chỉ dev)
 1. Vào `build.nvidia.com`, đăng nhập/tham gia NVIDIA Developer Program (có thể phải xác minh số điện thoại).
 2. Mở một model bất kỳ → **Get API Key** → sao chép vào `AI_NVIDIA_API_KEY`.
 3. Điều khoản chỉ cho thử nghiệm: **không đặt key này trên Render**.
@@ -83,9 +78,9 @@ Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, t
 | Groq | `whisper-large-v3(-turbo)` (để sau, Q53) | 20 | 2.000 | — | 28.800 giây âm thanh/ngày | như trên | Chưa rõ |
 
 *Groq: số liệu chủ dự án đọc trong console ngày 07/12/2026. Thông báo của Groq dự kiến giảm còn 10 RPM / 100 RPD mỗi model từ 14/12/2026. Không dùng: `allam-2-7b` (model thiên về tiếng Ả Rập), `llama-prompt-guard-*` và `gpt-oss-safeguard-20b` (model phân loại an toàn, không dùng để chat), `orpheus-*` (TTS, chỉ 100 request và 3.600 token/ngày, không đủ thay Unreal Speech).*
-| Gemini | Flash-Lite | | | | | | |
-| Mistral | (model đề xuất) | | | | | | |
-| Cloudflare | (model đề xuất) | | | | | | |
+| Gemini | Flash-Lite | | | | | 0h giờ Pacific (khoảng 15h VN) | |
+| Gemini | Flash | | | | | 0h giờ Pacific (khoảng 15h VN) | |
+| Cloudflare | (model chốt ở spike) | 300 (Text Generation) | — | — | 10.000 Neurons/ngày (chung mọi model) | 0h UTC (7h VN) | |
 | Unreal Speech | — | — | — | — | ký tự/tháng: | | Ghi nguồn? |
 
 ## 4. Kiểm tra key (không lộ key)
