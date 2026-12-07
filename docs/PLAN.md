@@ -121,7 +121,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 46: Nền tảng AI (3): hạn mức người dùng và trần chi phí
 - [x] Task 47: API Dịch
 - [ ] Task 48: Màn Dịch + phát hành Dịch
-- [ ] Task 49: Chat: mở đầu, danh sách, xóa hội thoại
+- [x] Task 49: Chat: mở đầu, danh sách, xóa hội thoại
 - [ ] Task 50: Chat: gửi tin qua SSE
 - [ ] Task 51: Màn Chat AI
 - [ ] Task 52: Phát hành v1.1
@@ -950,6 +950,8 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Kiểm chứng:** `ConversationIT`.
 **Phụ thuộc:** Task 46.
 **Quy mô:** M.
+
+**Kết quả (07/12/2026):** Package `com.vocasmart.chat`: `ChatController` (`@RequiresFeature(Feature.CHAT)`; 5 endpoint ở `API_DESCRIPTION.md` mục 10), `ConversationService`, `ChatProperties` (`vocasmart.chat.suggested-topics`, mặc định 3 chủ đề Stitch), DTO ở `chat/dto`. `POST /conversations`: `AiCostGuard.checkAvailable()` (503 `AI_DISABLED`, chưa trừ lượt) ⇒ `AiQuotaService.acquire(CHAT)` ⇒ `AiGateway.openConversation` ngoài transaction ⇒ lưu hội thoại và lời chào bằng một `TransactionTemplate` ngắn; lỗi gateway hoặc dữ liệu không dùng được hoặc lưu lỗi thì `refund` (lỗi lạ thành 502 `AI_UNAVAILABLE`). Danh sách phân trang `page/size` (mặc định 20, tối đa 50), mới cập nhật trước. Quyết định: (1) lời chào là tin 1 nên `message_count = 1` sau khi mở; Task 50 lưu USER và ASSISTANT theo cặp nên dùng `Conversation.hasRoomFor(2)` (đủ 100 tin ⇒ 422 `CONVERSATION_FULL`), tối đa 99 tin theo cặp (1 + 49 × 2) sẽ chặn ở lần gửi kế; `recordMessages(2, now)` tăng `message_count` và `updated_at`. (2) Không giới hạn số hội thoại mỗi người (Q32 chỉ quy định 100 tin và xóa). (3) `AiCostGuard.record` chưa gọi được: `ConversationOpening` không trả provider, model, usage; Task 45 phải ghi chi phí ngay trong gateway (hoặc mở rộng kết quả của `openConversation`). (4) `ConversationService` nhận `ObjectProvider<AiGateway>` vì không có bean cổng AI khi mọi tính năng AI tắt; thiếu cổng ⇒ `AI_DISABLED`. (5) Gợi ý không hợp lệ bị bỏ và cắt còn tối đa 3, không làm hỏng mở đầu. Cho Task 50: `ConversationService.requireOwned(userId, id)` (404), `recentHistory(userId, id)` (đọc `history-window` tin gần nhất, cũ trước, bắt đầu bằng USER, qua hàm thuần `domain.chat.HistoryWindow`). Test: `HistoryWindowTest` (4), `ConversationIT` (16: tạo/trừ 1 lượt/danh sách/phân trang/chi tiết/xóa, A/B, hoàn lượt khi `AI_UNAVAILABLE`, `AI_CAPACITY_EXHAUSTED`, lỗi lạ, dữ liệu rỗng, lượt 101 ⇒ 429, trần chi phí, 400, 401/403, cửa sổ 30 tin ⇒ 5 tin bắt đầu bằng USER), `ConversationDisabledIT` (2), `DataIsolationIT` (thêm 2 endpoint PROBED, 3 endpoint EXEMPT, snapshot `conversation`/`chat_message`, danh sách không lộ).
 
 #### Task 50: Chat: gửi tin qua SSE
 **Mô tả:** `POST /conversations/{id}/messages` theo kiến trúc 8.4: kiểm tra và trừ lượt trong transaction ngắn, stream ngoài transaction (không giữ kết nối DB, pool prod chỉ 5), lưu tin USER + ASSISTANT trong transaction ngắn khi xong; event `ready` ngay; tách khối `<suggestions>`; hủy lời gọi tới nhà cung cấp khi người dùng rời trang.

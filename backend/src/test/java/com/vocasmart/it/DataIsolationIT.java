@@ -41,10 +41,13 @@ import com.vocasmart.it.TestAccounts.Account;
  * NOT_FOUND}, và dữ liệu của B không đổi sau các lệnh ghi. Mọi mapping của Spring MVC phải được khai báo ở
  * {@link #PROBED} (đã kiểm) hoặc {@link #EXEMPT} (miễn, kèm lý do): thêm endpoint mới mà quên khai báo thì test đỏ.
  * <p>
- * Bật mọi tính năng v1.1 đã có endpoint (hiện là Shadowing) để kiểm cả dữ liệu của chúng; cùng cấu hình với
- * {@link ShadowingIT} nên dùng chung context.
+ * Bật mọi tính năng v1.1 đã có endpoint (Shadowing, Chat với cổng AI giả) để kiểm cả dữ liệu của chúng.
  */
-@SpringBootTest(properties = "vocasmart.features.shadowing=true")
+@SpringBootTest(properties = { "vocasmart.features.shadowing=true", "vocasmart.features.chat=true",
+		"vocasmart.ai.providers.fake.type=fake", "vocasmart.ai.chains.chat[0].provider=fake",
+		"vocasmart.ai.chains.chat[0].model=fake-1", "vocasmart.ai.chains.chat-opening[0].provider=fake",
+		"vocasmart.ai.chains.chat-opening[0].model=fake-1", "vocasmart.ai.pricing[fake/fake-1].input=0",
+		"vocasmart.ai.pricing[fake/fake-1].output=0" })
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class DataIsolationIT {
@@ -67,7 +70,9 @@ class DataIsolationIT {
 			"GET /api/v1/grammar/{id}",
 			"PUT /api/v1/grammar/{id}",
 			"DELETE /api/v1/grammar/{id}",
-			"PUT /api/v1/grammar/{id}/progress");
+			"PUT /api/v1/grammar/{id}/progress",
+			"GET /api/v1/conversations/{id}",
+			"DELETE /api/v1/conversations/{id}");
 
 	/** Endpoint không nhận ID tài nguyên nào: chỉ đọc/ghi dữ liệu của người đang đăng nhập (hoặc không cần đăng nhập). */
 	private static final Map<String, String> EXEMPT = Map.ofEntries(
@@ -94,6 +99,10 @@ class DataIsolationIT {
 			Map.entry("GET /api/v1/shadowing/lessons/{id}",
 					"ID là bài dùng chung (không thuộc ai); điểm gần nhất chỉ của người gọi, kiểm ở"
 							+ " listEndpointsNeverShowOtherUsersData"),
+			Map.entry("GET /api/v1/chat/suggested-topics", "Chủ đề cố định trong cấu hình, không có dữ liệu người dùng"),
+			Map.entry("GET /api/v1/conversations",
+					"Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("POST /api/v1/conversations", "Tạo mới, body không có ID; hội thoại luôn ghi cho người gọi"),
 			Map.entry("POST /api/v1/shadowing/lessons/{id}/attempts",
 					"ID là bài dùng chung; lượt luyện luôn ghi cho người gọi, body không có ID"),
 			Map.entry("POST /api/v1/translations",
@@ -136,6 +145,9 @@ class DataIsolationIT {
 
 	private String bMarker;
 
+	/** Hội thoại Chat của B. */
+	private UUID bConversation;
+
 	/** Lượt luyện Shadowing của B. */
 	private UUID bAttempt;
 
@@ -168,6 +180,8 @@ class DataIsolationIT {
 		lesson = ShadowingIT.lessonId(jdbc, "OFFICE", 1);
 		bAttempt = createId(b, post("/api/v1/shadowing/lessons/" + lesson + "/attempts"),
 				ShadowingIT.scores("[1, 77, 66, 71]"));
+
+		bConversation = createId(b, post("/api/v1/conversations"), "{\"topicInput\": \"Chủ đề của B\"}");
 
 		aCategory = createId(a, post("/api/v1/categories"), """
 				{"name": "Của A"}""");
@@ -231,7 +245,8 @@ class DataIsolationIT {
 				get("/api/v1/review-sessions/scopes").param("mode", "CATEGORY"),
 				get("/api/v1/review-sessions/scopes").param("mode", "FLASHCARD"), get("/api/v1/dashboard"),
 				get("/api/v1/dashboard/calendar"), get("/api/v1/auth/me"), get("/api/v1/shadowing/lessons"),
-				get("/api/v1/shadowing/lessons").param("topic", "OFFICE"), get("/api/v1/shadowing/lessons/" + lesson));
+				get("/api/v1/shadowing/lessons").param("topic", "OFFICE"), get("/api/v1/shadowing/lessons/" + lesson),
+				get("/api/v1/conversations"), get("/api/v1/chat/suggested-topics"));
 		for (MockHttpServletRequestBuilder request : lists) {
 			MockHttpServletResponse response = mockMvc.perform(request.with(a.session())).andReturn().getResponse();
 			assertThat(response.getStatus()).as(response.getContentAsString()).isLessThan(300);
@@ -241,6 +256,7 @@ class DataIsolationIT {
 				.doesNotContain(bGrammar.toString())
 				.doesNotContain(bSession.toString())
 				.doesNotContain(bAttempt.toString())
+				.doesNotContain(bConversation.toString())
 				.doesNotContain(b.id().toString());
 		}
 	}
@@ -289,7 +305,10 @@ class DataIsolationIT {
 				new Probe("PUT /api/v1/grammar/{id}", "sửa cấu trúc của B", a.json(put(grammar + bGrammar), GRAMMAR_BODY)),
 				new Probe("DELETE /api/v1/grammar/{id}", "xóa cấu trúc của B", write(delete(grammar + bGrammar))),
 				new Probe("PUT /api/v1/grammar/{id}/progress", "trạng thái học cấu trúc của B",
-						a.json(put(grammar + bGrammar + "/progress"), "{\"status\": \"LEARNED\"}")));
+						a.json(put(grammar + bGrammar + "/progress"), "{\"status\": \"LEARNED\"}")),
+				new Probe("GET /api/v1/conversations/{id}", "hội thoại của B", read(get("/api/v1/conversations/" + bConversation))),
+				new Probe("DELETE /api/v1/conversations/{id}", "xóa hội thoại của B",
+						write(delete("/api/v1/conversations/" + bConversation))));
 	}
 
 	/** Mapping của ứng dụng dạng {@code "METHOD /path"}, bỏ qua springdoc, actuator và trang lỗi của Spring Boot. */
@@ -334,6 +353,10 @@ class DataIsolationIT {
 				jdbc.queryForList("select * from grammar_progress where user_id = ? order by topic_id", id));
 		snapshot.put("shadowing_attempt",
 				jdbc.queryForList("select * from shadowing_attempt where user_id = ? order by id", id));
+		snapshot.put("conversation", jdbc.queryForList("select * from conversation where user_id = ? order by id", id));
+		snapshot.put("chat_message", jdbc.queryForList("""
+				select m.* from chat_message m join conversation c on c.id = m.conversation_id
+				where c.user_id = ? order by m.id""", id));
 		assertThat(snapshot.values()).allSatisfy(rows -> assertThat((List<?>) rows).isNotEmpty());
 		return snapshot;
 	}
