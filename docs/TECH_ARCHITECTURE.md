@@ -689,13 +689,13 @@ sequenceDiagram
 
 Mỗi tính năng (`chat`, `chat-opening`, `translation`) có một **chuỗi** gồm các cặp *nhà cung cấp + model*, thử theo thứ tự. Hạn mức của Groq tính riêng cho từng model, nên mỗi model của cùng một key là một mục riêng.
 
-**Chuỗi ban đầu** (giá trị mặc định trong cấu hình; tên model chính xác chốt ở spike):
+**Chuỗi ban đầu** (giá trị mặc định trong cấu hình; tên model Groq lấy từ console 07/12/2026, các nhà cung cấp khác chốt ở spike). Với Groq, giới hạn chặt nhất là **200.000 token/ngày mỗi model** (khoảng 200 lượt chat nếu mỗi lượt khoảng 1.000 token), tới trước giới hạn 1.000 request/ngày:
 
 | Tính năng | Chuỗi | Lý do |
 |---|---|---|
-| `chat` (SSE) | Groq gpt-oss-120b → Groq qwen-3.8-27b → Mistral → Groq gpt-oss-20b → Cloudflare Workers AI | Chat bằng tiếng Anh, cần nhanh; Mistral có hạn mức free lớn nhất |
-| `chat-opening` (JSON) | Gemini Flash-Lite → Mistral → Groq gpt-oss-120b | Phải hiểu chủ đề tiếng Việt và trả đúng JSON |
-| `translation` (JSON) | Gemini Flash-Lite → Mistral → Groq gpt-oss-120b | Chất lượng tiếng Việt quan trọng nhất |
+| `chat` (SSE) | Groq `openai/gpt-oss-120b` → Groq `qwen/qwen3.8-27b` → Mistral → Groq `openai/gpt-oss-20b` → Cloudflare Workers AI | Chat bằng tiếng Anh, cần nhanh; Mistral có hạn mức free lớn nhất |
+| `chat-opening` (JSON) | Gemini Flash-Lite → Mistral → Groq `openai/gpt-oss-120b` | Phải hiểu chủ đề tiếng Việt và trả đúng JSON |
+| `translation` (JSON) | Gemini Flash-Lite → Mistral → Groq `openai/gpt-oss-120b` | Chất lượng tiếng Việt quan trọng nhất |
 | dev | NVIDIA NIM, key free của chủ dự án, hoặc `fake` | `dev-only`, không dùng trên prod |
 | e2e (Playwright trong CI) | `fake` | Không gọi mạng, kết quả ổn định |
 
