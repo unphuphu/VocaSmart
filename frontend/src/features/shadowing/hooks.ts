@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { authKeys } from '@/features/auth/hooks'
+import { dashboardKeys } from '@/features/dashboard/hooks'
 import {
   fetchShadowingLesson,
   fetchShadowingLessons,
@@ -38,7 +39,7 @@ export function useSubmitShadowingAttempt(lessonId: string) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: authKeys.me }),
         queryClient.invalidateQueries({ queryKey: shadowingKeys.all }),
-        queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'none' }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all, refetchType: 'none' }),
       ]),
   })
 }
