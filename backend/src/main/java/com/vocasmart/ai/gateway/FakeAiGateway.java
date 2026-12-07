@@ -33,9 +33,9 @@ public class FakeAiGateway implements AiGateway {
 	public TranslationResult translate(String text, Direction direction) {
 		return switch (direction) {
 			case EN_TO_VI -> new TranslationResult("Đây là bản dịch mẫu.",
-					List.of(new Highlight("sample", "mẫu", "noun")));
+					List.of(new Highlight("sample", "mẫu", "noun")), Optional.of(new Usage(0, 0)), FAKE_MODEL_KEY);
 			case VI_TO_EN -> new TranslationResult("This is a sample translation.",
-					List.of(new Highlight("sample", "mẫu", "noun")));
+					List.of(new Highlight("sample", "mẫu", "noun")), Optional.of(new Usage(0, 0)), FAKE_MODEL_KEY);
 		};
 	}
 
