@@ -145,6 +145,11 @@ test('không có vi phạm axe mức serious/critical ở các màn chính', asy
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await scan(page, 'Cài đặt', findings)
 
+  // Shadowing (Task 41): CI chạy backend với FEATURE_SHADOWING=true.
+  await page.goto('/shadowing')
+  await expect(page.locator('#lesson-heading')).not.toBeEmpty()
+  await scan(page, 'Shadowing', findings)
+
   await page.goto('/duong-dan-khong-ton-tai')
   await expect(page.getByRole('heading', { level: 1, name: 'Không tìm thấy trang' })).toBeVisible()
   await scan(page, 'Trang 404', findings)
@@ -168,6 +173,7 @@ test('chế độ tối: không có vi phạm axe mức serious/critical', async
     ['/review?mode=daily', 'Kiểm tra: chọn phạm vi (tối)'],
     ['/grammar', 'Ngữ pháp: danh sách (tối)'],
     ['/settings', 'Cài đặt (tối)'],
+    ['/shadowing', 'Shadowing (tối)'],
   ]
   for (const [path, screen] of darkScreens) {
     await page.goto(path)

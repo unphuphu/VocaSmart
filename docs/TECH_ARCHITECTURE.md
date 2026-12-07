@@ -986,7 +986,7 @@ Profile dev (v1.1) dùng NVIDIA NIM (`dev-only`) hoặc key free của chủ d�
 | `REGISTRATION_INVITE_CODE` | Render | Để trống ⇒ mở đăng ký |
 | `SESSION_COOKIE_SECURE` | Render | `true` |
 | `JAVA_TOOL_OPTIONS` | Render | Mục 13.3 |
-| `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | Render | `false` ở v1.0 |
+| `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | Render | `false` ở v1.0. `FEATURE_SHADOWING=true` từ Task 41; job e2e của CI cũng bật |
 | `AI_GROQ_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` | Render, `.env` local | v1.1. Chỉ gói free không cần thẻ (Q49); chỉ cần key của nhà cung cấp có trong chuỗi |
 | Biến cấu hình chuỗi và model (định dạng chốt ở Task 45), `AI_CHAT_HISTORY_WINDOW` | Render | v1.1, mặc định theo mục 8.2 |
 | `AI_NVIDIA_API_KEY` | `.env` local | Chỉ dev |
