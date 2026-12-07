@@ -114,7 +114,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 41: Phát hành Shadowing
 
 *Luồng B — AI (Dịch, Chat):*
-- [ ] Task 42: Spike AI với các gói free
+- [x] Task 42: Spike AI với các gói free (xong 07/12/2026 trên nhánh `spike/task-42-ai-providers`: Groq, Gemini, Cloudflare; NVIDIA bỏ qua)
 - [x] Task 43: Migration bảng AI và Chat
 - [x] Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
 - [ ] Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
@@ -832,12 +832,37 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 6. Chốt base-url và tên model chính xác.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Cập nhật kiến trúc 8.1, 8.2, 8.6 theo kết quả (hoặc ghi rõ phương án thay thế nếu một nhà cung cấp không nối được).
-- [ ] Ví dụ chạy được ở profile dev với ít nhất 2 nhà cung cấp.
+- [x] Cập nhật kiến trúc 8.1, 8.2, 8.6 theo kết quả (và 1.3, 8.3, 8.5, Q56); phương án thay thế cho stream ghi ở 8.1.
+- [x] Ví dụ chạy được với ít nhất 2 nhà cung cấp: `docs/spikes/ai/spring-ai/` (3 nhà cung cấp, `.call()` và `.entity()`; mã thử bỏ đi, không merge vào `backend/`). Chưa chạy ở "profile dev" của backend vì nhánh này không thêm thư viện vào `backend/pom.xml`; việc đó thuộc Task 44/45.
 
 **Kiểm chứng:** ghi kết quả vào PR tài liệu.
 **Phụ thuộc:** v1.0. **Cần chủ dự án:** đăng ký và lấy key (không dán key vào chat, không commit).
 **Quy mô:** M.
+
+**Kết quả (07/12/2026).** Tập lệnh và README ở `docs/spikes/ai/`. Chi tiết số liệu ở kiến trúc 8.1, 8.2, 8.6 và `docs/AI_KEYS.md` mục 3.
+
+| # | Mục | Groq | Gemini (cổng OpenAI) | Cloudflare | Trạng thái |
+|---|---|---|---|---|---|
+| 1 | base-url, tên model, nối Spring AI, khởi động thiếu key | `https://api.groq.com/openai/v1`; `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` | `https://generativelanguage.googleapis.com/v1beta/openai`; `gemini-3.5-flash-lite`, `gemini-3.5-flash` (2.5 trả 404; 3.1-flash-lite hay 503) | `https://api.cloudflare.com/client/v4/accounts/<id>/ai/v1`; `@cf/openai/gpt-oss-120b`, `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Đã kiểm chứng. Starter `openai` dùng chung cho cả ba; khởi động không key cần `spring.ai.model.*=none` (chỉ `chat.client.enabled=false` là chưa đủ) |
+| 2 | `429`, header, phân biệt phút/ngày | Có header `x-ratelimit-*` ở `200`; `429` có `retry-after`; RPM 30, TPM 8.000, OTPM Qwen 1.000 gây ra thật; phân biệt qua `(RPM)`/`(TPM)`/`(OTPM)` trong `message` | Không header; `429` thân dạng mảng, `retryDelay` + `quotaId` (`...PerMinute...`); RPM Flash-Lite 15, Flash 5 gây ra thật | Không header hạn mức; có `usage.neurons`; chưa gây ra `429` | Phút: đã kiểm chứng cả Groq và Gemini. **Chưa kiểm chứng**: thân/`quotaId` của hạn mức NGÀY (Groq RPD/TPD, Gemini RPD, Cloudflare Neurons) và giờ reset của Gemini/Cloudflare (đều chưa chạm hạn mức ngày) |
+| 3 | Suy luận, `max_tokens` 600 | gpt-oss `low`; Qwen `none` (mặc định không suy luận); không bị cắt | Flash-Lite `minimal` (`none` bị 400); Flash `none` (mặc định bị cắt ở 600) | gpt-oss `low`; Llama không suy luận | Đã kiểm chứng |
+| 4 | Usage khi stream; hủy stream | Có (chunk cuối; có cả khi không đặt `include_usage`). Hủy sau ~0,8 giây: hạn mức token bị trừ ~335 so với ~950 khi chạy hết ⇒ hủy có dừng sinh phần lớn | Có, cần `include_usage`; `total_tokens` gồm suy luận | Có (`usage.neurons` mỗi chunk, tổng ở chunk cuối); hủy: client đóng được, không có số liệu phía server để so | Usage: đã kiểm chứng. Hủy: quan sát được qua hạn mức Groq; Gemini và Cloudflare **chưa kiểm chứng** phía tính phí |
+| 5 | `.entity()`, JSON mode, chất lượng dịch, mở đầu | `.entity()` OK; `json_object` và `json_schema` OK ở cả ba model; dịch tốt (gpt-oss-120b, Qwen 3.8 tốt; gpt-oss-20b có lỗi từ vựng) | `.entity()` OK (Flash-Lite); dịch tự nhiên nhất, Flash hơi hơn Flash-Lite; mở đầu OK nhưng nhiều `503` ở Flash-Lite nên mẫu mở đầu Flash-Lite mới có 1/2 | `.entity()` OK (Llama); Llama 12/12 đúng JSON nhưng dịch kém; gpt-oss-120b tốt; Qwen và Gemma không dùng được (chậm hoặc hết token) | Đã kiểm chứng (mẫu nhỏ: 5 câu mỗi chiều + 2 chủ đề mỗi model, tự đánh giá) |
+| 6 | Độ trễ | Token đầu 0,1–0,5 s, tổng 0,3–2 s | Thường 0,4–3,5 s, đuôi 10–88 s (~15% request) và `503` | Llama/gpt-oss: đầu 0,25–1,6 s, tổng 1–2,4 s; Qwen 16 s | Đã kiểm chứng; `attempt-timeout` 10 s hợp lý |
+
+**Chuỗi đề xuất (có Gemini):** `translation` và `chat-opening`: Gemini `3.5-flash-lite` → Gemini `3.5-flash` → Groq `gpt-oss-120b` → Groq `qwen3.8-27b` → Cloudflare `gpt-oss-120b`. `chat`: Groq `gpt-oss-120b` → Groq `gpt-oss-20b` → Groq `qwen3.8-27b` → Cloudflare `gpt-oss-120b` → Gemini `3.5-flash-lite`. Mức suy luận từng mục ở kiến trúc 8.2.
+
+**Điều chỉnh cần cho Task 44 và Task 45 (khác giả định ban đầu):**
+1. **Tên model Gemini** trong `application.yml` (nhánh Task 44, PR #60) đang là `gemini-2.5-flash-lite`/`gemini-2.5-flash`, phải đổi thành `gemini-3.5-flash-lite`/`gemini-3.5-flash`. Cập nhật bảng `pricing`, biến môi trường chuỗi và test tương ứng.
+2. **Gemini là `openai-compatible`**, không phải `google-genai`: `base-url` ở trên, không thêm starter nào (`AiProperties` kiểm tra loại nhà cung cấp theo đó).
+3. **Base-url có hậu tố**: Groq `.../openai/v1` (không phải `.../openai`), Cloudflare `.../ai/v1`, vì Spring AI 2.0 (OpenAI SDK) tự nối `/chat/completions`.
+4. **Khởi động không key**: thêm `spring.ai.model.{chat,embedding,image,audio.speech,audio.transcription,moderation}=none` (mục 8.1); thêm test khởi động không có key.
+5. **Mỗi mục chuỗi có `reasoning-effort`** (thêm vào `AiProperties` và định dạng biến môi trường).
+6. **Stream chat dùng `ProviderStreamClient` HTTP SSE riêng**, không dùng `ChatModel.stream()` (Spring AI 2.0.3 gửi `include_obfuscation` bị Groq/Gemini từ chối; Cloudflare trả `delta.content` dạng số). Gọi không stream vẫn dùng Spring AI `.call().entity()`.
+7. **Đọc lỗi 429 theo từng nhà cung cấp**: Groq `retry-after` + header + `message`; Gemini `retryDelay` và `quotaId` trong thân dạng mảng; Cloudflare chỉ có `daily` + cộng dồn `usage.neurons`. Bỏ giả định "hạn mức ngày Groq hồi phục 24 giờ sau request đầu": request/ngày hồi dần 86,4 giây mỗi request, nên `rolling-24h` chỉ còn là lưới an toàn (dùng `retry-after`, không thì 1 giờ).
+8. **`pricing`/cost**: Gemini tính theo `total_tokens - prompt_tokens`; ghi `neurons` của Cloudflare.
+9. **Phần đáng chú ý**: Gemini có `503 UNAVAILABLE` thường xuyên và đuôi độ trễ dài ⇒ coi `503` là chuyển mục + bỏ qua 60 giây; Qwen 3.8 trên Groq chỉ 1.000 token đầu ra/phút nên không đặt đầu chuỗi `chat`; partOfSpeech lạ (`phrase`) là bỏ trường chứ không chuyển mục.
+10. **Còn phải kiểm chứng khi có điều kiện**: thân `429` của hạn mức ngày (Groq TPD/RPD, Gemini RPD, Cloudflare Neurons) và giờ reset của Gemini/Cloudflare; hành vi tính phí khi hủy stream ở Gemini/Cloudflare.
 
 #### Task 43: Migration bảng AI và Chat
 **Mô tả:** Migration tạo `conversation`, `chat_message`, `ai_usage_daily`, `ai_cost_daily` theo kiến trúc 4.4. Entity và repository (dữ liệu người dùng kế thừa `UserOwnedRepository`).

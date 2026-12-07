@@ -47,13 +47,13 @@ Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, t
 ### 2.2. Groq
 1. Vào `console.groq.com`, đăng nhập (Google/GitHub/email).
 2. **API Keys** → **Create API Key**, đặt tên `vocasmart`, sao chép ngay (chỉ hiện một lần) vào `AI_GROQ_API_KEY`.
-3. Mở **Settings → Limits**: ghi lại RPM, RPD, TPM, TPD của `gpt-oss-120b`, `gpt-oss-20b`, `qwen-3.8-27b` (từ 14/12/2026 dự kiến giảm còn 10 RPM / 100 RPD mỗi model).
+3. Mở **Settings → Limits**: ghi lại RPM, RPD, TPM, TPD của `gpt-oss-120b`, `gpt-oss-20b`, `qwen/qwen3.8-27b` (từ 14/12/2026 dự kiến giảm còn 10 RPM / 100 RPD mỗi model).
 
 ### 2.3. Google AI Studio (Gemini)
 1. Vào `aistudio.google.com`, đăng nhập tài khoản Google.
 2. **Get API key** → **Create API key** (tạo trong một project mới, ví dụ `vocasmart`), sao chép vào `AI_GEMINI_API_KEY`.
 3. **Không bật Billing** cho project này (bật billing sẽ chuyển sang gói trả phí).
-4. Ghi lại hạn mức của model Flash-Lite và Flash trong trang rate limit của project.
+4. Model dùng: `gemini-3.5-flash-lite` và `gemini-3.5-flash` (các bản 2.5 đã đóng với người dùng mới). Hạn mức đã đo ở spike Task 42 (mục 3); xem thêm trang rate limit của project.
 
 ### 2.4. Cloudflare Workers AI
 1. Vào `dash.cloudflare.com`, đăng ký tài khoản Free.
@@ -73,16 +73,21 @@ Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, t
 | Dịch vụ | Model | RPM | RPD | Token/phút | Token/ngày hoặc tháng | Reset (cửa sổ trượt / 0h UTC / đầu tháng) | Dữ liệu dùng để huấn luyện? |
 |---|---|---|---|---|---|---|---|
 | Groq | `openai/gpt-oss-120b` | 30 | 1.000 | 8.000 | 200.000/ngày | Cửa sổ trượt (60 giây / 24 giờ từ request đầu) | Chưa rõ |
-| Groq | `qwen/qwen3.8-27b` | 30 | 1.000 | 8.000 | 200.000/ngày | như trên | Chưa rõ |
+| Groq | `qwen/qwen3.8-27b` | 30 | 1.000 | 8.000 (và **1.000 token đầu ra/phút**, đo được) | 200.000/ngày | như trên | Chưa rõ |
 | Groq | `openai/gpt-oss-20b` | 30 | 1.000 | 8.000 | 200.000/ngày | như trên | Chưa rõ |
 | Groq | `whisper-large-v3(-turbo)` (để sau, Q53) | 20 | 2.000 | — | 28.800 giây âm thanh/ngày | như trên | Chưa rõ |
+| Gemini | `gemini-3.5-flash-lite` | **15** (đo được) | chưa chạm | chưa rõ | chưa rõ | Theo tài liệu Google: 0h giờ Pacific (khoảng 15h VN); chưa tự kiểm chứng | Gói free của Gemini API có thể dùng nội dung để cải thiện dịch vụ (kiến trúc 8.7) |
+| Gemini | `gemini-3.5-flash` | **5** (đo được; tính hạn mức theo model `gemini-3.6-flash`) | chưa chạm | chưa rõ | chưa rõ | như trên | như trên |
+| Cloudflare | `@cf/openai/gpt-oss-120b` (chat/dịch), `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (dự phòng) | 300 (Text Generation, theo tài liệu; chưa chạm) | — | — | 10.000 Neurons/ngày, chung mọi model. Đo: lượt chat ngắn ~8–13 Neurons, dịch JSON ~16–21 | 0h UTC (7h VN) | Chưa rõ |
+| Unreal Speech | — | — | — | — | ký tự/tháng: | | Ghi nguồn? |
+
+*Kết quả đo ở spike Task 42 (07/12/2026), thay cho các ô còn trống:*
+- *Groq: giới hạn request/ngày (1.000) hồi dần theo thùng token, 86,4 giây mỗi request (header `x-ratelimit-reset-requests`), không phải cửa sổ 24 giờ cố định. RPM 30 xác nhận bằng `429` thật (`retry-after: 2`). TPM 8.000 xác nhận bằng `429`. **`qwen/qwen3.8-27b` có thêm hạn mức 1.000 token đầu ra/phút (OTPM)**, không có trong bảng ở console. Token/ngày (TPD) chưa chạm nên chưa thấy `429` của hạn mức ngày.*
+- *Gemini: không có header hạn mức; thời gian chờ nằm trong thân lỗi (`retryDelay`). Số RPD và token chưa chạm nên để trống, xem trang rate limit trong AI Studio.*
+- *Cloudflare: không có header hạn mức; response có `usage.neurons`. Chưa chạm 10.000 Neurons/ngày nên chưa thấy thân lỗi của hạn mức ngày.*
 
 *Groq: số liệu chủ dự án đọc trong console ngày 07/12/2026. Thông báo của Groq dự kiến giảm còn 10 RPM / 100 RPD mỗi model từ 14/12/2026. Không dùng: `allam-2-7b` (model thiên về tiếng Ả Rập), `llama-prompt-guard-*` và `gpt-oss-safeguard-20b` (model phân loại an toàn, không dùng để chat), `orpheus-*` (TTS, chỉ 100 request và 3.600 token/ngày, không đủ thay Unreal Speech).*
-| Gemini | Flash-Lite | | | | | 0h giờ Pacific (khoảng 15h VN) | |
-| Gemini | Flash | | | | | 0h giờ Pacific (khoảng 15h VN) | |
-| Cloudflare | (model chốt ở spike) | 300 (Text Generation) | — | — | 10.000 Neurons/ngày (chung mọi model) | 0h UTC (7h VN) | |
-| Unreal Speech | — | — | — | — | ký tự/tháng: | | Ghi nguồn? |
 
 ## 4. Kiểm tra key (không lộ key)
 
-Sau khi điền `.env`, Claude sẽ cung cấp lệnh kiểm tra ở spike Task 42. Lệnh đọc key từ `.env`, chỉ in mã HTTP (200 = đúng, 401 = sai key, 429 = hết lượt), không in key.
+Sau khi điền `.env`, dùng tập lệnh thử ở `docs/spikes/ai/` (xem README ở đó). Lệnh đọc key từ `.env`, chỉ in mã HTTP (200 = đúng, 401 = sai key, 429 = hết lượt), không in key.
