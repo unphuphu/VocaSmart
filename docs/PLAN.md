@@ -823,9 +823,9 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 #### Luồng B — AI
 
 #### Task 42: Spike AI với các gói free
-**Mô tả:** Chủ dự án đăng ký Groq, Mistral, Google AI Studio, Cloudflare, NVIDIA (không thẻ) và đặt key vào `.env`. Spike trên nhánh riêng, không merge code, chỉ cập nhật tài liệu:
-1. Tạo nhiều `OpenAiChatModel` khác `base-url` (Groq, Mistral, Cloudflare, NVIDIA) và một model Gemini trong cùng ứng dụng với `spring.ai.chat.client.enabled=false`; khởi động được khi thiếu key của nhà cung cấp không dùng.
-2. Khi gặp `429`: đọc được mã lỗi, header (`Retry-After`, `x-ratelimit-*`) và nội dung lỗi để phân biệt hết hạn mức phút/ngày/tháng, cả khi gọi thường lẫn khi stream. Ghi lại header của từng nhà cung cấp và kiểu `quota-window` (Mistral, Gemini, Cloudflare).
+**Mô tả:** Chủ dự án đăng ký Groq, Google AI Studio, Cloudflare, NVIDIA (không thẻ) và đặt key vào `.env`. Spike trên nhánh riêng, không merge code, chỉ cập nhật tài liệu:
+1. Tạo nhiều `OpenAiChatModel` khác `base-url` (Groq, Cloudflare, NVIDIA) và một model Gemini trong cùng ứng dụng với `spring.ai.chat.client.enabled=false`; khởi động được khi thiếu key của nhà cung cấp không dùng.
+2. Khi gặp `429`: đọc được mã lỗi, header (`Retry-After`, `x-ratelimit-*`) và nội dung lỗi để phân biệt hết hạn mức phút/ngày, cả khi gọi thường lẫn khi stream. Ghi lại header của từng nhà cung cấp và kiểu `quota-window` (Gemini, Cloudflare).
 3. Model có suy luận (gpt-oss, Qwen): cách đặt mức suy luận thấp/tắt; với `max-output-tokens` 600 câu trả lời và khối gợi ý không bị cắt.
 4. Usage (token) có trả về khi stream với từng nhà cung cấp không; hủy stream giữa chừng có dừng lời gọi tới nhà cung cấp không.
 5. `.call().entity(...)` có chạy với từng model không; thử chất lượng dịch Anh–Việt và mở đầu hội thoại (5 câu mẫu mỗi chiều) để chốt chuỗi.
@@ -861,7 +861,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Quy mô:** S.
 
 #### Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
-**Mô tả:** `SpringAiGateway`, `ProviderChain`, `ProviderCooldownRegistry` theo kiến trúc 8.6: chuyển mục khi `429`/`5xx`/timeout/sai định dạng, tính thời điểm hồi phục (header, `rolling-24h`, `daily`, `monthly`, thử lại mỗi giờ), timeout 10 giây mỗi lần thử và 30 giây cho cả chuỗi, stream chỉ chuyển trước `delta` đầu tiên, log WARN khi chuyển. Chốt định dạng biến môi trường cho chuỗi.
+**Mô tả:** `SpringAiGateway`, `ProviderChain`, `ProviderCooldownRegistry` theo kiến trúc 8.6: chuyển mục khi `429`/`5xx`/timeout/sai định dạng, tính thời điểm hồi phục (header, `rolling-24h`, `daily` theo múi giờ của nhà cung cấp, thử lại mỗi giờ), timeout 10 giây mỗi lần thử và 30 giây cho cả chuỗi, stream chỉ chuyển trước `delta` đầu tiên, log WARN khi chuyển. Chốt định dạng biến môi trường cho chuỗi.
 
 **Tiêu chí nghiệm thu:**
 - [ ] Unit test với `ChatModel` giả và `Clock` cố định cho mọi dòng của bảng "Khi nào chuyển" và cách tính hồi phục.

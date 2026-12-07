@@ -33,7 +33,7 @@ Tài liệu liên quan: `docs/PRD.md` (yêu cầu), `docs/DESIGN.md` (design sys
 | Truy cập dữ liệu | Spring Data JPA (Hibernate), native SQL cho truy vấn thống kê | |
 | Migration | Flyway | Script SQL ở `database/migrations/` |
 | Database | PostgreSQL (major version **trùng với project Supabase**) | Extension `unaccent`, `pg_trgm` (Q40, Q43) |
-| AI | **Spring AI 2.0.3** (BOM `spring-ai-bom`) | Starter `openai` (gọi các API tương thích OpenAI qua `base-url`: Groq, Mistral, Cloudflare Workers AI, NVIDIA NIM) và `google-genai` (Gemini). Chỉ dùng gói free không cần thẻ (Q8, Q49). Cách nối từng nhà cung cấp chốt ở spike Task 42; cần starter khác thì cập nhật bảng này trước |
+| AI | **Spring AI 2.0.3** (BOM `spring-ai-bom`) | Starter `openai` (gọi các API tương thích OpenAI qua `base-url`: Groq, Cloudflare Workers AI, NVIDIA NIM) và `google-genai` (Gemini). Chỉ dùng gói free không cần thẻ (Q8, Q49). Cách nối từng nhà cung cấp chốt ở spike Task 42; cần starter khác thì cập nhật bảng này trước |
 | API docs | springdoc-openapi (bản hỗ trợ Spring Boot 4) | Nguồn sinh kiểu TypeScript cho FE |
 | Frontend | React 19, Vite, TypeScript (strict) | Desktop-only (≥ 1280px) |
 | UI | Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Radix) | Token theo `docs/DESIGN.md` |
@@ -217,7 +217,7 @@ graph LR
     U[Trình duyệt] -- "HTTPS<br/>app.vercel.app" --> V[Vercel<br/>file tĩnh React]
     V -- "rewrite /api/*<br/>(proxy phía server)" --> R[Render<br/>Spring Boot - Docker]
     R -- "JDBC, IPv4<br/>session pooler :5432" --> S[(Supabase<br/>PostgreSQL)]
-    R -- "HTTPS (v1.1)" --> AI[Groq / Mistral / Gemini / Cloudflare<br/>gói free, mục 8.6]
+    R -- "HTTPS (v1.1)" --> AI[Groq / Gemini / Cloudflare<br/>gói free, mục 8.6]
     U -. "(v1.1) Web Speech API" .-> W[Dịch vụ giọng nói<br/>của trình duyệt]
     GH[GitHub Actions] -- "pg_dump hằng tuần" --> S
 ```
@@ -565,7 +565,7 @@ graph LR
     I --> PC[ProviderChain<br/>theo tính năng]
     PC --> R[ProviderCooldownRegistry<br/>trong bộ nhớ]
     PC --> CC1[ChatClient groq/model A]
-    PC --> CC2[ChatClient mistral/model B]
+    PC --> CC2[ChatClient groq/model B]
     PC --> CC3[ChatClient gemini/model C ...]
 ```
 
@@ -594,23 +594,17 @@ vocasmart:
         base-url: https://api.groq.com/openai     # base-url chính xác chốt ở spike
         api-key: ${AI_GROQ_API_KEY:}
         quota-window: rolling-24h                # hạn mức ngày hồi phục 24 giờ sau request đầu tiên
-      mistral:
-        type: openai-compatible
-        base-url: https://api.mistral.ai
-        api-key: ${AI_MISTRAL_API_KEY:}
-        quota-window: monthly                    # hạn mức token theo tháng + giới hạn mỗi giây; xác nhận ở spike
-        quota-reset-zone: UTC
       cloudflare:
         type: openai-compatible
         base-url: https://api.cloudflare.com/client/v4/accounts/${AI_CLOUDFLARE_ACCOUNT_ID:}/ai
         api-key: ${AI_CLOUDFLARE_API_TOKEN:}
-        quota-window: daily                      # reset vào một giờ cố định mỗi ngày
+        quota-window: daily                      # 10.000 Neurons/ngày, reset 0h UTC (7h giờ Việt Nam)
         quota-reset-zone: UTC
       gemini:
         type: google-genai
         api-key: ${AI_GEMINI_API_KEY:}
         quota-window: daily
-        quota-reset-zone: America/Los_Angeles    # xác nhận ở spike
+        quota-reset-zone: America/Los_Angeles    # reset 0h giờ Pacific (khoảng 15h giờ Việt Nam); xác nhận ở spike
       nvidia:
         type: openai-compatible
         base-url: https://integrate.api.nvidia.com
@@ -620,7 +614,7 @@ vocasmart:
         type: fake                               # trả lời mẫu cố định, không gọi mạng; cho dev không có key và Playwright
         dev-only: true
     chains:                                      # thứ tự thử; mỗi mục = nhà cung cấp + model
-      chat:           [ { provider: groq, model: ... }, { provider: mistral, model: ... }, ... ]
+      chat:           [ { provider: groq, model: ... }, { provider: cloudflare, model: ... }, ... ]
       chat-opening:   [ ... ]
       translation:    [ ... ]
     pricing:                                     # USD / 1 triệu token, theo "provider/model"
@@ -642,7 +636,7 @@ vocasmart:
 1. **Hạn mức người dùng** (`AiQuotaService`): trước khi gọi AI, tăng `ai_usage_daily` bằng `UPDATE ... SET chat_count = chat_count + 1 WHERE chat_count < 100 RETURNING`. Không có dòng trả về ⇒ `429 AI_QUOTA_EXCEEDED`. `day` theo múi giờ người dùng.
    - Mỗi tin nhắn gửi đi = 1 lượt chat; tạo hội thoại = 1 lượt chat; mỗi lần dịch = 1 lượt dịch.
    - AI lỗi, hoặc hết mọi nhà cung cấp trong chuỗi ⇒ **hoàn lại lượt** (trừ 1).
-   - Giữ 100 lượt/ngày/người (PRD 4.6, 4.7): nhóm khoảng 5 người dùng hằng ngày, sức chứa chung của các gói free đủ khi có Mistral trong chuỗi (Q49). Con số nằm trong cấu hình để giảm nếu cần.
+   - Giữ 100 lượt/ngày/người (PRD 4.6, 4.7): nhóm khoảng 5 người dùng hằng ngày, con số là trần, không phải cam kết. Không có Mistral (Q55), sức chứa chat chủ yếu là Groq: khoảng 600 lượt/ngày cho 3 model (200.000 token/ngày mỗi model), có thể chỉ còn khoảng 300 khi Groq giảm còn 100 request/ngày từ 14/12/2026, cộng phần Cloudflare. Hết chuỗi trước khi người dùng hết 100 lượt thì báo "Tạm hết lượt, quay lại sau". Con số nằm trong cấu hình để giảm nếu cần.
 2. **Trần chi phí hệ thống** (`AiCostGuard`): sau mỗi lần gọi, cộng token và chi phí ước tính vào `ai_cost_daily`. Trước khi gọi, nếu tổng hôm nay (UTC, mọi nhà cung cấp) ≥ trần ⇒ `503 AI_DISABLED`.
 3. Nhà cung cấp lỗi hoặc hết lượt ⇒ thử mục kế tiếp trong chuỗi (mục 8.6). Hết chuỗi vì lỗi hoặc timeout 30 giây ⇒ `502 AI_UNAVAILABLE`; hết chuỗi vì mọi mục đang hết hạn mức ⇒ `503 AI_CAPACITY_EXHAUSTED`. Không ảnh hưởng tới module khác.
 
@@ -696,9 +690,9 @@ Mỗi tính năng (`chat`, `chat-opening`, `translation`) có một **chuỗi** 
 
 | Tính năng | Chuỗi | Lý do |
 |---|---|---|
-| `chat` (SSE) | Groq `openai/gpt-oss-120b` → Groq `qwen/qwen3.8-27b` → Mistral → Groq `openai/gpt-oss-20b` → Cloudflare Workers AI | Chat bằng tiếng Anh, cần nhanh; Mistral có hạn mức free lớn nhất |
-| `chat-opening` (JSON) | Gemini Flash-Lite → Mistral → Groq `openai/gpt-oss-120b` | Phải hiểu chủ đề tiếng Việt và trả đúng JSON |
-| `translation` (JSON) | Gemini Flash-Lite → Mistral → Groq `openai/gpt-oss-120b` | Chất lượng tiếng Việt quan trọng nhất |
+| `chat` (SSE) | Groq `openai/gpt-oss-120b` → Groq `qwen/qwen3.8-27b` → Groq `openai/gpt-oss-20b` → Cloudflare Workers AI | Chat bằng tiếng Anh, cần nhanh; mỗi model Groq có hạn mức riêng nên xếp 3 model liền nhau, Cloudflare dự phòng cuối |
+| `chat-opening` (JSON) | Gemini Flash-Lite → Gemini Flash → Groq `openai/gpt-oss-120b` → Cloudflare Workers AI | Phải hiểu chủ đề tiếng Việt và trả đúng JSON |
+| `translation` (JSON) | Gemini Flash-Lite → Gemini Flash → Groq `openai/gpt-oss-120b` → Cloudflare Workers AI | Chất lượng tiếng Việt quan trọng nhất |
 | dev | NVIDIA NIM, key free của chủ dự án, hoặc `fake` | `dev-only`, không dùng trên prod |
 | e2e (Playwright trong CI) | `fake` | Không gọi mạng, kết quả ổn định |
 
@@ -707,7 +701,7 @@ Mỗi tính năng (`chat`, `chat-opening`, `translation`) có một **chuỗi** 
 | Kết quả từ nhà cung cấp | Xử lý |
 |---|---|
 | `429` hết hạn mức phút | Bỏ qua mục đó trong thời gian header cho biết, không có thì 60 giây |
-| `429` hết hạn mức ngày hoặc tháng | Bỏ qua tới lúc hồi phục (xem dưới) |
+| `429` hết hạn mức ngày | Bỏ qua tới lúc hồi phục (xem dưới) |
 | `5xx`, timeout, lỗi kết nối | Thử mục kế tiếp; bỏ qua mục lỗi 60 giây |
 | Output sai định dạng (JSON hỏng, thiếu trường) | Thử mục kế tiếp; không bỏ qua mục đó |
 | `401`/`403` | Không thử lại mục đó tới khi khởi động lại; log ERROR (sai key hoặc hết quyền) |
@@ -715,7 +709,7 @@ Mỗi tính năng (`chat`, `chat-opening`, `translation`) có một **chuỗi** 
 **Tính thời điểm hồi phục**, từ chính xác nhất:
 1. Header của nhà cung cấp (`Retry-After`, `x-ratelimit-reset-*`). Nếu header cho biết số lượt còn lại = 0 thì **bỏ qua chủ động**, không đợi `429` (nếu spike xác nhận đọc được header).
 2. `quota-window: rolling-24h` (Groq: hạn mức phút hồi phục sau 60 giây, hạn mức ngày sau 24 giờ, tính từ request đầu tiên của cửa sổ): `ProviderCooldownRegistry` nhớ thời điểm request đầu tiên của cửa sổ hiện tại theo từng mục, bỏ qua tới thời điểm đó + 24 giờ.
-3. `quota-window: daily`: bỏ qua tới 0h kế tiếp theo `quota-reset-zone`. `quota-window: monthly`: bỏ qua tới 0h ngày 1 tháng sau.
+3. `quota-window: daily`: bỏ qua tới 0h kế tiếp theo `quota-reset-zone` của **nhà cung cấp** (không theo múi giờ người dùng).
 4. Không biết thời điểm bắt đầu cửa sổ (vừa khởi động lại): thử lại mỗi 1 giờ.
 
 **Quy tắc khác:**
@@ -993,7 +987,7 @@ Profile dev (v1.1) dùng NVIDIA NIM (`dev-only`) hoặc key free của chủ d�
 | `SESSION_COOKIE_SECURE` | Render | `true` |
 | `JAVA_TOOL_OPTIONS` | Render | Mục 13.3 |
 | `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | Render | `false` ở v1.0. `FEATURE_SHADOWING=true` từ Task 41; job e2e của CI cũng bật |
-| `AI_GROQ_API_KEY`, `AI_MISTRAL_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` | Render, `.env` local | v1.1. Chỉ gói free không cần thẻ (Q49); chỉ cần key của nhà cung cấp có trong chuỗi |
+| `AI_GROQ_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` | Render, `.env` local | v1.1. Chỉ gói free không cần thẻ (Q49); chỉ cần key của nhà cung cấp có trong chuỗi |
 | Biến cấu hình chuỗi và model (định dạng chốt ở Task 45), `AI_CHAT_HISTORY_WINDOW` | Render | v1.1, mặc định theo mục 8.2 |
 | `AI_NVIDIA_API_KEY` | `.env` local | Chỉ dev |
 | `UNREAL_SPEECH_API_KEY` | `.env` local | Chỉ cho script tạo âm thanh Shadowing (Q50), không đặt trên Render |
@@ -1133,9 +1127,10 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q46 | 12 thì có bài học chi tiết trong cột `details` (`text`, không giới hạn độ dài), hiển thị ở màn Chi tiết; `description`/`example` vẫn là bản ngắn cho thẻ (05/12/2026, chủ dự án yêu cầu) |
 | Q47 | Mô tả và ví dụ của cấu trúc cá nhân không giới hạn độ dài (cột `text`, bỏ `@Size(max = 500)`); tiêu đề 120, công thức 200 giữ nguyên (05/12/2026, chủ dự án yêu cầu) |
 | Q48 | Cấu trúc cá nhân cũng có bài học chi tiết (`details`, không bắt buộc, không giới hạn), soạn ở form Thêm/Sửa với thanh chèn ký hiệu và khung xem trước (05/12/2026, chủ dự án yêu cầu) |
-| Q49 | Chỉ dùng gói AI free không cần thẻ tín dụng, nhiều nhà cung cấp (Groq, Mistral, Gemini, Cloudflare Workers AI; NVIDIA NIM chỉ ở dev) xếp thành chuỗi theo từng tính năng, tự chuyển khi hết lượt, lỗi hoặc sai định dạng; hết chuỗi thì báo "Tạm hết lượt, quay lại sau". Hồi phục theo header, hoặc cửa sổ trượt 24 giờ (Groq), hoặc giờ reset cố định theo ngày/tháng. Nhà cung cấp `fake` cho dev và e2e. Khoảng 5 người dùng hằng ngày, giữ 100 lượt/ngày/người. Thay Q11, Q13 (07/12/2026, chủ dự án yêu cầu) |
+| Q49 | Chỉ dùng gói AI free không cần thẻ tín dụng, nhiều nhà cung cấp (Groq, ~~Mistral~~ (bỏ ở Q55), Gemini, Cloudflare Workers AI; NVIDIA NIM chỉ ở dev) xếp thành chuỗi theo từng tính năng, tự chuyển khi hết lượt, lỗi hoặc sai định dạng; hết chuỗi thì báo "Tạm hết lượt, quay lại sau". Hồi phục theo header, hoặc cửa sổ trượt 24 giờ (Groq), hoặc giờ reset cố định theo ngày/tháng. Nhà cung cấp `fake` cho dev và e2e. Khoảng 5 người dùng hằng ngày, giữ 100 lượt/ngày/người. Thay Q11, Q13 (07/12/2026, chủ dự án yêu cầu) |
 | Q50 | Giọng mẫu Shadowing tạo sẵn một lần bằng Unreal Speech, lưu mp3 trong `frontend/public`, giọng trình duyệt làm dự phòng; nút loa phát âm từ vẫn dùng giọng trình duyệt (07/12/2026) |
 | Q51 | Màn Chat và Dịch hiện thông báo nội dung có thể được dịch vụ AI free dùng để cải thiện dịch vụ (07/12/2026) |
 | Q52 | Chat chỉ gửi kèm 6 tin gần nhất (cấu hình được), bối cảnh nhân vật trong system prompt, không gửi lại khối gợi ý, trả lời 1–3 câu (07/12/2026, chủ dự án yêu cầu để tiết kiệm token) |
 | Q53 | Để sau v1.1: chấm/sửa câu bằng AI, nhận dạng giọng nói ở backend (Groq Whisper) (07/12/2026) |
 | Q54 | Nộp lượt luyện Shadowing tính là ngày học (giữ streak) nhưng không cộng vào tiến độ ngày; chỉ lưu và trả lượt gần nhất, không có màn lịch sử (07/12/2026, chủ dự án quyết định) |
+| Q55 | Bỏ Mistral khỏi mọi chuỗi AI: gói Free Mode không cho dùng API, phải bật Pay-as-you-go (cần thẻ), trái Q49. Chuỗi Dịch/mở đầu hội thoại thêm Gemini Flash sau Flash-Lite và Cloudflare ở cuối; bỏ `quota-window: monthly` vì không còn nhà cung cấp nào dùng (07/12/2026, chủ dự án quyết định) |
