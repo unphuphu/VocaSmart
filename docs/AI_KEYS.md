@@ -23,7 +23,7 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 cd frontend && node --env-file=../.env scripts/generate-shadowing-audio.mjs
 ```
 
-Trên Render (chỉ khi tới task phát hành): Dashboard → service backend → **Environment** → thêm từng biến cùng tên như trong `.env` (trừ `AI_NVIDIA_API_KEY` và `UNREAL_SPEECH_API_KEY`).
+Trên Render: xem mục 6 (đặt biến khi phát hành v1.1).
 
 ## 2. Lấy key, theo thứ tự nên làm
 
@@ -117,3 +117,12 @@ Lưu ý:
 - Biến của một chuỗi **thay thế toàn bộ chuỗi đó**: phải liệt kê đủ mọi mục muốn giữ. Chuỗi nào không có biến thì giữ nguyên mặc định.
 - Model mới phải có đơn giá trong `pricing` của `application.yml` (gói free ghi 0); thiếu thì ứng dụng dừng khởi động và báo rõ mục nào thiếu.
 - Không đặt key vào các biến này. Key chỉ ở `AI_GROQ_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN`.
+
+## 6. Đặt biến trên Render khi phát hành v1.1 (Task 52)
+
+Chỉ làm khi đã có đủ key và đã lấy hạn mức thật (mục 3). Không dán key hay Account ID vào chat, commit hay log; chỉ nhập trực tiếp vào Render.
+
+1. Render Dashboard → service backend → **Environment** → thêm bốn biến, cùng tên như trong `.env`: `AI_GROQ_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_API_TOKEN`, `AI_CLOUDFLARE_ACCOUNT_ID`. Không đặt `AI_NVIDIA_API_KEY` và `UNREAL_SPEECH_API_KEY`.
+2. Lưu và để service tự triển khai lại; xem log khởi động: backend phải lên bình thường. Thiếu key hoặc Account ID của nhà cung cấp có trong chuỗi của tính năng đang bật thì backend dừng với thông báo nêu nhà cung cấp thiếu `api-key` (hoặc Account ID), không in giá trị.
+3. Chỉ sau khi bước 2 ổn mới thêm `FEATURE_TRANSLATION=true` và `FEATURE_CHAT=true`, rồi triển khai lại. Tắt tính năng thì xóa biến hoặc đặt `false`; từ vựng, kiểm tra và ngữ pháp không phụ thuộc AI nên vẫn chạy.
+4. Kiểm tra theo checklist ở `docs/PLAN.md`, Task 52.

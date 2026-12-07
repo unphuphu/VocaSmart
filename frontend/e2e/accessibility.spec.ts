@@ -127,6 +127,8 @@ test('không có vi phạm axe mức serious/critical ở các màn chính', asy
   await page.getByRole('button', { name: 'Bắt đầu' }).click()
   await page.getByRole('button', { name: 'Lật thẻ xem nghĩa' }).click()
   await expect(page.getByRole('button', { name: 'Xem lại mặt trước' })).toBeVisible()
+  // Chờ hết hoạt ảnh lật thẻ: quét giữa chừng (độ mờ đang đổi) cho tỉ lệ tương phản sai.
+  await page.getByTestId('flashcard-face').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   await scan(page, 'Flashcard (mặt sau)', findings)
 
   await page.goto('/grammar')
@@ -149,6 +151,28 @@ test('không có vi phạm axe mức serious/critical ở các màn chính', asy
   await page.goto('/shadowing')
   await expect(page.locator('#lesson-heading')).not.toBeEmpty()
   await scan(page, 'Shadowing', findings)
+
+  // Dịch và Chat (Task 52): CI chạy backend với FEATURE_TRANSLATION/FEATURE_CHAT=true và nhà cung cấp `fake`.
+  await page.goto('/translate')
+  await expect(page.getByRole('heading', { level: 1, name: 'Dịch tiếng Anh' })).toBeVisible()
+  await scan(page, 'Dịch: trống', findings)
+  await page.getByPlaceholder('Nhập từ, câu hoặc đoạn văn cần dịch...').fill('We need to streamline the process.')
+  await page.getByRole('button', { name: 'Dịch ngay' }).click()
+  await expect(page.getByText('Đây là bản dịch mẫu.')).toBeVisible()
+  await scan(page, 'Dịch: có kết quả', findings)
+
+  await page.goto('/chat')
+  await expect(page.getByRole('button', { name: /^(Ordering coffee|Job interview|Checking in)/ }).first()).toBeVisible()
+  await scan(page, 'Chat: bắt đầu', findings)
+  await page.getByRole('button', { name: /^(Ordering coffee|Job interview|Checking in)/ }).first().click()
+  await expect(page).toHaveURL(/\/chat\/[0-9a-f-]{36}$/)
+  await expect(page.getByText("Hi! I'm Emma.")).toBeVisible()
+  await scan(page, 'Chat: hội thoại', findings)
+  await page.getByLabel('Tin nhắn tiếng Anh của bạn').fill('I had a great day.')
+  await page.getByRole('button', { name: 'Gửi', exact: true }).click()
+  await expect(page.getByText('That sounds great!')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Điền câu gợi ý vào khung chat/ }).first()).toBeVisible()
+  await scan(page, 'Chat: gợi ý đang mở', findings)
 
   await page.goto('/duong-dan-khong-ton-tai')
   await expect(page.getByRole('heading', { level: 1, name: 'Không tìm thấy trang' })).toBeVisible()
@@ -174,6 +198,8 @@ test('chế độ tối: không có vi phạm axe mức serious/critical', async
     ['/grammar', 'Ngữ pháp: danh sách (tối)'],
     ['/settings', 'Cài đặt (tối)'],
     ['/shadowing', 'Shadowing (tối)'],
+    ['/translate', 'Dịch (tối)'],
+    ['/chat', 'Chat: bắt đầu (tối)'],
   ]
   for (const [path, screen] of darkScreens) {
     await page.goto(path)
@@ -181,6 +207,23 @@ test('chế độ tối: không có vi phạm axe mức serious/critical', async
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await scan(page, screen, findings)
   }
+
+  // Dịch có kết quả và hội thoại Chat ở chế độ tối.
+  await page.goto('/translate')
+  await page.getByPlaceholder('Nhập từ, câu hoặc đoạn văn cần dịch...').fill('We need to streamline the process.')
+  await page.getByRole('button', { name: 'Dịch ngay' }).click()
+  await expect(page.getByText('Đây là bản dịch mẫu.')).toBeVisible()
+  await scan(page, 'Dịch: có kết quả (tối)', findings)
+
+  await page.goto('/chat')
+  await page.getByRole('button', { name: /^(Ordering coffee|Job interview|Checking in)/ }).first().click()
+  await expect(page.getByText("Hi! I'm Emma.")).toBeVisible()
+  await scan(page, 'Chat: hội thoại (tối)', findings)
+  await page.getByLabel('Tin nhắn tiếng Anh của bạn').fill('I had a great day.')
+  await page.getByRole('button', { name: 'Gửi', exact: true }).click()
+  await expect(page.getByText('That sounds great!')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Điền câu gợi ý vào khung chat/ }).first()).toBeVisible()
+  await scan(page, 'Chat: gợi ý đang mở (tối)', findings)
 
   await page.goto('/review?mode=daily')
   await page.getByRole('button', { name: 'Bắt đầu' }).click()

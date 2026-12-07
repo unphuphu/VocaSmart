@@ -143,7 +143,6 @@ function SuggestedTopics({ disabled, onPick }: { disabled: boolean; onPick: (top
               <button
                 type="button"
                 disabled={disabled}
-                aria-label={m.startTopic(topic.en)}
                 onClick={() => onPick(topic.en)}
                 className="flex w-full flex-col gap-0.5 rounded-md border border-outline-variant/80 bg-surface-container-lowest px-3.5 py-2.5 text-left transition-colors duration-state-change hover:bg-secondary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
               >

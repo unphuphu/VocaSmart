@@ -153,7 +153,7 @@ describe('TranslatePage', () => {
 
     await translate(user)
     await screen.findByText(SAMPLE_RESULT.translation)
-    await user.click(screen.getByRole('button', { name: 'Lưu từ streamline vào danh mục' }))
+    await user.click(screen.getByRole('button', { name: 'Lưu vào danh mục: streamline' }))
 
     const dialog = await screen.findByRole('dialog', { name: 'Thêm từ mới theo danh mục' })
     await waitFor(() => expect(within(dialog).getByLabelText('Từ tiếng Anh')).toHaveValue('streamline'))

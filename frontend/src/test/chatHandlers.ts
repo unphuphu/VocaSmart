@@ -61,9 +61,12 @@ function summary({ messages: _messages, ...rest }: ConversationDetail): Conversa
 
 const encoder = new TextEncoder()
 
-/** Một khung SSE đúng chuẩn: `event` + `data` JSON + dòng trống. */
+/**
+ * Một khung SSE như Spring `SseEmitter` thật ghi (đã quan sát bằng `curl -N`, Task 52): `event:` và `data:` KHÔNG có
+ * dấu cách sau dấu hai chấm, kết thúc bằng dòng trống.
+ */
 export function sseEvent(event: string, data: unknown = {}): string {
-  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+  return `event:${event}\ndata:${JSON.stringify(data)}\n\n`
 }
 
 export function sseResponse(frames: string[]): Response {

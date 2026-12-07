@@ -43,7 +43,8 @@ export const translationMessages = {
   highlightsEmpty: 'Chưa có từ vựng nổi bật cho bản dịch này.',
   highlight: (term: string, meaning: string) => `${term}: ${meaning}`,
   save: 'Lưu vào danh mục',
-  saveWord: (term: string) => `Lưu từ ${term} vào danh mục`,
+  // Bắt đầu bằng chữ nhìn thấy "Lưu vào danh mục" (WCAG 2.5.3).
+  saveWord: (term: string) => `Lưu vào danh mục: ${term}`,
   remaining: (count: number) => `Hôm nay còn ${count} lượt dịch`,
   retry: 'Thử lại',
 }
