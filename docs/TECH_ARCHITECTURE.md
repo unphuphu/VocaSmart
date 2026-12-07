@@ -33,7 +33,7 @@ Tài liệu liên quan: `docs/PRD.md` (yêu cầu), `docs/DESIGN.md` (design sys
 | Truy cập dữ liệu | Spring Data JPA (Hibernate), native SQL cho truy vấn thống kê | |
 | Migration | Flyway | Script SQL ở `database/migrations/` |
 | Database | PostgreSQL (major version **trùng với project Supabase**) | Extension `unaccent`, `pg_trgm` (Q40, Q43) |
-| AI | **Spring AI 2.0.3** (BOM `spring-ai-bom`) | Starter: Anthropic, OpenAI, Google GenAI (Gemini), Ollama (dev) (Q8, Q11) |
+| AI | **Spring AI 2.0.3** (BOM `spring-ai-bom`) | Starter `openai` (gọi các API tương thích OpenAI qua `base-url`: Groq, Mistral, Cloudflare Workers AI, NVIDIA NIM) và `google-genai` (Gemini). Chỉ dùng gói free không cần thẻ (Q8, Q49). Cách nối từng nhà cung cấp chốt ở spike Task 42; cần starter khác thì cập nhật bảng này trước |
 | API docs | springdoc-openapi (bản hỗ trợ Spring Boot 4) | Nguồn sinh kiểu TypeScript cho FE |
 | Frontend | React 19, Vite, TypeScript (strict) | Desktop-only (≥ 1280px) |
 | UI | Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Radix) | Token theo `docs/DESIGN.md` |
@@ -142,13 +142,13 @@ backend/
     │   ├── dashboard/           # Số liệu Tổng quan, lịch học
     │   ├── activity/            # study_day, streak, tiến độ ngày
     │   ├── search/              # Tìm kiếm toàn cục
-    │   ├── ai/                  # (v1.1) AiGateway, SpringAiGateway, AiProperties, AiQuotaService, AiCostGuard
+    │   ├── ai/                  # (v1.1) AiGateway, SpringAiGateway, AiProperties, ProviderChain, ProviderCooldownRegistry, AiQuotaService, AiCostGuard
     │   ├── translation/         # (v1.1) Dịch 2 chiều
     │   ├── chat/                # (v1.1) Hội thoại AI, SSE
     │   └── shadowing/           # (v1.1) Bài luyện, lưu điểm
     ├── main/resources/
     │   ├── application.yml
-    │   ├── application-dev.yml  # Local: Docker Postgres, Ollama
+    │   ├── application-dev.yml  # Local: Docker Postgres, AI qua NVIDIA NIM hoặc key free (mục 13.1)
     │   ├── application-prod.yml # Render + Supabase
     │   └── prompts/             # Prompt template cho chat, dịch
     └── test/java/com/vocasmart/
@@ -178,6 +178,8 @@ frontend/
 ├── vercel.json                  # Rewrite /api/* sang Render, SPA fallback, header bảo mật (mục 13.2)
 ├── vite.config.ts               # @tailwindcss/vite; proxy /api -> http://localhost:8080 khi dev
 ├── index.html
+├── public/audio/shadowing/      # (v1.1) File mp3 giọng mẫu tạo sẵn (Q50)
+├── scripts/generate-shadowing-audio.mjs  # (v1.1) Chạy ở máy dev: gọi Unreal Speech, sinh mp3 + SQL seed
 └── src/
     ├── main.tsx
     ├── app/
@@ -213,7 +215,7 @@ graph LR
     U[Trình duyệt] -- "HTTPS<br/>app.vercel.app" --> V[Vercel<br/>file tĩnh React]
     V -- "rewrite /api/*<br/>(proxy phía server)" --> R[Render<br/>Spring Boot - Docker]
     R -- "JDBC, IPv4<br/>session pooler :5432" --> S[(Supabase<br/>PostgreSQL)]
-    R -- "HTTPS (v1.1)" --> AI[Anthropic / OpenAI / Gemini]
+    R -- "HTTPS (v1.1)" --> AI[Groq / Mistral / Gemini / Cloudflare<br/>gói free, mục 8.6]
     U -. "(v1.1) Web Speech API" .-> W[Dịch vụ giọng nói<br/>của trình duyệt]
     GH[GitHub Actions] -- "pg_dump hằng tuần" --> S
 ```
@@ -306,9 +308,9 @@ erDiagram
 | `conversation` | `id`, `user_id`, `topic_input`, `topic_en`, `topic_vi`, `character_name`, `message_count`, `created_at`, `updated_at` | `message_count` dùng để chặn ở 100 tin (Q32) |
 | `chat_message` | `id`, `conversation_id` (`ON DELETE CASCADE`), `role` (`USER`/`ASSISTANT`), `content`, `suggestions` (`jsonb`), `created_at` | |
 | `ai_usage_daily` | `user_id`, `day` (theo múi giờ người dùng), `chat_count`, `translate_count` | PK `(user_id, day)` |
-| `ai_cost_daily` | `day` (UTC), `provider`, `model`, `input_tokens`, `output_tokens`, `estimated_cost_usd` | PK `(day, provider, model)`. Trần tính trên tổng mọi dòng trong ngày |
+| `ai_cost_daily` | `day` (UTC), `provider`, `model`, `input_tokens`, `output_tokens`, `estimated_cost_usd` | PK `(day, provider, model)`; `provider` là `id` trong cấu hình (mục 8.2). Trần tính trên tổng mọi dòng trong ngày. Gói free có chi phí 0 nhưng vẫn ghi token để biết mỗi nhà cung cấp gánh bao nhiêu |
 | `shadowing_lesson` | `id`, `topic` (`OFFICE`/`IELTS`/`DAILY`), `title`, `accent` (`en-US`), `sort_order` | 9 bài seed bằng migration (Q33) |
-| `shadowing_sentence` | `id`, `lesson_id`, `position`, `text_en`, `text_vi`, `duration_ms`, `audio_url` (NULL) | `duration_ms` ở tốc độ 1.0x |
+| `shadowing_sentence` | `id`, `lesson_id`, `position`, `text_en`, `text_vi`, `duration_ms`, `audio_url` | `duration_ms` ở tốc độ 1.0x, lấy từ file âm thanh. `audio_url` là đường dẫn file mp3 tạo sẵn, ví dụ `/audio/shadowing/office-1/01.mp3` (Q50); `NULL` ⇒ dùng giọng trình duyệt |
 | `shadowing_attempt` | `id`, `user_id`, `lesson_id`, `pronunciation_score`, `speed_score`, `total_score`, `sentences_practiced`, `created_at` | Điểm bài = trung bình các câu đã luyện (Q34). Không lưu âm thanh |
 
 ### 4.5. Trạng thái suy ra (không lưu cột riêng)
@@ -406,7 +408,8 @@ erDiagram
 | `CONVERSATION_FULL` | 422 | Hội thoại đủ 100 tin |
 | `TOO_MANY_ATTEMPTS` | 429 | Sai mật khẩu quá nhiều, kèm `Retry-After` |
 | `AI_QUOTA_EXCEEDED` | 429 | Hết lượt chat/dịch trong ngày |
-| `AI_UNAVAILABLE` | 502 | AI lỗi, timeout, sai định dạng (đã hoàn lượt) |
+| `AI_UNAVAILABLE` | 502 | Mọi nhà cung cấp còn lượt trong chuỗi đều lỗi, timeout hoặc sai định dạng (đã hoàn lượt) |
+| `AI_CAPACITY_EXHAUSTED` | 503 | Mọi nhà cung cấp trong chuỗi đang hết hạn mức free (đã hoàn lượt), kèm `Retry-After` nếu biết. FE hiện "Tạm hết lượt, quay lại sau" (Q49) |
 | `AI_DISABLED` | 503 | Vượt trần chi phí hoặc chưa cấu hình AI |
 
 ### 5.6. Tìm kiếm
@@ -556,10 +559,11 @@ Trong **cùng transaction** với thêm từ hoặc trả lời câu ôn, servic
 graph LR
     S[TranslationService<br/>ChatService] --> G[AiGateway<br/>interface của dự án]
     G --> I[SpringAiGateway]
-    I --> CC1[ChatClient 'chat']
-    I --> CC2[ChatClient 'translation']
-    CC1 --> M1[ChatModel theo cấu hình<br/>Anthropic / OpenAI / Gemini / Ollama]
-    CC2 --> M2[ChatModel theo cấu hình]
+    I --> PC[ProviderChain<br/>theo tính năng]
+    PC --> R[ProviderCooldownRegistry<br/>trong bộ nhớ]
+    PC --> CC1[ChatClient groq/model A]
+    PC --> CC2[ChatClient mistral/model B]
+    PC --> CC3[ChatClient gemini/model C ...]
 ```
 
 ```java
@@ -571,41 +575,67 @@ public interface AiGateway {
 ```
 
 - Service chỉ biết `AiGateway`; không import class nào của Spring AI. Test dùng `FakeAiGateway`.
-- `SpringAiGateway` tạo **một `ChatClient` cho mỗi tính năng**, gắn với `ChatModel` của nhà cung cấp được cấu hình. Đặt `spring.ai.chat.client.enabled=false` và tự khai báo bean `ChatClient` có `@Qualifier`, theo hướng dẫn "multiple chat models" của Spring AI 2.0.
-- Cách bật đúng starter cần dùng (không bắt khai báo API key của nhà cung cấp không dùng) được chốt trong **spike AI** đầu v1.1, rồi cập nhật lại mục này.
+- `SpringAiGateway` tạo **một `ChatClient` cho mỗi cặp nhà cung cấp + model** có trong các chuỗi (mục 8.6), rồi gọi qua `ProviderChain` của tính năng. Đặt `spring.ai.chat.client.enabled=false` và tự tạo `ChatModel`/`ChatClient` từ cấu hình của dự án, theo hướng dẫn "multiple chat models" của Spring AI 2.0. Không dựa vào auto-configuration của từng starter, để không bắt khai báo key của nhà cung cấp không dùng.
+- Cách tạo nhiều `OpenAiChatModel` khác `base-url`, đọc header rate-limit khi gặp `429` (cả khi stream) và lấy usage khi stream được chốt trong **spike AI** (Task 42), rồi cập nhật lại mục này.
 - Prompt template ở `resources/prompts/`. Output cần cấu trúc (mở đầu hội thoại, dịch) dùng `.call().entity(...)` của Spring AI, sau đó validate lại.
 - Token sử dụng lấy từ `ChatResponse.getMetadata().getUsage()`, cả khi streaming.
 
-### 8.2. Cấu hình (Q9–Q12)
+### 8.2. Cấu hình (Q9, Q10, Q12, Q49)
 
 ```yaml
 vocasmart:
   ai:
+    providers:                                   # khai báo một lần, id do dự án đặt
+      groq:
+        type: openai-compatible
+        base-url: https://api.groq.com/openai     # base-url chính xác chốt ở spike
+        api-key: ${AI_GROQ_API_KEY:}
+        daily-reset: rolling                     # cửa sổ 24 giờ từ request đầu tiên
+      mistral:
+        type: openai-compatible
+        base-url: https://api.mistral.ai
+        api-key: ${AI_MISTRAL_API_KEY:}
+        daily-reset: rolling                     # xác nhận ở spike
+      cloudflare:
+        type: openai-compatible
+        base-url: https://api.cloudflare.com/client/v4/accounts/${AI_CLOUDFLARE_ACCOUNT_ID:}/ai
+        api-key: ${AI_CLOUDFLARE_API_TOKEN:}
+        daily-reset: fixed
+        daily-reset-zone: UTC
+      gemini:
+        type: google-genai
+        api-key: ${AI_GEMINI_API_KEY:}
+        daily-reset: fixed
+        daily-reset-zone: America/Los_Angeles    # xác nhận ở spike
+      nvidia:
+        type: openai-compatible
+        base-url: https://integrate.api.nvidia.com
+        api-key: ${AI_NVIDIA_API_KEY:}
+        dev-only: true                           # điều khoản chỉ cho thử nghiệm
+    chains:                                      # thứ tự thử; mỗi mục = nhà cung cấp + model
+      chat:           [ { provider: groq, model: ... }, { provider: mistral, model: ... }, ... ]
+      chat-opening:   [ ... ]
+      translation:    [ ... ]
+    pricing:                                     # USD / 1 triệu token, theo "provider/model"
+      groq/<model>: { input: 0, output: 0 }      # gói free ghi 0; mỗi mục trong chuỗi phải có một dòng
+    daily-cost-cap-usd: ${AI_DAILY_COST_CAP_USD:0.66}
+    request-timeout: 30s                         # cho cả chuỗi, không phải mỗi nhà cung cấp
     chat:
-      provider: ${AI_CHAT_PROVIDER:anthropic}          # anthropic | openai | google-genai | ollama
-      model: ${AI_CHAT_MODEL:claude-haiku-5-5}
-    translation:
-      provider: ${AI_TRANSLATION_PROVIDER:google-genai}
-      model: ${AI_TRANSLATION_MODEL:}
-    daily-cost-cap-usd: ${AI_DAILY_COST_CAP_USD:0.66}  # ≈ 20 USD/tháng
-    request-timeout: 30s
-    chat-history-window: 20
-    pricing:                                           # USD / 1 triệu token
-      claude-haiku-5-5: { input: ..., output: ... }
-      # mỗi model đang dùng phải có một dòng
+      history-window: ${AI_CHAT_HISTORY_WINDOW:6}   # Q52
+      max-output-tokens: 300
 ```
 
-- Đổi nhà cung cấp/model: sửa biến môi trường trên Render rồi deploy lại (Q10).
-- Khi khởi động, nếu một tính năng AI đang bật mà model của nó **không có đơn giá trong `pricing`** ⇒ ứng dụng **dừng khởi động** với thông báo rõ ràng (Q12).
-- Không tự chuyển sang nhà cung cấp dự phòng khi lỗi (Q13).
-- Ollama chỉ dùng ở profile dev, chi phí bằng 0.
+- Đổi thứ tự hoặc model trong chuỗi bằng biến môi trường trên Render rồi deploy lại, không sửa code (Q10). Định dạng biến cụ thể chốt ở Task 45.
+- Khi khởi động, nếu một tính năng AI đang bật mà (a) chuỗi của nó rỗng, (b) một mục trong chuỗi **không có đơn giá trong `pricing`**, (c) nhà cung cấp trong chuỗi thiếu key, hoặc (d) profile `prod` dùng nhà cung cấp `dev-only` ⇒ ứng dụng **dừng khởi động** với thông báo rõ ràng (Q12).
+- Chỉ dùng gói free không cần thẻ tín dụng (Q49). Gói free đổi điều khoản thường xuyên, nên mọi giá trị (model, base-url, thứ tự) nằm trong cấu hình.
 
 ### 8.3. Hạn mức & trần chi phí (Q31)
 1. **Hạn mức người dùng** (`AiQuotaService`): trước khi gọi AI, tăng `ai_usage_daily` bằng `UPDATE ... SET chat_count = chat_count + 1 WHERE chat_count < 100 RETURNING`. Không có dòng trả về ⇒ `429 AI_QUOTA_EXCEEDED`. `day` theo múi giờ người dùng.
    - Mỗi tin nhắn gửi đi = 1 lượt chat; tạo hội thoại = 1 lượt chat; mỗi lần dịch = 1 lượt dịch.
-   - AI lỗi ⇒ **hoàn lại lượt** (trừ 1).
+   - AI lỗi, hoặc hết mọi nhà cung cấp trong chuỗi ⇒ **hoàn lại lượt** (trừ 1).
+   - Giữ 100 lượt/ngày/người (PRD 4.6, 4.7): nhóm khoảng 5 người dùng hằng ngày, sức chứa chung của các gói free đủ khi có Mistral trong chuỗi (Q49). Con số nằm trong cấu hình để giảm nếu cần.
 2. **Trần chi phí hệ thống** (`AiCostGuard`): sau mỗi lần gọi, cộng token và chi phí ước tính vào `ai_cost_daily`. Trước khi gọi, nếu tổng hôm nay (UTC, mọi nhà cung cấp) ≥ trần ⇒ `503 AI_DISABLED`.
-3. Lỗi hoặc timeout 30 giây ⇒ `502 AI_UNAVAILABLE`. Không ảnh hưởng tới module khác.
+3. Nhà cung cấp lỗi hoặc hết lượt ⇒ thử mục kế tiếp trong chuỗi (mục 8.6). Hết chuỗi vì lỗi hoặc timeout 30 giây ⇒ `502 AI_UNAVAILABLE`; hết chuỗi vì mọi mục đang hết hạn mức ⇒ `503 AI_CAPACITY_EXHAUSTED`. Không ảnh hưởng tới module khác.
 
 ### 8.4. Chat AI
 
@@ -623,7 +653,7 @@ sequenceDiagram
     V->>BE: chuyển tiếp
     BE->>BE: Quyền sở hữu, độ dài, < 100 tin, hạn mức, trần chi phí
     BE-->>FE: event: ready (gửi ngay, tránh timeout 120s của Vercel)
-    BE->>AI: stream(20 tin gần nhất + tin mới)
+    BE->>AI: stream(system prompt + 6 tin gần nhất + tin mới)
     loop Từng đoạn
         AI-->>BE: delta
         BE-->>FE: event: delta
@@ -639,11 +669,55 @@ sequenceDiagram
 - **Chỉ lưu khi hoàn tất.** Lỗi ⇒ FE giữ nội dung đã nhập và hiện nút *Gửi lại*.
 - Người dùng rời trang ⇒ hủy stream tới nhà cung cấp.
 - Prompt yêu cầu kết thúc bằng `<suggestions>[{"en":"...","vi":"..."}]</suggestions>`. Backend không stream phần này cho FE; parse ở cuối và gửi qua event `suggestions`. Parse lỗi ⇒ danh sách rỗng, câu trả lời vẫn được lưu.
-- Hội thoại đủ 100 tin ⇒ `422 CONVERSATION_FULL`. Chỉ gửi kèm 20 tin gần nhất (Q32).
+- Hội thoại đủ 100 tin ⇒ `422 CONVERSATION_FULL`.
+- **Tiết kiệm token (Q52):** chỉ gửi kèm **6 tin gần nhất** (`history-window`, cấu hình được) cùng tin mới. System prompt luôn mang bối cảnh cố định (`character_name`, `topic_en`, quy tắc đóng vai), nên AI giữ đúng vai mà không cần lời chào đầu trong lịch sử. Lịch sử gửi đi **không chứa khối `<suggestions>`** (gợi ý đã lưu riêng ở cột `suggestions`). Prompt yêu cầu trả lời ngắn 1–3 câu, `max-output-tokens` 300. Không tóm tắt hội thoại cũ (tốn thêm một lời gọi AI).
+- Chuyển nhà cung cấp khi gửi tin chỉ xảy ra **trước khi gửi `delta` đầu tiên** cho FE (mục 8.6).
 
 ### 8.5. Dịch
 - Không stream. Model trả `{ translation, highlights: [{ term, meaning, partOfSpeech? }] }`, validate độ dài; sai định dạng ⇒ `502` và hoàn lượt.
 - Nút *Lưu vào danh mục* mở `QuickAddWordDialog` điền sẵn, lưu qua `POST /words`.
+
+### 8.6. Chuỗi nhà cung cấp và dự phòng (Q49)
+
+Mỗi tính năng (`chat`, `chat-opening`, `translation`) có một **chuỗi** gồm các cặp *nhà cung cấp + model*, thử theo thứ tự. Hạn mức của Groq tính riêng cho từng model, nên mỗi model của cùng một key là một mục riêng.
+
+**Chuỗi ban đầu** (giá trị mặc định trong cấu hình; tên model chính xác chốt ở spike):
+
+| Tính năng | Chuỗi | Lý do |
+|---|---|---|
+| `chat` (SSE) | Groq gpt-oss-120b → Groq qwen-3.8-27b → Mistral → Groq gpt-oss-20b → Cloudflare Workers AI | Chat bằng tiếng Anh, cần nhanh; Mistral có hạn mức free lớn nhất |
+| `chat-opening` (JSON) | Gemini Flash-Lite → Mistral → Groq gpt-oss-120b | Phải hiểu chủ đề tiếng Việt và trả đúng JSON |
+| `translation` (JSON) | Gemini Flash-Lite → Mistral → Groq gpt-oss-120b | Chất lượng tiếng Việt quan trọng nhất |
+| dev | NVIDIA NIM hoặc key free của chủ dự án | `dev-only`, không dùng trên prod |
+
+**Khi nào chuyển sang mục kế tiếp:**
+
+| Kết quả từ nhà cung cấp | Xử lý |
+|---|---|
+| `429` hết hạn mức phút | Bỏ qua mục đó trong thời gian header cho biết, không có thì 60 giây |
+| `429` hết hạn mức ngày | Bỏ qua tới lúc hồi phục (xem dưới) |
+| `5xx`, timeout, lỗi kết nối | Thử mục kế tiếp; bỏ qua mục lỗi 60 giây |
+| Output sai định dạng (JSON hỏng, thiếu trường) | Thử mục kế tiếp; không bỏ qua mục đó |
+| `401`/`403` | Không thử lại mục đó tới khi khởi động lại; log ERROR (sai key hoặc hết quyền) |
+
+**Tính thời điểm hồi phục**, từ chính xác nhất:
+1. Header của nhà cung cấp (`Retry-After`, `x-ratelimit-reset-*`). Nếu header cho biết số lượt còn lại = 0 thì **bỏ qua chủ động**, không đợi `429` (nếu spike xác nhận đọc được header).
+2. `daily-reset: rolling` (Groq: hạn mức phút hồi phục sau 60 giây, hạn mức ngày sau 24 giờ, tính từ request đầu tiên của cửa sổ): `ProviderCooldownRegistry` nhớ thời điểm request đầu tiên của cửa sổ hiện tại theo từng mục, bỏ qua tới thời điểm đó + 24 giờ.
+3. `daily-reset: fixed`: bỏ qua tới giờ reset kế tiếp theo `daily-reset-zone`.
+4. Không biết thời điểm bắt đầu cửa sổ (vừa khởi động lại): thử lại mỗi 1 giờ.
+
+**Quy tắc khác:**
+- Trạng thái bỏ qua lưu **trong bộ nhớ** (`ConcurrentHashMap`); Render chạy một instance. Khởi động lại thì thử lại từ đầu, không có hại.
+- `request-timeout` 30 giây tính cho **cả chuỗi**. Với chat là thời gian tới `delta` đầu tiên; cả stream vẫn giới hạn 60 giây (`SseEmitter`).
+- Chat stream: **chỉ chuyển trước khi gửi `delta` đầu tiên** cho FE. Lỗi sau đó ⇒ `event: error`, không lưu gì, hoàn lượt (mục 8.4).
+- Mỗi lần chuyển ghi log WARN gồm `id` nhà cung cấp, model, lý do; không ghi nội dung người dùng.
+- Hết chuỗi: mọi mục đang bị bỏ qua vì hết hạn mức ⇒ `503 AI_CAPACITY_EXHAUSTED` (FE: "Tạm hết lượt, quay lại sau"); còn lại ⇒ `502 AI_UNAVAILABLE`. Cả hai đều hoàn lượt.
+- Chuỗi chạy trong `ProviderChain`, có unit test với `ChatModel` giả: `429` phút/ngày, header, timeout, sai định dạng, `401`, hết chuỗi, hồi phục theo `Clock`.
+
+### 8.7. Quyền riêng tư với gói AI free (Q51)
+- Gói free của các nhà cung cấp (ví dụ Gemini API) có thể dùng nội dung gửi lên để cải thiện dịch vụ và cho người thật xem.
+- Màn Chat và Dịch hiện cố định một dòng dưới ô nhập: *"Nội dung bạn nhập được gửi tới dịch vụ AI bên thứ ba và có thể được dùng để cải thiện dịch vụ đó. Đừng nhập thông tin cá nhân."*
+- Vẫn giữ mục 6.4: không gửi `username`, `displayName`, `userId`.
 
 ---
 
@@ -726,7 +800,8 @@ Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đ�
 
 ### 9.5. Web Speech API (v1.1, Q34, Q35)
 - **Phát âm từ** (v1.0, nút loa): `speechSynthesis`, giọng `en-US`.
-- **Trình phát Shadowing:** phát **từng câu** bằng `SpeechSynthesisUtterance` (`rate` 0.75/1.0/1.25), tự sang câu sau và đổi câu được làm nổi. Thời gian hiển thị tính từ `duration_ms` chia cho tốc độ. Ưu tiên giọng `en-US` của Google/Microsoft nếu có.
+- **Trình phát Shadowing (Q50):** phát **từng câu** từ file mp3 tạo sẵn (`audio_url`) bằng `HTMLAudioElement`, tốc độ bằng `playbackRate` 0.75/1.0/1.25 với `preservesPitch`; tự sang câu sau và đổi câu được làm nổi. Thời gian hiển thị tính từ `duration_ms` chia cho tốc độ. `audio_url` rỗng hoặc tải file lỗi ⇒ dùng `SpeechSynthesisUtterance` (`rate` tương ứng), ưu tiên giọng `en-US` của Google/Microsoft nếu có.
+- **Tạo âm thanh mẫu:** `frontend/scripts/generate-shadowing-audio.mjs` chạy **một lần ở máy dev** (key `UNREAL_SPEECH_API_KEY` trong `.env`, không đặt trên Render). Script đọc `database/content/shadowing-lessons.json`, gọi Unreal Speech giọng `en-US`, ghi mp3 vào `frontend/public/audio/shadowing/<bài>/<câu>.mp3`, đo `duration_ms` và sinh file SQL seed. Chỉ dùng `fetch` của Node, không thêm thư viện. Khoảng 4.500 ký tự cho 9 bài, dưới 2% hạn mức free một tháng. Nếu điều khoản gói free yêu cầu ghi nguồn, màn Shadowing hiện "Giọng đọc mẫu: Unreal Speech".
 - **Luyện từng câu:** chọn câu ⇒ nghe ⇒ *Ghi âm nhại lại* ⇒ `SpeechRecognition` (tự xin quyền micro) ⇒ điểm câu:
   - *Phát âm* = tỷ lệ từ khớp giữa transcript và câu gốc sau chuẩn hóa.
   - *Tốc độ* = so thời gian nói với `duration_ms`.
@@ -808,7 +883,7 @@ Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đ�
 | Tìm kiếm | 2–50 ký tự, ≤ 10 kết quả | PRD 6.5 (Q28) |
 | Tin nhắn chat / chủ đề nhập tay | ≤ 500 / ≤ 100 ký tự | PRD 4.6 |
 | Lượt chat / dịch | 100 / 100 mỗi ngày mỗi người | PRD 4.6, 4.7 (Q31) |
-| Tin mỗi hội thoại / gửi kèm cho AI | 100 / 20 gần nhất | PRD 4.6 (Q32) |
+| Tin mỗi hội thoại / gửi kèm cho AI | 100 / 6 gần nhất (cấu hình được) | PRD 4.6 (Q32, Q52) |
 | Văn bản dịch | ≤ 500 ký tự | PRD 4.7 |
 | Chi phí AI toàn hệ thống | 0,66 USD/ngày (≈ 20 USD/tháng) | PRD Q6 |
 
@@ -820,7 +895,7 @@ Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đ�
 |---|---|---|
 | **Bắt buộc** | Unit test `domain` (JUnit 5 + AssertJ, `@ParameterizedTest`) | `AnswerGrader`, `LeitnerScheduler`, `StreakCalculator`, các parser: mọi quy tắc và ví dụ ở mục 7 |
 | **Bắt buộc** | Integration test (`@SpringBootTest` + Testcontainers PostgreSQL, gọi API qua MockMvc) | Mọi endpoint: validate, mã lỗi, CSRF, 401; truy vấn chọn từ theo múi giờ; giới hạn khi request song song; **cách ly dữ liệu A/B trên mọi endpoint** |
-| **Bắt buộc** (v1.1) | Test AI với `FakeAiGateway` | Stream thành công, lỗi giữa chừng, JSON sai, hoàn lượt, không gửi tên người dùng |
+| **Bắt buộc** (v1.1) | Test AI với `FakeAiGateway` | Stream thành công, lỗi giữa chừng, JSON sai, hoàn lượt, không gửi tên người dùng; request chat chỉ gồm system prompt + 6 tin gần nhất + tin mới, không có khối gợi ý. Unit test `ProviderChain` (mục 8.6). CI không bao giờ gọi AI thật |
 | **Bắt buộc** | Unit test FE (Vitest + RTL + MSW) | Máy trạng thái màn Kiểm tra, form và schema Zod, `scoring.ts` (v1.1) |
 | **Tối thiểu** | Playwright + axe, khoảng 5 kịch bản | Đăng ký → tạo danh mục → thêm từ → làm phiên → tổng hợp; tải lại giữa phiên; flashcard; ngữ pháp; không có lỗi axe mức `serious`/`critical` |
 | **Bỏ ở v1** | `@WebMvcTest` riêng | Integration test đã bao phủ |
@@ -838,7 +913,7 @@ docker compose up -d postgres            # image postgres:<major version của S
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 cd frontend && npm install && npm run dev   # proxy /api -> 8080, giống rewrite của Vercel
 ```
-Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không thì dùng API key thật với hạn mức thấp.
+Profile dev (v1.1) dùng NVIDIA NIM (`dev-only`) hoặc key free của chủ dự án đặt trong `.env` (đã nằm trong `.gitignore`). Ollama là tùy chọn nếu máy đủ mạnh.
 
 ### 13.2. Frontend trên Vercel (gói Hobby)
 - Project Vercel trỏ vào thư mục `frontend/`, tự deploy khi merge `main` (Q39).
@@ -905,14 +980,16 @@ Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không th�
 | `SESSION_COOKIE_SECURE` | Render | `true` |
 | `JAVA_TOOL_OPTIONS` | Render | Mục 13.3 |
 | `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | Render | `false` ở v1.0 |
-| `AI_CHAT_PROVIDER`, `AI_CHAT_MODEL`, `AI_TRANSLATION_PROVIDER`, `AI_TRANSLATION_MODEL` | Render | v1.1 |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_GENAI_API_KEY` | Render | Chỉ cần key của nhà cung cấp đang dùng |
+| `AI_GROQ_API_KEY`, `AI_MISTRAL_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` | Render, `.env` local | v1.1. Chỉ gói free không cần thẻ (Q49); chỉ cần key của nhà cung cấp có trong chuỗi |
+| Biến đổi chuỗi/model (định dạng chốt ở Task 45), `AI_CHAT_HISTORY_WINDOW` | Render | v1.1, mặc định theo mục 8.2 |
+| `AI_NVIDIA_API_KEY` | `.env` local | Chỉ dev |
+| `UNREAL_SPEECH_API_KEY` | `.env` local | Chỉ cho script tạo âm thanh Shadowing (Q50), không đặt trên Render |
 | `AI_DAILY_COST_CAP_USD` | Render | `0.66` |
 | `SUPABASE_DB_URL` | GitHub Secrets | Cho `backup.yml` |
 
 ### 13.8. Quan sát
 - Actuator: chỉ public `health`. Log JSON ra stdout (Render lưu và cho xem), có `requestId`, không có dữ liệu cá nhân hay nội dung chat/dịch.
-- Ghi log mức WARN khi chi phí AI trong ngày đạt 80% trần.
+- Ghi log mức WARN khi chi phí AI trong ngày đạt 80% trần, và mỗi khi chuỗi AI chuyển nhà cung cấp (mục 8.6).
 - Theo dõi thủ công hằng tuần: dung lượng database trên Supabase (giới hạn 500 MB), số giờ đã dùng trên Render, kết quả job sao lưu.
 
 ---
@@ -947,9 +1024,10 @@ Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không th�
 | 14 | Tin nhắn chat chỉ lưu khi stream hoàn tất | Không có tin "mồ côi", gửi lại không trùng | Lưu tin người dùng trước |
 | 15 | Token màu theo ngữ nghĩa, chế độ tối bằng `.dark` | Component không phải viết `dark:` | Giữ class `light-*` của Stitch |
 | 16 | Material Symbols + font tự host | Đúng thiết kế, CSP chặt | lucide-react, Google Fonts CDN |
-| 17 | Shadowing dùng giọng và nhận dạng của trình duyệt | Miễn phí, không xử lý âm thanh ở backend | TTS/chấm điểm trả phí |
+| 17 | Shadowing: giọng mẫu tạo sẵn một lần bằng Unreal Speech, nhận dạng của trình duyệt (Q50) | Giọng tự nhiên, không tốn lượt khi người dùng nghe, backend không xử lý âm thanh | TTS gọi lúc chạy; giọng trình duyệt làm chính; STT ở backend |
 | 18 | Mã mời thay cho rate limit đăng ký | Nhóm nhỏ; IP sau hai lớp proxy không tin cậy | Giới hạn theo IP |
 | 19 | Sao lưu bằng `pg_dump` trên GitHub Actions | Supabase free không sao lưu; giữ project không bị tạm dừng | Không sao lưu; Supabase Pro |
+| 20 | Chuỗi nhà cung cấp AI free, tự chuyển khi hết lượt hoặc lỗi (Q49) | Không tốn tiền; một gói free không đủ cho cả nhóm | Một nhà cung cấp trả phí; không dự phòng (Q13 cũ) |
 
 ---
 
@@ -963,7 +1041,7 @@ Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không th�
 | 4.3 Danh mục & từ | 4.3, 4.5, 5.2, 11 | Integration test trùng, xóa, giới hạn |
 | 4.4 Kiểm tra | 5.4, 7.1, 7.2, 7.7 | Unit test domain + Playwright |
 | 4.5 Ngữ pháp | 4.3, 5.2, 7.4, 9.2 | Integration test |
-| 4.6, 4.7 Chat, Dịch | 8 | Test với `FakeAiGateway` |
+| 4.6, 4.7 Chat, Dịch | 8 | Test với `FakeAiGateway`, unit test `ProviderChain` |
 | 4.8 Shadowing | 4.4, 9.5 | Unit test `scoring.ts` |
 | 4.9 Tìm kiếm | 5.6 | Integration test tìm không dấu |
 | 4.10 Streak, cài đặt | 7.3, 7.5, 10 | Unit test streak theo múi giờ |
@@ -980,8 +1058,10 @@ Profile dev dùng Ollama cho AI (v1.1) nếu máy đủ mạnh, nếu không th�
 
 ## 17. Ngoài phạm vi v1
 - Quên mật khẩu, đăng nhập OAuth, giao diện di động.
-- Nhập/xuất CSV, chấm ngữ điệu, chọn trình độ AI, tự chuyển nhà cung cấp AI khi lỗi, trang quản trị đổi AI lúc đang chạy.
-- Lưu lịch sử dịch, lưu/phát lại bản ghi Shadowing, file âm thanh thu sẵn, người dùng tự thêm bài Shadowing.
+- Nhập/xuất CSV, chấm ngữ điệu, chọn trình độ AI, trang quản trị đổi AI lúc đang chạy, gói AI trả phí.
+- Chấm hoặc sửa câu của người học bằng AI (Q53).
+- Nhận dạng giọng nói ở backend cho Shadowing; khi làm, Groq Whisper là lựa chọn đầu tiên (Q53).
+- Lưu lịch sử dịch, lưu/phát lại bản ghi Shadowing, người dùng tự thêm bài Shadowing.
 - Tên miền riêng, cache phân tán, nhiều instance backend.
 
 ---
@@ -1002,9 +1082,9 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q8 | Spring AI đặt sau interface `AiGateway` |
 | Q9 | Mỗi tính năng AI cấu hình nhà cung cấp và model riêng |
 | Q10 | Đổi bằng biến môi trường rồi khởi động lại |
-| Q11 | Anthropic, OpenAI, Gemini; Ollama cho dev |
+| Q11 | ~~Anthropic, OpenAI, Gemini; Ollama cho dev~~, thay bằng Q49 |
 | Q12 | Bảng giá theo model, trần chi phí tính chung, thiếu giá thì không khởi động |
-| Q13 | Không tự chuyển nhà cung cấp dự phòng |
+| Q13 | ~~Không tự chuyển nhà cung cấp dự phòng~~, thay bằng Q49 |
 | Q14 | Chỉ lên hộp Leitner khi từ đến hạn; sai luôn về hộp 0 |
 | Q15 | Phần thừa có từ phủ định ⇒ chấm sai |
 | Q16 | Flashcard: chỉ "Đã thuộc" là đúng |
@@ -1023,7 +1103,7 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q29 | Chế độ tối ở v1.0 |
 | Q30 | Không dùng thư viện i18n |
 | Q31 | Cách đếm lượt AI, hoàn lượt khi lỗi, reset theo ngày người dùng |
-| Q32 | Xóa hội thoại; 100 tin/hội thoại; gửi 20 tin gần nhất |
+| Q32 | Xóa hội thoại; 100 tin/hội thoại; ~~gửi 20 tin gần nhất~~ (thay bằng Q52) |
 | Q33 | 9 bài Shadowing do Claude soạn, chủ dự án duyệt |
 | Q34 | Luyện từng câu, điểm bài là trung bình |
 | Q35 | Giọng trình duyệt + thông báo quyền riêng tư |
@@ -1040,3 +1120,8 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q46 | 12 thì có bài học chi tiết trong cột `details` (`text`, không giới hạn độ dài), hiển thị ở màn Chi tiết; `description`/`example` vẫn là bản ngắn cho thẻ (05/12/2026, chủ dự án yêu cầu) |
 | Q47 | Mô tả và ví dụ của cấu trúc cá nhân không giới hạn độ dài (cột `text`, bỏ `@Size(max = 500)`); tiêu đề 120, công thức 200 giữ nguyên (05/12/2026, chủ dự án yêu cầu) |
 | Q48 | Cấu trúc cá nhân cũng có bài học chi tiết (`details`, không bắt buộc, không giới hạn), soạn ở form Thêm/Sửa với thanh chèn ký hiệu và khung xem trước (05/12/2026, chủ dự án yêu cầu) |
+| Q49 | Chỉ dùng gói AI free không cần thẻ tín dụng, nhiều nhà cung cấp (Groq, Mistral, Gemini, Cloudflare Workers AI; NVIDIA NIM chỉ ở dev) xếp thành chuỗi theo từng tính năng, tự chuyển khi hết lượt, lỗi hoặc sai định dạng; hết chuỗi thì báo "Tạm hết lượt, quay lại sau". Hồi phục theo header, hoặc cửa sổ trượt 24 giờ (Groq), hoặc giờ reset cố định. Khoảng 5 người dùng hằng ngày, giữ 100 lượt/ngày/người. Thay Q11, Q13 (07/12/2026, chủ dự án yêu cầu) |
+| Q50 | Giọng mẫu Shadowing tạo sẵn một lần bằng Unreal Speech, lưu mp3 trong `frontend/public`, giọng trình duyệt làm dự phòng; nút loa phát âm từ vẫn dùng giọng trình duyệt (07/12/2026) |
+| Q51 | Màn Chat và Dịch hiện thông báo nội dung có thể được dịch vụ AI free dùng để cải thiện dịch vụ (07/12/2026) |
+| Q52 | Chat chỉ gửi kèm 6 tin gần nhất (cấu hình được), bối cảnh nhân vật trong system prompt, không gửi lại khối gợi ý, trả lời 1–3 câu (07/12/2026, chủ dự án yêu cầu để tiết kiệm token) |
+| Q53 | Để sau v1.1: chấm/sửa câu bằng AI, nhận dạng giọng nói ở backend (Groq Whisper) (07/12/2026) |
