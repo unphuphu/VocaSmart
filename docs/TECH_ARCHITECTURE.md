@@ -250,7 +250,7 @@ graph TD
 ### 3.4. Bật/tắt tính năng v1.1 (Q21)
 - Cấu hình `vocasmart.features.translation`, `vocasmart.features.chat`, `vocasmart.features.shadowing` (mặc định `false` ở v1.0).
 - `GET /auth/me` trả object `features`. FE dùng nó để hiện "Sắp ra mắt" ở Sidebar và trên Tổng quan, và chặn route tương ứng.
-- Endpoint của tính năng đang tắt trả `404`.
+- Endpoint của tính năng đang tắt trả `404`. Cách làm: controller đánh dấu `@RequiresFeature(Feature.X)`, `FeatureGateInterceptor` (`common/config`) ném `NOT_FOUND` trước khi đọc tham số/body. Mapping vẫn đăng ký khi tắt (danh sách endpoint không đổi theo cấu hình); interceptor chạy sau Spring Security nên chưa đăng nhập vẫn `401`, thiếu CSRF vẫn `403`.
 
 ---
 
@@ -523,6 +523,7 @@ public static int currentStreak(SortedSet<LocalDate> studyDays, LocalDate today)
 Trong **cùng transaction** với thêm từ hoặc trả lời câu ôn, service `activity` chạy `INSERT ... ON CONFLICT (user_id, day) DO UPDATE` vào `study_day`:
 - Thêm từ ⇒ `words_added + 1`.
 - Trả lời câu ôn ⇒ `words_reviewed + 1` chỉ khi `last_reviewed_at` của từ chưa nằm trong hôm nay (một từ chỉ tính 1 lần mỗi ngày).
+- Nộp lượt luyện Shadowing (v1.1) ⇒ `INSERT ... ON CONFLICT DO NOTHING`: tạo dòng ngày học nếu chưa có, không đổi `words_added`/`words_reviewed` (Q54).
 - Tiến độ ngày = `words_reviewed` hôm nay / `daily_goal`. Ngày học = có dòng `study_day`.
 
 ### 7.6. Số liệu Tổng quan (`GET /dashboard`)
@@ -1137,3 +1138,4 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q51 | Màn Chat và Dịch hiện thông báo nội dung có thể được dịch vụ AI free dùng để cải thiện dịch vụ (07/12/2026) |
 | Q52 | Chat chỉ gửi kèm 6 tin gần nhất (cấu hình được), bối cảnh nhân vật trong system prompt, không gửi lại khối gợi ý, trả lời 1–3 câu (07/12/2026, chủ dự án yêu cầu để tiết kiệm token) |
 | Q53 | Để sau v1.1: chấm/sửa câu bằng AI, nhận dạng giọng nói ở backend (Groq Whisper) (07/12/2026) |
+| Q54 | Nộp lượt luyện Shadowing tính là ngày học (giữ streak) nhưng không cộng vào tiến độ ngày; chỉ lưu và trả lượt gần nhất, không có màn lịch sử (07/12/2026, chủ dự án quyết định) |

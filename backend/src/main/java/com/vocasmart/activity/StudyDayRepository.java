@@ -25,6 +25,14 @@ interface StudyDayRepository extends Repository<StudyDay, StudyDay.Key> {
 			""")
 	void incrementWordsReviewed(@Param("userId") UUID userId, @Param("day") LocalDate day);
 
+	/** Đánh dấu {@code day} là ngày học mà không đổi số từ (luyện Shadowing, PRD 4.10). */
+	@Modifying
+	@Query(nativeQuery = true, value = """
+			insert into study_day (user_id, day) values (:userId, :day)
+			on conflict (user_id, day) do nothing
+			""")
+	void markStudied(@Param("userId") UUID userId, @Param("day") LocalDate day);
+
 	/** Các ngày học gần nhất tính đến {@code today} (giảm dần), tối đa {@code limit} ngày. */
 	@Query(nativeQuery = true, value = """
 			select day from study_day where user_id = :userId and day <= :today order by day desc limit :limit

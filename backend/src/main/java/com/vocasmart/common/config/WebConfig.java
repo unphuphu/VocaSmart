@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.vocasmart.common.logging.RequestIdFilter;
@@ -24,6 +25,18 @@ import com.vocasmart.common.security.CurrentUserArgumentResolver;
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(FeatureProperties.class)
 public class WebConfig implements WebMvcConfigurer {
+
+	private final FeatureProperties features;
+
+	WebConfig(FeatureProperties features) {
+		this.features = features;
+	}
+
+	/** Tính năng v1.1 đang tắt ⇒ endpoint đánh dấu {@link RequiresFeature} trả 404 (kiến trúc mục 3.4). */
+	@Override
+	public void addInterceptors(InterceptorRegistry registry) {
+		registry.addInterceptor(new FeatureGateInterceptor(features));
+	}
 
 	@Override
 	public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {

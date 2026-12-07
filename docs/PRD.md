@@ -210,7 +210,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 
 ### 4.10. Mục tiêu ngày, Streak & Cài đặt
 *   **Mục tiêu ngày:** Mặc định 25 từ, người dùng đổi được trong khoảng 1–200. "Đã ôn" là số **từ khác nhau** được ôn trong ngày; một từ ôn nhiều lần chỉ tính 1.
-*   **Ngày học:** Ngày có ít nhất một từ được ôn hoặc được thêm.
+*   **Ngày học:** Ngày có ít nhất một từ được ôn hoặc được thêm, hoặc có nộp một lượt luyện Shadowing (v1.1).
 *   **Streak:** Số ngày học liên tiếp tính đến hôm nay (hoặc hôm qua nếu hôm nay chưa học). Ngày tính theo múi giờ người dùng, mặc định `Asia/Ho_Chi_Minh`.
 *   **Cài đặt:** Tên hiển thị, mục tiêu ngày, múi giờ, chế độ sáng/tối, đổi mật khẩu (nhập mật khẩu cũ; các phiên đăng nhập khác bị đăng xuất), xóa tài khoản và toàn bộ dữ liệu (phải nhập lại mật khẩu).
 
