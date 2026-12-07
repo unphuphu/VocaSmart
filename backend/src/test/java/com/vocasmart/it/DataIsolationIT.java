@@ -104,7 +104,9 @@ class DataIsolationIT {
 					"Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
 			Map.entry("POST /api/v1/conversations", "Tạo mới, body không có ID; hội thoại luôn ghi cho người gọi"),
 			Map.entry("POST /api/v1/shadowing/lessons/{id}/attempts",
-					"ID là bài dùng chung; lượt luyện luôn ghi cho người gọi, body không có ID"));
+					"ID là bài dùng chung; lượt luyện luôn ghi cho người gọi, body không có ID"),
+			Map.entry("POST /api/v1/translations",
+					"Không có ID tài nguyên; chỉ gửi văn bản của người gọi tới AI, hạn mức tính theo người gọi"));
 
 	private static final String GRAMMAR_BODY = """
 			{"title": "Cấu trúc thử (Probe)", "formula": "S + V", "description": "Thử.", "example": "I go.\\n(Tôi đi.)"}""";

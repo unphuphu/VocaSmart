@@ -1,5 +1,7 @@
 package com.vocasmart.ai.config;
 
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Component;
 
 import com.vocasmart.ai.config.AiProperties.ChainEntry;
 import com.vocasmart.ai.config.AiProperties.Provider;
+import com.vocasmart.ai.config.AiProperties.ProviderType;
+import com.vocasmart.ai.config.AiProperties.QuotaWindow;
 import com.vocasmart.common.config.FeatureProperties;
 
 /**
@@ -83,10 +87,38 @@ public class AiConfigurationValidator implements InitializingBean {
 				report(reported, errors, "chuỗi '" + name + "' dùng nhà cung cấp '" + entry.provider()
 						+ "' nhưng thiếu api-key");
 			}
+			if (provider.type() == ProviderType.OPENAI_COMPATIBLE) {
+				if (provider.baseUrl() == null || provider.baseUrl().isBlank()) {
+					report(reported, errors, "chuỗi '" + name + "' dùng nhà cung cấp '" + entry.provider()
+							+ "' nhưng thiếu base-url");
+				}
+				else if (provider.baseUrl().contains("accounts//")) {
+					// Cloudflare: AI_CLOUDFLARE_ACCOUNT_ID rỗng làm đường dẫn có hai dấu "/" liên tiếp.
+					report(reported, errors, "chuỗi '" + name + "' dùng nhà cung cấp '" + entry.provider()
+							+ "' nhưng base-url thiếu account id (AI_CLOUDFLARE_ACCOUNT_ID)");
+				}
+			}
+			if (provider.quotaWindow() == QuotaWindow.DAILY && !validZone(provider.quotaResetZone())) {
+				report(reported, errors, "chuỗi '" + name + "' dùng nhà cung cấp '" + entry.provider()
+						+ "' có quota-window daily nhưng quota-reset-zone thiếu hoặc không phải múi giờ IANA");
+			}
 			if (prod && provider.isDevOnly()) {
 				report(reported, errors, "chuỗi '" + name + "' dùng nhà cung cấp dev-only '" + entry.provider()
 						+ "' ở profile prod");
 			}
+		}
+	}
+
+	private static boolean validZone(String zone) {
+		if (zone == null || zone.isBlank()) {
+			return false;
+		}
+		try {
+			ZoneId.of(zone);
+			return true;
+		}
+		catch (DateTimeException ex) {
+			return false;
 		}
 	}
 

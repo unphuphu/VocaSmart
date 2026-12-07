@@ -91,3 +91,29 @@ Giao diện các trang có thể đổi; nếu không thấy đúng tên nút, t
 ## 4. Kiểm tra key (không lộ key)
 
 Sau khi điền `.env`, dùng tập lệnh thử ở `docs/spikes/ai/` (xem README ở đó). Lệnh đọc key từ `.env`, chỉ in mã HTTP (200 = đúng, 401 = sai key, 429 = hết lượt), không in key.
+
+## 5. Đổi chuỗi nhà cung cấp bằng biến môi trường (Task 45)
+
+Không cần biến nào để chạy: chuỗi mặc định nằm trong `backend/src/main/resources/application.yml` (kiến trúc 8.6) và chỉ cần key của các nhà cung cấp có trong chuỗi của tính năng đang bật (`FEATURE_CHAT`, `FEATURE_TRANSLATION`). Muốn đổi thứ tự hoặc model mà không sửa code, đặt biến theo mẫu `VOCASMART_AI_CHAINS_<CHUOI>_<n>_<TRƯỜNG>` trên Render (hoặc trong `.env`):
+
+| Phần | Giá trị |
+|---|---|
+| `<CHUOI>` | `CHAT`, `CHAT_OPENING` hoặc `TRANSLATION` |
+| `<n>` | Thứ tự mục trong chuỗi, bắt đầu từ `0` |
+| `<TRƯỜNG>` | `PROVIDER` (`groq`, `gemini`, `cloudflare`), `MODEL`, `REASONING_EFFORT` (`low`, `minimal`, `none`; bỏ biến này nếu model không suy luận) |
+
+Ví dụ, chat chỉ dùng hai mục Groq:
+
+```
+VOCASMART_AI_CHAINS_CHAT_0_PROVIDER=groq
+VOCASMART_AI_CHAINS_CHAT_0_MODEL=openai/gpt-oss-120b
+VOCASMART_AI_CHAINS_CHAT_0_REASONING_EFFORT=low
+VOCASMART_AI_CHAINS_CHAT_1_PROVIDER=groq
+VOCASMART_AI_CHAINS_CHAT_1_MODEL=openai/gpt-oss-20b
+VOCASMART_AI_CHAINS_CHAT_1_REASONING_EFFORT=low
+```
+
+Lưu ý:
+- Biến của một chuỗi **thay thế toàn bộ chuỗi đó**: phải liệt kê đủ mọi mục muốn giữ. Chuỗi nào không có biến thì giữ nguyên mặc định.
+- Model mới phải có đơn giá trong `pricing` của `application.yml` (gói free ghi 0); thiếu thì ứng dụng dừng khởi động và báo rõ mục nào thiếu.
+- Không đặt key vào các biến này. Key chỉ ở `AI_GROQ_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN`.

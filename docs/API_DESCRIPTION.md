@@ -43,10 +43,10 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `WORD_DUPLICATED` | 409 | Danh mục đã có từ này (không phân biệt hoa thường) |
 | `LIMIT_EXCEEDED` | 422 | Vượt hạn mức số lượng, kèm `limit` |
 | `TOO_MANY_ATTEMPTS` | 429 | Đăng nhập sai quá nhiều lần, kèm header `Retry-After` (giây) |
-| `AI_QUOTA_EXCEEDED` | 429 | Người dùng hết lượt chat trong ngày (mục 10) |
-| `AI_UNAVAILABLE` | 502 | AI lỗi hoặc trả dữ liệu không dùng được (mục 10); lượt đã được hoàn |
-| `AI_CAPACITY_EXHAUSTED` | 503 | Mọi nhà cung cấp AI free tạm hết lượt (mục 10); lượt đã được hoàn |
-| `AI_DISABLED` | 503 | Vượt trần chi phí AI trong ngày, hoặc không có cổng AI (mục 10) |
+| `AI_QUOTA_EXCEEDED` | 429 | Người dùng hết lượt chat trong ngày (mục 10, 11) |
+| `AI_UNAVAILABLE` | 502 | AI lỗi hoặc trả dữ liệu không dùng được (mục 10, 11); lượt đã được hoàn |
+| `AI_CAPACITY_EXHAUSTED` | 503 | Mọi nhà cung cấp AI free tạm hết lượt (mục 10, 11); lượt đã được hoàn |
+| `AI_DISABLED` | 503 | Vượt trần chi phí AI trong ngày, hoặc không có cổng AI (mục 10, 11) |
 
 ---
 
@@ -1082,9 +1082,62 @@ Các trường còn lại như ở danh sách (mục 9.1).
   - `404 NOT_FOUND`: bài không tồn tại, `id` không phải UUID, hoặc tính năng đang tắt.
   - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
 
+## 10. Dịch (`/translations`, v1.1)
+
+Dịch văn bản ngắn Anh ⇄ Việt bằng AI qua chuỗi `translation` (PRD 4.7, kiến trúc 5.5 và 8.5). Không lưu lịch sử dịch. Mỗi lần dịch thành công tốn 1 lượt dịch (mặc định 100 lượt/ngày theo múi giờ người dùng, tách với lượt chat). Chỉ văn bản và chiều dịch được gửi tới AI; không gửi `username`, `displayName` hay `userId` (Q51).
+
+**Cờ tính năng:** khi `vocasmart.features.translation=false` (mặc định ở v1.0, `GET /auth/me` trả `features.translation = false`) endpoint trả `404 NOT_FOUND`, kể cả khi body sai và không tốn lượt. Kiểm tra cờ chạy sau xác thực và CSRF, nên chưa đăng nhập vẫn là `401`, thiếu CSRF vẫn là `403`.
+
+### 10.1. `POST /api/v1/translations`: dịch văn bản
+
+- **Mục đích:** dịch `text` theo chiều `direction` và trả bản dịch cùng vài từ/cụm từ nổi bật để lưu vào danh mục.
+- **Màn hình:** Dịch (`translation.html`, `/translate`), nút *Dịch ngay*. Nút *Lưu vào danh mục* ở từng từ nổi bật mở `QuickAddWordDialog` rồi lưu qua `POST /words` (mục 3.2).
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:**
+
+```json
+{ "text": "I look forward to hearing from you.", "direction": "EN_VI" }
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `text` | có | Không rỗng sau khi bỏ khoảng trắng đầu cuối, tối đa 500 ký tự (đếm `length()` của chuỗi, khớp bộ đếm "x / 500"). Backend `strip()` rồi mới gửi tới AI |
+| `direction` | có | `EN_VI` (Anh sang Việt) hoặc `VI_EN` (Việt sang Anh) |
+
+- **Output `200`:**
+
+```json
+{
+  "translation": "Tôi mong nhận được phản hồi từ bạn.",
+  "highlights": [
+    { "term": "look forward to", "meaning": "mong chờ", "partOfSpeech": "PHRASAL_VERB" },
+    { "term": "hear from", "meaning": "nhận tin từ" }
+  ],
+  "remainingToday": 99
+}
+```
+
+| Trường | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `translation` | string | Bản dịch đã bỏ khoảng trắng đầu cuối. Hiển thị dạng văn bản thuần |
+| `highlights` | array | Tối đa 10 phần tử (phần dư bị cắt); có thể rỗng. Phần tử thiếu `term` hoặc `meaning` bị bỏ |
+| `highlights[].term` | string | Từ/cụm từ nổi bật (tối đa 100 ký tự), thường là tiếng Anh |
+| `highlights[].meaning` | string | Nghĩa tiếng Việt (tối đa 200 ký tự) |
+| `highlights[].partOfSpeech` | string | Một trong `VERB`, `NOUN`, `ADJECTIVE`, `ADVERB`, `PHRASAL_VERB`, `PHRASE`. AI trả từ loại khác (ví dụ "verb phrase") hoặc không trả ⇒ **bỏ hẳn trường**, không lỗi |
+| `remainingToday` | number | Số lượt dịch còn lại hôm nay sau lượt này (`limit - used`) |
+
+- **Lỗi:**
+  - `400 VALIDATION_ERROR`, không tốn lượt, không gọi AI. `errors`: `text` (`NotBlank`, `Size`), `direction` (`NotNull`). `direction` ngoài hai giá trị hoặc JSON hỏng: không có `errors`.
+  - `429 AI_QUOTA_EXCEEDED`: hết lượt dịch hôm nay. FE: "Bạn đã dùng hết lượt hôm nay, quay lại vào ngày mai".
+  - `502 AI_UNAVAILABLE`: AI lỗi hoặc trả kết quả không dùng được (bản dịch rỗng, sai định dạng ở mọi mục của chuỗi). Lượt đã được hoàn.
+  - `503 AI_CAPACITY_EXHAUSTED`: mọi nhà cung cấp trong chuỗi `translation` đang hết hạn mức free. Lượt đã được hoàn. FE: "Tạm hết lượt, quay lại sau" (Q49).
+  - `503 AI_DISABLED`: chi phí AI hôm nay (UTC) đã chạm trần, hoặc chưa cấu hình nhà cung cấp AI. Kiểm tra trước khi giữ lượt nên không tốn lượt.
+  - `404 NOT_FOUND`: tính năng Dịch đang tắt.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
 ---
 
-## 10. Chat AI (`/chat`, `/conversations`, v1.1)
+## 11. Chat AI (`/chat`, `/conversations`, v1.1)
 
 Luyện hội thoại tiếng Anh theo chủ đề và đóng vai (PRD 4.6, kiến trúc mục 8.4). Người dùng nhập hoặc chọn chủ đề, AI chọn nhân vật, chuẩn hóa chủ đề, chào và gợi ý 3 câu trả lời. Gửi tin nhắn (SSE) thuộc Task 50, chưa có ở mục này.
 
@@ -1104,7 +1157,7 @@ Tin nhắn (`ChatMessageResponse`):
 
 Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đã chuẩn hóa, hiển thị "Chủ đề: ..."), `characterName` (hiển thị "Nhân vật: ..."), `messageCount` (đếm cả `USER` và `ASSISTANT`), `createdAt`, `updatedAt`, `messages[]` (`ChatMessageResponse`, cũ trước). Bản tóm tắt (`ConversationSummary`) có các trường trên trừ `messages`.
 
-### 10.1. `GET /api/v1/chat/suggested-topics`: chủ đề gợi ý
+### 11.1. `GET /api/v1/chat/suggested-topics`: chủ đề gợi ý
 
 - **Mục đích:** 3 chủ đề bấm chọn nhanh ở màn bắt đầu. Cố định, lấy từ cấu hình `vocasmart.chat.suggested-topics` (mặc định là 3 chủ đề của thiết kế Stitch).
 - **Màn hình:** Chat AI, màn bắt đầu (`chat-start.html`).
@@ -1123,7 +1176,7 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
 
 - **Lỗi:** `401 UNAUTHENTICATED`, `404 NOT_FOUND` khi tính năng đang tắt.
 
-### 10.2. `GET /api/v1/conversations?page=&size=`: danh sách hội thoại
+### 11.2. `GET /api/v1/conversations?page=&size=`: danh sách hội thoại
 
 - **Mục đích:** lịch sử hội thoại của người gọi, mới cập nhật trước.
 - **Màn hình:** Chat AI, danh sách lịch sử.
@@ -1146,7 +1199,7 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
 
 - **Lỗi:** `400 VALIDATION_ERROR` khi `page` hoặc `size` sai (`errors.size = "Max"`...), `401 UNAUTHENTICATED`, `404 NOT_FOUND` khi tính năng đang tắt.
 
-### 10.3. `GET /api/v1/conversations/{id}`: chi tiết hội thoại
+### 11.3. `GET /api/v1/conversations/{id}`: chi tiết hội thoại
 
 - **Mục đích:** mở lại một hội thoại: thông tin và toàn bộ tin nhắn theo thứ tự, gợi ý đã tách thành mảng.
 - **Màn hình:** Chat AI, màn hội thoại (`chat-conversation.html`, `/chat/:conversationId`).
@@ -1175,7 +1228,7 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
 
 - **Lỗi:** `404 NOT_FOUND` (không tồn tại, của người khác, `id` không phải UUID, hoặc tính năng đang tắt), `401 UNAUTHENTICATED`.
 
-### 10.4. `POST /api/v1/conversations`: bắt đầu hội thoại
+### 11.4. `POST /api/v1/conversations`: bắt đầu hội thoại
 
 - **Mục đích:** tạo hội thoại từ chủ đề người dùng nhập hoặc bấm chọn. Backend giữ 1 lượt chat, gọi AI (chuỗi `chat-opening`, không stream), rồi lưu hội thoại cùng lời chào (tin `ASSISTANT` đầu tiên, kèm 3 gợi ý). Không gửi tên đăng nhập, tên hiển thị hay ID người dùng cho AI.
 - **Màn hình:** Chat AI, màn bắt đầu: gửi ô nhập chủ đề hoặc bấm một chủ đề gợi ý; xong chuyển sang `/chat/:conversationId`.
@@ -1190,7 +1243,7 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
 | --- | --- | --- |
 | `topicInput` | có | 1–100 ký tự, không toàn khoảng trắng; backend bỏ khoảng trắng hai đầu |
 
-- **Output `201`:** `ConversationDetail` của hội thoại vừa tạo: `characterName`, `topicEn`, `topicVi`, `messageCount = 1`, và `messages[0]` là lời chào (`greeting`) kèm 3 gợi ý (ví dụ ở mục 10.3).
+- **Output `201`:** `ConversationDetail` của hội thoại vừa tạo: `characterName`, `topicEn`, `topicVi`, `messageCount = 1`, và `messages[0]` là lời chào (`greeting`) kèm 3 gợi ý (ví dụ ở mục 11.3).
 - **Lỗi:**
   - `400 VALIDATION_ERROR`: `errors.topicInput` là `NotBlank` (thiếu, rỗng hoặc toàn khoảng trắng) hoặc `Size` (> 100 ký tự); JSON hỏng thì không có `errors`. Không trừ lượt.
   - `429 AI_QUOTA_EXCEEDED`: đã dùng đủ 100 lượt chat hôm nay (lượt 101).
@@ -1199,7 +1252,7 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
   - `503 AI_CAPACITY_EXHAUSTED`: mọi nhà cung cấp free tạm hết lượt. Lượt đã được hoàn, không lưu gì. Frontend hiện "Tạm hết lượt, quay lại sau".
   - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`, `404 NOT_FOUND` khi tính năng đang tắt.
 
-### 10.5. `DELETE /api/v1/conversations/{id}`: xóa hội thoại
+### 11.5. `DELETE /api/v1/conversations/{id}`: xóa hội thoại
 
 - **Mục đích:** xóa một hội thoại cùng toàn bộ tin nhắn (Q32). Không hoàn lượt chat đã dùng.
 - **Màn hình:** Chat AI, danh sách lịch sử, sau hộp thoại xác nhận.

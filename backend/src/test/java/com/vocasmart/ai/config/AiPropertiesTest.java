@@ -28,7 +28,7 @@ class AiPropertiesTest {
 
 	private static final FeatureProperties TRANSLATION_ON = new FeatureProperties(true, false, false);
 
-	private static final ChainEntry GROQ = new ChainEntry("groq", "openai/gpt-oss-120b");
+	private static final ChainEntry GROQ = new ChainEntry("groq", "openai/gpt-oss-120b", "low");
 
 	private static final String GROQ_KEY = "gsk-secret-value";
 
@@ -118,7 +118,7 @@ class AiPropertiesTest {
 	void khongDoiKeyCuaNhaCungCapKhongDungTrongChuoi() {
 		Map<String, Provider> providers = new HashMap<>();
 		providers.put("groq", openAi(GROQ_KEY, false));
-		providers.put("gemini", new Provider(ProviderType.GOOGLE_GENAI, null, "", QuotaWindow.DAILY,
+		providers.put("gemini", new Provider(ProviderType.OPENAI_COMPATIBLE, "https://example.test", "", QuotaWindow.DAILY,
 				"America/Los_Angeles", false));
 		AiProperties ai = props(providers, new Chains(List.of(GROQ), List.of(GROQ), List.of(GROQ)),
 				Map.of(GROQ.key(), new Price(0, 0)));
@@ -126,8 +126,44 @@ class AiPropertiesTest {
 	}
 
 	@Test
+	void thieuBaseUrlCuaNhaCungCapOpenAiCompatibleThiDung() {
+		Provider noUrl = new Provider(ProviderType.OPENAI_COMPATIBLE, " ", GROQ_KEY, QuotaWindow.ROLLING_24H, null, false);
+		AiProperties ai = props(Map.of("groq", noUrl), new Chains(List.of(GROQ), List.of(GROQ), List.of(GROQ)),
+				Map.of(GROQ.key(), new Price(0, 0)));
+		assertFails(ai, CHAT_ON, false, "thiếu base-url", "'groq'");
+	}
+
+	@Test
+	void baseUrlCloudflareThieuAccountIdThiDung() {
+		ChainEntry cf = new ChainEntry("cloudflare", "@cf/openai/gpt-oss-120b", "low");
+		Provider cloudflare = new Provider(ProviderType.OPENAI_COMPATIBLE,
+				"https://api.cloudflare.com/client/v4/accounts//ai/v1", "cf-token", QuotaWindow.DAILY, "UTC", false);
+		AiProperties ai = props(Map.of("cloudflare", cloudflare), new Chains(List.of(cf), List.of(cf), List.of(cf)),
+				Map.of(cf.key(), new Price(0, 0)));
+		assertFails(ai, CHAT_ON, false, "account id", "AI_CLOUDFLARE_ACCOUNT_ID");
+	}
+
+	@Test
+	void quotaWindowDailyPhaiCoMuiGioIanaHopLe() {
+		for (String zone : new String[] { null, "", "Khong/CoThat" }) {
+			Provider gemini = new Provider(ProviderType.OPENAI_COMPATIBLE, "https://example.test", GROQ_KEY,
+					QuotaWindow.DAILY, zone, false);
+			ChainEntry entry = new ChainEntry("gemini", "gemini-3.5-flash-lite", "minimal");
+			AiProperties ai = props(Map.of("gemini", gemini), new Chains(List.of(entry), List.of(entry), List.of(entry)),
+					Map.of(entry.key(), new Price(0, 0)));
+			assertFails(ai, CHAT_ON, false, "quota-reset-zone", "'gemini'");
+		}
+	}
+
+	@Test
+	void reasoningEffortRongDuocCoiLaKhongCo() {
+		assertThat(new ChainEntry("groq", "m", "  ").reasoningEffort()).isNull();
+		assertThat(new ChainEntry("groq", "m", " low ").reasoningEffort()).isEqualTo("low");
+	}
+
+	@Test
 	void nhaCungCapKhongKhaiBaoThiDung() {
-		ChainEntry ghost = new ChainEntry("ghost", "m");
+		ChainEntry ghost = new ChainEntry("ghost", "m", null);
 		AiProperties ai = props(Map.of("groq", openAi(GROQ_KEY, false)), new Chains(List.of(GROQ), List.of(GROQ), List.of(ghost)),
 				Map.of(GROQ.key(), new Price(0, 0), ghost.key(), new Price(0, 0)));
 		assertFails(ai, TRANSLATION_ON, false, "'ghost'", "chưa khai báo");
@@ -135,7 +171,7 @@ class AiPropertiesTest {
 
 	@Test
 	void nhaCungCapDevOnlyTrenProdThiDung() {
-		ChainEntry nvidia = new ChainEntry("nvidia", "meta/llama");
+		ChainEntry nvidia = new ChainEntry("nvidia", "meta/llama", null);
 		AiProperties ai = props(Map.of("nvidia", openAi("nv-key", true)), new Chains(List.of(nvidia), List.of(nvidia), List.of(nvidia)),
 				Map.of(nvidia.key(), new Price(0, 0)));
 		assertFails(ai, CHAT_ON, true, "dev-only", "'nvidia'", "prod");
@@ -145,7 +181,7 @@ class AiPropertiesTest {
 
 	@Test
 	void nhaCungCapFakeTrenProdThiDungKhongCanKey() {
-		ChainEntry fake = new ChainEntry("fake", "fake-1");
+		ChainEntry fake = new ChainEntry("fake", "fake-1", null);
 		AiProperties ai = props(Map.of("fake", new Provider(ProviderType.FAKE, null, null, null, null, false)),
 				new Chains(List.of(fake), List.of(fake), List.of(fake)), Map.of(fake.key(), new Price(0, 0)));
 		assertFails(ai, CHAT_ON, true, "dev-only", "'fake'");
