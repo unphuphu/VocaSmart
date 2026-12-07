@@ -585,7 +585,9 @@ public interface AiGateway {
   - **Phải tắt auto-configuration của starter** để khởi động được khi thiếu key: `spring.ai.chat.client.enabled=false` chưa đủ, vì các bean audio/embedding/image/moderation vẫn đòi key và làm ứng dụng dừng ("At least one credential source must be specified"). Thêm `spring.ai.model.chat=none`, `spring.ai.model.embedding=none`, `spring.ai.model.image=none`, `spring.ai.model.audio.speech=none`, `spring.ai.model.audio.transcription=none`, `spring.ai.model.moderation=none`. Khi đó không có bean `ChatClient.Builder` nào, ứng dụng khởi động không cần key, và `SpringAiGateway` tự tạo model.
   - **Stream bằng `ChatModel.stream()` của Spring AI 2.0.3 không dùng được** với cả ba nhà cung cấp: (a) Spring AI luôn gửi `stream_options.include_obfuscation`, Groq và Gemini trả `400` (đặt `includeObfuscation(false)` vẫn gửi); (b) Cloudflare đôi khi gửi `delta.content` là **số** (`"content":1` khi token là "1"), OpenAI SDK báo `content is invalid`. Vì vậy **stream chat dùng client HTTP SSE của dự án** (`ProviderStreamClient`, `HttpClient`/`RestClient`, ~100 dòng) cho mọi nhà cung cấp: đọc `data:` từng dòng, ép `delta.content` về chuỗi, đọc usage ở chunk cuối, hủy stream bằng cách đóng kết nối, đọc được mã lỗi, header và thân lỗi trước khi mở stream. Gọi không stream (mở đầu hội thoại, dịch) vẫn dùng Spring AI `.call().entity(...)`; lỗi `429` ở đó là `com.openai.errors.RateLimitException` có `headers()` và `body()`.
   - Gemini trả thân lỗi là **mảng JSON** `[{"error":{...}}]` (không phải đối tượng như Groq/Cloudflare); bộ đọc lỗi phải chấp nhận cả hai dạng.
-- Prompt template ở `resources/prompts/`. Output cần cấu trúc (mở đầu hội thoại, dịch) dùng `.call().entity(...)` của Spring AI, sau đó validate lại.
+- Prompt template ở `resources/prompts/`. Output cần cấu trúc (mở đầu hội thoại, dịch): `ChatClient.call().chatResponse()` của Spring AI (lỗi HTTP ở bước này là lỗi nhà cung cấp), rồi parse bằng `BeanOutputConverter` (bỏ code fence) vào record thô và validate lại ở `SpringAiGateway` (lỗi ở bước này là output sai định dạng). Không dùng `.entity()` vì nó gộp hai loại lỗi làm một và nối thêm hướng dẫn định dạng vào prompt. Trần token đầu ra của các lời gọi JSON là 1.500 (hằng số `JSON_MAX_OUTPUT_TOKENS`; dịch 500 ký tự kèm highlight vượt 600 của chat).
+- **Cài đặt (Task 45)**: `com.vocasmart.ai.gateway.SpringAiGateway`; `com.vocasmart.ai.provider`: `ProviderChain` (thử lần lượt, mỗi lần thử chạy trên virtual thread để cắt đúng `attempt-timeout`), `ProviderErrorClassifier` (hàm thuần: phân loại lỗi và tính hồi phục), `ProviderCooldownRegistry`, `ProviderStreamClient`, `SpringAiErrors` (đổi lỗi của OpenAI SDK về dạng chung). Bean `SpringAiGateway` và hạ tầng của nó chỉ có khi `FEATURE_CHAT` hoặc `FEATURE_TRANSLATION` bật và không khai báo nhà cung cấp `fake`; ngược lại dev/e2e dùng `FakeAiGateway`. **Chi phí ghi ở MỘT chỗ**: usage của lời gọi không stream (dịch, mở đầu hội thoại) đi qua `AiUsageListener`; bean thật `AiCostRecordingListener` (package `ai.usage`) gọi `AiCostGuard.record` nên service dịch/hội thoại KHÔNG tự ghi, chỉ gọi `checkAvailable`. Chat stream báo usage trong `ChatCompletion` (không qua listener): service chat (Task 50) tự gọi `AiCostGuard.record` bằng `ChatCompletion.usage`/`providerModelKey`. `FakeAiGateway` không gọi listener (không tốn chi phí). Gemini tính output theo `max(completion_tokens, total_tokens - prompt_tokens)`.
+- Qua OpenAI SDK, thân lỗi `{"error":{...}}` của Groq chỉ còn phần bên trong `error` (có `message` ngay ở gốc), còn thân dạng mảng của Gemini được giữ nguyên; bộ phân loại chấp nhận cả ba dạng (đối tượng có `error`, đối tượng là chính lỗi, mảng).
 - Token sử dụng: gọi thường lấy từ `ChatResponse.getMetadata().getUsage()`; khi stream lấy từ chunk usage cuối của `ProviderStreamClient` (Groq và Gemini cần `stream_options.include_usage=true` mới trả usage; Groq vẫn trả kể cả khi không đặt). Gemini: `completion_tokens` **không gồm** token suy luận, `total_tokens` có gồm; tính chi phí theo `total_tokens - prompt_tokens`. Cloudflare trả thêm `usage.neurons` (số Neurons đã tiêu, mục 8.6); ghi vào `ai_cost_daily`.
 
 ### 8.2. Cấu hình (Q9, Q10, Q12, Q49)
@@ -613,7 +615,7 @@ vocasmart:
         quota-reset-zone: America/Los_Angeles    # theo tài liệu Google: reset 0h giờ Pacific (khoảng 15h giờ Việt Nam); spike chưa chạm hạn mức ngày nên chưa tự kiểm chứng
       nvidia:
         type: openai-compatible
-        base-url: https://integrate.api.nvidia.com
+        base-url: https://integrate.api.nvidia.com/v1
         api-key: ${AI_NVIDIA_API_KEY:}
         dev-only: true                           # điều khoản chỉ cho thử nghiệm
       fake:
@@ -633,7 +635,7 @@ vocasmart:
       max-output-tokens: 600                     # gồm câu trả lời + khối gợi ý (+ token suy luận nếu model có)
 ```
 
-- Đổi thứ tự hoặc model trong chuỗi bằng biến môi trường trên Render rồi deploy lại, không sửa code (Q10). Định dạng biến cụ thể chốt ở Task 45. `application-dev.yml` đặt chuỗi riêng cho dev (NVIDIA NIM hoặc `fake`).
+- Đổi thứ tự hoặc model trong chuỗi bằng biến môi trường trên Render rồi deploy lại, không sửa code (Q10). **Định dạng biến (chốt ở Task 45)**: dùng cú pháp ràng buộc có sẵn của Spring Boot, mỗi mục một bộ ba biến `VOCASMART_AI_CHAINS_<CHUOI>_<chỉ số>_<TRƯỜNG>` với `<CHUOI>` là `CHAT`, `CHAT_OPENING` hoặc `TRANSLATION` và `<TRƯỜNG>` là `PROVIDER`, `MODEL`, `REASONING_EFFORT` (chỉ số từ 0), ví dụ `VOCASMART_AI_CHAINS_CHAT_0_PROVIDER=groq`, `VOCASMART_AI_CHAINS_CHAT_0_MODEL=openai/gpt-oss-20b`, `VOCASMART_AI_CHAINS_CHAT_0_REASONING_EFFORT=low`. Biến của một chuỗi **thay toàn bộ chuỗi đó** (không trộn với danh sách trong `application.yml`), nên phải liệt kê đủ mọi mục. Đơn giá của model mới (khóa `provider/model` chứa dấu `/`, không đặt được bằng biến thường) phải có trong `pricing` của `application.yml`, hoặc đặt bằng `SPRING_APPLICATION_JSON`; thiếu thì ứng dụng dừng khởi động như mục (b) dưới đây. `application-dev.yml` đặt chuỗi riêng cho dev (NVIDIA NIM hoặc `fake`).
 - **Model có suy luận**: token suy luận tính vào giới hạn đầu ra (Groq: `completion_tokens` gồm suy luận; Gemini: không gồm trong `completion_tokens` nhưng vẫn ăn vào `max_tokens`). Đặt `reasoning-effort` cho từng mục trong chuỗi (truyền thành `reasoning_effort` của API; spike Task 42):
 
   | Model | Giá trị chốt | Ghi chú đo được (câu trả lời 1–3 câu + `<suggestions>`, `max_tokens` 600) |
@@ -647,7 +649,7 @@ vocasmart:
   | Cloudflare `@cf/qwen/qwen3.8-27b`, `@cf/google/gemma-4-26b-a4b-it` | Không dùng | Suy luận mặc định: Qwen mất 16 giây và 117 Neurons mỗi lượt, Gemma dùng hết 600 token mà không ra nội dung |
 
   Với cấu hình trên, không trường hợp nào bị cắt ở `max-output-tokens` 600. Khối `<suggestions>` là JSON do model tự viết nên vẫn có thể hỏng (Qwen hỏng 2/3 lần thử, thiếu `}` hoặc gộp đối tượng); parse lỗi ⇒ danh sách rỗng như mục 8.4.
-- Khi khởi động, nếu một tính năng AI đang bật mà (a) chuỗi của nó rỗng, (b) một mục trong chuỗi **không có đơn giá trong `pricing`**, (c) nhà cung cấp trong chuỗi thiếu key, hoặc (d) profile `prod` dùng nhà cung cấp `dev-only` ⇒ ứng dụng **dừng khởi động** với thông báo rõ ràng (Q12).
+- Khi khởi động, nếu một tính năng AI đang bật mà (a) chuỗi của nó rỗng, (b) một mục trong chuỗi **không có đơn giá trong `pricing`**, (c) nhà cung cấp trong chuỗi thiếu key (hoặc thiếu `base-url`, hoặc `base-url` Cloudflare thiếu account id, hoặc `quota-window: daily` mà `quota-reset-zone` không phải múi giờ IANA), hoặc (d) profile `prod` dùng nhà cung cấp `dev-only` ⇒ ứng dụng **dừng khởi động** với thông báo rõ ràng (Q12).
 - Chỉ dùng gói free không cần thẻ tín dụng (Q49). Gói free đổi điều khoản thường xuyên, nên mọi giá trị (model, base-url, thứ tự) nằm trong cấu hình.
 
 ### 8.3. Hạn mức & trần chi phí (Q31)
@@ -697,7 +699,7 @@ sequenceDiagram
 - Chuyển nhà cung cấp khi gửi tin chỉ xảy ra **trước khi gửi `delta` đầu tiên** cho FE (mục 8.6). Các model khác nhau có thể có giọng hơi khác nhau trong cùng hội thoại; chấp nhận được vì system prompt giữ nhân vật và chủ đề.
 
 ### 8.5. Dịch
-- Không stream. Model trả `{ translation, highlights: [{ term, meaning, partOfSpeech? }] }`, validate độ dài và `partOfSpeech` thuộc 6 từ loại (sai từ loại ⇒ bỏ trường đó, **không** coi là sai định dạng: ở spike, 3/4 model trả "phrase" hoặc "verb phrase" cho cụm từ, cả `response_format` `json_schema` cũng không ép được enum ở Qwen). Sai định dạng ⇒ thử mục kế tiếp trong chuỗi (mục 8.6); hết chuỗi ⇒ `502` và hoàn lượt.
+- Không stream. Model trả `{ translation, highlights: [{ term, meaning, partOfSpeech? }] }`, validate độ dài (bản dịch tối đa 2.000 ký tự, tối đa 5 highlight, bỏ highlight thiếu `term`/`meaning`) và `partOfSpeech` thuộc 6 từ loại của ứng dụng (`verb`, `noun`, `adjective`, `adverb`, `phrasal_verb`, `phrase`; chuẩn hóa chữ thường và `phrasal verb` ⇒ `phrasal_verb`). Sai từ loại (ví dụ "verb phrase", "preposition") ⇒ bỏ trường đó, **không** coi là sai định dạng: ở spike, 3/4 model trả từ loại ngoài danh sách cho cụm từ, cả `response_format` `json_schema` cũng không ép được enum ở Qwen. Prompt dịch liệt kê đúng 6 giá trị này (Task 44 từng ghi `preposition|conjunction`, không lưu được qua `POST /words`; đã sửa ở Task 45). Sai định dạng ⇒ thử mục kế tiếp trong chuỗi (mục 8.6); hết chuỗi ⇒ `502` và hoàn lượt.
 - Nút *Lưu vào danh mục* mở `QuickAddWordDialog` điền sẵn, lưu qua `POST /words`.
 
 ### 8.6. Chuỗi nhà cung cấp và dự phòng (Q49)
@@ -757,7 +759,15 @@ Chi tiết cần nhớ khi đọc header Groq:
 - Chat stream: **chỉ chuyển trước khi gửi `delta` đầu tiên** cho FE. Lỗi sau đó ⇒ `event: error`, không lưu gì, hoàn lượt (mục 8.4).
 - Mỗi lần chuyển ghi log WARN gồm `id` nhà cung cấp, model, lý do; không ghi nội dung người dùng.
 - Hết chuỗi: mọi mục đang bị bỏ qua vì hết hạn mức ⇒ `503 AI_CAPACITY_EXHAUSTED` (FE: "Tạm hết lượt, quay lại sau"); còn lại ⇒ `502 AI_UNAVAILABLE`. Cả hai đều hoàn lượt.
-- Chuỗi chạy trong `ProviderChain`, có unit test với `ChatModel` giả: `429` phút/ngày, header, timeout, sai định dạng, `401`, hết chuỗi, hồi phục theo `Clock`.
+- Chuỗi chạy trong `ProviderChain`, có unit test với lời gọi giả và `Clock` cố định: `429` phút/ngày, header, timeout, sai định dạng, `401`, hết chuỗi, hồi phục theo `Clock`.
+- **Chi tiết cài đặt (Task 45):**
+  - Nhận ra `429` hạn mức **ngày** theo chuỗi trong thân lỗi: `(RPD)`/`(TPD)`/"per day" (Groq), `quotaId` chứa `PerDay` (Gemini), "daily"/"neurons"/mã `4006` (Cloudflare). Spike chưa chạm hạn mức ngày nên đây là theo tài liệu từng nhà cung cấp, chưa có thân thật để đối chiếu; không nhận ra ⇒ coi là hạn mức phút (60 giây hoặc thời gian chờ đọc được).
+  - Hạn mức phút: ưu tiên `retry-after`, rồi `RetryInfo.retryDelay`, rồi câu "retry in X"/"try again in X" trong `message`, cộng 1 giây; không có gì ⇒ 60 giây.
+  - `4xx` khác (400, 404, 422...) ⇒ chuyển mục, không bỏ qua (có thể chỉ do request này); ngoại lệ lạ ⇒ như lỗi tạm thời (bỏ qua 60 giây, log chỉ ghi tên lớp lỗi).
+  - Bỏ qua chủ động theo header Groq (`x-ratelimit-remaining-* = 0`) chỉ áp dụng ở chat stream, nơi `ProviderStreamClient` đọc được header của response `200`; ở gọi không stream Spring AI không trả header của response thành công nên chỉ phản ứng khi gặp `429`.
+  - Chưa cộng dồn `neurons` của Cloudflare để bỏ qua chủ động gần 10.000 (mục "nên"): Task 46 ghi `neurons` qua `Usage.neurons`, phản ứng khi gặp `429` hạn mức ngày là đủ cho v1.1.
+  - `request-timeout` 30 giây là ngân sách cho cả chuỗi tính theo `System.nanoTime` (không theo `Clock`); lần thử nào còn ít hơn `attempt-timeout` thì chỉ được phần còn lại.
+  - Chat stream: `onDelta` của người nghe ném exception (ví dụ khách đã rời trang) ⇒ đóng kết nối tới nhà cung cấp, không còn callback nào nữa, không bỏ qua mục.
 
 ### 8.7. Quyền riêng tư với gói AI free (Q51)
 - Gói free của các nhà cung cấp (ví dụ Gemini API) có thể dùng nội dung gửi lên để cải thiện dịch vụ và cho người thật xem.
@@ -1026,7 +1036,7 @@ Profile dev (v1.1) dùng NVIDIA NIM (`dev-only`) hoặc key free của chủ d�
 | `JAVA_TOOL_OPTIONS` | Render | Mục 13.3 |
 | `FEATURE_TRANSLATION`, `FEATURE_CHAT`, `FEATURE_SHADOWING` | Render | `false` ở v1.0. `FEATURE_SHADOWING=true` từ Task 41; job e2e của CI cũng bật |
 | `AI_GROQ_API_KEY`, `AI_GEMINI_API_KEY`, `AI_CLOUDFLARE_ACCOUNT_ID`, `AI_CLOUDFLARE_API_TOKEN` | Render, `.env` local | v1.1. Chỉ gói free không cần thẻ (Q49); chỉ cần key của nhà cung cấp có trong chuỗi |
-| Biến cấu hình chuỗi và model (định dạng chốt ở Task 45), `AI_CHAT_HISTORY_WINDOW` | Render | v1.1, mặc định theo mục 8.2 |
+| `VOCASMART_AI_CHAINS_<CHAT\|CHAT_OPENING\|TRANSLATION>_<n>_<PROVIDER\|MODEL\|REASONING_EFFORT>`, `AI_CHAT_HISTORY_WINDOW` | Render | v1.1, tùy chọn. Ghi đè **cả chuỗi** (mục 8.2); không đặt thì dùng chuỗi trong `application.yml` |
 | `AI_NVIDIA_API_KEY` | `.env` local | Chỉ dev |
 | `UNREAL_SPEECH_API_KEY` | `.env` local | Chỉ cho script tạo âm thanh Shadowing (Q50), không đặt trên Render |
 | `AI_DAILY_COST_CAP_USD` | Render | `0.66` |

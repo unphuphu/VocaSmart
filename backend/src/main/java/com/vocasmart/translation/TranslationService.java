@@ -81,27 +81,9 @@ public class TranslationService {
 			quota.refund(ticket);
 			throw new ApiException(ErrorCode.AI_UNAVAILABLE);
 		}
-		recordCost(result);
+		// Chi phí do AiCostRecordingListener ghi trong gateway (một chỗ duy nhất), không ghi ở đây.
 		return new TranslationResponse(result.translation().strip(), normalize(result.highlights()),
 				ticket.remaining());
-	}
-
-	/** Ghi chi phí khi nhà cung cấp báo token; lỗi ghi sổ không được làm hỏng bản dịch đã có. */
-	private void recordCost(TranslationResult result) {
-		String key = result.providerModelKey();
-		if (key == null || result.usage().isEmpty()) {
-			return;
-		}
-		int slash = key.indexOf('/');
-		if (slash <= 0 || slash == key.length() - 1) {
-			return;
-		}
-		try {
-			costGuard.record(key.substring(0, slash), key.substring(slash + 1), result.usage().get());
-		}
-		catch (RuntimeException ex) {
-			// Bản dịch đã thành công; bỏ qua lỗi ghi chi phí (không log nội dung người dùng).
-		}
 	}
 
 	static List<Highlight> normalize(List<TranslationResult.Highlight> highlights) {

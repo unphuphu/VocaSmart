@@ -20,7 +20,21 @@
 		<springdoc.version>3.2.0</springdoc.version>
 		<!-- Argon2PasswordEncoder cần BouncyCastle (kiến trúc mục 1.3); Spring Boot không quản lý phiên bản này -->
 		<bouncycastle.version>1.87</bouncycastle.version>
+		<!-- Spring AI 2.1 yêu cầu Spring Boot 4.2 (kiến trúc mục 1.3); chỉ nâng cùng Boot -->
+		<spring-ai.version>2.0.3</spring-ai.version>
 	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.ai</groupId>
+				<artifactId>spring-ai-bom</artifactId>
+				<version>${spring-ai.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
 	<dependencies>
 		<dependency>
@@ -69,6 +83,11 @@
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>${springdoc.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Chỉ starter openai: gọi Groq, Gemini (cổng OpenAI), Cloudflare qua base-url (Q56); không dùng google-genai -->
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-starter-model-openai</artifactId>
 		</dependency>
 
 		<dependency>

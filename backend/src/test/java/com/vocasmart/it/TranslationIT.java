@@ -26,6 +26,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.vocasmart.ai.gateway.AiGateway;
+import com.vocasmart.ai.gateway.AiUsageListener;
 import com.vocasmart.ai.gateway.ChatContext;
 import com.vocasmart.ai.gateway.ChatStreamListener;
 import com.vocasmart.ai.gateway.ConversationOpening;
@@ -43,7 +44,8 @@ import com.vocasmart.it.TestAccounts.Account;
  * chứa thông tin người dùng. Cổng AI là bản ghi lại tham số trong test (key giả chỉ để qua kiểm tra cấu hình, không có lời gọi mạng); cờ tắt xem {@link TranslationDisabledIT}.
  */
 @SpringBootTest(properties = { "vocasmart.features.translation=true", "vocasmart.ai.providers.gemini.api-key=test-key",
-		"vocasmart.ai.providers.groq.api-key=test-key", "vocasmart.ai.providers.cloudflare.api-key=test-key" })
+		"vocasmart.ai.providers.groq.api-key=test-key", "vocasmart.ai.providers.cloudflare.api-key=test-key",
+		"vocasmart.ai.providers.cloudflare.base-url=https://cloudflare.test/accounts/test/ai/v1" })
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, TranslationIT.RecordingGatewayConfig.class })
 class TranslationIT {
@@ -54,7 +56,14 @@ class TranslationIT {
 	record Call(String text, Direction direction) {
 	}
 
+	/** Giống {@code SpringAiGateway}: báo usage cho {@link AiUsageListener} sau lần dịch thành công. */
 	static class RecordingGateway implements AiGateway {
+
+		private final AiUsageListener listener;
+
+		RecordingGateway(AiUsageListener listener) {
+			this.listener = listener;
+		}
 
 		final List<Call> calls = new CopyOnWriteArrayList<>();
 
@@ -68,7 +77,11 @@ class TranslationIT {
 		@Override
 		public TranslationResult translate(String text, Direction direction) {
 			calls.add(new Call(text, direction));
-			return next.get();
+			TranslationResult result = next.get();
+			if (result.providerModelKey() != null && result.usage().isPresent()) {
+				listener.onUsage(result.providerModelKey(), result.usage().get());
+			}
+			return result;
 		}
 
 		@Override
@@ -88,8 +101,8 @@ class TranslationIT {
 
 		@Bean
 		@Primary
-		RecordingGateway recordingGateway() {
-			return new RecordingGateway();
+		RecordingGateway recordingGateway(AiUsageListener listener) {
+			return new RecordingGateway(listener);
 		}
 
 	}
@@ -268,12 +281,18 @@ class TranslationIT {
 	}
 
 	@Test
-	void recordsTokenUsageOfSuccessfulCalls() throws Exception {
+	void recordsTokenUsageOfSuccessfulCallsExactlyOnce() throws Exception {
+		// Cổng báo usage cho AiCostRecordingListener (một chỗ ghi duy nhất); service không ghi thêm.
 		mockMvc.perform(a.json(post(BASE), body("Hello", "EN_VI"))).andExpect(status().isOk());
 		assertThat(jdbc.queryForMap("""
 				select input_tokens, output_tokens from ai_cost_daily where provider = 'fake' and model = 'fake-1'"""))
 			.containsEntry("input_tokens", 12L)
 			.containsEntry("output_tokens", 34L);
+		mockMvc.perform(a.json(post(BASE), body("Hello again", "EN_VI"))).andExpect(status().isOk());
+		assertThat(jdbc.queryForMap("""
+				select input_tokens, output_tokens from ai_cost_daily where provider = 'fake' and model = 'fake-1'"""))
+			.containsEntry("input_tokens", 24L)
+			.containsEntry("output_tokens", 68L);
 	}
 
 	@Test
