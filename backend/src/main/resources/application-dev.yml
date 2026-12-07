@@ -6,6 +6,24 @@ spring:
     username: ${DB_USERNAME:vocasmart}
     password: ${DB_PASSWORD:vocasmart}
 
+# AI dev: nhà cung cấp `fake` (kiến trúc 8.2, 8.6), không gọi mạng nên bật FEATURE_CHAT/FEATURE_TRANSLATION không cần key.
+# Muốn thử nhà cung cấp thật ở dev thì ghi đè chuỗi bằng biến môi trường hoặc application-local.yml.
+vocasmart:
+  ai:
+    providers:
+      fake:
+        type: fake
+        dev-only: true
+    chains:
+      chat:
+        - { provider: fake, model: fake-1 }
+      chat-opening:
+        - { provider: fake, model: fake-1 }
+      translation:
+        - { provider: fake, model: fake-1 }
+    pricing:
+      "[fake/fake-1]": { input: 0, output: 0 }
+
 springdoc:
   api-docs:
     enabled: true
