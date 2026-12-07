@@ -24,10 +24,14 @@ public record AiProperties(Map<String, Provider> providers, Chains chains, Map<S
 		chat = chat == null ? new Chat(0, 0) : chat;
 	}
 
-	/** Loại nhà cung cấp. {@code fake} trả lời mẫu cố định, không gọi mạng (chỉ dev/e2e). */
+	/**
+	 * Loại nhà cung cấp. Groq, Gemini (cổng OpenAI), Cloudflare, NVIDIA đều là {@code openai-compatible}, gọi qua
+	 * {@code base-url} (Q56; không dùng starter google-genai). {@code fake} trả lời mẫu cố định, không gọi mạng (chỉ
+	 * dev/e2e).
+	 */
 	public enum ProviderType {
 
-		OPENAI_COMPATIBLE, GOOGLE_GENAI, FAKE
+		OPENAI_COMPATIBLE, FAKE
 
 	}
 
@@ -64,8 +68,16 @@ public record AiProperties(Map<String, Provider> providers, Chains chains, Map<S
 
 	}
 
-	/** Một mục trong chuỗi: nhà cung cấp + model. */
-	public record ChainEntry(String provider, String model) {
+	/**
+	 * Một mục trong chuỗi: nhà cung cấp + model + mức suy luận (truyền thành {@code reasoning_effort}; null hoặc
+	 * rỗng ⇒ không gửi). Biến môi trường ghi đè một mục theo cú pháp ràng buộc của Spring Boot, ví dụ
+	 * {@code VOCASMART_AI_CHAINS_CHAT_0_PROVIDER}, {@code ..._MODEL}, {@code ..._REASONING_EFFORT} (kiến trúc 13.7).
+	 */
+	public record ChainEntry(String provider, String model, String reasoningEffort) {
+
+		public ChainEntry {
+			reasoningEffort = reasoningEffort == null || reasoningEffort.isBlank() ? null : reasoningEffort.strip();
+		}
 
 		/** Khóa tra {@code pricing} và ghi {@code ai_cost_daily}. */
 		public String key() {

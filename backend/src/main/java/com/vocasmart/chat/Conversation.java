@@ -17,6 +17,9 @@ import jakarta.persistence.Table;
 @Table(name = "conversation")
 public class Conversation {
 
+	/** Số tin tối đa mỗi hội thoại, tính cả USER và ASSISTANT (Q32). */
+	public static final int MAX_MESSAGES = 100;
+
 	@Id
 	@GeneratedValue
 	private UUID id;
@@ -56,6 +59,17 @@ public class Conversation {
 		this.topicVi = topicVi;
 		this.characterName = characterName;
 		this.createdAt = now;
+		this.updatedAt = now;
+	}
+
+	/** Còn chỗ để lưu thêm {@code count} tin không (Task 50 lưu tin USER và ASSISTANT theo cặp, {@code count = 2}). */
+	public boolean hasRoomFor(int count) {
+		return messageCount + count <= MAX_MESSAGES;
+	}
+
+	/** Ghi nhận đã lưu thêm {@code count} tin tại thời điểm {@code now}. */
+	public void recordMessages(int count, Instant now) {
+		this.messageCount += count;
 		this.updatedAt = now;
 	}
 

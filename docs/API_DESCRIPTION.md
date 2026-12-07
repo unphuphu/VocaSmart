@@ -43,6 +43,10 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `WORD_DUPLICATED` | 409 | Danh mục đã có từ này (không phân biệt hoa thường) |
 | `LIMIT_EXCEEDED` | 422 | Vượt hạn mức số lượng, kèm `limit` |
 | `TOO_MANY_ATTEMPTS` | 429 | Đăng nhập sai quá nhiều lần, kèm header `Retry-After` (giây) |
+| `AI_QUOTA_EXCEEDED` | 429 | Người dùng hết lượt chat hoặc dịch trong ngày (mục 10, 11) |
+| `AI_UNAVAILABLE` | 502 | AI lỗi hoặc trả dữ liệu không dùng được (mục 10, 11); lượt đã được hoàn |
+| `AI_CAPACITY_EXHAUSTED` | 503 | Mọi nhà cung cấp AI free tạm hết lượt (mục 10, 11); lượt đã được hoàn |
+| `AI_DISABLED` | 503 | Vượt trần chi phí AI trong ngày, hoặc không có cổng AI (mục 10, 11) |
 
 ---
 
@@ -1130,3 +1134,128 @@ Dịch văn bản ngắn Anh ⇄ Việt bằng AI qua chuỗi `translation` (PRD
   - `503 AI_DISABLED`: chi phí AI hôm nay (UTC) đã chạm trần, hoặc chưa cấu hình nhà cung cấp AI. Kiểm tra trước khi giữ lượt nên không tốn lượt.
   - `404 NOT_FOUND`: tính năng Dịch đang tắt.
   - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+---
+
+## 11. Chat AI (`/chat`, `/conversations`, v1.1)
+
+Luyện hội thoại tiếng Anh theo chủ đề và đóng vai (PRD 4.6, kiến trúc mục 8.4). Người dùng nhập hoặc chọn chủ đề, AI chọn nhân vật, chuẩn hóa chủ đề, chào và gợi ý 3 câu trả lời. Gửi tin nhắn (SSE) thuộc Task 50, chưa có ở mục này.
+
+**Cờ tính năng:** khi `vocasmart.features.chat=false` (mặc định ở v1.0, `GET /auth/me` trả `features.chat = false`) mọi endpoint ở mục này trả `404 NOT_FOUND`, kể cả khi body sai. Kiểm tra cờ chạy sau xác thực và CSRF, nên chưa đăng nhập vẫn là `401`, thiếu CSRF vẫn là `403`.
+
+**Lượt chat:** mỗi lần bắt đầu hội thoại mới tính 1 lượt trong hạn mức 100 lượt/ngày/người (theo múi giờ người dùng, dùng chung với tin nhắn). AI lỗi hoặc hết mọi nhà cung cấp thì lượt được hoàn lại. Không có giới hạn số hội thoại của mỗi người; mỗi hội thoại tối đa 100 tin (Q32), lời chào đầu tiên của AI đã là tin thứ 1.
+
+Tin nhắn (`ChatMessageResponse`):
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `id` | uuid | Mã tin |
+| `role` | `USER` \| `ASSISTANT` | Người nói |
+| `content` | string | Nội dung, chỉ hiển thị dạng văn bản thuần |
+| `suggestions` | `[{ "en", "vi" }]` | Gợi ý trả lời đi kèm tin `ASSISTANT` (tối đa 3); mảng rỗng với tin `USER` hoặc khi không có gợi ý |
+| `createdAt` | instant | Thời điểm lưu (UTC) |
+
+Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đã chuẩn hóa, hiển thị "Chủ đề: ..."), `characterName` (hiển thị "Nhân vật: ..."), `messageCount` (đếm cả `USER` và `ASSISTANT`), `createdAt`, `updatedAt`, `messages[]` (`ChatMessageResponse`, cũ trước). Bản tóm tắt (`ConversationSummary`) có các trường trên trừ `messages`.
+
+### 11.1. `GET /api/v1/chat/suggested-topics`: chủ đề gợi ý
+
+- **Mục đích:** 3 chủ đề bấm chọn nhanh ở màn bắt đầu. Cố định, lấy từ cấu hình `vocasmart.chat.suggested-topics` (mặc định là 3 chủ đề của thiết kế Stitch).
+- **Màn hình:** Chat AI, màn bắt đầu (`chat-start.html`).
+- **Cần đăng nhập:** có.
+- **Output `200`:**
+
+```json
+{
+  "items": [
+    { "en": "Ordering coffee at a cafe", "vi": "Đặt đồ uống tại quán cà phê" },
+    { "en": "Job interview for a marketing role", "vi": "Phỏng vấn xin việc vị trí Marketing" },
+    { "en": "Checking in at an airport hotel", "vi": "Làm thủ tục nhận phòng khách sạn" }
+  ]
+}
+```
+
+- **Lỗi:** `401 UNAUTHENTICATED`, `404 NOT_FOUND` khi tính năng đang tắt.
+
+### 11.2. `GET /api/v1/conversations?page=&size=`: danh sách hội thoại
+
+- **Mục đích:** lịch sử hội thoại của người gọi, mới cập nhật trước.
+- **Màn hình:** Chat AI, danh sách lịch sử.
+- **Cần đăng nhập:** có.
+- **Input (query):** `page` (từ 0, mặc định 0), `size` (1–50, mặc định 20).
+- **Output `200`:**
+
+```json
+{
+  "items": [
+    {
+      "id": "5b1d7c52-8f0e-4d2a-9c61-3a7e4f1b2d90", "topicEn": "Ordering coffee at a cafe",
+      "topicVi": "Đặt đồ uống tại quán cà phê", "characterName": "Emma", "messageCount": 1,
+      "createdAt": "2026-12-08T02:15:30.123456Z", "updatedAt": "2026-12-08T02:15:30.123456Z"
+    }
+  ],
+  "page": 0, "size": 20, "totalItems": 1, "totalPages": 1
+}
+```
+
+- **Lỗi:** `400 VALIDATION_ERROR` khi `page` hoặc `size` sai (`errors.size = "Max"`...), `401 UNAUTHENTICATED`, `404 NOT_FOUND` khi tính năng đang tắt.
+
+### 11.3. `GET /api/v1/conversations/{id}`: chi tiết hội thoại
+
+- **Mục đích:** mở lại một hội thoại: thông tin và toàn bộ tin nhắn theo thứ tự, gợi ý đã tách thành mảng.
+- **Màn hình:** Chat AI, màn hội thoại (`chat-conversation.html`, `/chat/:conversationId`).
+- **Cần đăng nhập:** có.
+- **Output `200`:** `ConversationDetail`.
+
+```json
+{
+  "id": "5b1d7c52-8f0e-4d2a-9c61-3a7e4f1b2d90", "topicEn": "Ordering coffee at a cafe",
+  "topicVi": "Đặt đồ uống tại quán cà phê", "characterName": "Emma", "messageCount": 1,
+  "createdAt": "2026-12-08T02:15:30.123456Z", "updatedAt": "2026-12-08T02:15:30.123456Z",
+  "messages": [
+    {
+      "id": "c4f8a1d2-6e3b-4b7a-8d15-9e0f2a3b4c5d", "role": "ASSISTANT",
+      "content": "Hi! I'm Emma. What would you like to order today?",
+      "suggestions": [
+        { "en": "A latte, please.", "vi": "Cho tôi một ly latte." },
+        { "en": "What do you recommend?", "vi": "Bạn gợi ý món nào?" },
+        { "en": "Just a glass of water.", "vi": "Chỉ cần một ly nước." }
+      ],
+      "createdAt": "2026-12-08T02:15:30.123456Z"
+    }
+  ]
+}
+```
+
+- **Lỗi:** `404 NOT_FOUND` (không tồn tại, của người khác, `id` không phải UUID, hoặc tính năng đang tắt), `401 UNAUTHENTICATED`.
+
+### 11.4. `POST /api/v1/conversations`: bắt đầu hội thoại
+
+- **Mục đích:** tạo hội thoại từ chủ đề người dùng nhập hoặc bấm chọn. Backend giữ 1 lượt chat, gọi AI (chuỗi `chat-opening`, không stream), rồi lưu hội thoại cùng lời chào (tin `ASSISTANT` đầu tiên, kèm 3 gợi ý). Không gửi tên đăng nhập, tên hiển thị hay ID người dùng cho AI.
+- **Màn hình:** Chat AI, màn bắt đầu: gửi ô nhập chủ đề hoặc bấm một chủ đề gợi ý; xong chuyển sang `/chat/:conversationId`.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:**
+
+```json
+{ "topicInput": "Quán cà phê" }
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `topicInput` | có | 1–100 ký tự, không toàn khoảng trắng; backend bỏ khoảng trắng hai đầu |
+
+- **Output `201`:** `ConversationDetail` của hội thoại vừa tạo: `characterName`, `topicEn`, `topicVi`, `messageCount = 1`, và `messages[0]` là lời chào (`greeting`) kèm 3 gợi ý (ví dụ ở mục 11.3).
+- **Lỗi:**
+  - `400 VALIDATION_ERROR`: `errors.topicInput` là `NotBlank` (thiếu, rỗng hoặc toàn khoảng trắng) hoặc `Size` (> 100 ký tự); JSON hỏng thì không có `errors`. Không trừ lượt.
+  - `429 AI_QUOTA_EXCEEDED`: đã dùng đủ 100 lượt chat hôm nay (lượt 101).
+  - `503 AI_DISABLED`: tổng chi phí AI hôm nay đã chạm trần, hoặc AI không được cấu hình. Không trừ lượt.
+  - `502 AI_UNAVAILABLE`: AI lỗi hoặc trả dữ liệu không dùng được (thiếu lời chào/nhân vật/chủ đề). Lượt đã được hoàn, không lưu gì.
+  - `503 AI_CAPACITY_EXHAUSTED`: mọi nhà cung cấp free tạm hết lượt. Lượt đã được hoàn, không lưu gì. Frontend hiện "Tạm hết lượt, quay lại sau".
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`, `404 NOT_FOUND` khi tính năng đang tắt.
+
+### 11.5. `DELETE /api/v1/conversations/{id}`: xóa hội thoại
+
+- **Mục đích:** xóa một hội thoại cùng toàn bộ tin nhắn (Q32). Không hoàn lượt chat đã dùng.
+- **Màn hình:** Chat AI, danh sách lịch sử, sau hộp thoại xác nhận.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Output `204`:** không có body.
+- **Lỗi:** `404 NOT_FOUND` (không tồn tại, của người khác, `id` không phải UUID, hoặc tính năng đang tắt), `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
