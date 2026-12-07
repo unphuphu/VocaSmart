@@ -18,6 +18,21 @@ spring:
   session:
     jdbc:
       initialize-schema: never
+  # Spring AI (kiến trúc 8.1, Q56): tắt auto-configuration của starter openai để khởi động được khi thiếu key; SpringAiGateway tự
+  # tạo OpenAiChatModel cho từng mục trong chuỗi. Chỉ đặt chat.client.enabled=false là chưa đủ: bean audio/embedding/image/
+  # moderation vẫn đòi key.
+  ai:
+    chat:
+      client:
+        enabled: false
+    model:
+      chat: none
+      embedding: none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
 
 server:
   # Render truyền cổng qua biến PORT (kiến trúc mục 13.3).
@@ -42,55 +57,59 @@ vocasmart:
     translation: ${FEATURE_TRANSLATION:false}
     chat: ${FEATURE_CHAT:false}
     shadowing: ${FEATURE_SHADOWING:false}
-  # AI v1.1 (kiến trúc mục 8.2, 8.6). Chỉ kiểm tra khi tính năng tương ứng đang bật; mọi tính năng AI tắt thì không cần key.
-  # Task 44 chưa phụ thuộc spike Task 42: model Gemini/Cloudflare và mọi base-url là mặc định tạm, Task 45 phải rà lại.
-  # Khóa pricing dạng "provider/model" chứa dấu "/" nên viết trong ngoặc vuông.
+  # AI v1.1 (kiến trúc mục 8.2, 8.6, Q56; kết quả spike Task 42). Chỉ kiểm tra khi tính năng tương ứng đang bật; mọi tính năng
+  # AI tắt thì không cần key. Khóa pricing dạng "provider/model" chứa dấu "/" nên viết trong ngoặc vuông.
+  # Đổi thứ tự/model bằng biến môi trường kiểu VOCASMART_AI_CHAINS_CHAT_0_PROVIDER / _MODEL / _REASONING_EFFORT (mục 13.7).
   ai:
     providers:
       groq:
         type: openai-compatible
-        base-url: https://api.groq.com/openai
+        base-url: https://api.groq.com/openai/v1
         api-key: ${AI_GROQ_API_KEY:}
         quota-window: rolling-24h
       cloudflare:
         type: openai-compatible
-        base-url: https://api.cloudflare.com/client/v4/accounts/${AI_CLOUDFLARE_ACCOUNT_ID:}/ai
+        base-url: https://api.cloudflare.com/client/v4/accounts/${AI_CLOUDFLARE_ACCOUNT_ID:}/ai/v1
         api-key: ${AI_CLOUDFLARE_API_TOKEN:}
         quota-window: daily
         quota-reset-zone: UTC
       gemini:
-        type: google-genai
+        type: openai-compatible
+        base-url: https://generativelanguage.googleapis.com/v1beta/openai
         api-key: ${AI_GEMINI_API_KEY:}
         quota-window: daily
         quota-reset-zone: America/Los_Angeles
       nvidia:
         type: openai-compatible
-        base-url: https://integrate.api.nvidia.com
+        base-url: https://integrate.api.nvidia.com/v1
         api-key: ${AI_NVIDIA_API_KEY:}
         dev-only: true
     chains:
       chat:
-        - { provider: groq, model: openai/gpt-oss-120b }
-        - { provider: groq, model: qwen/qwen3.8-27b }
-        - { provider: groq, model: openai/gpt-oss-20b }
-        - { provider: cloudflare, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" } # tạm, chốt ở spike
+        - { provider: groq, model: openai/gpt-oss-120b, reasoning-effort: low }
+        - { provider: groq, model: openai/gpt-oss-20b, reasoning-effort: low }
+        - { provider: groq, model: qwen/qwen3.8-27b, reasoning-effort: none }
+        - { provider: cloudflare, model: "@cf/openai/gpt-oss-120b", reasoning-effort: low }
+        - { provider: gemini, model: gemini-3.5-flash-lite, reasoning-effort: minimal }
       chat-opening:
-        - { provider: gemini, model: gemini-2.5-flash-lite } # tạm, chốt ở spike
-        - { provider: gemini, model: gemini-2.5-flash } # tạm, chốt ở spike
-        - { provider: groq, model: openai/gpt-oss-120b }
-        - { provider: cloudflare, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" }
+        - { provider: gemini, model: gemini-3.5-flash-lite, reasoning-effort: minimal }
+        - { provider: gemini, model: gemini-3.5-flash, reasoning-effort: none }
+        - { provider: groq, model: openai/gpt-oss-120b, reasoning-effort: low }
+        - { provider: groq, model: qwen/qwen3.8-27b, reasoning-effort: none }
+        - { provider: cloudflare, model: "@cf/openai/gpt-oss-120b", reasoning-effort: low }
       translation:
-        - { provider: gemini, model: gemini-2.5-flash-lite }
-        - { provider: gemini, model: gemini-2.5-flash }
-        - { provider: groq, model: openai/gpt-oss-120b }
-        - { provider: cloudflare, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" }
+        - { provider: gemini, model: gemini-3.5-flash-lite, reasoning-effort: minimal }
+        - { provider: gemini, model: gemini-3.5-flash, reasoning-effort: none }
+        - { provider: groq, model: openai/gpt-oss-120b, reasoning-effort: low }
+        - { provider: groq, model: qwen/qwen3.8-27b, reasoning-effort: none }
+        - { provider: cloudflare, model: "@cf/openai/gpt-oss-120b", reasoning-effort: low }
     pricing:
       "[groq/openai/gpt-oss-120b]": { input: 0, output: 0 }
-      "[groq/qwen/qwen3.8-27b]": { input: 0, output: 0 }
       "[groq/openai/gpt-oss-20b]": { input: 0, output: 0 }
-      "[cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast]": { input: 0, output: 0 }
-      "[gemini/gemini-2.5-flash-lite]": { input: 0, output: 0 }
-      "[gemini/gemini-2.5-flash]": { input: 0, output: 0 }
+      "[groq/qwen/qwen3.8-27b]": { input: 0, output: 0 }
+      "[cloudflare/@cf/openai/gpt-oss-120b]": { input: 0, output: 0 }
+      "[gemini/gemini-3.5-flash-lite]": { input: 0, output: 0 }
+      "[gemini/gemini-3.5-flash]": { input: 0, output: 0 }
     daily-cost-cap-usd: ${AI_DAILY_COST_CAP_USD:0.66}
     attempt-timeout: 10s
     request-timeout: 30s
