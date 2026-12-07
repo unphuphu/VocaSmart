@@ -1,0 +1,365 @@
+{
+  "lessons": [
+    {
+      "slug": "office-1",
+      "topic": "OFFICE",
+      "title": "Daily Stand-up Meeting",
+      "sortOrder": 1,
+      "voice": "female",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "Good morning, everyone. Let's keep today's stand-up short and focused.",
+          "textVi": "Chào buổi sáng mọi người. Hôm nay mình họp nhanh và đi thẳng vào trọng tâm nhé."
+        },
+        {
+          "position": 2,
+          "textEn": "Yesterday I finished the first draft of the report for the sales team.",
+          "textVi": "Hôm qua tôi đã hoàn thành bản nháp đầu tiên của báo cáo cho nhóm kinh doanh."
+        },
+        {
+          "position": 3,
+          "textEn": "Today I'm going to review the numbers and add a few charts.",
+          "textVi": "Hôm nay tôi sẽ rà soát lại số liệu và thêm vài biểu đồ."
+        },
+        {
+          "position": 4,
+          "textEn": "I'm a bit blocked because I still don't have access to the new database.",
+          "textVi": "Tôi đang hơi vướng vì vẫn chưa có quyền truy cập vào cơ sở dữ liệu mới."
+        },
+        {
+          "position": 5,
+          "textEn": "Could someone from the IT team help me with that after the meeting?",
+          "textVi": "Sau cuộc họp, ai đó bên nhóm IT có thể giúp tôi việc này được không?"
+        },
+        {
+          "position": 6,
+          "textEn": "Thanks, everyone. Let's check in again tomorrow at the same time.",
+          "textVi": "Cảm ơn mọi người. Mai mình cập nhật lại vào giờ này nhé."
+        }
+      ]
+    },
+    {
+      "slug": "office-2",
+      "topic": "OFFICE",
+      "title": "Asking for a Deadline Extension",
+      "sortOrder": 2,
+      "voice": "male",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "Do you have a few minutes? I'd like to talk about the project timeline.",
+          "textVi": "Anh có rảnh vài phút không? Tôi muốn trao đổi về tiến độ dự án."
+        },
+        {
+          "position": 2,
+          "textEn": "The client changed some requirements last week, so we need more time.",
+          "textVi": "Tuần trước khách hàng đã thay đổi một số yêu cầu, nên chúng tôi cần thêm thời gian."
+        },
+        {
+          "position": 3,
+          "textEn": "I don't want to rush the work and end up with too many mistakes.",
+          "textVi": "Tôi không muốn làm vội rồi để xảy ra quá nhiều sai sót."
+        },
+        {
+          "position": 4,
+          "textEn": "Would it be possible to move the deadline to next Friday?",
+          "textVi": "Liệu có thể dời hạn chót sang thứ Sáu tuần sau được không?"
+        },
+        {
+          "position": 5,
+          "textEn": "In the meantime, I can send you a progress update every two days.",
+          "textVi": "Trong thời gian đó, cứ hai ngày tôi sẽ gửi anh một bản cập nhật tiến độ."
+        },
+        {
+          "position": 6,
+          "textEn": "I really appreciate your understanding, and I'll keep you posted.",
+          "textVi": "Tôi rất cảm ơn anh đã thông cảm, và tôi sẽ thường xuyên báo tình hình cho anh."
+        }
+      ]
+    },
+    {
+      "slug": "office-3",
+      "topic": "OFFICE",
+      "title": "Presenting a Project Update",
+      "sortOrder": 3,
+      "voice": "female",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "Thank you all for joining. I'd like to give you a quick update on our project.",
+          "textVi": "Cảm ơn mọi người đã tham dự. Tôi xin cập nhật nhanh về dự án của chúng ta."
+        },
+        {
+          "position": 2,
+          "textEn": "Overall, we're on track, and most of the main features are already done.",
+          "textVi": "Nhìn chung chúng ta đang đúng tiến độ, và phần lớn tính năng chính đã xong."
+        },
+        {
+          "position": 3,
+          "textEn": "Last month, the number of active users grew by about fifteen percent.",
+          "textVi": "Tháng trước, số người dùng hoạt động đã tăng khoảng mười lăm phần trăm."
+        },
+        {
+          "position": 4,
+          "textEn": "However, we've had some delays with testing on older phones.",
+          "textVi": "Tuy nhiên, chúng ta bị chậm một chút ở khâu kiểm thử trên các dòng điện thoại cũ."
+        },
+        {
+          "position": 5,
+          "textEn": "To solve this, we've added two more people to the testing team.",
+          "textVi": "Để giải quyết việc này, chúng ta đã bổ sung thêm hai người vào nhóm kiểm thử."
+        },
+        {
+          "position": 6,
+          "textEn": "We expect to launch the new version by the end of next month.",
+          "textVi": "Chúng ta dự kiến ra mắt phiên bản mới trước cuối tháng sau."
+        },
+        {
+          "position": 7,
+          "textEn": "I'm happy to take any questions you might have.",
+          "textVi": "Nếu mọi người có câu hỏi gì, tôi rất sẵn lòng giải đáp."
+        }
+      ]
+    },
+    {
+      "slug": "ielts-1",
+      "topic": "IELTS",
+      "title": "Describing Your Hometown",
+      "sortOrder": 1,
+      "voice": "male",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "I come from a small coastal town in the central part of my country.",
+          "textVi": "Tôi đến từ một thị trấn nhỏ ven biển ở miền Trung đất nước tôi."
+        },
+        {
+          "position": 2,
+          "textEn": "It's not very famous, but it's well known for its fresh seafood.",
+          "textVi": "Nơi đó không nổi tiếng lắm, nhưng được nhiều người biết đến nhờ hải sản tươi ngon."
+        },
+        {
+          "position": 3,
+          "textEn": "What I like most about it is the slow and peaceful pace of life.",
+          "textVi": "Điều tôi thích nhất ở đó là nhịp sống chậm rãi và yên bình."
+        },
+        {
+          "position": 4,
+          "textEn": "People there are really friendly, and most neighbors know each other well.",
+          "textVi": "Người dân ở đó rất thân thiện, và hầu hết hàng xóm đều quen biết nhau."
+        },
+        {
+          "position": 5,
+          "textEn": "Over the past few years, it has changed quite a lot because of tourism.",
+          "textVi": "Vài năm gần đây, nơi đó đã thay đổi khá nhiều nhờ du lịch."
+        },
+        {
+          "position": 6,
+          "textEn": "If I could change one thing, I would add more parks and green spaces.",
+          "textVi": "Nếu được thay đổi một điều, tôi sẽ xây thêm công viên và mảng xanh."
+        }
+      ]
+    },
+    {
+      "slug": "ielts-2",
+      "topic": "IELTS",
+      "title": "Describe a Skill You Learned",
+      "sortOrder": 2,
+      "voice": "female",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "I'd like to talk about a skill I learned a few years ago, which is cooking.",
+          "textVi": "Tôi muốn kể về một kỹ năng tôi học được cách đây vài năm, đó là nấu ăn."
+        },
+        {
+          "position": 2,
+          "textEn": "When I first moved out to study, I couldn't even cook rice properly.",
+          "textVi": "Lần đầu dọn ra ở riêng để đi học, tôi thậm chí còn không nấu nổi nồi cơm cho ra hồn."
+        },
+        {
+          "position": 3,
+          "textEn": "So I started watching online videos and practicing simple dishes every weekend.",
+          "textVi": "Vì vậy tôi bắt đầu xem video trên mạng và tập nấu những món đơn giản vào mỗi cuối tuần."
+        },
+        {
+          "position": 4,
+          "textEn": "At first, it was quite frustrating because many of my dishes went wrong.",
+          "textVi": "Lúc đầu khá nản vì nhiều món tôi nấu bị hỏng."
+        },
+        {
+          "position": 5,
+          "textEn": "But little by little, I became more confident in the kitchen.",
+          "textVi": "Nhưng dần dần, tôi tự tin hơn khi vào bếp."
+        },
+        {
+          "position": 6,
+          "textEn": "Now I can cook a full meal for my family, and I really enjoy it.",
+          "textVi": "Giờ tôi có thể nấu cả một bữa ăn cho gia đình, và tôi thật sự thích việc đó."
+        },
+        {
+          "position": 7,
+          "textEn": "I think this skill has made me more patient and more independent.",
+          "textVi": "Tôi nghĩ kỹ năng này đã giúp tôi kiên nhẫn và tự lập hơn."
+        }
+      ]
+    },
+    {
+      "slug": "ielts-3",
+      "topic": "IELTS",
+      "title": "Technology and Daily Life",
+      "sortOrder": 3,
+      "voice": "male",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "In my opinion, technology has made our daily lives much more convenient.",
+          "textVi": "Theo tôi, công nghệ đã khiến cuộc sống hằng ngày của chúng ta tiện lợi hơn nhiều."
+        },
+        {
+          "position": 2,
+          "textEn": "For example, we can pay bills, order food, and study online from home.",
+          "textVi": "Ví dụ, chúng ta có thể thanh toán hóa đơn, đặt đồ ăn và học trực tuyến ngay tại nhà."
+        },
+        {
+          "position": 3,
+          "textEn": "On the other hand, many people spend too much time looking at their screens.",
+          "textVi": "Mặt khác, nhiều người dành quá nhiều thời gian nhìn vào màn hình."
+        },
+        {
+          "position": 4,
+          "textEn": "This can affect their sleep and reduce face-to-face communication.",
+          "textVi": "Điều này có thể ảnh hưởng đến giấc ngủ và làm giảm giao tiếp trực tiếp."
+        },
+        {
+          "position": 5,
+          "textEn": "I believe the key is to use technology wisely and set clear limits.",
+          "textVi": "Tôi tin điều quan trọng là sử dụng công nghệ một cách khôn ngoan và đặt ra giới hạn rõ ràng."
+        },
+        {
+          "position": 6,
+          "textEn": "Schools could also teach young people how to manage their screen time.",
+          "textVi": "Trường học cũng có thể dạy người trẻ cách quản lý thời gian dùng thiết bị."
+        }
+      ]
+    },
+    {
+      "slug": "daily-1",
+      "topic": "DAILY",
+      "title": "Ordering at a Cafe",
+      "sortOrder": 1,
+      "voice": "female",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "Hi, could I get a medium iced latte with oat milk, please?",
+          "textVi": "Chào bạn, cho mình một ly latte đá cỡ vừa với sữa yến mạch nhé."
+        },
+        {
+          "position": 2,
+          "textEn": "Could you make it a little less sweet than usual?",
+          "textVi": "Bạn pha giúp mình ít ngọt hơn bình thường một chút được không?"
+        },
+        {
+          "position": 3,
+          "textEn": "I'd also like a slice of banana bread if you still have some.",
+          "textVi": "Mình cũng muốn một lát bánh mì chuối nếu quán vẫn còn."
+        },
+        {
+          "position": 4,
+          "textEn": "It's for here, and I'll pay by card, if that's okay.",
+          "textVi": "Mình dùng tại quán, và mình thanh toán bằng thẻ nếu được nhé."
+        },
+        {
+          "position": 5,
+          "textEn": "Do you have a Wi-Fi password I could use while I work?",
+          "textVi": "Quán có mật khẩu Wi-Fi để mình dùng trong lúc làm việc không?"
+        },
+        {
+          "position": 6,
+          "textEn": "Thanks so much. I'll wait for my drink over by the window.",
+          "textVi": "Cảm ơn bạn nhiều. Mình sẽ ngồi chờ đồ uống ở chỗ cạnh cửa sổ."
+        }
+      ]
+    },
+    {
+      "slug": "daily-2",
+      "topic": "DAILY",
+      "title": "Asking for Directions",
+      "sortOrder": 2,
+      "voice": "male",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "Excuse me, I'm a little lost. Could you help me find the train station?",
+          "textVi": "Xin lỗi, tôi hơi bị lạc. Bạn có thể giúp tôi tìm ga tàu được không?"
+        },
+        {
+          "position": 2,
+          "textEn": "Is it within walking distance, or should I take a bus?",
+          "textVi": "Từ đây có đi bộ tới được không, hay tôi nên đi xe buýt?"
+        },
+        {
+          "position": 3,
+          "textEn": "So I go straight ahead and turn left at the second traffic light?",
+          "textVi": "Vậy là tôi đi thẳng rồi rẽ trái ở cột đèn giao thông thứ hai, phải không?"
+        },
+        {
+          "position": 4,
+          "textEn": "And it's right across the street from the big shopping mall, right?",
+          "textVi": "Và nó nằm ngay đối diện trung tâm mua sắm lớn, đúng không?"
+        },
+        {
+          "position": 5,
+          "textEn": "Sorry, could you say that again a little more slowly?",
+          "textVi": "Xin lỗi, bạn có thể nói lại chậm hơn một chút được không?"
+        },
+        {
+          "position": 6,
+          "textEn": "Thank you so much for your help. Have a great day!",
+          "textVi": "Cảm ơn bạn rất nhiều vì đã giúp đỡ. Chúc bạn một ngày tốt lành!"
+        }
+      ]
+    },
+    {
+      "slug": "daily-3",
+      "topic": "DAILY",
+      "title": "Making Weekend Plans",
+      "sortOrder": 3,
+      "voice": "female",
+      "sentences": [
+        {
+          "position": 1,
+          "textEn": "Hey, are you free this weekend? I was thinking we could hang out.",
+          "textVi": "Này, cuối tuần này bạn rảnh không? Mình đang tính rủ bạn đi chơi."
+        },
+        {
+          "position": 2,
+          "textEn": "There's a new night market downtown, and I heard the food is amazing.",
+          "textVi": "Ở trung tâm mới mở một khu chợ đêm, mình nghe nói đồ ăn ở đó ngon tuyệt."
+        },
+        {
+          "position": 3,
+          "textEn": "How about we meet there around six on Saturday evening?",
+          "textVi": "Hay là tối thứ Bảy mình gặp nhau ở đó khoảng sáu giờ nhé?"
+        },
+        {
+          "position": 4,
+          "textEn": "If it rains, we can watch a movie at my place instead.",
+          "textVi": "Nếu trời mưa thì mình xem phim ở nhà mình cũng được."
+        },
+        {
+          "position": 5,
+          "textEn": "Do you want to invite anyone else, or just the two of us?",
+          "textVi": "Bạn có muốn rủ thêm ai không, hay chỉ hai đứa mình thôi?"
+        },
+        {
+          "position": 6,
+          "textEn": "Great, I'll text you the address later. See you on Saturday!",
+          "textVi": "Tuyệt, lát nữa mình sẽ nhắn địa chỉ cho bạn. Hẹn gặp bạn thứ Bảy nhé!"
+        }
+      ]
+    }
+  ]
+}
