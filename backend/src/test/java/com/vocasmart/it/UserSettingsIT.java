@@ -265,6 +265,8 @@ class UserSettingsIT {
 		// Thì hệ thống (không có chủ) vẫn còn.
 		assertThat(jdbc.queryForObject("select count(*) from grammar_topic where kind = 'TENSE'", Integer.class))
 			.isEqualTo(12);
+		// Bài Shadowing là dữ liệu chung nên vẫn còn; chỉ lượt luyện của A bị xóa.
+		assertThat(jdbc.queryForObject("select count(*) from shadowing_lesson", Integer.class)).isPositive();
 	}
 
 	// ---------------------------------------------------------------- CSRF, 401
@@ -371,6 +373,17 @@ class UserSettingsIT {
 		mockMvc.perform(account.json(put("/api/v1/grammar/" + PRESENT_SIMPLE + "/progress"), """
 				{"status": "LEARNED"}"""))
 			.andExpect(status().isOk());
+
+		// Shadowing (v1.1) chưa có API (Task 39): ghi thẳng một bài chung và một lượt luyện của người dùng.
+		UUID lesson = jdbc.queryForObject("""
+				insert into shadowing_lesson (topic, title, sort_order)
+				select 'DAILY', 'Bài thử xóa tài khoản', coalesce(max(sort_order), 0) + 1
+				from shadowing_lesson where topic = 'DAILY'
+				returning id""", UUID.class);
+		jdbc.update("""
+				insert into shadowing_attempt
+				    (user_id, lesson_id, pronunciation_score, speed_score, total_score, sentences_practiced)
+				values (?, ?, 80, 70, 75, 3)""", account.id(), lesson);
 	}
 
 	/**

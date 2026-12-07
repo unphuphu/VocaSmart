@@ -81,7 +81,8 @@ database/
 │   ├── V2__seed_grammar_tenses.sql      # 12 thì hệ thống
 │   ├── V3__grammar_tense_lessons.sql    # Cột details + bài học chi tiết của 12 thì (Q46)
 │   ├── V4__grammar_unlimited_text.sql   # description, example sang text, bỏ giới hạn 500 (Q47)
-│   └── V5+...                           # v1.1: bảng v1.1, 9 bài Shadowing; số lấy tiếp khi tới lượt
+│   ├── V5__shadowing.sql                # Bảng Shadowing (mục 4.4)
+│   └── V6+...                           # v1.1: 9 bài Shadowing, bảng AI và Chat; số lấy tiếp khi tới lượt
 ├── seed/
 │   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho dev, không bao giờ chạy trên Supabase
 └── README.md                            # ERD, quy ước đặt tên, cách chạy
