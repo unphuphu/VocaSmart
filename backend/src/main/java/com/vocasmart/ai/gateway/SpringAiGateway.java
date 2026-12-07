@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -93,7 +94,7 @@ public class SpringAiGateway implements AiGateway {
 	public ConversationOpening openConversation(String topicInput) {
 		String system = PromptTemplates.render(PromptTemplates.CONVERSATION_OPENING, Map.of());
 		return callJson(properties.chains().chatOpening(), system, topicInput, RawOpening.class,
-				SpringAiGateway::validateOpening);
+				SpringAiGateway::validateOpening).value().value();
 	}
 
 	@Override
@@ -102,8 +103,12 @@ public class SpringAiGateway implements AiGateway {
 		String target = direction == Direction.EN_TO_VI ? "Vietnamese" : "English";
 		String system = PromptTemplates.render(PromptTemplates.TRANSLATION,
 				Map.of("source_language", source, "target_language", target));
-		return callJson(properties.chains().translation(), system, text, RawTranslation.class,
-				SpringAiGateway::validateTranslation);
+		Result<Called<TranslationResult>> result = callJson(properties.chains().translation(), system, text,
+				RawTranslation.class, SpringAiGateway::validateTranslation);
+		TranslationResult translation = result.value().value();
+		// Usage cũng được điền vào kết quả cho nhất quán; chi phí đã được ghi qua AiUsageListener, service không ghi nữa.
+		return new TranslationResult(translation.translation(), translation.highlights(),
+				Optional.of(result.value().usage()), result.entry().key());
 	}
 
 	@Override
@@ -125,7 +130,7 @@ public class SpringAiGateway implements AiGateway {
 		}, listener);
 	}
 
-	private <R, T> T callJson(List<ChainEntry> entries, String system, String user, Class<R> rawType,
+	private <R, T> Result<Called<T>> callJson(List<ChainEntry> entries, String system, String user, Class<R> rawType,
 			Function<R, T> validator) {
 		Result<Called<T>> result = chain.call(entries, entry -> {
 			try {
@@ -136,7 +141,7 @@ public class SpringAiGateway implements AiGateway {
 			}
 		});
 		usageListener.onUsage(result.entry().key(), result.value().usage());
-		return result.value().value();
+		return result;
 	}
 
 	private <R, T> Called<T> callEntry(ChainEntry entry, String system, String user, Class<R> rawType,

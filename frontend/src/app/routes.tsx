@@ -14,6 +14,7 @@ import { ReviewPage } from '@/features/review/pages/ReviewPage'
 import { ReviewSummaryPage } from '@/features/review/pages/ReviewSummaryPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { ShadowingPage } from '@/features/shadowing/pages/ShadowingPage'
+import { TranslatePage } from '@/features/translation/pages/TranslatePage'
 import { CategoriesPage } from '@/features/vocabulary/pages/CategoriesPage'
 import { CategoryCreatePage } from '@/features/vocabulary/pages/CategoryCreatePage'
 import { WordCreatePage, WordEditPage } from '@/features/vocabulary/pages/WordFormPage'
@@ -48,7 +49,7 @@ export const routes: RouteObject[] = [
           { path: '/grammar/:id/edit', element: <GrammarFormPage /> },
           { path: '/grammar/:id', element: <GrammarDetailPage /> },
           { path: '/settings', element: <SettingsPage /> },
-          { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate' }] },
+          { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate', element: <TranslatePage /> }] },
           { element: <FeatureRoute feature="shadowing" />, children: [{ path: '/shadowing', element: <ShadowingPage /> }] },
           { element: <FeatureRoute feature="chat" />, children: [{ path: '/chat/*' }] },
         ],

@@ -1077,3 +1077,56 @@ Các trường còn lại như ở danh sách (mục 9.1).
     - JSON hỏng hoặc sai kiểu: không có `errors`.
   - `404 NOT_FOUND`: bài không tồn tại, `id` không phải UUID, hoặc tính năng đang tắt.
   - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+## 10. Dịch (`/translations`, v1.1)
+
+Dịch văn bản ngắn Anh ⇄ Việt bằng AI qua chuỗi `translation` (PRD 4.7, kiến trúc 5.5 và 8.5). Không lưu lịch sử dịch. Mỗi lần dịch thành công tốn 1 lượt dịch (mặc định 100 lượt/ngày theo múi giờ người dùng, tách với lượt chat). Chỉ văn bản và chiều dịch được gửi tới AI; không gửi `username`, `displayName` hay `userId` (Q51).
+
+**Cờ tính năng:** khi `vocasmart.features.translation=false` (mặc định ở v1.0, `GET /auth/me` trả `features.translation = false`) endpoint trả `404 NOT_FOUND`, kể cả khi body sai và không tốn lượt. Kiểm tra cờ chạy sau xác thực và CSRF, nên chưa đăng nhập vẫn là `401`, thiếu CSRF vẫn là `403`.
+
+### 10.1. `POST /api/v1/translations`: dịch văn bản
+
+- **Mục đích:** dịch `text` theo chiều `direction` và trả bản dịch cùng vài từ/cụm từ nổi bật để lưu vào danh mục.
+- **Màn hình:** Dịch (`translation.html`, `/translate`), nút *Dịch ngay*. Nút *Lưu vào danh mục* ở từng từ nổi bật mở `QuickAddWordDialog` rồi lưu qua `POST /words` (mục 3.2).
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:**
+
+```json
+{ "text": "I look forward to hearing from you.", "direction": "EN_VI" }
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `text` | có | Không rỗng sau khi bỏ khoảng trắng đầu cuối, tối đa 500 ký tự (đếm `length()` của chuỗi, khớp bộ đếm "x / 500"). Backend `strip()` rồi mới gửi tới AI |
+| `direction` | có | `EN_VI` (Anh sang Việt) hoặc `VI_EN` (Việt sang Anh) |
+
+- **Output `200`:**
+
+```json
+{
+  "translation": "Tôi mong nhận được phản hồi từ bạn.",
+  "highlights": [
+    { "term": "look forward to", "meaning": "mong chờ", "partOfSpeech": "PHRASAL_VERB" },
+    { "term": "hear from", "meaning": "nhận tin từ" }
+  ],
+  "remainingToday": 99
+}
+```
+
+| Trường | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `translation` | string | Bản dịch đã bỏ khoảng trắng đầu cuối. Hiển thị dạng văn bản thuần |
+| `highlights` | array | Tối đa 10 phần tử (phần dư bị cắt); có thể rỗng. Phần tử thiếu `term` hoặc `meaning` bị bỏ |
+| `highlights[].term` | string | Từ/cụm từ nổi bật (tối đa 100 ký tự), thường là tiếng Anh |
+| `highlights[].meaning` | string | Nghĩa tiếng Việt (tối đa 200 ký tự) |
+| `highlights[].partOfSpeech` | string | Một trong `VERB`, `NOUN`, `ADJECTIVE`, `ADVERB`, `PHRASAL_VERB`, `PHRASE`. AI trả từ loại khác (ví dụ "verb phrase") hoặc không trả ⇒ **bỏ hẳn trường**, không lỗi |
+| `remainingToday` | number | Số lượt dịch còn lại hôm nay sau lượt này (`limit - used`) |
+
+- **Lỗi:**
+  - `400 VALIDATION_ERROR`, không tốn lượt, không gọi AI. `errors`: `text` (`NotBlank`, `Size`), `direction` (`NotNull`). `direction` ngoài hai giá trị hoặc JSON hỏng: không có `errors`.
+  - `429 AI_QUOTA_EXCEEDED`: hết lượt dịch hôm nay. FE: "Bạn đã dùng hết lượt hôm nay, quay lại vào ngày mai".
+  - `502 AI_UNAVAILABLE`: AI lỗi hoặc trả kết quả không dùng được (bản dịch rỗng, sai định dạng ở mọi mục của chuỗi). Lượt đã được hoàn.
+  - `503 AI_CAPACITY_EXHAUSTED`: mọi nhà cung cấp trong chuỗi `translation` đang hết hạn mức free. Lượt đã được hoàn. FE: "Tạm hết lượt, quay lại sau" (Q49).
+  - `503 AI_DISABLED`: chi phí AI hôm nay (UTC) đã chạm trần, hoặc chưa cấu hình nhà cung cấp AI. Kiểm tra trước khi giữ lượt nên không tốn lượt.
+  - `404 NOT_FOUND`: tính năng Dịch đang tắt.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.

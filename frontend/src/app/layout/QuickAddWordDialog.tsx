@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { FormAlert } from '@/components/form/FormAlert'
@@ -26,13 +26,34 @@ interface QuickAddWordButtonProps {
 export function QuickAddWordButton({ defaultCategoryId }: QuickAddWordButtonProps) {
   const [open, setOpen] = useState(false)
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <QuickAddWordDialog open={open} onOpenChange={setOpen} defaultCategoryId={defaultCategoryId}>
       <Dialog.Trigger className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]">
         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
           add
         </span>
         <span className="font-label text-label-lg">{m.wordForm.quickOpen}</span>
       </Dialog.Trigger>
+    </QuickAddWordDialog>
+  )
+}
+
+type QuickAddInitial = NonNullable<Parameters<typeof useWordForm>[0]['initial']>
+
+interface QuickAddWordDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  defaultCategoryId?: string
+  /** Từ, nghĩa điền sẵn (màn Dịch: *Lưu vào danh mục*). */
+  initial?: QuickAddInitial
+  /** Nút mở (`Dialog.Trigger`); bỏ qua khi mở bằng `open` từ bên ngoài, khi đó focus trả về phần tử đã mở. */
+  children?: ReactNode
+}
+
+/** Hộp thoại thêm nhanh điều khiển được từ ngoài; `QuickAddWordButton` là bản có nút mở ở Topbar. */
+export function QuickAddWordDialog({ open, onOpenChange, defaultCategoryId, initial, children }: QuickAddWordDialogProps) {
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      {children}
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-inverse-surface/50" />
         <Dialog.Content
@@ -58,14 +79,28 @@ export function QuickAddWordButton({ defaultCategoryId }: QuickAddWordButtonProp
               </span>
             </Dialog.Close>
           </header>
-          {open && <QuickAddContent defaultCategoryId={defaultCategoryId} onSaved={() => setOpen(false)} />}
+          {open && (
+            <QuickAddContent
+              defaultCategoryId={defaultCategoryId}
+              initial={initial}
+              onSaved={() => onOpenChange(false)}
+            />
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   )
 }
 
-function QuickAddContent({ defaultCategoryId, onSaved }: { defaultCategoryId?: string; onSaved: () => void }) {
+function QuickAddContent({
+  defaultCategoryId,
+  initial,
+  onSaved,
+}: {
+  defaultCategoryId?: string
+  initial?: QuickAddInitial
+  onSaved: () => void
+}) {
   const options = useCategoryOptions()
   if (options.isPending) {
     return (
@@ -89,19 +124,21 @@ function QuickAddContent({ defaultCategoryId, onSaved }: { defaultCategoryId?: s
     )
   }
   const categoryId = options.data.find((c) => c.id === defaultCategoryId)?.id ?? options.data[0]!.id
-  return <QuickAddForm categories={options.data} defaultCategoryId={categoryId} onSaved={onSaved} />
+  return <QuickAddForm categories={options.data} defaultCategoryId={categoryId} initial={initial} onSaved={onSaved} />
 }
 
 function QuickAddForm({
   categories,
   defaultCategoryId,
+  initial,
   onSaved,
 }: {
   categories: CategoryOption[]
   defaultCategoryId: string
+  initial?: QuickAddInitial
   onSaved: () => void
 }) {
-  const { form, onSubmit, formError, pending } = useWordForm({ defaultCategoryId, onSaved })
+  const { form, onSubmit, formError, pending } = useWordForm({ defaultCategoryId, initial, onSaved })
   const {
     register,
     formState: { errors },

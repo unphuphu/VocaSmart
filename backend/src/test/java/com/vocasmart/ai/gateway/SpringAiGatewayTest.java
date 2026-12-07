@@ -175,6 +175,10 @@ class SpringAiGatewayTest {
 				new TranslationResult.Highlight("he", "anh ấy", null),
 				new TranslationResult.Highlight("quit", "thôi", null));
 		assertThat(usageKeys).containsExactly("pa/model-a");
+		// Usage cũng nằm trong kết quả; listener chỉ được gọi MỘT lần cho một lần dịch.
+		assertThat(result.usage()).contains(new Usage(40, 30));
+		assertThat(result.providerModelKey()).isEqualTo("pa/model-a");
+		assertThat(usages).hasSize(1);
 		// Gemini kiểu: output = total - prompt = 30 (lớn hơn completion 10).
 		assertThat(usages).containsExactly(new Usage(40, 30));
 		assertThat(auths).containsExactly("Bearer " + SECRET_KEY);
