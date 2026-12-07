@@ -50,6 +50,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:scripts
       - run: npm run build
 
   # Playwright + axe (kiến trúc mục 12, 13.6): backend + Postgres khởi động trong job, Vite proxy /api sang backend

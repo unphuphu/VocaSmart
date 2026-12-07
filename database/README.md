@@ -30,6 +30,26 @@ psql -h localhost -p 5433 -U vocasmart vocasmart                     # mật kh�
 - Gọi extension bằng tên đầy đủ: `extensions.unaccent(...)`, `extensions.gin_trgm_ops`. Index tìm kiếm dùng `public.immutable_unaccent(lower(...))`.
 - `seed/dev_sample_data.sql` (khi có) chỉ dùng cho dev, không bao giờ chạy trên Supabase.
 
+## Nội dung Shadowing và giọng mẫu (Task 38, kiến trúc 9.5, Q33, Q50)
+
+Nguồn nội dung là `content/shadowing-lessons.json` (9 bài = 3 chủ đề × 3 bài, mỗi bài 4–8 câu). `migrations/V6__seed_shadowing.sql` (số tạm) và file mp3 trong `frontend/public/audio/shadowing/<slug>/<nn>.mp3` đều **sinh bằng script**, không viết tay. Script chỉ dùng Node 22+ và `fetch`, không cần `npm install`.
+
+1. **Duyệt nội dung.** Chủ dự án đọc `content/shadowing-lessons.json`: câu tiếng Anh tự nhiên, dễ nhại lại (khoảng 8–20 từ), nghĩa tiếng Việt đúng. Mỗi bài có `voice` (`female`/`male`) để chọn giọng đọc. Sửa xong thì kiểm tra:
+   ```bash
+   cd frontend
+   node scripts/generate-shadowing-audio.mjs --dry-run   # kiểm tra JSON, in số ký tự sẽ gửi; không gọi mạng, không ghi file
+   npm run test:scripts                                  # test của script (node:test)
+   ```
+2. **Đặt key.** Đăng ký Unreal Speech (gói free), đọc điều khoản (có cần ghi nguồn không, xem PLAN Task 38), thêm `UNREAL_SPEECH_API_KEY=...` vào `.env` ở gốc repo. Không commit `.env`, không đặt key trên Render.
+3. **Chạy script.** Lần đầu nên xác nhận các hằng số ở đầu script (endpoint, tên giọng, `Bitrate`, `Codec`) với tài liệu chính thức.
+   ```bash
+   cd frontend
+   node --env-file=../.env scripts/generate-shadowing-audio.mjs
+   ```
+   Câu đã có file và hash nội dung khớp `public/audio/shadowing/manifest.json` thì bỏ qua, nên chạy lại không tốn lượt và cho cùng file SQL. Sửa một câu thì chỉ câu đó được tạo lại. Script chỉ ghi migration khi đủ mp3 cho mọi câu. Nếu số `V6` đã bị dùng: `--migration=V7__seed_shadowing.sql`.
+4. **Nghe thử** vài file trong `frontend/public/audio/shadowing/`; `duration_ms` trong SQL phải khớp thời lượng file (sai lệch < 100 ms).
+5. **Commit** mp3, `manifest.json` và migration seed cùng một PR; chạy `cd backend && ./mvnw verify` trước khi mở PR. Đã merge rồi thì không sửa migration: đổi nội dung ⇒ tạo migration mới.
+
 ## Sao lưu và khôi phục (kiến trúc mục 13.5)
 
 `.github/workflows/backup.yml` chạy `pg_dump --format=custom` (client PostgreSQL 17) mỗi 02:00 sáng Chủ nhật giờ Việt Nam và khi chạy tay. Bản dump chỉ gồm schema `public` (bảng ứng dụng và `flyway_schema_history`), lưu thành artifact riêng tư của repo trong 90 ngày, tên `vocasmart-<thời điểm UTC>.dump`.

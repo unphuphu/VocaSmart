@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint --deny-warnings src e2e playwright.config.ts",
+    "lint": "oxlint --deny-warnings src e2e scripts playwright.config.ts",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "gen:api": "openapi-typescript http://localhost:8080/v3/api-docs -o src/lib/api/schema.d.ts",
     "preview": "vite preview",
     "e2e": "playwright test"

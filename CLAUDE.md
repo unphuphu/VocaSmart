@@ -33,7 +33,7 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 cd frontend && npx vitest run path/to/file.test.ts           # một file test FE
 ```
 
-CI (`ci.yml`) chạy: `./mvnw verify`, rồi FE `lint`/`typecheck`/`test`/`build`, rồi Playwright (~5 kịch bản + axe).
+CI (`ci.yml`) chạy: `./mvnw verify`, rồi FE `lint`/`typecheck`/`test`/`test:scripts`/`build`, rồi Playwright (~5 kịch bản + axe).
 
 ## Kiến trúc tổng quan
 
