@@ -82,6 +82,8 @@ jobs:
       DB_PASSWORD: vocasmart
       # Để trống ⇒ mở đăng ký, mỗi kịch bản tự tạo người dùng mới.
       REGISTRATION_INVITE_CODE: ''
+      # Tính năng đã phát hành (Task 41); Dịch và Chat vẫn tắt để kiểm tra trả 404.
+      FEATURE_SHADOWING: 'true'
       E2E_API_URL: http://localhost:8080
     steps:
       - uses: actions/checkout@v7

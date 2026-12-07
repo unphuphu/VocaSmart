@@ -803,11 +803,22 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Bật `FEATURE_SHADOWING=true` trên Render; thẻ Shadowing trên Tổng quan và mục Sidebar hết "Sắp ra mắt"; thêm kịch bản Playwright cho Shadowing (không ghi âm). Smoke test trên prod.
 
 **Tiêu chí nghiệm thu:**
+- [x] Playwright: Shadowing mở được từ Sidebar và Tổng quan, nghe/đổi tốc độ/ẩn nghĩa/đổi chủ đề; Dịch và Chat vẫn "Sắp ra mắt", API Chat trả 404; axe sáng và tối không có lỗi `serious`/`critical`.
+- [ ] Chủ dự án bật `FEATURE_SHADOWING=true` trên Render sau khi Task 40, 41 merge.
 - [ ] Shadowing chạy trên prod (Chrome, Edge); Dịch và Chat vẫn "Sắp ra mắt" và trả 404.
 
 **Kiểm chứng:** checklist tay trên prod; Playwright.
 **Phụ thuộc:** Task 40.
 **Quy mô:** S.
+
+**Kết quả (07/12/2026, phần code):** Sidebar và thẻ Tổng quan đã tự đổi theo `features.shadowing` từ Task 26–28, không cần sửa mã. Job e2e trong `ci.yml` chạy backend với `FEATURE_SHADOWING=true`. Thêm `e2e/shadowing.spec.ts` (2 kịch bản: luồng nghe không ghi âm; Dịch/Chat vẫn tắt, `GET /shadowing/lessons` trả 9 bài, `GET /chat/suggested-topics` trả 404) và màn Shadowing vào `accessibility.spec.ts` (sáng, tối). Toàn bộ Playwright 9/9 xanh với backend thật. Còn: bật cờ trên Render và thử tay trên prod (chủ dự án).
+
+**Checklist tay trên prod (Chrome và Edge):**
+1. Sidebar: Shadowing bấm được; Dịch tiếng Anh, Chat AI vẫn "Sắp ra mắt".
+2. Nghe một bài ở 0.75x, 1.0x, 1.25x; âm thanh là giọng mẫu (không phải giọng máy của trình duyệt).
+3. Ghi âm một câu (cho phép micro, đồng ý thông báo quyền riêng tư) ⇒ hiện điểm Phát âm/Tốc độ/Tổng.
+4. *Hoàn thành bài* ⇒ "Đã lưu điểm bài luyện", streak trên Topbar là ít nhất 1, Tổng quan có ngày hôm nay trong lịch.
+5. Chặn micro ⇒ có thông báo, vẫn nghe được.
 
 #### Luồng B — AI
 
