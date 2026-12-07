@@ -72,6 +72,7 @@ class DataIsolationIT {
 			"DELETE /api/v1/grammar/{id}",
 			"PUT /api/v1/grammar/{id}/progress",
 			"GET /api/v1/conversations/{id}",
+			"POST /api/v1/conversations/{id}/messages",
 			"DELETE /api/v1/conversations/{id}");
 
 	/** Endpoint không nhận ID tài nguyên nào: chỉ đọc/ghi dữ liệu của người đang đăng nhập (hoặc không cần đăng nhập). */
@@ -307,6 +308,8 @@ class DataIsolationIT {
 				new Probe("PUT /api/v1/grammar/{id}/progress", "trạng thái học cấu trúc của B",
 						a.json(put(grammar + bGrammar + "/progress"), "{\"status\": \"LEARNED\"}")),
 				new Probe("GET /api/v1/conversations/{id}", "hội thoại của B", read(get("/api/v1/conversations/" + bConversation))),
+				new Probe("POST /api/v1/conversations/{id}/messages", "gửi tin vào hội thoại của B",
+						a.json(post("/api/v1/conversations/" + bConversation + "/messages"), "{\"content\": \"Hello\"}")),
 				new Probe("DELETE /api/v1/conversations/{id}", "xóa hội thoại của B",
 						write(delete("/api/v1/conversations/" + bConversation))));
 	}

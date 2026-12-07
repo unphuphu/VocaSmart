@@ -57,6 +57,12 @@ class ConversationDisabledIT {
 			.andExpect(jsonPath("$.code").value("NOT_FOUND"));
 		mockMvc.perform(a.json(post(ConversationIT.BASE), "{\"topicInput\": \"\"}")).andExpect(status().isNotFound());
 		mockMvc.perform(a.json(delete(ConversationIT.BASE + "/" + id), "")).andExpect(status().isNotFound());
+		// Gửi tin (SSE): tắt cờ thì 404 ngay cả khi body sai, không mở stream.
+		mockMvc.perform(a.json(post(ConversationIT.BASE + "/" + id + "/messages"), "{\"content\": \"Hello\"}"))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("NOT_FOUND"));
+		mockMvc.perform(a.json(post(ConversationIT.BASE + "/" + id + "/messages"), "{\"content\": \"\"}"))
+			.andExpect(status().isNotFound());
 	}
 
 	@Test

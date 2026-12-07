@@ -122,7 +122,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 47: API Dịch
 - [ ] Task 48: Màn Dịch + phát hành Dịch
 - [x] Task 49: Chat: mở đầu, danh sách, xóa hội thoại
-- [ ] Task 50: Chat: gửi tin qua SSE
+- [x] Task 50: Chat: gửi tin qua SSE (code và test xong; còn thử tay qua Vercel rewrite trên prod)
 - [ ] Task 51: Màn Chat AI
 - [ ] Task 52: Phát hành v1.1
 
@@ -957,15 +957,17 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `POST /conversations/{id}/messages` theo kiến trúc 8.4: kiểm tra và trừ lượt trong transaction ngắn, stream ngoài transaction (không giữ kết nối DB, pool prod chỉ 5), lưu tin USER + ASSISTANT trong transaction ngắn khi xong; event `ready` ngay; tách khối `<suggestions>`; hủy lời gọi tới nhà cung cấp khi người dùng rời trang.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Hội thoại 30 tin ⇒ request tới AI gồm đúng system prompt + 6 tin gần nhất (bắt đầu bằng tin `USER`) + tin mới, không có khối gợi ý, không có tên người dùng (Q52).
-- [ ] Thẻ `<suggestions>` bị cắt giữa hai `delta` vẫn không lọt ra FE (test với `FakeAiGateway` chia nhỏ từng ký tự).
-- [ ] Lỗi giữa chừng không lưu gì và hoàn lượt; đủ 100 tin ⇒ `422 CONVERSATION_FULL`.
-- [ ] 6 stream cùng lúc mà các API khác vẫn trả lời bình thường (không cạn pool).
+- [x] Hội thoại 30 tin ⇒ request tới AI gồm đúng system prompt + 6 tin gần nhất (bắt đầu bằng tin `USER`) + tin mới, không có khối gợi ý, không có tên người dùng (Q52).
+- [x] Thẻ `<suggestions>` bị cắt giữa hai `delta` vẫn không lọt ra FE (test với `FakeAiGateway` chia nhỏ từng ký tự).
+- [x] Lỗi giữa chừng không lưu gì và hoàn lượt; đủ 100 tin ⇒ `422 CONVERSATION_FULL`.
+- [x] 6 stream (làm ở local, pool 5) cùng lúc mà các API khác vẫn trả lời bình thường (không cạn pool).
 - [ ] Thử thật qua Vercel rewrite một stream dài 30–60 giây.
 
 **Kiểm chứng:** `ChatStreamIT` với `FakeAiGateway`; thử tay trên prod.
 **Phụ thuộc:** Task 49.
 **Quy mô:** M.
+
+**Kết quả (07/12/2026):** `POST /conversations/{id}/messages` trong `ChatController`, logic ở `chat/ChatStreamService`; hàm thuần `domain.chat.SuggestionStreamFilter` (tách thẻ, test từng ký tự và mọi điểm cắt) và `chat/SuggestionParser` (JSON gợi ý, lỗi ⇒ rỗng). Kiểm tra trước stream trả JSON (400, 404, 422 `CONVERSATION_FULL`, 503 `AI_DISABLED`, 503 `AI_CAPACITY_EXHAUSTED` khi hết chỗ stream, 429); sau đó `SseEmitter` + virtual thread riêng giới hạn bằng `Semaphore` (`vocasmart.chat.max-concurrent-streams`, mặc định 20), không giữ kết nối DB lúc stream. Lưu USER + ASSISTANT một transaction ngắn có khóa ghi hội thoại. Chi phí ghi từ `ChatCompletion.usage`. Mọi lỗi sau khi mở stream đi qua `event: error` (kể cả hết chuỗi trước delta đầu), hoàn lượt trước khi gửi. Định dạng event giữ nguyên hợp đồng FE (`ready`, `delta`, `suggestions`, `done{remainingToday}`, `error{code,message}`). Quyết định lệch kiến trúc (đã sửa mục 8.4): timeout 60 giây do hẹn giờ tự quản vì sau timeout của `SseEmitter` Spring đã đóng emitter, không gửi được `error` (`vocasmart.chat.stream-timeout`, emitter đặt dư 10 giây); `max-output-tokens` 600 thay 300; không có heartbeat nên client rời đi trước delta đầu chỉ bị phát hiện khi ghi. Test: `SuggestionStreamFilterTest` 21, `SuggestionParserTest` 9, `ChatStreamIT` 20 (máy chủ thật + HttpClient, pool 5: thứ tự event, header, 30 tin ⇒ 5 tin bắt đầu bằng USER, không tên người dùng, lỗi giữa chừng, 422, 429, 503, 400, A/B 404, 401/403, client ngắt ⇒ hủy + hoàn lượt, 6 stream mà `/auth/me` < 1,5 giây và kết nối DB đang dùng ≤ 2, hết chỗ stream), `ChatStreamTimeoutIT` 1, thêm vào `DataIsolationIT` và `ConversationDisabledIT`. `./mvnw verify` xanh (311 test đơn vị + 268 IT). Chưa làm: thử thật qua Vercel rewrite một stream 30–60 giây và nhà cung cấp thật (chủ dự án thử trên prod).
 
 #### Task 51: Màn Chat AI
 **Mô tả:** Chuyển `chat-start.html`, `chat-conversation.html`; lịch sử và xóa hội thoại; `lib/api/sse.ts` (`fetch` + `ReadableStream`, có CSRF); dòng thông báo quyền riêng tư; thông báo hết lượt và "Tạm hết lượt, quay lại sau".
