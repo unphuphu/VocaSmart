@@ -43,7 +43,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `WORD_DUPLICATED` | 409 | Danh mục đã có từ này (không phân biệt hoa thường) |
 | `LIMIT_EXCEEDED` | 422 | Vượt hạn mức số lượng, kèm `limit` |
 | `TOO_MANY_ATTEMPTS` | 429 | Đăng nhập sai quá nhiều lần, kèm header `Retry-After` (giây) |
-| `AI_QUOTA_EXCEEDED` | 429 | Người dùng hết lượt chat trong ngày (mục 10, 11) |
+| `AI_QUOTA_EXCEEDED` | 429 | Người dùng hết lượt chat hoặc dịch trong ngày (mục 10, 11) |
 | `AI_UNAVAILABLE` | 502 | AI lỗi hoặc trả dữ liệu không dùng được (mục 10, 11); lượt đã được hoàn |
 | `AI_CAPACITY_EXHAUSTED` | 503 | Mọi nhà cung cấp AI free tạm hết lượt (mục 10, 11); lượt đã được hoàn |
 | `AI_DISABLED` | 503 | Vượt trần chi phí AI trong ngày, hoặc không có cổng AI (mục 10, 11) |
