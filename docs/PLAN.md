@@ -104,19 +104,29 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 **Checkpoint v1.0:** đạt tiêu chí nghiệm thu PRD 1–7, 10, 11; CI xanh; bản prod chạy với `FEATURE_*=false`; đã thử khôi phục từ bản sao lưu.
 
-### Phase 8 — v1.1 (Dịch, Chat AI, Shadowing)
-- [ ] Task 37: Spike AI với Spring AI 2.0.3
-- [ ] Task 38: Migration bảng v1.1
-- [ ] Task 39: Nền tảng AI: `AiGateway`, hạn mức, trần chi phí
-- [ ] Task 40: Dịch (API + màn hình)
-- [ ] Task 41: Chat AI: mở đầu, danh sách, xóa hội thoại
-- [ ] Task 42: Chat AI: gửi tin qua SSE
-- [ ] Task 43: Màn Chat AI
-- [ ] Task 44: Nội dung và API Shadowing
-- [ ] Task 45: Màn Shadowing + chấm điểm
-- [ ] Task 46: Thẻ v1.1 trên Tổng quan và phát hành v1.1
+### Phase 8 — v1.1 (Shadowing, Dịch, Chat AI)
 
-**Checkpoint v1.1:** đạt tiêu chí nghiệm thu PRD 8, 9, 11; tắt AI thì phần từ vựng và kiểm tra vẫn chạy.
+*Luồng A — Shadowing (không dùng AI):*
+- [ ] Task 37: Migration bảng Shadowing
+- [ ] Task 38: Nội dung 9 bài + âm thanh mẫu tạo sẵn
+- [ ] Task 39: API Shadowing
+- [ ] Task 40: Màn Shadowing + chấm điểm
+- [ ] Task 41: Phát hành Shadowing
+
+*Luồng B — AI (Dịch, Chat):*
+- [ ] Task 42: Spike AI với các gói free
+- [ ] Task 43: Migration bảng AI và Chat
+- [ ] Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
+- [ ] Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
+- [ ] Task 46: Nền tảng AI (3): hạn mức người dùng và trần chi phí
+- [ ] Task 47: API Dịch
+- [ ] Task 48: Màn Dịch + phát hành Dịch
+- [ ] Task 49: Chat: mở đầu, danh sách, xóa hội thoại
+- [ ] Task 50: Chat: gửi tin qua SSE
+- [ ] Task 51: Màn Chat AI
+- [ ] Task 52: Phát hành v1.1
+
+**Checkpoint v1.1:** đạt tiêu chí nghiệm thu PRD 8, 9, 11; tắt AI thì phần từ vựng và kiểm tra vẫn chạy; hết mọi nhà cung cấp free thì báo "Tạm hết lượt, quay lại sau".
 
 ---
 
@@ -165,7 +175,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Quy mô:** M.
 
 #### Task 2: Schema V1 cho các bảng v1.0
-**Mô tả:** Viết `database/migrations/V1__init_schema.sql` theo kiến trúc mục 2.1, 4.1, 4.3, 14: extension `unaccent`, `pg_trgm` (schema `extensions`), hàm `public.immutable_unaccent`, bảng Spring Session (copy `schema-postgresql.sql`), mọi bảng v1.0 với `CHECK`, unique index, `ON DELETE CASCADE`, index hiệu năng và GIN trigram. Bảng v1.1 để sang Task 38.
+**Mô tả:** Viết `database/migrations/V1__init_schema.sql` theo kiến trúc mục 2.1, 4.1, 4.3, 14: extension `unaccent`, `pg_trgm` (schema `extensions`), hàm `public.immutable_unaccent`, bảng Spring Session (copy `schema-postgresql.sql`), mọi bảng v1.0 với `CHECK`, unique index, `ON DELETE CASCADE`, index hiệu năng và GIN trigram. Bảng v1.1 để sang Task 37 (Shadowing) và Task 43 (AI, Chat).
 
 **Tiêu chí nghiệm thu:**
 - [x] Flyway chạy V1 sạch trên Postgres cùng major version với Supabase.
@@ -589,7 +599,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - `schema.d.ts` sinh lại từ backend tạm ở cổng 8081.
 - Chip chế độ đổi nút chính thành `/review?mode={chế độ}`; *Làm bài kiểm tra* luôn mở `/review?mode=daily`. Dòng mô tả dưới thẻ mẫu chỉ có số ở chế độ Flashcard (`dueToday`) và Theo danh mục (`categoryCount`), các chế độ khác chỉ có chữ vì API không trả số.
 - Có danh mục mà chưa có từ ⇒ "Bạn chưa có từ nào, hãy thêm từ đầu tiên" + *Thêm từ mới*.
-- Thẻ Dịch/Shadowing/Chat thành liên kết khi `features.*` bật; dòng trạng thái v1.1 để Task 46.
+- Thẻ Dịch/Shadowing/Chat thành liên kết khi `features.*` bật; dòng trạng thái v1.1 để Task 41, 48, 52.
 - Tạo/sửa/xóa danh mục giờ làm mới query `dashboard` (API_DESCRIPTION 6.1).
 
 **Kiểm chứng:** `npx vitest run src/features/dashboard`; chạy tay vòng lặp học cốt lõi.
@@ -718,20 +728,212 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 ### Phase 8 — v1.1
 
-Phase này chia ở mức thô. Trước khi bắt đầu, chạy lại skill lập kế hoạch để tách chi tiết theo kết quả của Task 37.
+**Quyết định trước khi chia task (07/12/2026, kiến trúc Q49–Q53):**
+- Chỉ dùng gói AI free không cần thẻ, nhiều nhà cung cấp xếp thành chuỗi, tự chuyển khi hết lượt, lỗi hoặc sai định dạng; hết chuỗi thì báo "Tạm hết lượt, quay lại sau" (kiến trúc 8.6).
+- Chat chỉ gửi kèm 6 tin gần nhất (Q52). Màn Chat và Dịch có dòng thông báo quyền riêng tư (Q51).
+- Giọng mẫu Shadowing tạo sẵn bằng Unreal Speech (Q50). Chấm/sửa câu bằng AI và nhận dạng giọng nói ở backend để sau v1.1 (Q53).
+- Khoảng 5 người dùng hằng ngày, giữ 100 lượt chat và 100 lượt dịch mỗi ngày mỗi người.
+- Shadowing không dùng AI nên tách thành luồng A, làm song song hoặc trước luồng B. Mỗi tính năng bật cờ `FEATURE_*` riêng khi xong, không đợi phát hành chung.
+- Số migration lấy số tiếp theo khi tới lượt (hiện có tới V4). Hai luồng chạy song song nên số trong task là số tạm: trước khi merge, rebase lên `main` và đổi tên file nếu trùng số; không sửa migration đã merge.
 
-| Task | Nội dung | Tiêu chí nghiệm thu chính | Phụ thuộc |
-|---|---|---|---|
-| 37. Spike AI | Cách bật đúng starter Spring AI 2.0.3 cho Anthropic/OpenAI/Gemini/Ollama mà không bắt khai báo key không dùng; thử `ChatClient` theo `@Qualifier`, `.entity(...)`, usage khi stream | Cập nhật kiến trúc mục 8.1; một ví dụ chạy được với Ollama ở dev | v1.0 |
-| 38. Migration v1.1 | Bảng `conversation`, `chat_message`, `ai_usage_daily`, `ai_cost_daily`, `shadowing_*` (kiến trúc 4.4) | Migration chạy sạch, `ddl-auto=validate` qua | 37 |
-| 39. Nền tảng AI | `AiGateway`, `SpringAiGateway`, `FakeAiGateway`, `AiProperties` (thiếu giá ⇒ dừng khởi động), `AiQuotaService`, `AiCostGuard` | Test hạn mức 100/ngày theo ngày người dùng, hoàn lượt khi lỗi, trần chi phí ⇒ `503`; request không chứa tên người dùng | 38 |
-| 40. Dịch | `POST /translations` + màn `translation.html` (đảo chiều, đếm 500 ký tự, sao chép, *Lưu vào danh mục* qua `QuickAddWordDialog`) | PRD 4.7; AI lỗi ⇒ `502`, không trừ lượt | 39 |
-| 41. Chat: hội thoại | `GET /chat/suggested-topics`, `GET/POST/DELETE /conversations` | Mở đầu trả nhân vật, chủ đề, lời chào, 3 gợi ý; đủ 100 tin ⇒ `422` | 39 |
-| 42. Chat: SSE | `POST /conversations/{id}/messages` theo sơ đồ kiến trúc 8.4 | Event `ready` gửi ngay; lỗi giữa chừng không lưu gì và hoàn lượt; chỉ gửi 20 tin gần nhất | 41 |
-| 43. Màn Chat AI | `chat-start.html`, `chat-conversation.html`, lịch sử, `lib/api/sse.ts` | Hiển thị dần; gợi ý chỉ điền ô chat; lỗi giữ nội dung và có *Gửi lại* | 42 |
-| 44. Shadowing: nội dung + API | Claude soạn 9 bài (chủ dự án duyệt, Q33), migration seed, API bài và lưu điểm | Điểm bài = trung bình các câu đã luyện | 38 |
-| 45. Màn Shadowing | Trình phát từng câu 0.75/1.0/1.25x, `SpeechRecognition`, `scoring.ts` có unit test, thông báo quyền riêng tư | PRD AC 9; từ chối micro hoặc trình duyệt không hỗ trợ ⇒ báo rõ, vẫn nghe được | 44 |
-| 46. Phát hành v1.1 | Thẻ Dịch/Shadowing/Chat trên Tổng quan, bật `FEATURE_*`, chọn nhà cung cấp và đặt key trên Render | PRD AC 8, 9, 11; tắt AI thì phần lõi vẫn chạy | 40, 43, 45 |
+**Định nghĩa hoàn thành bổ sung cho Phase 8:** test và CI không bao giờ gọi AI thật (dùng `FakeAiGateway` hoặc `ChatModel` giả); không commit key; request gửi tới AI không có `username`, `displayName`, `userId`.
+
+#### Luồng A — Shadowing
+
+#### Task 37: Migration bảng Shadowing
+**Mô tả:** Migration tạo `shadowing_lesson`, `shadowing_sentence`, `shadowing_attempt` theo kiến trúc 4.4 (`audio_url` là đường dẫn mp3 tạo sẵn, Q50). Entity JPA tương ứng; `shadowing_attempt` thuộc người dùng nên repository kế thừa `UserOwnedRepository`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Migration chạy sạch trên database trống và trên database có dữ liệu v1.0.
+- [ ] `ddl-auto=validate` qua; xóa tài khoản xóa luôn `shadowing_attempt` của người đó.
+
+**Kiểm chứng:** `./mvnw verify`.
+**Phụ thuộc:** v1.0.
+**File chính:** `database/migrations/V5__shadowing.sql` (số tạm), `backend/.../shadowing/*`.
+**Quy mô:** S.
+
+#### Task 38: Nội dung 9 bài + âm thanh mẫu tạo sẵn
+**Mô tả:** Claude soạn 9 bài (3 chủ đề × 3 bài, mỗi bài 4–8 câu kèm nghĩa) vào `database/content/shadowing-lessons.json`; chủ dự án duyệt (Q33). Viết `frontend/scripts/generate-shadowing-audio.mjs` (chỉ dùng `fetch` của Node): đọc JSON, gọi Unreal Speech giọng `en-US`, ghi mp3 vào `frontend/public/audio/shadowing/`, đo `duration_ms`, sinh migration seed. Chủ dự án chạy script ở máy mình với key trong `.env`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Chủ dự án đã duyệt nội dung.
+- [ ] Đủ mp3 cho mọi câu; tổng dung lượng vài MB; `duration_ms` khớp file (sai lệch < 100 ms).
+- [ ] Migration seed chạy sạch; chạy lại script cho cùng nội dung thì không đổi kết quả.
+- [ ] Đã đọc điều khoản gói free của Unreal Speech; nếu cần ghi nguồn thì ghi vào tiêu chí của Task 40.
+
+**Kiểm chứng:** nghe thử vài file; `./mvnw verify`.
+**Phụ thuộc:** Task 37 (để viết seed). Soạn nội dung làm được ngay.
+**File chính:** `database/content/shadowing-lessons.json`, `frontend/scripts/generate-shadowing-audio.mjs`, `frontend/public/audio/shadowing/*`, `database/migrations/V6__seed_shadowing.sql` (số tạm).
+**Quy mô:** M. **Cần chủ dự án:** duyệt nội dung, đăng ký Unreal Speech và chạy script.
+
+#### Task 39: API Shadowing
+**Mô tả:** `GET /shadowing/lessons?topic=`, `GET /shadowing/lessons/{id}`, `POST /shadowing/lessons/{id}/attempts` (điểm từng câu đã luyện, backend tính trung bình và lưu, Q34). Trả 404 khi `vocasmart.features.shadowing=false`. Cập nhật `API_DESCRIPTION.md`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Điểm bài = trung bình các câu đã luyện; điểm ngoài 0–100 hoặc câu không thuộc bài ⇒ `400`.
+- [ ] Danh sách trả điểm gần nhất của chính người dùng; thêm vào `DataIsolationIT`.
+- [ ] Tắt cờ ⇒ cả 3 endpoint trả 404.
+
+**Kiểm chứng:** `ShadowingIT`, `DataIsolationIT`.
+**Phụ thuộc:** Task 38.
+**File chính:** `backend/.../shadowing/*`, `docs/API_DESCRIPTION.md`.
+**Quy mô:** S.
+
+#### Task 40: Màn Shadowing + chấm điểm
+**Mô tả:** Chuyển `shadowing.html` sang React theo kiến trúc 9.5: chọn chủ đề, *Bài luyện khác*, trình phát mp3 từng câu (0.75/1.0/1.25x bằng `playbackRate`), dự phòng `speechSynthesis`, ẩn/hiện nghĩa, luyện từng câu bằng `SpeechRecognition`, `scoring.ts` có unit test, thông báo quyền riêng tư trước lần ghi âm đầu, *Hoàn thành bài*.
+
+**Tiêu chí nghiệm thu:**
+- [ ] PRD AC 9: phát đúng tốc độ, ghi âm được, hiện điểm Phát âm/Tốc độ/Tổng.
+- [ ] Từ chối micro hoặc trình duyệt không hỗ trợ ⇒ báo rõ, vẫn nghe được.
+- [ ] File mp3 lỗi ⇒ tự dùng giọng trình duyệt.
+- [ ] Có trạng thái trống/tải/lỗi; dùng được bằng bàn phím; axe không có lỗi `serious`/`critical`.
+
+**Kiểm chứng:** `npx vitest run src/features/shadowing`; thử tay trên Chrome và Edge.
+**Phụ thuộc:** Task 39.
+**File chính:** `frontend/src/features/shadowing/*`, `frontend/src/lib/speech/*`.
+**Quy mô:** M.
+
+#### Task 41: Phát hành Shadowing
+**Mô tả:** Bật `FEATURE_SHADOWING=true` trên Render; thẻ Shadowing trên Tổng quan và mục Sidebar hết "Sắp ra mắt"; thêm kịch bản Playwright cho Shadowing (không ghi âm). Smoke test trên prod.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Shadowing chạy trên prod (Chrome, Edge); Dịch và Chat vẫn "Sắp ra mắt" và trả 404.
+
+**Kiểm chứng:** checklist tay trên prod; Playwright.
+**Phụ thuộc:** Task 40.
+**Quy mô:** S.
+
+#### Luồng B — AI
+
+#### Task 42: Spike AI với các gói free
+**Mô tả:** Chủ dự án đăng ký Groq, Mistral, Google AI Studio, Cloudflare, NVIDIA (không thẻ) và đặt key vào `.env`. Spike trên nhánh riêng, không merge code, chỉ cập nhật tài liệu:
+1. Tạo nhiều `OpenAiChatModel` khác `base-url` (Groq, Mistral, Cloudflare, NVIDIA) và một model Gemini trong cùng ứng dụng với `spring.ai.chat.client.enabled=false`; khởi động được khi thiếu key của nhà cung cấp không dùng.
+2. Khi gặp `429`: đọc được mã lỗi, header (`Retry-After`, `x-ratelimit-*`) và nội dung lỗi để phân biệt hết hạn mức phút/ngày/tháng, cả khi gọi thường lẫn khi stream. Ghi lại header của từng nhà cung cấp và kiểu `quota-window` (Mistral, Gemini, Cloudflare).
+3. Model có suy luận (gpt-oss, Qwen): cách đặt mức suy luận thấp/tắt; với `max-output-tokens` 600 câu trả lời và khối gợi ý không bị cắt.
+4. Usage (token) có trả về khi stream với từng nhà cung cấp không; hủy stream giữa chừng có dừng lời gọi tới nhà cung cấp không.
+5. `.call().entity(...)` có chạy với từng model không; thử chất lượng dịch Anh–Việt và mở đầu hội thoại (5 câu mẫu mỗi chiều) để chốt chuỗi.
+6. Chốt base-url và tên model chính xác.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Cập nhật kiến trúc 8.1, 8.2, 8.6 theo kết quả (hoặc ghi rõ phương án thay thế nếu một nhà cung cấp không nối được).
+- [ ] Ví dụ chạy được ở profile dev với ít nhất 2 nhà cung cấp.
+
+**Kiểm chứng:** ghi kết quả vào PR tài liệu.
+**Phụ thuộc:** v1.0. **Cần chủ dự án:** đăng ký và lấy key (không dán key vào chat, không commit).
+**Quy mô:** M.
+
+#### Task 43: Migration bảng AI và Chat
+**Mô tả:** Migration tạo `conversation`, `chat_message`, `ai_usage_daily`, `ai_cost_daily` theo kiến trúc 4.4. Entity và repository (dữ liệu người dùng kế thừa `UserOwnedRepository`).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Migration chạy sạch; `ddl-auto=validate` qua; xóa tài khoản xóa hội thoại, tin nhắn, `ai_usage_daily` của người đó.
+
+**Kiểm chứng:** `./mvnw verify`.
+**Phụ thuộc:** v1.0 (không cần chờ spike; bảng không phụ thuộc nhà cung cấp).
+**Quy mô:** S.
+
+#### Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
+**Mô tả:** `AiProperties` (nhà cung cấp, chuỗi, `pricing`, `quota-window`, `history-window`, timeout) với kiểm tra lúc khởi động (kiến trúc 8.2: chuỗi rỗng, thiếu giá, thiếu key, `dev-only` trên prod ⇒ dừng). Interface `AiGateway`, `FakeAiGateway` cho test, nhà cung cấp `fake` trong code chính (chỉ dev/e2e) cho dev không có key và Playwright, prompt template ở `resources/prompts/`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Mỗi điều kiện dừng khởi động có test và thông báo rõ.
+- [ ] Mọi tính năng AI tắt thì ứng dụng khởi động không cần key nào.
+
+**Kiểm chứng:** `./mvnw test -Dtest=AiPropertiesTest`.
+**Phụ thuộc:** Task 42, Task 43.
+**Quy mô:** S.
+
+#### Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
+**Mô tả:** `SpringAiGateway`, `ProviderChain`, `ProviderCooldownRegistry` theo kiến trúc 8.6: chuyển mục khi `429`/`5xx`/timeout/sai định dạng, tính thời điểm hồi phục (header, `rolling-24h`, `daily`, `monthly`, thử lại mỗi giờ), timeout 10 giây mỗi lần thử và 30 giây cho cả chuỗi, stream chỉ chuyển trước `delta` đầu tiên, log WARN khi chuyển. Chốt định dạng biến môi trường cho chuỗi.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Unit test với `ChatModel` giả và `Clock` cố định cho mọi dòng của bảng "Khi nào chuyển" và cách tính hồi phục.
+- [ ] Hết chuỗi vì hạn mức ⇒ `AI_CAPACITY_EXHAUSTED`; vì lỗi ⇒ `AI_UNAVAILABLE`.
+- [ ] Log không chứa nội dung người dùng.
+
+**Kiểm chứng:** `./mvnw test -Dtest=ProviderChainTest`.
+**Phụ thuộc:** Task 44.
+**Quy mô:** M.
+
+#### Task 46: Nền tảng AI (3): hạn mức người dùng và trần chi phí
+**Mô tả:** `AiQuotaService` (`UPDATE ... WHERE count < 100 RETURNING`, ngày theo múi giờ người dùng, hoàn lượt khi lỗi hoặc hết chuỗi) và `AiCostGuard` (ghi token/chi phí theo `provider/model` vào `ai_cost_daily`, chặn khi vượt trần, WARN ở 80%).
+
+**Tiêu chí nghiệm thu:**
+- [ ] Test hạn mức 100/ngày quanh nửa đêm giờ người dùng; 2 request song song khi còn 1 lượt ⇒ chỉ 1 qua.
+- [ ] Hoàn lượt khi `502`/`503`; vượt trần ⇒ `503 AI_DISABLED`.
+
+**Kiểm chứng:** `AiQuotaIT`.
+**Phụ thuộc:** Task 45.
+**Quy mô:** S.
+
+#### Task 47: API Dịch
+**Mô tả:** `POST /translations` (kiến trúc 8.5) qua chuỗi `translation`. Cập nhật `API_DESCRIPTION.md`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] PRD 4.7: hai chiều, ≤ 500 ký tự, trả `remainingToday`; sai định dạng ⇒ thử mục kế tiếp.
+- [ ] Mã lỗi `429 AI_QUOTA_EXCEEDED`, `502`, `503` đúng và hoàn lượt; tắt cờ ⇒ 404; request tới AI không có tên người dùng.
+
+**Kiểm chứng:** `TranslationIT` với `FakeAiGateway`.
+**Phụ thuộc:** Task 46.
+**Quy mô:** S.
+
+#### Task 48: Màn Dịch + phát hành Dịch
+**Mô tả:** Chuyển `translation.html`: đảo chiều, đếm "x / 500", xóa văn bản, nghe phát âm tiếng Anh, *Dịch ngay*, *Sao chép* ("Đã sao chép" 1,5 giây), từ vựng nổi bật với *Lưu vào danh mục* qua `QuickAddWordDialog`, dòng thông báo quyền riêng tư (Q51), thông báo "Tạm hết lượt, quay lại sau". Sau đó đặt key và chuỗi trên Render, bật `FEATURE_TRANSLATION=true`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] PRD 4.7 và phần Dịch của AC 8; trạng thái trống/tải/lỗi; bàn phím; axe sạch.
+- [ ] Smoke test trên prod với nhà cung cấp thật.
+
+**Kiểm chứng:** Vitest/MSW; checklist tay trên prod.
+**Phụ thuộc:** Task 47.
+**Quy mô:** M. **Cần chủ dự án:** đặt key trên Render.
+
+#### Task 49: Chat: mở đầu, danh sách, xóa hội thoại
+**Mô tả:** `GET /chat/suggested-topics`, `GET /conversations`, `GET /conversations/{id}`, `POST /conversations` (chuỗi `chat-opening`, trả nhân vật, chủ đề, lời chào, 3 gợi ý), `DELETE /conversations/{id}`. Cập nhật `API_DESCRIPTION.md`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Mở đầu tính 1 lượt chat; JSON sai ⇒ thử mục kế tiếp; hết chuỗi ⇒ hoàn lượt.
+- [ ] Thêm vào `DataIsolationIT`; tắt cờ ⇒ 404.
+
+**Kiểm chứng:** `ConversationIT`.
+**Phụ thuộc:** Task 46.
+**Quy mô:** M.
+
+#### Task 50: Chat: gửi tin qua SSE
+**Mô tả:** `POST /conversations/{id}/messages` theo kiến trúc 8.4: kiểm tra và trừ lượt trong transaction ngắn, stream ngoài transaction (không giữ kết nối DB, pool prod chỉ 5), lưu tin USER + ASSISTANT trong transaction ngắn khi xong; event `ready` ngay; tách khối `<suggestions>`; hủy lời gọi tới nhà cung cấp khi người dùng rời trang.
+
+**Tiêu chí nghiệm thu:**
+- [ ] Hội thoại 30 tin ⇒ request tới AI gồm đúng system prompt + 6 tin gần nhất (bắt đầu bằng tin `USER`) + tin mới, không có khối gợi ý, không có tên người dùng (Q52).
+- [ ] Thẻ `<suggestions>` bị cắt giữa hai `delta` vẫn không lọt ra FE (test với `FakeAiGateway` chia nhỏ từng ký tự).
+- [ ] Lỗi giữa chừng không lưu gì và hoàn lượt; đủ 100 tin ⇒ `422 CONVERSATION_FULL`.
+- [ ] 6 stream cùng lúc mà các API khác vẫn trả lời bình thường (không cạn pool).
+- [ ] Thử thật qua Vercel rewrite một stream dài 30–60 giây.
+
+**Kiểm chứng:** `ChatStreamIT` với `FakeAiGateway`; thử tay trên prod.
+**Phụ thuộc:** Task 49.
+**Quy mô:** M.
+
+#### Task 51: Màn Chat AI
+**Mô tả:** Chuyển `chat-start.html`, `chat-conversation.html`; lịch sử và xóa hội thoại; `lib/api/sse.ts` (`fetch` + `ReadableStream`, có CSRF); dòng thông báo quyền riêng tư; thông báo hết lượt và "Tạm hết lượt, quay lại sau".
+
+**Tiêu chí nghiệm thu:**
+- [ ] Hiển thị dần; gợi ý chỉ điền ô chat; lỗi giữ nội dung đã nhập và có *Gửi lại*.
+- [ ] Trạng thái trống/tải/lỗi; bàn phím; `aria-live` cho tin mới; axe sạch.
+
+**Kiểm chứng:** Vitest/MSW cho `sse.ts` và màn hình.
+**Phụ thuộc:** Task 50.
+**Quy mô:** M.
+
+#### Task 52: Phát hành v1.1
+**Mô tả:** Bật `FEATURE_CHAT=true`; thẻ Chat trên Tổng quan; Playwright cho Dịch và Chat (backend trong CI dùng nhà cung cấp `fake`). Kiểm tra lại hạn mức thật của từng nhà cung cấp trong console. Gắn tag `v1.1.0`.
+
+**Tiêu chí nghiệm thu:**
+- [ ] PRD AC 8, 9, 11; tắt mọi key AI thì phần từ vựng và kiểm tra vẫn chạy.
+- [ ] Smoke test trên prod: chat nhiều lượt có chuyển nhà cung cấp (xem log WARN).
+
+**Kiểm chứng:** checklist tay trên prod; CI xanh.
+**Phụ thuộc:** Task 41, 48, 51.
+**Quy mô:** S.
 
 ---
 
@@ -739,6 +941,7 @@ Phase này chia ở mức thô. Trước khi bắt đầu, chạy lại skill l�
 
 - Làm được song song: domain (Task 15, 16) với Phase 2; Task 22 (soạn nội dung 12 thì) bất cứ lúc nào sau Task 2; Task 30 với Phase 4–5.
 - Phải tuần tự: migration (V1 → V2 → migration v1.1); Task 17 → 18 → 19 → 20 → 21.
+- Phase 8: luồng A (Task 37–41) và luồng B (Task 42–52) làm song song được; soạn nội dung Shadowing (Task 38) bắt đầu được ngay. Trong luồng B, Dịch (47–48) và Chat (49–51) song song được sau Task 46.
 - Cần thống nhất hợp đồng trước: mỗi cặp BE/FE dùng kiểu sinh từ OpenAPI (`npm run gen:api`) sau khi task BE merge.
 
 ## Rủi ro và cách giảm
@@ -752,6 +955,10 @@ Phase này chia ở mức thô. Trước khi bắt đầu, chạy lại skill l�
 | Quên lọc `userId` | Trung bình | `UserOwnedRepository` không biên dịch được khi thiếu; test A/B ở mỗi task + Task 32 |
 | Nội dung 12 thì / 9 bài Shadowing chờ duyệt lâu | Thấp | Soạn sớm, song song với code |
 | Supabase Free bị tạm dừng hoặc mất dữ liệu | Thấp | Backup hằng tuần (Task 35) giữ project hoạt động |
+| Gói AI free giảm hạn mức hoặc bỏ model (Groq giảm còn 10 RPM / 100 RPD mỗi model từ 14/12/2026) | Cao | Chuỗi nhiều nhà cung cấp (Q49); mọi giá trị trong cấu hình; kiểm tra console trước khi phát hành |
+| Model free dịch tiếng Việt kém hoặc trả sai JSON | Trung bình | Thử ở spike Task 42; sai định dạng ⇒ chuyển mục kế tiếp |
+| Spring AI không đọc được header `429` khi stream | Trung bình | Kiểm ở spike; không có header thì dùng cửa sổ 60 giây / 24 giờ |
+| Điều khoản gói free cho phép dùng dữ liệu người dùng | Trung bình | Thông báo quyền riêng tư ở Chat và Dịch (Q51) |
 
 ## Câu hỏi mở
 

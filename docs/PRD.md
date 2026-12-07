@@ -183,18 +183,21 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 *   **Trải nghiệm:** Trả lời hiển thị dần (streaming). Bong bóng người dùng bên phải, AI bên trái.
 *   **Lịch sử:** Lưu hội thoại theo người dùng, xem lại và bắt đầu hội thoại mới.
 *   **Lịch sử:** Người dùng xóa được từng hội thoại (có hộp thoại xác nhận). Mỗi hội thoại tối đa 100 tin nhắn; đến giới hạn thì báo "Hội thoại đã dài, hãy bắt đầu hội thoại mới".
-*   **Giới hạn:** Tin nhắn tối đa 500 ký tự, 100 lượt mỗi ngày mỗi người. Mỗi tin nhắn gửi đi và mỗi lần bắt đầu hội thoại mới tính 1 lượt. Lượt tính theo ngày của người dùng. Khi AI lỗi: không trừ lượt, có nút gửi lại, không mất tin đã nhập.
+*   **Giới hạn:** Tin nhắn tối đa 500 ký tự, 100 lượt mỗi ngày mỗi người. Mỗi tin nhắn gửi đi và mỗi lần bắt đầu hội thoại mới tính 1 lượt. Lượt tính theo ngày của người dùng. Khi AI lỗi: không trừ lượt, có nút gửi lại, không mất tin đã nhập. Hai thông báo khác nhau: người dùng hết lượt của mình ⇒ "Bạn đã dùng hết lượt hôm nay, quay lại vào ngày mai"; mọi dịch vụ AI miễn phí tạm hết lượt (mục 6.4) ⇒ "Tạm hết lượt, quay lại sau". Cả hai trường hợp không mất tin đã nhập.
+*   **Ngữ cảnh:** AI giữ đúng nhân vật và chủ đề trong suốt hội thoại, nhưng chỉ nhớ vài lượt trao đổi gần nhất để tiết kiệm chi phí. Câu trả lời của AI ngắn (1–3 câu) để người học nói nhiều hơn.
+*   **Quyền riêng tư:** Dưới ô chat luôn có dòng thông báo ở mục 6.2.
 
 ### 4.7. Dịch tiếng Anh (Translation)
 *   **Hai chiều:** Anh sang Việt và Việt sang Anh, nút *Đảo chiều ngôn ngữ* đổi nhãn hai khung.
 *   **Ô nhập:** Tối đa 500 ký tự có bộ đếm "x / 500", nút *Xóa văn bản* và nút nghe phát âm cho tiếng Anh.
 *   **Kết quả:** Bấm *Dịch ngay*, bản dịch hiện ở khung bên phải, nút *Sao chép* đổi thành "Đã sao chép" trong 1,5 giây.
 *   **Từ vựng nổi bật:** Các cặp từ và nghĩa rút ra từ câu dịch, có nút lưu vào danh mục.
-*   **Hạn mức:** 100 lượt dịch mỗi ngày mỗi người, tính theo ngày của người dùng. Dịch lỗi thì không trừ lượt.
+*   **Hạn mức:** 100 lượt dịch mỗi ngày mỗi người, tính theo ngày của người dùng. Dịch lỗi thì không trừ lượt. Thông báo hết lượt như mục 4.6.
+*   **Quyền riêng tư:** Dưới ô nhập luôn có dòng thông báo ở mục 6.2.
 
 ### 4.8. Shadowing (Speaking Practice)
 *   **Bài luyện:** Chọn chủ đề *Giao tiếp công sở*, *IELTS Speaking*, *Hội thoại hàng ngày*. Có danh sách *Bài luyện khác*. Nội dung v1.1 gồm **9 bài** (3 chủ đề × 3 bài), mỗi bài 4–8 câu kèm nghĩa tiếng Việt, do dự án soạn sẵn; người dùng không tự thêm bài.
-*   **Trình phát:** Nghe từng câu bằng giọng Mỹ có sẵn của trình duyệt, tốc độ **0.75x / 1.0x / 1.25x**. Câu đang phát được làm nổi. Giọng đọc có thể khác nhau tùy máy và trình duyệt.
+*   **Trình phát:** Nghe từng câu bằng giọng đọc mẫu tiếng Mỹ thu sẵn (tạo một lần bằng dịch vụ giọng nói AI), tốc độ **0.75x / 1.0x / 1.25x**. Câu đang phát được làm nổi. Nếu không tải được âm thanh mẫu thì dùng giọng có sẵn của trình duyệt.
 *   **Transcript:** Mỗi câu có nghĩa tiếng Việt, nút ẩn/hiện nghĩa.
 *   **Luyện từng câu:** Chọn một câu, nghe, bấm *Ghi âm nhại lại* (xin quyền micro, hiển thị "Đang ghi âm..."), nói theo và nhận điểm của câu đó. Bấm *Hoàn thành bài* để lưu điểm bài.
 *   **Đánh giá:** Điểm **Phát âm**, **Tốc độ** và tổng phần trăm cho từng câu; điểm bài là trung bình các câu đã luyện. Chấm điểm ở mức xấp xỉ bằng công nghệ nhận dạng giọng nói của trình duyệt (chỉ Chrome và Edge). Điểm Ngữ điệu chưa có ở v1.
@@ -232,13 +235,14 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 
 ### 6.1. Hiệu năng & Tương thích (Performance & Compatibility)
 - **Tốc độ tải:** Trang chính tải dưới 2,5 giây (LCP) trên mạng 4G. Thao tác trong ứng dụng phản hồi dưới 200 ms. Token đầu tiên của chat dưới 3 giây.
-- **Trình duyệt:** Ưu tiên Chrome và Edge bản mới nhất. Firefox và Safari dùng được, trừ Shadowing.
+- **Trình duyệt:** Ưu tiên Chrome và Edge bản mới nhất. Firefox và Safari dùng được; riêng Shadowing chỉ nghe được, ghi âm và chấm điểm chỉ có trên Chrome và Edge.
 - **Màn hình:** Bản v1 chỉ cho máy tính để bàn (thiết kế Stitch rộng 1280px). Chưa hỗ trợ di động.
 
 ### 6.2. Bảo mật & Quyền riêng tư (Security & Privacy)
 - Mật khẩu băm bằng argon2id. Phiên đăng nhập qua cookie `HttpOnly`, `Secure`, `SameSite=Lax`. Chống CSRF.
 - Mọi truy vấn dữ liệu lọc theo người dùng đang đăng nhập, không có cách truy cập chéo dữ liệu bằng cách đoán ID.
 - Văn bản gửi sang dịch vụ AI không kèm tên hay tên đăng nhập. Người dùng xóa được tài khoản và toàn bộ dữ liệu.
+- Chat AI và Dịch dùng gói miễn phí của các dịch vụ AI bên thứ ba; nội dung người dùng nhập có thể được các dịch vụ đó dùng để cải thiện sản phẩm. Hai màn này luôn hiện: *"Nội dung bạn nhập được gửi tới dịch vụ AI bên thứ ba và có thể được dùng để cải thiện dịch vụ đó. Đừng nhập thông tin cá nhân."*
 - Shadowing dùng nhận dạng giọng nói của trình duyệt; người dùng được thông báo trước khi ghi âm lần đầu (mục 4.8).
 
 ### 6.3. Trợ năng (Accessibility)
@@ -247,6 +251,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 ### 6.4. Độ tin cậy & Chi phí AI
 - Khi dịch vụ AI lỗi, phần từ vựng và kiểm tra vẫn dùng được.
 - Có hạn mức AI theo người dùng và trần chi phí mỗi ngày cho toàn hệ thống. Vượt trần thì tạm tắt Chat AI và Dịch kèm thông báo thân thiện.
+- Chỉ dùng gói miễn phí (không cần thẻ tín dụng) của nhiều dịch vụ AI, xếp theo thứ tự ưu tiên. Một dịch vụ hết lượt hoặc lỗi thì tự chuyển sang dịch vụ kế tiếp. Hết mọi dịch vụ thì báo "Tạm hết lượt, quay lại sau" và không trừ lượt.
 
 ### 6.5. Giới hạn dữ liệu (Data Limits)
 | Mục | Giới hạn |
@@ -279,7 +284,7 @@ Tiêu chí 1–7, 10 và 11 áp dụng cho v1.0. Tiêu chí 8 và 9 áp dụng c
 5.  Trạng thái từ (Chưa nhớ / Cần ôn / Đã thuộc) và lịch ôn thay đổi đúng sau mỗi lần ôn. Mọi số trên Tổng quan khớp với dữ liệu thật.
 6.  Tải lại trang giữa phiên kiểm tra không làm mất tiến độ.
 7.  Ngữ pháp hiển thị đủ 12 thì cho mọi người dùng. Người dùng mới có danh sách cấu trúc trống, tự thêm, xem, sửa, xóa được cấu trúc của mình và không thấy cấu trúc của người khác. Trạng thái học lưu theo từng người.
-8.  Chat AI đóng vai đúng chủ đề, có gợi ý trả lời, hiển thị dần, báo rõ khi hết hạn mức hoặc lỗi. Dịch hoạt động hai chiều trong giới hạn 500 ký tự.
+8.  Chat AI đóng vai đúng chủ đề, có gợi ý trả lời, hiển thị dần, báo rõ khi hết hạn mức hoặc lỗi. Một dịch vụ AI hết lượt thì tự chuyển sang dịch vụ khác mà người dùng không phải làm gì. Dịch hoạt động hai chiều trong giới hạn 500 ký tự.
 9.  Shadowing phát đúng tốc độ, ghi âm được và hiển thị điểm. Báo rõ khi từ chối micro hoặc trình duyệt không hỗ trợ.
 10. Mọi màn hình dùng được bằng bàn phím, đạt kiểm tra trợ năng tự động không có lỗi nghiêm trọng, và khớp thiết kế Stitch.
 11. Khi dịch vụ AI không dùng được, phần từ vựng và kiểm tra vẫn hoạt động bình thường.
@@ -313,7 +318,7 @@ Các câu hỏi mở của bản PRD trước đã được chủ dự án trả
 | Q3 | Phạm vi "Theo ngày" và "Theo tuần"? | Như bảng ở mục 4.4. |
 | Q4 | Leitner hay SM-2? | Leitner, chỉ lên hộp khi từ đã đến hạn (mục 4.4). |
 | Q5 | Shadowing có chấm Ngữ điệu? Chỉ Chrome/Edge? | Chỉ chấm Phát âm và Tốc độ, chỉ Chrome/Edge, luyện theo từng câu. |
-| Q6 | Ngân sách AI mỗi tháng? | Tối đa 20 USD, có trần chi phí. Nhà cung cấp AI (Anthropic, OpenAI, Gemini) đổi được bằng cấu hình tùy ngân sách từng giai đoạn. |
+| Q6 | Ngân sách AI mỗi tháng? | ~~Tối đa 20 USD, có trần chi phí.~~ Cập nhật 07/12/2026: chỉ dùng gói miễn phí không cần thẻ của nhiều nhà cung cấp, tự chuyển khi hết lượt (mục 6.4). Trần chi phí vẫn giữ để phòng khi sau này thêm gói trả phí. |
 | Q7 | Ai soạn nội dung 12 thì và các bài Shadowing? | Claude soạn bản đầu, chủ dự án duyệt. |
 | Q8 | Có chế độ tối ngay từ v1? | Có, ở v1.0. |
 | Q9 | Có nhập/xuất từ vựng bằng CSV? | Không có ở v1. |
