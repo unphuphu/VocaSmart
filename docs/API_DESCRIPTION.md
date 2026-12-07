@@ -1139,11 +1139,11 @@ Dịch văn bản ngắn Anh ⇄ Việt bằng AI qua chuỗi `translation` (PRD
 
 ## 11. Chat AI (`/chat`, `/conversations`, v1.1)
 
-Luyện hội thoại tiếng Anh theo chủ đề và đóng vai (PRD 4.6, kiến trúc mục 8.4). Người dùng nhập hoặc chọn chủ đề, AI chọn nhân vật, chuẩn hóa chủ đề, chào và gợi ý 3 câu trả lời. Gửi tin nhắn (SSE) thuộc Task 50, chưa có ở mục này.
+Luyện hội thoại tiếng Anh theo chủ đề và đóng vai (PRD 4.6, kiến trúc mục 8.4). Người dùng nhập hoặc chọn chủ đề, AI chọn nhân vật, chuẩn hóa chủ đề, chào và gợi ý 3 câu trả lời. Gửi tin nhắn (SSE) ở mục 11.6.
 
 **Cờ tính năng:** khi `vocasmart.features.chat=false` (mặc định ở v1.0, `GET /auth/me` trả `features.chat = false`) mọi endpoint ở mục này trả `404 NOT_FOUND`, kể cả khi body sai. Kiểm tra cờ chạy sau xác thực và CSRF, nên chưa đăng nhập vẫn là `401`, thiếu CSRF vẫn là `403`.
 
-**Lượt chat:** mỗi lần bắt đầu hội thoại mới tính 1 lượt trong hạn mức 100 lượt/ngày/người (theo múi giờ người dùng, dùng chung với tin nhắn). AI lỗi hoặc hết mọi nhà cung cấp thì lượt được hoàn lại. Không có giới hạn số hội thoại của mỗi người; mỗi hội thoại tối đa 100 tin (Q32), lời chào đầu tiên của AI đã là tin thứ 1.
+**Lượt chat:** mỗi lần bắt đầu hội thoại mới tính 1 lượt trong hạn mức 100 lượt/ngày/người (theo múi giờ người dùng, dùng chung với tin nhắn). AI lỗi hoặc hết mọi nhà cung cấp thì lượt được hoàn lại. Mỗi tin gửi đi (mục 11.6) cũng tính 1 lượt. Không có giới hạn số hội thoại của mỗi người; mỗi hội thoại tối đa 100 tin (Q32), lời chào đầu tiên của AI đã là tin thứ 1.
 
 Tin nhắn (`ChatMessageResponse`):
 
@@ -1259,3 +1259,59 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
 - **Cần đăng nhập:** có. Cần CSRF.
 - **Output `204`:** không có body.
 - **Lỗi:** `404 NOT_FOUND` (không tồn tại, của người khác, `id` không phải UUID, hoặc tính năng đang tắt), `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+### 11.6. `POST /api/v1/conversations/{id}/messages`: gửi tin (SSE)
+
+- **Mục đích:** gửi một tin của người dùng và nhận câu trả lời của AI dạng stream (PRD 4.6, kiến trúc 8.4). Backend gửi cho AI: system prompt (nhân vật, chủ đề; không có tên đăng nhập, tên hiển thị hay ID người dùng) + tối đa 6 tin gần nhất bắt đầu bằng tin `USER` (không kèm khối gợi ý cũ) + tin mới; `max-output-tokens` 600. Chỉ lưu khi hoàn tất: tin `USER` và tin `ASSISTANT` (đã bỏ khối `<suggestions>`, gợi ý lưu riêng) trong một transaction ngắn; `messageCount` tăng 2. Mỗi tin gửi đi tốn 1 lượt chat (dùng chung 100 lượt/ngày với bắt đầu hội thoại).
+- **Màn hình:** Chat AI, màn hội thoại (`chat-conversation.html`): ô nhập, nút gửi, bấm gợi ý chỉ điền ô nhập. Frontend đọc bằng `fetch` + `ReadableStream` (`lib/api/sse.ts`), không dùng `EventSource` vì cần POST và header CSRF.
+- **Cần đăng nhập:** có. Cần CSRF. Nên gửi `Accept: text/event-stream` (lỗi trước stream vẫn trả JSON `application/problem+json`).
+- **Input:**
+
+```json
+{ "content": "I usually go hiking on weekends." }
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `content` | có | 1–500 ký tự, không toàn khoảng trắng; backend bỏ khoảng trắng hai đầu |
+
+- **Lỗi trước khi mở stream** (HTTP lỗi bình thường, JSON `ProblemDetail`, chưa trừ lượt hoặc đã hoàn):
+  - `400 VALIDATION_ERROR`: `errors.content` là `NotBlank` hoặc `Size` (> 500 ký tự); JSON hỏng thì không có `errors`.
+  - `404 NOT_FOUND`: hội thoại không tồn tại, của người khác, `id` không phải UUID, hoặc tính năng Chat đang tắt.
+  - `422 CONVERSATION_FULL`: hội thoại không còn chỗ cho cặp tin mới (`messageCount + 2 > 100`, Q32). FE: "Hội thoại đã đủ 100 tin, hãy bắt đầu hội thoại mới."
+  - `503 AI_DISABLED`: chi phí AI hôm nay đã chạm trần, hoặc AI không được cấu hình. Chưa trừ lượt.
+  - `503 AI_CAPACITY_EXHAUSTED`: máy chủ đang chạy đủ số stream cùng lúc tối đa (`vocasmart.chat.max-concurrent-streams`, mặc định 20). Chưa trừ lượt. FE: "Tạm hết lượt, quay lại sau".
+  - `429 AI_QUOTA_EXCEEDED`: đã dùng đủ 100 lượt chat hôm nay.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+- **Output `200`** (`Content-Type: text/event-stream;charset=UTF-8`, `Cache-Control: no-store`, `X-Accel-Buffering: no`, không có `Content-Length`): các event, mỗi event có `event:` và một dòng `data:` là JSON. Thứ tự: `ready` → `delta`… → `suggestions` → `done`, hoặc dừng ở `error`.
+
+| Event | `data` | Ý nghĩa |
+| --- | --- | --- |
+| `ready` | `{}` | Gửi ngay khi qua kiểm tra (trước khi gọi AI), để request có byte đầu tiên sớm, tránh timeout 120 giây chờ byte đầu của Vercel rewrite |
+| `delta` | `{"text":"..."}` | Một đoạn chữ của câu trả lời, nhiều lần. Không bao giờ chứa khối `<suggestions>` hay một phần của thẻ (backend giữ phần đuôi có thể là đầu thẻ cho tới khi chắc chắn). Hiển thị dạng văn bản thuần |
+| `suggestions` | `{"suggestions":[{"en":"...","vi":"..."}]}` | Tối đa 3 gợi ý; mảng rỗng khi AI không trả hoặc khối bị hỏng (câu trả lời vẫn được lưu). Gửi sau khi đã lưu |
+| `done` | `{"remainingToday":97}` | Kết thúc thành công, đã lưu. `remainingToday` là số lượt chat còn lại hôm nay (`limit - used`) |
+| `error` | `{"code":"AI_UNAVAILABLE","message":"..."}` | Kết thúc lỗi, KHÔNG lưu gì và đã hoàn lượt (hoàn xong rồi mới gửi event này, nên Gửi lại ngay không bị tính hai lần). `code` là `AI_UNAVAILABLE` (nhà cung cấp lỗi, timeout, câu trả lời rỗng, lưu lỗi), `AI_CAPACITY_EXHAUSTED` (mọi nhà cung cấp tạm hết lượt), `AI_DISABLED`, `CONVERSATION_FULL` (hội thoại đầy giữa lúc đang stream) hoặc `NOT_FOUND` (hội thoại bị xóa giữa lúc đang stream). `message` là câu tiếng Việt tham khảo, FE chọn câu theo `code` |
+
+Ví dụ luồng:
+
+```
+event:ready
+data:{}
+
+event:delta
+data:{"text":"That sounds "}
+
+event:delta
+data:{"text":"great! What do you do?\n"}
+
+event:suggestions
+data:{"suggestions":[{"en":"I read books.","vi":"Tôi đọc sách."},{"en":"I go hiking.","vi":"Tôi đi leo núi."}]}
+
+event:done
+data:{"remainingToday":97}
+```
+
+- **Hủy và timeout:** người dùng rời trang (client đóng kết nối) thì lời gọi tới nhà cung cấp bị hủy, không lưu gì và lượt được hoàn. Việc ngắt kết nối chỉ phát hiện được khi server ghi: sau `ready`, nếu AI chưa trả chữ nào thì lời gọi chạy tiếp tới khi có `delta` đầu tiên (tối đa 10 giây mỗi mục của chuỗi, 30 giây cả chuỗi) hoặc hết giờ stream. Một stream tối đa 60 giây (`vocasmart.chat.stream-timeout`); hết giờ ⇒ `error` `AI_UNAVAILABLE`, hủy lời gọi, hoàn lượt.
+- **Lỗi của nhà cung cấp:** vì stream đã mở (HTTP 200), mọi lỗi từ lúc có `ready` đều đi qua event `error`, kể cả khi hết chuỗi nhà cung cấp trước `delta` đầu. Chỉ chuyển nhà cung cấp trước `delta` đầu tiên (kiến trúc 8.6). Chi phí (token) vẫn được ghi khi AI trả lời xong nhưng không lưu được.
+- **Thứ tự `error` và `done`:** FE coi stream kết thúc đúng khi nhận `done`; stream đóng mà không có `done` hay `error` (mất kết nối) là lỗi, tin chưa chắc đã lưu: tải lại hội thoại (mục 11.3) để biết.
