@@ -1,46 +1,23 @@
 import { apiRequest, ApiError, UNKNOWN_ERROR } from '@/lib/api/client'
+import type { components } from '@/lib/api/schema'
 import { postSse } from '@/lib/api/sse'
 
-/**
- * Kiểu viết tay theo hợp đồng Task 49 (hội thoại) và kiến trúc mục 8.4 (SSE) vì backend Chat chưa có trong OpenAPI.
- * TODO: thay bằng kiểu sinh ra (`npm run gen:api`, `components['schemas']`) khi Task 49/50 merge.
- */
-export interface ChatSuggestion {
-  en: string
-  vi: string
-}
+type Schemas = components['schemas']
 
-export type ChatRole = 'USER' | 'ASSISTANT'
-
-export interface ChatMessage {
-  id: string
-  role: ChatRole
-  content: string
+/** Kiểu sinh từ OpenAPI (`npm run gen:api`); backend luôn trả đủ trường nên ép lại cho chặt. */
+export type ChatSuggestion = Required<Schemas['SuggestionResponse']>
+export type ChatMessage = Required<Schemas['ChatMessageResponse']> & {
   /** Rỗng với tin `USER`. */
   suggestions: ChatSuggestion[]
-  createdAt: string
 }
-
-export interface ConversationSummary {
-  id: string
-  topicEn: string
-  topicVi: string
-  characterName: string
-  messageCount: number
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ConversationDetail extends ConversationSummary {
+export type ChatRole = ChatMessage['role']
+export type SuggestedTopics = { items: ChatSuggestion[] }
+export type ConversationSummary = Required<Schemas['ConversationSummary']>
+export type ConversationDetail = Required<Omit<Schemas['ConversationDetail'], 'messages'>> & {
   messages: ChatMessage[]
 }
-
-export interface ConversationPage {
+export type ConversationPage = Omit<Required<Schemas['ConversationPage']>, 'items'> & {
   items: ConversationSummary[]
-  page: number
-  size: number
-  totalItems: number
-  totalPages: number
 }
 
 /** Giới hạn của PRD 4.6: chủ đề ≤ 100 ký tự, tin nhắn ≤ 500 ký tự, hội thoại ≤ 100 tin. */
@@ -49,8 +26,8 @@ export const MESSAGE_MAX_LENGTH = 500
 export const CONVERSATION_MAX_MESSAGES = 100
 export const CONVERSATION_PAGE_SIZE = 20
 
-export function fetchSuggestedTopics(signal?: AbortSignal): Promise<{ items: ChatSuggestion[] }> {
-  return apiRequest<{ items: ChatSuggestion[] }>('/chat/suggested-topics', { signal })
+export function fetchSuggestedTopics(signal?: AbortSignal): Promise<SuggestedTopics> {
+  return apiRequest<SuggestedTopics>('/chat/suggested-topics', { signal })
 }
 
 export function fetchConversations(page: number, signal?: AbortSignal): Promise<ConversationPage> {
@@ -70,14 +47,13 @@ export function deleteConversation(id: string): Promise<void> {
 }
 
 /**
- * Sự kiện của `POST /conversations/{id}/messages` (kiến trúc 8.4).
- *
- * GIẢ ĐỊNH về `data` của từng event, cần Task 50 xác nhận (kiến trúc chưa chốt trường):
+ * Sự kiện của `POST /conversations/{id}/messages` (kiến trúc 8.4). Kiểu viết tay vì OpenAPI không mô tả stream.
+ * Dạng `data` đã đối chiếu với luồng thật của backend (Task 50, quan sát bằng `curl -N`; Spring ghi
+ * `event:ready` và `data:{...}` KHÔNG có dấu cách sau dấu hai chấm, `parseSseStream` đã xử lý):
  * - `ready`: `{}`.
  * - `delta`: `{"text": "<đoạn chữ>"}`.
- * - `suggestions`: `{"suggestions": [{"en", "vi"}]}` (cũng nhận mảng trần).
- * - `done`: `{"userMessageId"?, "assistantMessageId"?, "remainingToday"?}`, mọi trường đều tùy chọn.
- * - `error`: `{"code": "AI_UNAVAILABLE", "message"?}`; `code` là mã ở kiến trúc mục 5.5.
+ * - `suggestions`: `{"suggestions": [{"en", "vi"}]}` (parser cũng nhận mảng trần).
+ * - `done`: `{"remainingToday": <số>}`; `error`: `{"code": "<mã ở kiến trúc 5.5>", "message"?}`.
  */
 export type ChatStreamEvent =
   | { type: 'ready' }

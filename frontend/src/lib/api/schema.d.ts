@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["translate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shadowing/lessons/{id}/attempts": {
         parameters: {
             query?: never;
@@ -180,7 +196,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/categories": {
+    "/api/v1/conversations": {
         parameters: {
             query?: never;
             header?: never;
@@ -190,6 +206,38 @@ export interface paths {
         get: operations["list_1"];
         put?: never;
         post: operations["create_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -267,7 +315,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -396,6 +444,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_5"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/suggested-topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suggestedTopics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -575,6 +655,22 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        TranslationRequest: {
+            text: string;
+            /** @enum {string} */
+            direction: "EN_VI" | "VI_EN";
+        };
+        Highlight: {
+            term?: string;
+            meaning?: string;
+            partOfSpeech?: string;
+        };
+        TranslationResponse: {
+            translation?: string;
+            highlights?: components["schemas"]["Highlight"][];
+            /** Format: int32 */
+            remainingToday?: number;
+        };
         SentenceScoreRequest: {
             /** Format: int32 */
             position: number;
@@ -689,6 +785,44 @@ export interface components {
             /** @enum {string} */
             wordStatus?: "NOT_REMEMBERED" | "NEEDS_REVIEW" | "MASTERED";
             session?: components["schemas"]["ReviewSessionView"];
+        };
+        CreateConversationRequest: {
+            topicInput: string;
+        };
+        ChatMessageResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            role?: "USER" | "ASSISTANT";
+            content?: string;
+            suggestions?: components["schemas"]["SuggestionResponse"][];
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ConversationDetail: {
+            /** Format: uuid */
+            id?: string;
+            topicEn?: string;
+            topicVi?: string;
+            characterName?: string;
+            /** Format: int32 */
+            messageCount?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            messages?: components["schemas"]["ChatMessageResponse"][];
+        };
+        SuggestionResponse: {
+            en?: string;
+            vi?: string;
+        };
+        SendMessageRequest: {
+            content: string;
+        };
+        SseEmitter: {
+            /** Format: int64 */
+            timeout?: number;
         };
         RegisterRequest: {
             displayName: string;
@@ -896,6 +1030,37 @@ export interface components {
             studiedDays?: number;
             /** Format: int32 */
             totalDays?: number;
+        };
+        ConversationPage: {
+            items?: components["schemas"]["ConversationSummary"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        ConversationSummary: {
+            /** Format: uuid */
+            id?: string;
+            topicEn?: string;
+            topicVi?: string;
+            characterName?: string;
+            /** Format: int32 */
+            messageCount?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        SuggestedTopicsResponse: {
+            items?: components["schemas"]["Topic"][];
+        };
+        Topic: {
+            en?: string;
+            vi?: string;
         };
         CategoryFilterCounts: {
             /** Format: int64 */
@@ -1250,6 +1415,32 @@ export interface operations {
             };
         };
     };
+    translate: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TranslationResponse"];
+                };
+            };
+        };
+    };
     submit: {
         parameters: {
             query: {
@@ -1409,6 +1600,86 @@ export interface operations {
         parameters: {
             query: {
                 userId: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConversationPage"];
+                };
+            };
+        };
+    };
+    create_3: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
+                    "application/json": components["schemas"]["SseEmitter"];
+                    "application/problem+json": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query: {
+                userId: string;
                 filter?: "ALL" | "DUE_TODAY" | "MASTERED";
             };
             header?: never;
@@ -1428,7 +1699,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query: {
                 userId: string;
@@ -1551,7 +1822,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query: {
                 userId: string;
@@ -1755,6 +2026,72 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CalendarResponse"];
+                };
+            };
+        };
+    };
+    get_5: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    delete_3: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    suggestedTopics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SuggestedTopicsResponse"];
                 };
             };
         };

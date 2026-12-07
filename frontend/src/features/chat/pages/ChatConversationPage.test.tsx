@@ -42,7 +42,7 @@ describe('ChatConversationPage', () => {
     expect(await screen.findByText('Hi! What can I get for you today?')).toBeInTheDocument()
     expect(screen.getByText('Nhân vật: Barista tại quán cà phê • Chủ đề: Ordering coffee at a cafe')).toBeInTheDocument()
     expect(screen.getByText(PRIVACY)).toBeVisible()
-    expect(screen.getByRole('button', { name: `Điền câu gợi ý vào khung chat: ${REPLY_SUGGESTIONS[0]!.en}` })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: `Điền câu gợi ý vào khung chat: ${REPLY_SUGGESTIONS[0]!.en} ${REPLY_SUGGESTIONS[0]!.vi}` })).toHaveTextContent(
       REPLY_SUGGESTIONS[0]!.vi,
     )
     expect(screen.getAllByRole('button', { name: /^Điền câu gợi ý/ })).toHaveLength(3)
@@ -87,7 +87,7 @@ describe('ChatConversationPage', () => {
     const user = userEvent.setup()
 
     await user.click(
-      await screen.findByRole('button', { name: `Điền câu gợi ý vào khung chat: ${REPLY_SUGGESTIONS[1]!.en}` }),
+      await screen.findByRole('button', { name: `Điền câu gợi ý vào khung chat: ${REPLY_SUGGESTIONS[1]!.en} ${REPLY_SUGGESTIONS[1]!.vi}` }),
     )
 
     expect(await input()).toHaveValue(REPLY_SUGGESTIONS[1]!.en)
@@ -162,7 +162,7 @@ describe('ChatConversationPage', () => {
     expect(within(screen.getByRole('log')).getByText('One latte, please.')).toBeInTheDocument()
     expect(await input()).toHaveValue('')
     expect(await input()).not.toHaveAttribute('readonly')
-    expect(await screen.findByRole('button', { name: 'Điền câu gợi ý vào khung chat: Thanks a lot!' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Điền câu gợi ý vào khung chat: Thanks a lot! Cảm ơn nhiều!' })).toBeInTheDocument()
     expect(screen.queryByText('Trợ lý đang trả lời…')).not.toBeInTheDocument()
     // Không còn bản sao tạm của tin người dùng ngoài vùng log.
     expect(screen.getAllByText('One latte, please.', { selector: 'div' })).toHaveLength(1)

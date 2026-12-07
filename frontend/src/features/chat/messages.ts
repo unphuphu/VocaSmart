@@ -27,8 +27,7 @@ export const chatMessages = {
   suggestedTopicsHint: 'Nhấn vào một chủ đề để bắt đầu ngay',
   suggestedTopicsLoading: 'Đang tải chủ đề gợi ý…',
   suggestedTopicsError: 'Chưa tải được chủ đề gợi ý, bạn vẫn có thể tự nhập chủ đề.',
-  startTopic: (en: string) => `Bắt đầu hội thoại về chủ đề ${en}`,
-  // Lịch sử
+    // Lịch sử
   historyTitle: 'Lịch sử hội thoại',
   historyPagination: 'Phân trang lịch sử hội thoại',
   historyLoading: 'Đang tải lịch sử hội thoại…',
@@ -62,7 +61,8 @@ export const chatMessages = {
   hintTitle: 'Gợi ý câu tiếng Anh để chat tiếp',
   hintDescription: 'Nhấn vào câu để điền vào khung chat, bạn vẫn cần bấm Gửi',
   hintNone: 'Chưa có gợi ý cho lượt này.',
-  useSuggestion: (en: string) => `Điền câu gợi ý vào khung chat: ${en}`,
+  // Tên truy cập phải chứa chữ nhìn thấy (en rồi vi) theo WCAG 2.5.3 (axe label-content-name-mismatch).
+  useSuggestion: (en: string, vi: string) => `Điền câu gợi ý vào khung chat: ${en} ${vi}`.trim(),
   remaining: (count: number) => `Hôm nay còn ${count} lượt chat`,
   full: 'Hội thoại đã dài, hãy bắt đầu hội thoại mới',
   privacy:

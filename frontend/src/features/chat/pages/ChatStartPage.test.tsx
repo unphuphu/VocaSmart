@@ -29,7 +29,7 @@ describe('ChatStartPage', () => {
     expect(screen.getByText('Hãy yêu cầu một chủ đề hội thoại.')).toBeVisible()
     expect(screen.getByText(PRIVACY)).toBeVisible()
     expect(await screen.findByText(TOPICS[0]!.vi)).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /^Bắt đầu hội thoại về chủ đề / })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /^(Ordering coffee|Job interview|Checking in)/ })).toHaveLength(3)
     expect(await screen.findByText('Chưa có hội thoại nào')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeDisabled()
   })
@@ -66,7 +66,7 @@ describe('ChatStartPage', () => {
     const { router } = renderApp('/chat')
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: `Bắt đầu hội thoại về chủ đề ${TOPICS[1]!.en}` }))
+    await user.click(await screen.findByRole('button', { name: new RegExp(TOPICS[1]!.en) }))
 
     await waitFor(() => expect(currentUrl(router)).toBe('/chat/c-topic'))
     expect(api.created).toEqual([TOPICS[1]!.en])

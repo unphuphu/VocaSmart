@@ -82,8 +82,11 @@ jobs:
       DB_PASSWORD: vocasmart
       # Để trống ⇒ mở đăng ký, mỗi kịch bản tự tạo người dùng mới.
       REGISTRATION_INVITE_CODE: ''
-      # Tính năng đã phát hành (Task 41); Dịch và Chat vẫn tắt để kiểm tra trả 404.
+      # Tính năng đã phát hành: Shadowing (Task 41), Dịch và Chat (Task 52). Profile dev dùng nhà cung cấp AI `fake`
+      # (application-dev.yml, không gọi mạng) nên bật Dịch/Chat không cần key. "Tắt cờ ⇒ 404" kiểm ở test backend (*DisabledIT).
       FEATURE_SHADOWING: 'true'
+      FEATURE_TRANSLATION: 'true'
+      FEATURE_CHAT: 'true'
       E2E_API_URL: http://localhost:8080
     steps:
       - uses: actions/checkout@v7

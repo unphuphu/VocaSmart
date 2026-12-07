@@ -160,7 +160,7 @@ function ConversationView({ detail }: { detail: ConversationDetail }) {
                   <li key={suggestion.en} className="flex">
                     <button
                       type="button"
-                      aria-label={m.useSuggestion(suggestion.en)}
+                      aria-label={m.useSuggestion(suggestion.en, suggestion.vi)}
                       onClick={() => fillFromSuggestion(suggestion)}
                       className="flex w-full flex-col gap-0.5 rounded-md border border-outline-variant/80 bg-surface-container-lowest px-3.5 py-2.5 text-left transition-colors duration-state-change hover:bg-secondary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { registerNewUser } from './helpers'
 
 /**
- * Phát hành Shadowing (Task 41): backend chạy với FEATURE_SHADOWING=true, Dịch và Chat vẫn tắt. Không ghi âm
+ * Phát hành Shadowing (Task 41): backend chạy với FEATURE_SHADOWING=true (từ Task 52, Dịch và Chat cũng bật). Không ghi âm
  * (Chromium headless không có micro); chấm điểm đã có unit test ở `scoring.test.ts` và `ShadowingPage.test.tsx`.
  */
 test('shadowing: mở từ Sidebar, nghe bài mẫu, đổi tốc độ, ẩn nghĩa, đổi chủ đề', async ({ page }) => {
@@ -51,25 +51,24 @@ test('shadowing: mở từ Sidebar, nghe bài mẫu, đổi tốc độ, ẩn ng
   await expect(lessonHeading).not.toHaveText(firstTitle)
 })
 
-test('shadowing bật nhưng Dịch và Chat vẫn "Sắp ra mắt" và API trả 404', async ({ page }) => {
+test('Dịch và Chat cũng đã bật cùng Shadowing: Sidebar bấm được, API trả 200', async ({ page }) => {
   await registerNewUser(page)
 
+  // Sau Task 52, CI bật cả ba cờ; "tắt cờ ⇒ 404" được kiểm ở backend (`TranslationDisabledIT`, `ConversationDisabledIT`).
   const nav = page.getByRole('navigation', { name: 'Điều hướng chính' })
-  for (const label of ['Dịch tiếng Anh', 'Chat AI']) {
-    const item = nav.locator('[aria-disabled="true"]', { hasText: label })
-    await expect(item).toBeVisible()
-    await expect(item).toContainText('Sắp ra mắt')
+  await expect(nav.locator('[aria-disabled="true"]')).toHaveCount(0)
+  for (const label of ['Shadowing', 'Dịch tiếng Anh', 'Chat AI']) {
+    await expect(nav.getByRole('link', { name: label })).toBeVisible()
   }
-  await expect(nav.getByRole('link', { name: 'Shadowing' })).toBeVisible()
 
   await page.goto('/translate')
-  await expect(page.getByText('Sắp ra mắt').first()).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Dịch tiếng Anh' })).toBeVisible()
 
-  // Gọi bằng phiên đăng nhập của trang: Shadowing trả dữ liệu thật, Chat (GET) trả 404 khi cờ tắt.
+  // Gọi bằng phiên đăng nhập của trang: Shadowing và Chat trả dữ liệu thật.
   const lessons = await page.request.get('/api/v1/shadowing/lessons')
   expect(lessons.status()).toBe(200)
   const body = (await lessons.json()) as { items: unknown[] }
   expect(body.items).toHaveLength(9)
   const chat = await page.request.get('/api/v1/chat/suggested-topics')
-  expect(chat.status()).toBe(404)
+  expect(chat.status()).toBe(200)
 })
