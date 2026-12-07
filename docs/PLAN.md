@@ -115,7 +115,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 *Luồng B — AI (Dịch, Chat):*
 - [ ] Task 42: Spike AI với các gói free
-- [ ] Task 43: Migration bảng AI và Chat
+- [x] Task 43: Migration bảng AI và Chat
 - [ ] Task 44: Nền tảng AI (1): cấu hình, `AiGateway`, `FakeAiGateway`
 - [ ] Task 45: Nền tảng AI (2): `ProviderChain` và dự phòng
 - [ ] Task 46: Nền tảng AI (3): hạn mức người dùng và trần chi phí
@@ -843,7 +843,9 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Migration tạo `conversation`, `chat_message`, `ai_usage_daily`, `ai_cost_daily` theo kiến trúc 4.4. Entity và repository (dữ liệu người dùng kế thừa `UserOwnedRepository`).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Migration chạy sạch; `ddl-auto=validate` qua; xóa tài khoản xóa hội thoại, tin nhắn, `ai_usage_daily` của người đó.
+- [x] Migration chạy sạch; `ddl-auto=validate` qua; xóa tài khoản xóa hội thoại, tin nhắn, `ai_usage_daily` của người đó.
+
+**Kết quả (07/12/2026):** `V7__ai_chat.sql` (4 bảng đúng mục 4.4, không lệch kiến trúc; chỉ cập nhật cây thư mục ở mục 2). Ràng buộc thêm: `topic_input` 1–100 ký tự (PRD 4.6), `message_count` 0–100 (Q32), `role` USER/ASSISTANT, `content` không rỗng, `suggestions` null hoặc mảng JSON, bộ đếm và token không âm, `ai_cost_daily` không có `user_id`. Index `conversation (user_id, updated_at desc)` và `chat_message (conversation_id, created_at, id)`. Entity/repository: `com.vocasmart.chat` (`Conversation`, `ChatMessage`, `ChatRole`, `ConversationRepository` kế thừa `UserOwnedRepository`; `ChatMessageRepository` không có `user_id` nên mọi truy vấn nối `conversation` để lọc `userId`), `com.vocasmart.ai` (`AiUsageDaily`, `AiUsageDailyRepository` kế thừa `UserOwnedRepository` và khai báo tường minh `findByIdAndUserId` vì khóa kép `@IdClass` không có thuộc tính `id`; `AiCostDaily`, `AiCostDailyRepository`). Chưa có service/API. `SchemaAiChatIT` 20 test (ràng buộc, cascade, repository), `UserSettingsIT` mở rộng kiểm xóa tài khoản xóa hội thoại, tin nhắn, `ai_usage_daily`. `./mvnw verify`: 130 test đơn vị + 193 IT xanh.
 
 **Kiểm chứng:** `./mvnw verify`.
 **Phụ thuộc:** v1.0 (không cần chờ spike; bảng không phụ thuộc nhà cung cấp).
