@@ -378,7 +378,7 @@ erDiagram
 |---|---|---|
 | Translation | `POST /translations` | `text`, `direction` (`EN_VI`/`VI_EN`) ⇒ `translation`, `highlights[]`, `remainingToday` |
 | Chat | `GET /chat/suggested-topics` | 3 chủ đề `{en, vi}` cố định trong cấu hình |
-| | `GET /conversations`, `GET /conversations/{id}` | Danh sách / tin nhắn |
+| | `GET /conversations?page=&size=`, `GET /conversations/{id}` | Danh sách (phân trang, mới cập nhật trước) / chi tiết kèm toàn bộ tin và gợi ý |
 | | `POST /conversations` | `topicInput` ⇒ nhân vật, chủ đề chuẩn hóa, lời chào, 3 gợi ý |
 | | `DELETE /conversations/{id}` | Xóa hội thoại (Q32) |
 | | `POST /conversations/{id}/messages` | **SSE** (mục 8.4) |
@@ -690,7 +690,7 @@ sequenceDiagram
 - **Chỉ lưu khi hoàn tất.** Lỗi ⇒ FE giữ nội dung đã nhập và hiện nút *Gửi lại*.
 - Người dùng rời trang ⇒ hủy stream tới nhà cung cấp.
 - Prompt yêu cầu kết thúc bằng `<suggestions>[{"en":"...","vi":"..."}]</suggestions>`. Backend không stream phần này cho FE; parse ở cuối và gửi qua event `suggestions`. Parse lỗi ⇒ danh sách rỗng, câu trả lời vẫn được lưu.
-- Hội thoại đủ 100 tin ⇒ `422 CONVERSATION_FULL`.
+- Hội thoại đủ 100 tin ⇒ `422 CONVERSATION_FULL`. Lời chào của AI lúc mở đầu là tin thứ 1 (`message_count = 1`); tin USER và ASSISTANT lưu theo cặp nên lần gửi chỉ được nhận khi `message_count + 2 ≤ 100`. Số hội thoại của mỗi người không bị giới hạn.
 - **Tiết kiệm token (Q52):** chỉ gửi kèm **6 tin gần nhất** (`history-window`, cấu hình được) cùng tin mới. System prompt luôn mang bối cảnh cố định (`character_name`, `topic_en`, quy tắc đóng vai), nên AI giữ đúng vai mà không cần lời chào đầu trong lịch sử. Lịch sử gửi đi **không chứa khối `<suggestions>`** (gợi ý đã lưu riêng ở cột `suggestions`). Prompt yêu cầu trả lời ngắn 1–3 câu, `max-output-tokens` 300. Không tóm tắt hội thoại cũ (tốn thêm một lời gọi AI).
 - Cửa sổ lịch sử **luôn bắt đầu bằng tin `USER`** (một số API từ chối khi tin đầu sau system prompt là của AI). Tin luôn được lưu theo cặp nên 6 tin gần nhất thường đã thỏa; nếu không thì bỏ tin `ASSISTANT` ở đầu.
 - **Ẩn khối gợi ý khi stream:** thẻ `<suggestions>` có thể bị cắt giữa hai `delta`. Backend giữ lại phần đuôi có thể là đầu thẻ (tối đa độ dài `<suggestions>`) cho tới khi chắc chắn không phải thẻ rồi mới gửi `delta`; từ khi gặp thẻ thì không gửi nữa.
