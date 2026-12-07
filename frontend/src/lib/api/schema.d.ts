@@ -84,6 +84,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shadowing/lessons/{id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/review-sessions": {
         parameters: {
             query?: never;
@@ -196,6 +228,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateSettings"];
+        trace?: never;
+    };
     "/api/v1/words/recent": {
         parameters: {
             query?: never;
@@ -204,6 +252,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["recent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shadowing/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shadowing/lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -235,7 +315,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -388,6 +468,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -474,6 +570,39 @@ export interface components {
             masteredPercent?: number;
             mastered?: boolean;
             completedToday?: boolean;
+        };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        SentenceScoreRequest: {
+            /** Format: int32 */
+            position: number;
+            /** Format: int32 */
+            pronunciationScore: number;
+            /** Format: int32 */
+            speedScore: number;
+            /** Format: int32 */
+            totalScore: number;
+        };
+        ShadowingAttemptRequest: {
+            sentences: components["schemas"]["SentenceScoreRequest"][];
+        };
+        ShadowingAttemptResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            lessonId?: string;
+            /** Format: int32 */
+            pronunciationScore?: number;
+            /** Format: int32 */
+            speedScore?: number;
+            /** Format: int32 */
+            totalScore?: number;
+            /** Format: int32 */
+            sentencesPracticed?: number;
+            /** Format: date-time */
+            createdAt?: string;
         };
         CreateSessionRequest: {
             /** @enum {string} */
@@ -590,6 +719,53 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+        };
+        UpdateSettingsRequest: {
+            displayName?: string;
+            /** Format: int32 */
+            dailyGoal?: number;
+            timezone?: string;
+            /** @enum {string} */
+            theme?: "LIGHT" | "DARK" | "SYSTEM";
+        };
+        ShadowingLessonListResponse: {
+            items?: components["schemas"]["ShadowingLessonSummary"][];
+        };
+        ShadowingLessonSummary: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            topic?: "OFFICE" | "IELTS" | "DAILY";
+            title?: string;
+            accent?: string;
+            /** Format: int32 */
+            sentenceCount?: number;
+            /** Format: int64 */
+            durationMs?: number;
+            lastAttempt?: components["schemas"]["ShadowingAttemptResponse"];
+        };
+        ShadowingLessonResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            topic?: "OFFICE" | "IELTS" | "DAILY";
+            title?: string;
+            accent?: string;
+            /** Format: int32 */
+            sentenceCount?: number;
+            /** Format: int64 */
+            durationMs?: number;
+            sentences?: components["schemas"]["ShadowingSentenceResponse"][];
+            lastAttempt?: components["schemas"]["ShadowingAttemptResponse"];
+        };
+        ShadowingSentenceResponse: {
+            /** Format: int32 */
+            position?: number;
+            textEn?: string;
+            textVi?: string;
+            /** Format: int32 */
+            durationMs?: number;
+            audioUrl?: string;
         };
         SearchItem: {
             /** @enum {string} */
@@ -755,6 +931,9 @@ export interface components {
         };
         CsrfResponse: {
             inviteRequired?: boolean;
+        };
+        DeleteAccountRequest: {
+            password: string;
         };
         DeleteCategoryResponse: {
             /** Format: int64 */
@@ -1047,6 +1226,58 @@ export interface operations {
             };
         };
     };
+    changePassword: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShadowingAttemptRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShadowingAttemptResponse"];
+                };
+            };
+        };
+    };
     create_1: {
         parameters: {
             query: {
@@ -1271,6 +1502,32 @@ export interface operations {
             };
         };
     };
+    updateSettings: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
     recent: {
         parameters: {
             query: {
@@ -1290,6 +1547,53 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WordResponse"][];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query: {
+                userId: string;
+                topic?: "OFFICE" | "IELTS" | "DAILY";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShadowingLessonListResponse"];
+                };
+            };
+        };
+    };
+    get_3: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShadowingLessonResponse"];
                 };
             };
         };
@@ -1317,7 +1621,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query: {
                 userId: string;
@@ -1543,6 +1847,30 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["CsrfResponse"];
                 };
+            };
+        };
+    };
+    deleteAccount: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

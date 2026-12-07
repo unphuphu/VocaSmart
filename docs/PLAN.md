@@ -110,7 +110,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 37: Migration bảng Shadowing
 - [ ] Task 38: Nội dung 9 bài + âm thanh mẫu tạo sẵn
 - [x] Task 39: API Shadowing
-- [ ] Task 40: Màn Shadowing + chấm điểm
+- [x] Task 40: Màn Shadowing + chấm điểm
 - [ ] Task 41: Phát hành Shadowing
 
 *Luồng B — AI (Dịch, Chat):*
@@ -787,11 +787,13 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** Chuyển `shadowing.html` sang React theo kiến trúc 9.5: chọn chủ đề, *Bài luyện khác*, trình phát mp3 từng câu (0.75/1.0/1.25x bằng `playbackRate`), dự phòng `speechSynthesis`, ẩn/hiện nghĩa, luyện từng câu bằng `SpeechRecognition`, `scoring.ts` có unit test, thông báo quyền riêng tư trước lần ghi âm đầu, *Hoàn thành bài*.
 
 **Tiêu chí nghiệm thu:**
-- [ ] PRD AC 9: phát đúng tốc độ, ghi âm được, hiện điểm Phát âm/Tốc độ/Tổng.
-- [ ] Từ chối micro hoặc trình duyệt không hỗ trợ ⇒ báo rõ, vẫn nghe được.
-- [ ] File mp3 lỗi ⇒ tự dùng giọng trình duyệt.
-- [ ] Có trạng thái trống/tải/lỗi; dùng được bằng bàn phím; axe không có lỗi `serious`/`critical`.
+- [x] PRD AC 9: phát đúng tốc độ, ghi âm được, hiện điểm Phát âm/Tốc độ/Tổng.
+- [x] Từ chối micro hoặc trình duyệt không hỗ trợ ⇒ báo rõ, vẫn nghe được.
+- [x] File mp3 lỗi ⇒ tự dùng giọng trình duyệt.
+- [x] Có trạng thái trống/tải/lỗi; dùng được bằng bàn phím; axe không có lỗi `serious`/`critical`.
+- [ ] Chủ dự án thử tay ghi âm và chấm điểm bằng micro thật trên Chrome và Edge.
 
+**Kết quả (08/12/2026):** `features/shadowing`: `ShadowingPage` (`/shadowing?topic=office|ielts|daily&lesson=`, chỉ dựng khi `features.shadowing` bật, tắt thì giữ "Sắp ra mắt") gồm chip chủ đề, trình phát từng câu (`useLessonPlayer`: mp3 bằng `HTMLAudioElement` + `playbackRate`/`preservesPitch`, tự sang câu sau, câu đang phát được làm nổi và ghi "Đang phát", thời gian = `durationMs` / tốc độ), bản chép lời ẩn/hiện nghĩa (bấm một câu ⇒ chọn và nghe câu đó), *Ghi âm nhại lại* cho câu đang chọn, khối *Đánh giá phát âm* (Phát âm/Tốc độ/Tổng của câu, bỏ Ngữ điệu, *Hoàn thành bài*, lượt gần nhất) và *Bài luyện khác* (các bài cùng chủ đề, thời lượng thật, điểm lần gần nhất). `scoring.ts` (hàm thuần): Phát âm = số từ khớp theo dãy con chung dài nhất / số từ của chuỗi dài hơn sau chuẩn hóa (chữ thường, bỏ dấu câu và dấu nháy, tách gạch nối, số 0–99, `%`, số thứ tự thành chữ); Tốc độ = 100 khi thời gian nói lệch ≤ ±15% so với `durationMs` (|log2 tỷ lệ| ≤ 0,2), giảm đều tới 0 khi nhanh hoặc chậm gấp đôi; Tổng = 70% Phát âm + 30% Tốc độ; số nguyên 0–100. `lib/speech/` (chuyển `lib/speech.ts` vào, thêm `speakText`, `pickEnglishVoice` ưu tiên giọng Google/Microsoft `en-US`, `playSentence` tự chuyển sang `speechSynthesis` khi `audioUrl` rỗng hoặc mp3 lỗi, `startRecognition` bọc `SpeechRecognition`/`webkitSpeechRecognition`, đo thời gian nói từ `speechstart` tới `speechend`). Thông báo quyền riêng tư (PRD 4.8) mở bằng hộp thoại ở lần ghi âm đầu, đã xem lưu `localStorage`. Nộp bài ⇒ làm mới `me` (streak, Q54), danh sách và chi tiết bài; Tổng quan đánh dấu cũ. Kiểu API sinh lại bằng `npm run gen:api` từ backend nhánh Task 39. Test: `scoring.test.ts` (18), `lib/speech/speech.test.ts` (16, bản giả ở `test/speechFakes.ts`), `ShadowingPage.test.tsx` (15, MSW). Chạy thử bằng Playwright trên Google Chrome với backend `dev` (không commit, kịch bản chính thức thuộc Task 41): mp3 phát và đổi tốc độ được, chặn micro hiện đúng thông báo, axe 0 vi phạm ở chế độ sáng, tối và hộp thoại quyền riêng tư. `npm run lint`, `typecheck`, `test` (316), `test:scripts` (28), `build` xanh.
 **Kiểm chứng:** `npx vitest run src/features/shadowing`; thử tay trên Chrome và Edge.
 **Phụ thuộc:** Task 39.
 **File chính:** `frontend/src/features/shadowing/*`, `frontend/src/lib/speech/*`.
