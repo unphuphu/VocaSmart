@@ -109,7 +109,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 *Luồng A — Shadowing (không dùng AI):*
 - [x] Task 37: Migration bảng Shadowing
 - [ ] Task 38: Nội dung 9 bài + âm thanh mẫu tạo sẵn
-- [ ] Task 39: API Shadowing
+- [x] Task 39: API Shadowing
 - [ ] Task 40: Màn Shadowing + chấm điểm
 - [ ] Task 41: Phát hành Shadowing
 
@@ -773,10 +773,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Mô tả:** `GET /shadowing/lessons?topic=`, `GET /shadowing/lessons/{id}`, `POST /shadowing/lessons/{id}/attempts` (điểm từng câu đã luyện, backend tính trung bình và lưu, Q34). Trả 404 khi `vocasmart.features.shadowing=false`. Cập nhật `API_DESCRIPTION.md`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Điểm bài = trung bình các câu đã luyện; điểm ngoài 0–100 hoặc câu không thuộc bài ⇒ `400`.
-- [ ] Danh sách trả điểm gần nhất của chính người dùng; thêm vào `DataIsolationIT`.
-- [ ] Tắt cờ ⇒ cả 3 endpoint trả 404.
+- [x] Điểm bài = trung bình các câu đã luyện; điểm ngoài 0–100 hoặc câu không thuộc bài ⇒ `400`.
+- [x] Danh sách trả điểm gần nhất của chính người dùng; thêm vào `DataIsolationIT`.
+- [x] Tắt cờ ⇒ cả 3 endpoint trả 404.
 
+**Kết quả (08/12/2026):** `ShadowingController`/`ShadowingService`: danh sách theo thứ tự chủ đề `OFFICE`, `IELTS`, `DAILY` rồi `sort_order`, kèm số câu, tổng `durationMs` và lượt gần nhất của người gọi (3 truy vấn cố định: bài, thống kê câu `group by`, `distinct on` lượt gần nhất); chi tiết có câu theo `position`; nộp điểm body `{"sentences": [{position, pronunciationScore, speedScore, totalScore}]}` ⇒ `201`. Trung bình làm tròn nửa lên ở hàm thuần `domain/shadowing/ShadowingScoreAverager` (unit test 18 ca). Lỗi riêng: `errors.sentences = "Size"` (nhiều hơn số câu), `errors["sentences[i].position"] = "NotInLesson" | "Duplicate"`. Cờ tắt: cơ chế chung `@RequiresFeature` + `FeatureGateInterceptor` (ghi ở kiến trúc 3.4), trả 404 trước khi đọc tham số/body. Nộp bài không ghi ngày học (PRD 4.10 chỉ tính từ được ôn/thêm). `ShadowingIT` (12 test, bật cờ), `ShadowingDisabledIT` (3 test, cờ mặc định tắt); `DataIsolationIT` bật cờ, khai báo 3 mapping ở `EXEMPT` (bài là dữ liệu chung) và kiểm danh sách/chi tiết không lộ lượt luyện của B. `API_DESCRIPTION.md` mục 9. `./mvnw verify` xanh (130 unit + 173 IT).
 **Kiểm chứng:** `ShadowingIT`, `DataIsolationIT`.
 **Phụ thuộc:** Task 38.
 **File chính:** `backend/.../shadowing/*`, `docs/API_DESCRIPTION.md`.

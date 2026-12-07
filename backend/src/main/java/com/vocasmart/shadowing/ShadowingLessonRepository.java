@@ -16,4 +16,7 @@ interface ShadowingLessonRepository extends Repository<ShadowingLesson, UUID> {
 
 	List<ShadowingLesson> findByTopicOrderBySortOrder(ShadowingTopic topic);
 
+	/** Mọi bài; service sắp lại theo thứ tự chủ đề của {@link ShadowingTopic} (không phải thứ tự chữ cái). */
+	List<ShadowingLesson> findAllByOrderBySortOrder();
+
 }

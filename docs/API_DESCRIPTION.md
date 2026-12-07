@@ -37,7 +37,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | `INVITE_CODE_INVALID` | 403 | Mã mời sai khi hệ thống yêu cầu mã mời |
 | `CSRF_INVALID` | 403 | Thiếu hoặc sai token CSRF |
 | `GRAMMAR_READONLY` | 403 | Sửa hoặc xóa một trong 12 thì của hệ thống |
-| `NOT_FOUND` | 404 | Không tồn tại, hoặc thuộc người khác |
+| `NOT_FOUND` | 404 | Không tồn tại, thuộc người khác, hoặc tính năng v1.1 đang tắt |
 | `USERNAME_TAKEN` | 409 | Tên đăng nhập đã có người dùng |
 | `CATEGORY_NAME_DUPLICATED` | 409 | Đã có danh mục cùng tên (không phân biệt hoa thường) |
 | `WORD_DUPLICATED` | 409 | Danh mục đã có từ này (không phân biệt hoa thường) |
@@ -907,7 +907,7 @@ Màn **Cài đặt** (`/settings`, chưa có thiết kế Stitch; PRD 4.10, ki�
 
 ### 8.3. `DELETE /api/v1/users/me`: xóa tài khoản
 
-- **Mục đích:** xóa tài khoản và toàn bộ dữ liệu: danh mục, từ vựng, phiên ôn và câu trả lời, ngày học, cấu trúc ngữ pháp cá nhân, tiến độ ngữ pháp, lịch sử đăng nhập theo tên đăng nhập, và mọi phiên đăng nhập. Không hoàn tác được.
+- **Mục đích:** xóa tài khoản và toàn bộ dữ liệu: danh mục, từ vựng, phiên ôn và câu trả lời, ngày học, cấu trúc ngữ pháp cá nhân, tiến độ ngữ pháp, lượt luyện Shadowing, lịch sử đăng nhập theo tên đăng nhập, và mọi phiên đăng nhập. Không hoàn tác được.
 - **Màn hình:** Cài đặt, nút Xóa tài khoản trong hộp thoại xác nhận có ô nhập lại mật khẩu. Thành công thì frontend xóa cache truy vấn, gọi lại `GET /auth/csrf` và chuyển về Đăng nhập.
 - **Cần đăng nhập:** có. Cần CSRF.
 - **Input (body JSON của request `DELETE`):**
@@ -924,4 +924,156 @@ Màn **Cài đặt** (`/settings`, chưa có thiết kế Stitch; PRD 4.10, ki�
 - **Lỗi:**
   - `400 VALIDATION_ERROR` với `errors.password = "Incorrect"`: sai mật khẩu, không xóa gì, phiên còn nguyên.
   - `400 VALIDATION_ERROR` với `errors.password = "NotNull"`: thiếu mật khẩu.
+  - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
+
+---
+
+## 9. Shadowing (`/shadowing`, v1.1)
+
+Luyện nghe và nhại lại theo từng câu (PRD 4.8, kiến trúc mục 9.5). **Bài** và **câu** là dữ liệu chung, seed bằng migration (9 bài: 3 chủ đề × 3 bài, mỗi bài 4–8 câu; Q33, Q50); người dùng không thêm hay sửa bài. **Lượt luyện** thuộc từng người: điểm từng câu do frontend chấm (`scoring.ts`), backend tính điểm bài = trung bình các câu đã luyện và lưu (Q34). Không lưu âm thanh. Lượt luyện không tính là ngày học và không ảnh hưởng streak (PRD 4.10: ngày học là ngày có từ được ôn hoặc được thêm).
+
+**Cờ tính năng:** khi `vocasmart.features.shadowing=false` (mặc định ở v1.0, `GET /auth/me` trả `features.shadowing = false`) cả 3 endpoint trả `404 NOT_FOUND`, kể cả khi tham số hay body sai. Kiểm tra cờ chạy sau xác thực và CSRF, nên chưa đăng nhập vẫn là `401`, thiếu CSRF vẫn là `403`.
+
+Chủ đề (`topic`): `OFFICE` (Giao tiếp công sở), `IELTS` (IELTS Speaking), `DAILY` (Hội thoại hàng ngày). Thứ tự hiển thị là thứ tự này, không theo chữ cái.
+
+Lượt luyện (gọi là `ShadowingAttemptResponse`):
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `id` | uuid | Mã lượt luyện |
+| `lessonId` | uuid | Bài đã luyện |
+| `pronunciationScore` | number | Điểm Phát âm của bài, 0–100: trung bình điểm Phát âm các câu đã luyện, làm tròn nửa lên (82,5 ⇒ 83) |
+| `speedScore` | number | Điểm Tốc độ của bài, 0–100, cách tính như trên |
+| `totalScore` | number | Điểm Tổng của bài, 0–100: trung bình điểm Tổng của các câu (không tính lại từ hai điểm kia) |
+| `sentencesPracticed` | number | Số câu đã luyện trong lượt này |
+| `createdAt` | instant | Thời điểm nộp (UTC) |
+
+### 9.1. `GET /api/v1/shadowing/lessons?topic=`: danh sách bài
+
+- **Mục đích:** các bài để chọn chủ đề và danh sách *Bài luyện khác*, kèm số câu, tổng thời lượng và lượt gần nhất **của chính người gọi**. Số câu và thời lượng đếm bằng một truy vấn cho mọi bài (không N+1).
+- **Màn hình:** Shadowing (`shadowing.html`, đường dẫn `/shadowing`): 3 chip chủ đề, khung *Bài luyện khác* ("3 bài", thời lượng từng bài).
+- **Cần đăng nhập:** có.
+- **Input (query):**
+
+| Tham số | Bắt buộc | Giá trị |
+| --- | --- | --- |
+| `topic` | không | `OFFICE`, `IELTS`, `DAILY`. Bỏ trống ⇒ mọi chủ đề |
+
+- **Output `200`:** `items` theo thứ tự chủ đề (`OFFICE`, `IELTS`, `DAILY`) rồi thứ tự bài trong chủ đề.
+
+```json
+{
+  "items": [
+    {
+      "id": "3f0c2a1e-5b7d-4c1a-9a63-2d4f8b9e7c10", "topic": "OFFICE", "title": "Daily Stand-up Meeting",
+      "accent": "en-US", "sentenceCount": 6, "durationMs": 29064,
+      "lastAttempt": {
+        "id": "a1b2c3d4-0000-4000-8000-000000000001", "lessonId": "3f0c2a1e-5b7d-4c1a-9a63-2d4f8b9e7c10",
+        "pronunciationScore": 88, "speedScore": 73, "totalScore": 82, "sentencesPracticed": 2,
+        "createdAt": "2026-12-08T02:15:30.123456Z"
+      }
+    },
+    {
+      "id": "7d9e4b2a-1c3f-4e5d-8a6b-0f1e2d3c4b5a", "topic": "OFFICE", "title": "Asking for a Deadline Extension",
+      "accent": "en-US", "sentenceCount": 6, "durationMs": 28128, "lastAttempt": null
+    }
+  ]
+}
+```
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `id` | uuid | Mã bài |
+| `topic` | `OFFICE` \| `IELTS` \| `DAILY` | Chủ đề |
+| `title` | string | Tên bài (tiếng Anh) |
+| `accent` | string | Giọng mẫu, hiện luôn `en-US` (hiển thị "Giọng Mỹ") |
+| `sentenceCount` | number | Số câu ("4 câu") |
+| `durationMs` | number | Tổng độ dài các câu ở tốc độ 1.0x (ms). Ở tốc độ khác frontend chia cho tốc độ |
+| `lastAttempt` | `ShadowingAttemptResponse` \| null | Lượt gần nhất của người gọi ở bài này; chưa luyện ⇒ `null`. Không bao giờ là lượt của người khác |
+
+- **Lỗi:** `400 VALIDATION_ERROR` khi `topic` sai giá trị (`errors.topic = "TypeMismatch"`), `401 UNAUTHENTICATED`, `404 NOT_FOUND` khi tính năng đang tắt.
+
+### 9.2. `GET /api/v1/shadowing/lessons/{id}`: chi tiết bài
+
+- **Mục đích:** nội dung trình phát và bản chép lời: các câu theo thứ tự, nghĩa tiếng Việt, độ dài và file âm thanh mẫu từng câu, kèm lượt gần nhất của người gọi.
+- **Màn hình:** Shadowing, khi chọn một bài (trình phát, *Bản chép lời*, khối *Đánh giá phát âm*).
+- **Cần đăng nhập:** có.
+- **Input:** `id` (uuid) của bài trên đường dẫn.
+- **Output `200`:**
+
+```json
+{
+  "id": "3f0c2a1e-5b7d-4c1a-9a63-2d4f8b9e7c10", "topic": "OFFICE", "title": "Daily Stand-up Meeting",
+  "accent": "en-US", "sentenceCount": 6, "durationMs": 29064,
+  "sentences": [
+    {
+      "position": 1,
+      "textEn": "Good morning, everyone. Let's keep today's stand-up short and focused.",
+      "textVi": "Chào buổi sáng mọi người. Hôm nay mình họp nhanh và đi thẳng vào trọng tâm nhé.",
+      "durationMs": 5208, "audioUrl": "/audio/shadowing/office-1/01.mp3"
+    },
+    {
+      "position": 2,
+      "textEn": "Yesterday I finished the first draft of the report for the sales team.",
+      "textVi": "Hôm qua tôi đã hoàn thành bản nháp đầu tiên của báo cáo cho nhóm kinh doanh.",
+      "durationMs": 4848, "audioUrl": "/audio/shadowing/office-1/02.mp3"
+    }
+  ],
+  "lastAttempt": null
+}
+```
+
+| Trường của `sentences[]` | Kiểu | Mô tả |
+| --- | --- | --- |
+| `position` | number | Thứ tự câu trong bài, từ 1, liên tiếp. Dùng làm khóa khi nộp điểm |
+| `textEn` / `textVi` | string | Câu tiếng Anh / nghĩa tiếng Việt (hiển thị dạng văn bản thuần) |
+| `durationMs` | number | Độ dài câu ở tốc độ 1.0x, đo từ file mp3; dùng cho điểm Tốc độ |
+| `audioUrl` | string \| null | Đường dẫn mp3 trên frontend (`frontend/public`). `null` hoặc tải lỗi ⇒ dùng giọng trình duyệt (kiến trúc mục 9.5) |
+
+Các trường còn lại như ở danh sách (mục 9.1).
+
+- **Lỗi:** `404 NOT_FOUND` (bài không tồn tại, `id` không phải UUID, hoặc tính năng đang tắt), `401 UNAUTHENTICATED`.
+
+### 9.3. `POST /api/v1/shadowing/lessons/{id}/attempts`: nộp điểm bài
+
+- **Mục đích:** lưu một lượt luyện khi bấm *Hoàn thành bài*. Frontend gửi điểm các câu **đã luyện** (không cần đủ mọi câu); backend tính điểm bài và lưu với người dùng của phiên. Mỗi lần nộp tạo một lượt mới; danh sách và chi tiết hiện lượt mới nhất.
+- **Màn hình:** Shadowing, nút *Hoàn thành bài*.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Input:** `id` của bài trên đường dẫn và body:
+
+```json
+{
+  "sentences": [
+    { "position": 1, "pronunciationScore": 90, "speedScore": 70, "totalScore": 82 },
+    { "position": 3, "pronunciationScore": 85, "speedScore": 75, "totalScore": 81 }
+  ]
+}
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+| --- | --- | --- |
+| `sentences` | có | Từ 1 tới số câu của bài phần tử |
+| `sentences[].position` | có | Số nguyên ≥ 1, là `position` của một câu trong bài, không trùng trong cùng request |
+| `sentences[].pronunciationScore` | có | Số nguyên 0–100 |
+| `sentences[].speedScore` | có | Số nguyên 0–100 |
+| `sentences[].totalScore` | có | Số nguyên 0–100 |
+
+- **Output `201`:** `ShadowingAttemptResponse` của lượt vừa lưu. Với body trên: Phát âm (90 + 85) / 2 = 87,5 ⇒ `88`; Tốc độ 72,5 ⇒ `73`; Tổng 81,5 ⇒ `82`.
+
+```json
+{
+  "id": "a1b2c3d4-0000-4000-8000-000000000001", "lessonId": "3f0c2a1e-5b7d-4c1a-9a63-2d4f8b9e7c10",
+  "pronunciationScore": 88, "speedScore": 73, "totalScore": 82, "sentencesPracticed": 2,
+  "createdAt": "2026-12-08T02:15:30.123456Z"
+}
+```
+
+- **Lỗi:**
+  - `400 VALIDATION_ERROR`, không lưu gì. `errors` có một khóa:
+    - `sentences`: `NotEmpty` (thiếu hoặc rỗng), `Size` (nhiều phần tử hơn số câu của bài).
+    - `sentences[i]`: `NotNull` (phần tử `null`).
+    - `sentences[i].position`: `NotNull`, `Min` (< 1), `NotInLesson` (bài không có câu này), `Duplicate` (trùng câu trước đó).
+    - `sentences[i].pronunciationScore` / `speedScore` / `totalScore`: `NotNull`, `Min` (< 0), `Max` (> 100).
+    - JSON hỏng hoặc sai kiểu: không có `errors`.
+  - `404 NOT_FOUND`: bài không tồn tại, `id` không phải UUID, hoặc tính năng đang tắt.
   - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.

@@ -40,8 +40,11 @@ import com.vocasmart.it.TestAccounts.Account;
  * Người dùng A gọi mọi endpoint nhận ID (trên đường dẫn hoặc trong body) bằng ID của người dùng B ⇒ phải {@code 404
  * NOT_FOUND}, và dữ liệu của B không đổi sau các lệnh ghi. Mọi mapping của Spring MVC phải được khai báo ở
  * {@link #PROBED} (đã kiểm) hoặc {@link #EXEMPT} (miễn, kèm lý do): thêm endpoint mới mà quên khai báo thì test đỏ.
+ * <p>
+ * Bật mọi tính năng v1.1 đã có endpoint (hiện là Shadowing) để kiểm cả dữ liệu của chúng; cùng cấu hình với
+ * {@link ShadowingIT} nên dùng chung context.
  */
-@SpringBootTest
+@SpringBootTest(properties = "vocasmart.features.shadowing=true")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class DataIsolationIT {
@@ -85,7 +88,14 @@ class DataIsolationIT {
 			Map.entry("GET /api/v1/review-sessions/scopes", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
 			Map.entry("GET /api/v1/review-sessions/active", "Phiên của người dùng; kiểm ở listEndpointsNeverShowOtherUsersData"),
 			Map.entry("GET /api/v1/grammar", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
-			Map.entry("POST /api/v1/grammar", "Tạo mới, body không có ID"));
+			Map.entry("POST /api/v1/grammar", "Tạo mới, body không có ID"),
+			Map.entry("GET /api/v1/shadowing/lessons",
+					"Bài là dữ liệu chung; điểm gần nhất chỉ của người gọi, kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("GET /api/v1/shadowing/lessons/{id}",
+					"ID là bài dùng chung (không thuộc ai); điểm gần nhất chỉ của người gọi, kiểm ở"
+							+ " listEndpointsNeverShowOtherUsersData"),
+			Map.entry("POST /api/v1/shadowing/lessons/{id}/attempts",
+					"ID là bài dùng chung; lượt luyện luôn ghi cho người gọi, body không có ID"));
 
 	private static final String GRAMMAR_BODY = """
 			{"title": "Cấu trúc thử (Probe)", "formula": "S + V", "description": "Thử.", "example": "I go.\\n(Tôi đi.)"}""";
@@ -124,6 +134,12 @@ class DataIsolationIT {
 
 	private String bMarker;
 
+	/** Lượt luyện Shadowing của B. */
+	private UUID bAttempt;
+
+	/** Bài Shadowing B đã luyện (dữ liệu chung, A cũng mở được). */
+	private UUID lesson;
+
 	@BeforeEach
 	void setUp() throws Exception {
 		TestAccounts accounts = new TestAccounts(mockMvc, jdbc);
@@ -146,6 +162,10 @@ class DataIsolationIT {
 		// B trả lời sai một từ để có dữ liệu cho tổng kết và "ôn lại từ sai".
 		mockMvc.perform(b.json(post("/api/v1/review-sessions/" + bSession + "/answers"), """
 				{"itemId": "%s", "answerText": "sai"}""".formatted(bItem))).andExpect(status().isOk());
+
+		lesson = ShadowingIT.lessonId(jdbc, "OFFICE", 1);
+		bAttempt = createId(b, post("/api/v1/shadowing/lessons/" + lesson + "/attempts"),
+				ShadowingIT.scores("[1, 77, 66, 71]"));
 
 		aCategory = createId(a, post("/api/v1/categories"), """
 				{"name": "Của A"}""");
@@ -208,7 +228,8 @@ class DataIsolationIT {
 				get("/api/v1/grammar").param("kind", "TENSE"), get("/api/v1/review-sessions/active"),
 				get("/api/v1/review-sessions/scopes").param("mode", "CATEGORY"),
 				get("/api/v1/review-sessions/scopes").param("mode", "FLASHCARD"), get("/api/v1/dashboard"),
-				get("/api/v1/dashboard/calendar"), get("/api/v1/auth/me"));
+				get("/api/v1/dashboard/calendar"), get("/api/v1/auth/me"), get("/api/v1/shadowing/lessons"),
+				get("/api/v1/shadowing/lessons").param("topic", "OFFICE"), get("/api/v1/shadowing/lessons/" + lesson));
 		for (MockHttpServletRequestBuilder request : lists) {
 			MockHttpServletResponse response = mockMvc.perform(request.with(a.session())).andReturn().getResponse();
 			assertThat(response.getStatus()).as(response.getContentAsString()).isLessThan(300);
@@ -217,6 +238,7 @@ class DataIsolationIT {
 				.doesNotContain(bWord.toString())
 				.doesNotContain(bGrammar.toString())
 				.doesNotContain(bSession.toString())
+				.doesNotContain(bAttempt.toString())
 				.doesNotContain(b.id().toString());
 		}
 	}
@@ -308,6 +330,8 @@ class DataIsolationIT {
 				jdbc.queryForList("select * from grammar_topic where owner_user_id = ? order by id", id));
 		snapshot.put("grammar_progress",
 				jdbc.queryForList("select * from grammar_progress where user_id = ? order by topic_id", id));
+		snapshot.put("shadowing_attempt",
+				jdbc.queryForList("select * from shadowing_attempt where user_id = ? order by id", id));
 		assertThat(snapshot.values()).allSatisfy(rows -> assertThat((List<?>) rows).isNotEmpty());
 		return snapshot;
 	}

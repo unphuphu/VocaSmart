@@ -250,7 +250,7 @@ graph TD
 ### 3.4. Bật/tắt tính năng v1.1 (Q21)
 - Cấu hình `vocasmart.features.translation`, `vocasmart.features.chat`, `vocasmart.features.shadowing` (mặc định `false` ở v1.0).
 - `GET /auth/me` trả object `features`. FE dùng nó để hiện "Sắp ra mắt" ở Sidebar và trên Tổng quan, và chặn route tương ứng.
-- Endpoint của tính năng đang tắt trả `404`.
+- Endpoint của tính năng đang tắt trả `404`. Cách làm: controller đánh dấu `@RequiresFeature(Feature.X)`, `FeatureGateInterceptor` (`common/config`) ném `NOT_FOUND` trước khi đọc tham số/body. Mapping vẫn đăng ký khi tắt (danh sách endpoint không đổi theo cấu hình); interceptor chạy sau Spring Security nên chưa đăng nhập vẫn `401`, thiếu CSRF vẫn `403`.
 
 ---
 
