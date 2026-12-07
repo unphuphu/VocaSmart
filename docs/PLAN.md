@@ -758,11 +758,12 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 
 **Tiêu chí nghiệm thu:**
 - [ ] Chủ dự án đã duyệt nội dung.
-- [ ] Đủ mp3 cho mọi câu; tổng dung lượng vài MB; `duration_ms` khớp file (sai lệch < 100 ms).
-- [ ] Migration seed chạy sạch; chạy lại script cho cùng nội dung thì không đổi kết quả.
+- [x] Đủ mp3 cho mọi câu; tổng dung lượng vài MB; `duration_ms` khớp file (sai lệch < 100 ms).
+- [x] Migration seed chạy sạch; chạy lại script cho cùng nội dung thì không đổi kết quả.
 - [ ] Đã đọc điều khoản gói free của Unreal Speech; nếu cần ghi nguồn thì ghi vào tiêu chí của Task 40.
 
 **Tiến độ (07/12/2026):** Xong phần làm được ngay, task **chưa hoàn thành**. Đã có: nội dung nháp `database/content/shadowing-lessons.json` (9 bài, 56 câu, 3.610 ký tự tiếng Anh, mỗi bài có `voice` nữ/nam); script `frontend/scripts/generate-shadowing-audio.mjs` (kiểm tra JSON, `--dry-run`, gọi Unreal Speech, bỏ qua câu đã có file qua hash trong `public/audio/shadowing/manifest.json`, đọc `duration_ms` từ header khung MP3 gồm ID3v2, CBR, Xing/Info và thẻ LAME, sinh `V6__seed_shadowing.sql` khi đủ mp3); 28 test `node:test` (`npm run test:scripts`, đã thêm vào CI; `npm run lint` quét thêm `scripts/`); hướng dẫn chạy ở `database/README.md`. SQL sinh ra đã chạy thử hai lần trên PostgreSQL với bảng theo hợp đồng của Task 37 (lần hai không đổi dữ liệu). Còn chờ chủ dự án: duyệt nội dung, đăng ký Unreal Speech và đọc điều khoản, xác nhận endpoint/giọng/bitrate ở đầu script với tài liệu chính thức, chạy script, nghe thử, commit mp3 + V6 sau khi Task 37 merge.
+**Tiến độ (08/12/2026):** Key Unreal Speech lưu làm network secret của môi trường cloud (proxy tự gắn header, không có trong repo). Gọi thử xác nhận các hằng số ở đầu script đúng: `POST https://api.v8.unrealspeech.com/stream`, `Authorization: Bearer`, giọng `Sierra`/`Noah`, trả `audio/mpeg` 128 kbps. Chạy script (Node cần `NODE_USE_ENV_PROXY=1` khi đứng sau proxy): 56 mp3, 262 giây, 4,2 MB; `duration_ms` của cả 56 câu khớp `ffprobe` (lệch < 50 ms); chạy lại không gọi API, `V6__seed_shadowing.sql` không đổi. `ShadowingSeedIT` (3 test) kiểm 3 chủ đề × 3 bài, 4–8 câu liên tiếp, đủ `audio_url` và `duration_ms`; `./mvnw verify` xanh (270 test). Còn chờ chủ dự án: duyệt nội dung (nghe thử mp3), đọc điều khoản gói free Unreal Speech (ghi nguồn?).
 **Kiểm chứng:** nghe thử vài file; `./mvnw verify`.
 **Phụ thuộc:** Task 37 (để viết seed). Soạn nội dung làm được ngay.
 **File chính:** `database/content/shadowing-lessons.json`, `frontend/scripts/generate-shadowing-audio.mjs`, `frontend/public/audio/shadowing/*`, `database/migrations/V6__seed_shadowing.sql` (số tạm).
