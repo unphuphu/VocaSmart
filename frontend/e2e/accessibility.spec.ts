@@ -168,9 +168,11 @@ test('không có vi phạm axe mức serious/critical ở các màn chính', asy
   await expect(page).toHaveURL(/\/chat\/[0-9a-f-]{36}$/)
   await expect(page.getByText("Hi! I'm Emma.")).toBeVisible()
   await scan(page, 'Chat: hội thoại', findings)
-  await page.getByLabel('Tin nhắn tiếng Anh của bạn').fill('I had a great day.')
+  // Câu có lỗi để quét cả ô Sửa lỗi câu (Q57; cổng `fake` sửa "goed").
+  await page.getByLabel('Tin nhắn tiếng Anh của bạn').fill('I goed to the park.')
   await page.getByRole('button', { name: 'Gửi', exact: true }).click()
   await expect(page.getByText('That sounds great!')).toBeVisible()
+  await expect(page.getByTestId('chat-correction')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Điền câu gợi ý vào khung chat/ }).first()).toBeVisible()
   await scan(page, 'Chat: gợi ý đang mở', findings)
 
@@ -219,9 +221,11 @@ test('chế độ tối: không có vi phạm axe mức serious/critical', async
   await page.getByRole('button', { name: /^(Ordering coffee|Job interview|Checking in)/ }).first().click()
   await expect(page.getByText("Hi! I'm Emma.")).toBeVisible()
   await scan(page, 'Chat: hội thoại (tối)', findings)
-  await page.getByLabel('Tin nhắn tiếng Anh của bạn').fill('I had a great day.')
+  // Câu có lỗi để quét cả ô Sửa lỗi câu (Q57; cổng `fake` sửa "goed").
+  await page.getByLabel('Tin nhắn tiếng Anh của bạn').fill('I goed to the park.')
   await page.getByRole('button', { name: 'Gửi', exact: true }).click()
   await expect(page.getByText('That sounds great!')).toBeVisible()
+  await expect(page.getByTestId('chat-correction')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Điền câu gợi ý vào khung chat/ }).first()).toBeVisible()
   await scan(page, 'Chat: gợi ý đang mở (tối)', findings)
 

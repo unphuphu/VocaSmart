@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import type {
+  ChatCorrection,
   ChatMessage,
   ChatSuggestion,
   ConversationDetail,
@@ -125,11 +126,17 @@ export function chatHandlers({
   const pages: number[] = []
 
   /** Lưu cặp tin USER + ASSISTANT như backend thật làm khi stream hoàn tất (gọi trước khi gửi `done`). */
-  const persist = (conversationId: string, content: string, reply: string, suggestions: ChatSuggestion[] = []) => {
+  const persist = (
+    conversationId: string,
+    content: string,
+    reply: string,
+    suggestions: ChatSuggestion[] = [],
+    correction: ChatCorrection | null = null,
+  ) => {
     const target = store.get(conversationId)
     if (!target) return
     target.messages.push(
-      message({ role: 'USER', content }),
+      message({ role: 'USER', content, correction }),
       message({ role: 'ASSISTANT', content: reply, suggestions }),
     )
     target.messageCount = target.messages.length

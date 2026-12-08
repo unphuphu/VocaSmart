@@ -442,7 +442,25 @@ class SpringAiGatewayTest {
 			.contains("{\"role\":\"assistant\",\"content\":\"Hello!\"}")
 			.contains("I like trains.");
 		assertThat(streamBody.indexOf("Hello!")).isLessThan(streamBody.indexOf("I like trains."));
+		assertThat(streamBody).doesNotContain("You opened this conversation", "Previous memo");
 		assertThat(registry.isBlocked("pa/model-a")).isTrue();
+	}
+
+	@Test
+	void streamChatDuaLoiChaoDauVaMemoVaoSystemPrompt() {
+		handlers.put("pa", exchange -> sse(exchange,
+				"{\"choices\":[{\"delta\":{\"content\":\"Ok\"},\"finish_reason\":\"stop\"}]}", "[DONE]"));
+		Recorder recorder = new Recorder();
+
+		gateway(List.of(A)).streamChat(new ChatContext("Emma", "Travel", "Hi! I'm Emma.\nWhere to?",
+				"Learner likes trains. Asked about destination.", List.of(), "Paris"), recorder);
+
+		assertThat(recorder.errors).isEmpty();
+		String streamBody = bodies.get(bodies.size() - 1);
+		assertThat(streamBody).contains("You opened this conversation by saying: \\\"Hi! I'm Emma. Where to?\\\"")
+			.contains("Previous memo of the conversation (older messages are not shown to you): "
+					+ "Learner likes trains. Asked about destination.")
+			.contains("Never greet the learner again");
 	}
 
 	@Test

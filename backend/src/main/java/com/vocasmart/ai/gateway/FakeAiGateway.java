@@ -8,7 +8,8 @@ import com.vocasmart.ai.gateway.TranslationResult.Highlight;
 
 /**
  * Cổng AI giả: trả lời mẫu cố định, không gọi mạng (nhà cung cấp {@code fake}, kiến trúc 8.2). Dùng cho test, dev
- * không có key và Playwright. Kết quả không phụ thuộc đầu vào để e2e ổn định; không đọc hay ghi log nội dung.
+ * không có key và Playwright. Kết quả không phụ thuộc đầu vào để e2e ổn định, trừ khối sửa câu (Q57): chỉ có khi tin
+ * của người học chứa từ sai {@value #FAKE_MISTAKE}, sửa thành {@code went}. Không ghi log nội dung.
  */
 public class FakeAiGateway implements AiGateway {
 
@@ -19,6 +20,11 @@ public class FakeAiGateway implements AiGateway {
 	static final String SUGGESTIONS_BLOCK = "<suggestions>[{\"en\":\"I like reading books.\",\"vi\":\"Tôi thích đọc sách.\"},"
 			+ "{\"en\":\"I often go hiking.\",\"vi\":\"Tôi hay đi leo núi.\"},"
 			+ "{\"en\":\"I mostly rest at home.\",\"vi\":\"Tôi chủ yếu nghỉ ngơi ở nhà.\"}]</suggestions>";
+
+	/** Từ sai mà cổng giả "sửa" (Q57), để dev và e2e thấy được ô sửa lỗi. */
+	public static final String FAKE_MISTAKE = "goed";
+
+	static final String MEMO_BLOCK = "<memo>The learner is chatting with Emma about daily life.</memo>";
 
 	@Override
 	public ConversationOpening openConversation(String topicInput) {
@@ -46,9 +52,18 @@ public class FakeAiGateway implements AiGateway {
 			full.append(chunk);
 			listener.onDelta(chunk);
 		}
-		// Gateway thật cũng trả khối <suggestions> trong cùng luồng; service chịu trách nhiệm tách và giấu nó.
-		full.append(SUGGESTIONS_BLOCK);
-		listener.onDelta(SUGGESTIONS_BLOCK);
+		// Gateway thật cũng trả các khối ẩn trong cùng luồng; service chịu trách nhiệm tách và giấu chúng.
+		String message = context.userMessage();
+		if (message.matches("(?is).*\\b" + FAKE_MISTAKE + "\\b.*")) {
+			String corrected = message.replaceAll("(?i)\\b" + FAKE_MISTAKE + "\\b", "went").replaceAll("\\s+", " ");
+			String block = "\n<correction>{\"corrected\":\"" + corrected.replace("\\", "\\\\").replace("\"", "\\\"")
+					+ "\",\"explanation\":\"Quá khứ của go là went, không phải goed.\"}</correction>";
+			full.append(block);
+			listener.onDelta(block);
+		}
+		String hidden = "\n" + MEMO_BLOCK + "\n" + SUGGESTIONS_BLOCK;
+		full.append(hidden);
+		listener.onDelta(hidden);
 		listener.onComplete(new ChatCompletion(full.toString(), Optional.of(new Usage(0, 0)), FAKE_MODEL_KEY));
 	}
 

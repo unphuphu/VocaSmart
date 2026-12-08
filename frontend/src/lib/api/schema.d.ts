@@ -796,6 +796,7 @@ export interface components {
             role?: "USER" | "ASSISTANT";
             content?: string;
             suggestions?: components["schemas"]["SuggestionResponse"][];
+            correction?: components["schemas"]["CorrectionResponse"];
             /** Format: date-time */
             createdAt?: string;
         };
@@ -812,6 +813,10 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
             messages?: components["schemas"]["ChatMessageResponse"][];
+        };
+        CorrectionResponse: {
+            corrected?: string;
+            explanation?: string;
         };
         SuggestionResponse: {
             en?: string;

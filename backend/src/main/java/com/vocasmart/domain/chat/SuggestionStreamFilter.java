@@ -4,36 +4,45 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tách khối {@code <suggestions>...</suggestions>} khỏi luồng chữ của AI (kiến trúc 8.4). Nhận từng đoạn {@code delta}
- * (có thể cắt thẻ ở bất kỳ vị trí nào, kể cả từng ký tự) và trả phần chữ an toàn để gửi cho người dùng: phần đuôi có
- * thể là đầu của một thẻ được giữ lại cho tới khi chắc chắn, và từ khi gặp thẻ mở thì không trả chữ nữa tới khi thẻ
- * đóng. Không bao giờ để một phần thẻ lọt ra ngoài. Hàm thuần có trạng thái, chỉ dùng JDK, không đọc đồng hồ;
- * không an toàn khi dùng chung giữa các thread.
+ * Tách các khối ẩn {@code <suggestions>}, {@code <correction>} và {@code <memo>} khỏi luồng chữ của AI (kiến trúc 8.4).
+ * Nhận từng đoạn {@code delta} (có thể cắt thẻ ở bất kỳ vị trí nào, kể cả từng ký tự) và trả phần chữ an toàn để gửi
+ * cho người dùng: phần đuôi có thể là đầu của một thẻ được giữ lại cho tới khi chắc chắn, và từ khi gặp thẻ mở thì
+ * không trả chữ nữa tới khi gặp thẻ đóng CÙNG TÊN. Không bao giờ để một phần thẻ lọt ra ngoài. Hàm thuần có trạng thái,
+ * chỉ dùng JDK, không đọc đồng hồ; không an toàn khi dùng chung giữa các thread.
  *
  * <p>Quy ước: so khớp thẻ không phân biệt hoa thường; thẻ đóng lạc (không có thẻ mở) bị bỏ; sau thẻ đóng vẫn xử lý
- * tiếp (nhiều khối đều bị ẩn); khối chưa đóng khi hết luồng và phần đầu thẻ bị cắt dở ở cuối luồng bị bỏ. JSON bên
- * trong khối không được phân tích ở đây ({@link Result#blocks()} trả nội dung thô, theo thứ tự).
+ * tiếp (nhiều khối đều bị ẩn); khối chưa đóng khi hết luồng và phần đầu thẻ bị cắt dở ở cuối luồng bị bỏ. Nội dung
+ * bên trong khối không được phân tích ở đây ({@link Result} trả nội dung thô của từng loại khối, theo thứ tự).
  */
 public final class SuggestionStreamFilter {
 
-	static final String OPEN = "<suggestions>";
+	/** Ba loại khối ẩn; {@code ordinal} là chỉ số trong {@link #collected}. */
+	private enum Tag {
 
-	static final String CLOSE = "</suggestions>";
+		SUGGESTIONS("suggestions"), CORRECTION("correction"), MEMO("memo");
 
-	private enum State {
+		final String open;
 
-		TEXT, BLOCK
+		final String close;
+
+		Tag(String name) {
+			this.open = "<" + name + ">";
+			this.close = "</" + name + ">";
+		}
 
 	}
 
 	/**
 	 * @param text toàn bộ chữ đã trả ra từ {@link #accept}, bỏ khoảng trắng đầu cuối (để lưu)
 	 * @param blocks nội dung thô của từng khối {@code <suggestions>} đã đóng
+	 * @param corrections nội dung thô của từng khối {@code <correction>} đã đóng
+	 * @param memos nội dung thô của từng khối {@code <memo>} đã đóng
 	 */
-	public record Result(String text, List<String> blocks) {
+	public record Result(String text, List<String> blocks, List<String> corrections, List<String> memos) {
 	}
 
-	private State state = State.TEXT;
+	/** Khối đang mở; {@code null} khi đang ở phần chữ hiển thị. */
+	private Tag current;
 
 	private final StringBuilder pending = new StringBuilder();
 
@@ -41,7 +50,7 @@ public final class SuggestionStreamFilter {
 
 	private final StringBuilder visible = new StringBuilder();
 
-	private final List<String> blocks = new ArrayList<>();
+	private final List<List<String>> collected = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 
 	/** Nhận một đoạn chữ và trả phần chữ có thể hiển thị ngay (có thể rỗng). */
 	public String accept(String chunk) {
@@ -49,7 +58,7 @@ public final class SuggestionStreamFilter {
 			return "";
 		}
 		StringBuilder out = new StringBuilder();
-		if (state == State.BLOCK) {
+		if (current != null) {
 			block.append(chunk);
 		}
 		else {
@@ -57,7 +66,7 @@ public final class SuggestionStreamFilter {
 		}
 		boolean progress = true;
 		while (progress) {
-			progress = state == State.TEXT ? scanText(out) : scanBlock();
+			progress = current == null ? scanText(out) : scanBlock();
 		}
 		visible.append(out);
 		return out.toString();
@@ -67,27 +76,43 @@ public final class SuggestionStreamFilter {
 	public Result finish() {
 		pending.setLength(0);
 		block.setLength(0);
-		state = State.TEXT;
-		return new Result(visible.toString().strip(), List.copyOf(blocks));
+		current = null;
+		return new Result(visible.toString().strip(), List.copyOf(collected.get(Tag.SUGGESTIONS.ordinal())),
+				List.copyOf(collected.get(Tag.CORRECTION.ordinal())), List.copyOf(collected.get(Tag.MEMO.ordinal())));
 	}
 
 	private boolean scanText(StringBuilder out) {
-		int open = indexOf(pending, OPEN);
-		int close = indexOf(pending, CLOSE);
-		if (open < 0 && close < 0) {
-			int hold = Math.max(prefixSuffixLength(pending, OPEN), prefixSuffixLength(pending, CLOSE));
+		int at = -1;
+		int length = 0;
+		Tag opened = null;
+		for (Tag tag : Tag.values()) {
+			int open = indexOf(pending, tag.open);
+			if (open >= 0 && (at < 0 || open < at)) {
+				at = open;
+				length = tag.open.length();
+				opened = tag;
+			}
+			int close = indexOf(pending, tag.close);
+			if (close >= 0 && (at < 0 || close < at)) {
+				at = close;
+				length = tag.close.length();
+				opened = null;
+			}
+		}
+		if (at < 0) {
+			int hold = 0;
+			for (Tag tag : Tag.values()) {
+				hold = Math.max(hold, Math.max(prefixSuffixLength(pending, tag.open), prefixSuffixLength(pending, tag.close)));
+			}
 			out.append(pending, 0, pending.length() - hold);
 			pending.delete(0, pending.length() - hold);
 			return false;
 		}
-		boolean openFirst = open >= 0 && (close < 0 || open < close);
-		int at = openFirst ? open : close;
-		int length = openFirst ? OPEN.length() : CLOSE.length();
 		out.append(pending, 0, at);
 		String rest = pending.substring(at + length);
 		pending.setLength(0);
-		if (openFirst) {
-			state = State.BLOCK;
+		if (opened != null) {
+			current = opened;
 			block.setLength(0);
 			block.append(rest);
 		}
@@ -99,16 +124,16 @@ public final class SuggestionStreamFilter {
 	}
 
 	private boolean scanBlock() {
-		int close = indexOf(block, CLOSE);
+		int close = indexOf(block, current.close);
 		if (close < 0) {
 			return false;
 		}
-		blocks.add(block.substring(0, close));
-		String rest = block.substring(close + CLOSE.length());
+		collected.get(current.ordinal()).add(block.substring(0, close));
+		String rest = block.substring(close + current.close.length());
 		block.setLength(0);
 		pending.setLength(0);
 		pending.append(rest);
-		state = State.TEXT;
+		current = null;
 		return true;
 	}
 

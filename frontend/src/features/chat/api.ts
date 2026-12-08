@@ -6,9 +6,13 @@ type Schemas = components['schemas']
 
 /** Kiểu sinh từ OpenAPI (`npm run gen:api`); backend luôn trả đủ trường nên ép lại cho chặt. */
 export type ChatSuggestion = Required<Schemas['SuggestionResponse']>
-export type ChatMessage = Required<Schemas['ChatMessageResponse']> & {
+/** Lời sửa câu của người học (Q57): câu đã sửa và giải thích tiếng Việt (có thể rỗng). */
+export type ChatCorrection = Required<Schemas['CorrectionResponse']>
+export type ChatMessage = Omit<Required<Schemas['ChatMessageResponse']>, 'correction'> & {
   /** Rỗng với tin `USER`. */
   suggestions: ChatSuggestion[]
+  /** Chỉ có ở tin `USER` có lỗi; `null`/không có khi câu đúng và với tin `ASSISTANT`. */
+  correction?: ChatCorrection | null
 }
 export type ChatRole = ChatMessage['role']
 export type SuggestedTopics = { items: ChatSuggestion[] }
@@ -52,12 +56,14 @@ export function deleteConversation(id: string): Promise<void> {
  * `event:ready` và `data:{...}` KHÔNG có dấu cách sau dấu hai chấm, `parseSseStream` đã xử lý):
  * - `ready`: `{}`.
  * - `delta`: `{"text": "<đoạn chữ>"}`.
+ * - `correction`: `{"correction": {"corrected", "explanation"}}`, chỉ khi câu người học có lỗi, trước `suggestions` (Q57).
  * - `suggestions`: `{"suggestions": [{"en", "vi"}]}` (parser cũng nhận mảng trần).
  * - `done`: `{"remainingToday": <số>}`; `error`: `{"code": "<mã ở kiến trúc 5.5>", "message"?}`.
  */
 export type ChatStreamEvent =
   | { type: 'ready' }
   | { type: 'delta'; text: string }
+  | { type: 'correction'; correction: ChatCorrection }
   | { type: 'suggestions'; suggestions: ChatSuggestion[] }
   | { type: 'done'; remainingToday: number | null }
   | { type: 'error'; code: string }
@@ -90,6 +96,10 @@ export function toChatEvent(name: string, data: string): ChatStreamEvent | null 
       const text = isRecord(payload) ? payload.text : undefined
       return typeof text === 'string' && text !== '' ? { type: 'delta', text } : null
     }
+    case 'correction': {
+      const correction = toCorrection(isRecord(payload) ? payload.correction : undefined)
+      return correction ? { type: 'correction', correction } : null
+    }
     case 'suggestions': {
       const list = Array.isArray(payload) ? payload : isRecord(payload) ? payload.suggestions : undefined
       return { type: 'suggestions', suggestions: toSuggestions(list) }
@@ -119,6 +129,14 @@ function toSuggestions(list: unknown): ChatSuggestion[] {
       ? [{ en: item.en, vi: typeof item.vi === 'string' ? item.vi : '' }]
       : [],
   )
+}
+
+export function toCorrection(value: unknown): ChatCorrection | null {
+  if (!isRecord(value) || typeof value.corrected !== 'string' || value.corrected.trim() === '') return null
+  return {
+    corrected: value.corrected,
+    explanation: typeof value.explanation === 'string' ? value.explanation : '',
+  }
 }
 
 function parseJson(data: string): unknown {

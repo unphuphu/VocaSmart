@@ -53,6 +53,38 @@ class SchemaAiChatIT {
 	AiCostDailyRepository costs;
 
 	@Test
+	void appliesV8AndChecksCorrectionAndMemoColumns() {
+		List<String> versions = jdbc.queryForList(
+				"select version from flyway_schema_history where success order by installed_rank", String.class);
+		assertThat(versions).contains("8");
+		UUID userId = insertUser();
+		UUID conversationId = insertConversation(userId);
+		jdbc.update("""
+				insert into chat_message (conversation_id, role, content, correction)
+				values (?, 'USER', 'I goed', '{"corrected":"I went","explanation":"x"}'::jsonb)""", conversationId);
+		jdbc.update("insert into chat_message (conversation_id, role, content, memo) values (?, 'ASSISTANT', 'Ok', 'm')",
+				conversationId);
+		// Lời sửa câu chỉ đi với tin USER và phải là đối tượng; memo chỉ đi với tin ASSISTANT và không rỗng.
+		assertThatThrownBy(() -> jdbc.update("""
+				insert into chat_message (conversation_id, role, content, correction)
+				values (?, 'ASSISTANT', 'x', '{"corrected":"y"}'::jsonb)""", conversationId))
+			.isInstanceOf(DataIntegrityViolationException.class);
+		assertThatThrownBy(() -> jdbc.update("""
+				insert into chat_message (conversation_id, role, content, correction)
+				values (?, 'USER', 'x', '["y"]'::jsonb)""", conversationId))
+			.isInstanceOf(DataIntegrityViolationException.class);
+		assertThatThrownBy(() -> jdbc.update(
+				"insert into chat_message (conversation_id, role, content, memo) values (?, 'USER', 'x', 'm')",
+				conversationId))
+			.isInstanceOf(DataIntegrityViolationException.class);
+		assertThatThrownBy(() -> jdbc.update(
+				"insert into chat_message (conversation_id, role, content, memo) values (?, 'ASSISTANT', 'x', '  ')",
+				conversationId))
+			.isInstanceOf(DataIntegrityViolationException.class);
+		jdbc.update("delete from app_user where id = ?", userId);
+	}
+
+	@Test
 	void appliesV7() {
 		List<String> versions = jdbc.queryForList(
 				"select version from flyway_schema_history where success order by installed_rank", String.class);

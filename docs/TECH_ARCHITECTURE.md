@@ -309,7 +309,7 @@ erDiagram
 | Bảng | Cột chính | Ghi chú |
 |---|---|---|
 | `conversation` | `id`, `user_id`, `topic_input`, `topic_en`, `topic_vi`, `character_name`, `message_count`, `created_at`, `updated_at` | `message_count` dùng để chặn ở 100 tin (Q32) |
-| `chat_message` | `id`, `conversation_id` (`ON DELETE CASCADE`), `role` (`USER`/`ASSISTANT`), `content`, `suggestions` (`jsonb`), `created_at` | |
+| `chat_message` | `id`, `conversation_id` (`ON DELETE CASCADE`), `role` (`USER`/`ASSISTANT`), `content`, `suggestions` (`jsonb`), `correction` (`jsonb`, chỉ tin `USER`, Q57), `memo` (`text` ≤ 1000, chỉ tin `ASSISTANT`, Q58), `created_at` | `correction` là đối tượng `{corrected, explanation}`; `memo` không trả cho FE (V8) |
 | `ai_usage_daily` | `user_id`, `day` (theo múi giờ người dùng), `chat_count`, `translate_count` | PK `(user_id, day)` |
 | `ai_cost_daily` | `day` (UTC), `provider`, `model`, `input_tokens`, `output_tokens`, `estimated_cost_usd` | PK `(day, provider, model)`; `provider` là `id` trong cấu hình (mục 8.2). Trần tính trên tổng mọi dòng trong ngày. Gói free có chi phí 0 nhưng vẫn ghi token để biết mỗi nhà cung cấp gánh bao nhiêu |
 | `shadowing_lesson` | `id`, `topic` (`OFFICE`/`IELTS`/`DAILY`), `title`, `accent` (`en-US`), `sort_order` | 9 bài seed bằng migration (Q33) |
@@ -676,12 +676,13 @@ sequenceDiagram
     V->>BE: chuyển tiếp
     BE->>BE: Quyền sở hữu, độ dài, < 100 tin, hạn mức, trần chi phí
     BE-->>FE: event: ready (gửi ngay, tránh timeout 120s của Vercel)
-    BE->>AI: stream(system prompt + 6 tin gần nhất + tin mới)
+    BE->>AI: stream(system prompt + lời chào đầu + memo mới nhất + 6 tin gần nhất + tin mới)
     loop Từng đoạn
         AI-->>BE: delta
         BE-->>FE: event: delta
     end
-    BE->>BE: Tách khối gợi ý, lưu tin USER + ASSISTANT (cùng transaction)
+    BE->>BE: Tách khối sửa câu, memo, gợi ý; lưu tin USER + ASSISTANT (cùng transaction)
+    BE-->>FE: event: correction (chỉ khi câu có lỗi)
     BE-->>FE: event: suggestions
     BE-->>FE: event: done
     Note over BE,FE: Lỗi giữa chừng ⇒ event: error, không lưu gì, hoàn lượt
@@ -695,9 +696,11 @@ sequenceDiagram
 - FE đọc stream bằng `fetch` + `ReadableStream` (`lib/api/sse.ts`), không dùng `EventSource` vì cần POST và header CSRF.
 - **Chỉ lưu khi hoàn tất.** Lỗi ⇒ FE giữ nội dung đã nhập và hiện nút *Gửi lại*.
 - Người dùng rời trang ⇒ hủy stream tới nhà cung cấp.
-- Prompt yêu cầu kết thúc bằng `<suggestions>[{"en":"...","vi":"..."}]</suggestions>`. Backend không stream phần này cho FE; parse ở cuối và gửi qua event `suggestions`. Parse lỗi ⇒ danh sách rỗng, câu trả lời vẫn được lưu. Bộ tách là hàm thuần `domain.chat.SuggestionStreamFilter` (so khớp thẻ không phân biệt hoa thường, thẻ đóng lạc bị bỏ, khối chưa đóng hoặc đầu thẻ cắt dở ở cuối luồng bị bỏ); JSON được đọc ở `chat/SuggestionParser` (tối đa 3 gợi ý, phần tử thiếu `en`/`vi` bị bỏ).
+- Sau câu trả lời, prompt yêu cầu ba khối ẩn theo thứ tự: `<correction>{"corrected":"...","explanation":"..."}</correction>` (chỉ khi câu tiếng Anh của người học có lỗi ngữ pháp, chính tả hay dùng từ; bỏ qua thiếu chữ hoa và dấu câu cuối, Q57), `<memo>...</memo>` (Q58) và `<suggestions>[{"en":"...","vi":"..."}]</suggestions>`. Backend không stream các khối này cho FE; parse ở cuối. Bộ tách là hàm thuần `domain.chat.SuggestionStreamFilter` (ba loại thẻ, so khớp không phân biệt hoa thường, khối chỉ đóng bằng thẻ đóng cùng tên, thẻ đóng lạc bị bỏ, khối chưa đóng hoặc đầu thẻ cắt dở ở cuối luồng bị bỏ). Gợi ý đọc ở `chat/SuggestionParser` (tối đa 3, phần tử thiếu `en`/`vi` bị bỏ, lỗi ⇒ rỗng) và gửi qua event `suggestions`. Lời sửa câu và memo đọc ở `chat/CorrectionParser`: lời sửa thiếu `corrected`, quá dài (600/300 ký tự) hoặc chỉ khác câu gốc ở hoa thường, khoảng trắng, dấu câu cuối ⇒ bỏ; hợp lệ thì lưu vào `chat_message.correction` của tin USER và gửi event `correction` trước `suggestions`. Mọi khối hỏng đều không làm mất câu trả lời.
+- **Sửa lỗi câu (Q57):** FE hiện ô *Sửa lỗi câu* (câu đã sửa + giải thích tiếng Việt) ngay dưới bong bóng của người học, cả khi đang stream (event `correction`) lẫn khi mở lại hội thoại (`ChatMessageResponse.correction`). Không tốn thêm lời gọi AI; câu trả lời của nhân vật không nhắc lỗi để hội thoại tự nhiên.
 - Hội thoại đủ 100 tin ⇒ `422 CONVERSATION_FULL`. Lời chào của AI lúc mở đầu là tin thứ 1 (`message_count = 1`); tin USER và ASSISTANT lưu theo cặp nên lần gửi chỉ được nhận khi `message_count + 2 ≤ 100`. Số hội thoại của mỗi người không bị giới hạn.
-- **Tiết kiệm token (Q52):** chỉ gửi kèm **6 tin gần nhất** (`history-window`, cấu hình được) cùng tin mới. System prompt luôn mang bối cảnh cố định (`character_name`, `topic_en`, quy tắc đóng vai), nên AI giữ đúng vai mà không cần lời chào đầu trong lịch sử. Lịch sử gửi đi **không chứa khối `<suggestions>`** (gợi ý đã lưu riêng ở cột `suggestions`). Prompt yêu cầu trả lời ngắn 1–3 câu, `max-output-tokens` 600 (mục 8.2). Không tóm tắt hội thoại cũ (tốn thêm một lời gọi AI).
+- **Tiết kiệm token (Q52):** chỉ gửi kèm **6 tin gần nhất** (`history-window`, cấu hình được) cùng tin mới. Lịch sử gửi đi **không chứa các khối ẩn** (gợi ý, lời sửa, memo lưu ở cột riêng). Prompt yêu cầu trả lời ngắn 1–3 câu, `max-output-tokens` 600 (mục 8.2).
+- **Ghi nhớ hội thoại (Q58, thay giả định của Q52 rằng system prompt đủ giữ mạch):** thực tế khi cửa sổ 6 tin trượt qua phần đầu (từ khoảng lượt thứ 4), model không còn thấy lời chào nên chào lại và hỏi lại câu đầu. Cách sửa không tốn thêm lời gọi AI: (1) system prompt luôn mang **lời chào đầu** của AI (tin đầu tiên, vốn bị bỏ khỏi cửa sổ vì cửa sổ phải bắt đầu bằng USER) và quy tắc "hội thoại đang diễn ra: không chào lại, không giới thiệu lại, không hỏi lại câu đã hỏi"; (2) mỗi lượt AI tự viết khối `<memo>` tóm tắt cả hội thoại (≤ 60 từ: điều người học đã kể, câu đã hỏi), cập nhật từ memo trước; backend lưu vào `chat_message.memo` của tin ASSISTANT và đưa **memo mới nhất** vào system prompt lượt sau (lượt nào AI quên viết memo thì dùng memo gần nhất còn có). Chi phí cố định khoảng 100 token vào + 80 token ra mỗi lượt, không tăng theo độ dài hội thoại. Memo và lời chào là chữ do AI viết, được thay vào prompt trong một lượt (`PromptTemplates.render` không thay tiếp `{{...}}` bên trong giá trị) và không bao giờ trả cho FE.
 - Cửa sổ lịch sử **luôn bắt đầu bằng tin `USER`** (một số API từ chối khi tin đầu sau system prompt là của AI). Tin luôn được lưu theo cặp nên 6 tin gần nhất thường đã thỏa; nếu không thì bỏ tin `ASSISTANT` ở đầu.
 - **Ẩn khối gợi ý khi stream:** thẻ `<suggestions>` có thể bị cắt giữa hai `delta`. Backend giữ lại phần đuôi có thể là đầu thẻ (tối đa độ dài `<suggestions>`) cho tới khi chắc chắn không phải thẻ rồi mới gửi `delta`; từ khi gặp thẻ thì không gửi nữa.
 - Chuyển nhà cung cấp khi gửi tin chỉ xảy ra **trước khi gửi `delta` đầu tiên** cho FE (mục 8.6). Các model khác nhau có thể có giọng hơi khác nhau trong cùng hội thoại; chấp nhận được vì system prompt giữ nhân vật và chủ đề.
@@ -1183,7 +1186,9 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q50 | Giọng mẫu Shadowing tạo sẵn một lần bằng Unreal Speech, lưu mp3 trong `frontend/public`, giọng trình duyệt làm dự phòng; nút loa phát âm từ vẫn dùng giọng trình duyệt (07/12/2026) |
 | Q51 | Màn Chat và Dịch hiện thông báo nội dung có thể được dịch vụ AI free dùng để cải thiện dịch vụ (07/12/2026) |
 | Q52 | Chat chỉ gửi kèm 6 tin gần nhất (cấu hình được), bối cảnh nhân vật trong system prompt, không gửi lại khối gợi ý, trả lời 1–3 câu (07/12/2026, chủ dự án yêu cầu để tiết kiệm token) |
-| Q53 | Để sau v1.1: chấm/sửa câu bằng AI, nhận dạng giọng nói ở backend (Groq Whisper) (07/12/2026) |
+| Q53 | Để sau v1.1: chấm/sửa câu bằng AI, nhận dạng giọng nói ở backend (Groq Whisper) (07/12/2026). Sửa câu trong Chat đã làm ở Q57 |
 | Q54 | Nộp lượt luyện Shadowing tính là ngày học (giữ streak) nhưng không cộng vào tiến độ ngày; chỉ lưu và trả lượt gần nhất, không có màn lịch sử (07/12/2026, chủ dự án quyết định) |
 | Q55 | Bỏ Mistral khỏi mọi chuỗi AI: gói Free Mode không cho dùng API, phải bật Pay-as-you-go (cần thẻ), trái Q49. Chuỗi Dịch/mở đầu hội thoại thêm Gemini Flash sau Flash-Lite và Cloudflare ở cuối; bỏ `quota-window: monthly` vì không còn nhà cung cấp nào dùng (07/12/2026, chủ dự án quyết định) |
 | Q56 | Kết quả spike AI (Task 42, 07/12/2026): dùng riêng starter `openai` cho mọi nhà cung cấp, kể cả Gemini qua cổng tương thích OpenAI (không dùng `google-genai`); tắt auto-config bằng `spring.ai.model.*=none`; stream chat bằng client HTTP SSE của dự án vì `stream()` của Spring AI 2.0.3 gửi `include_obfuscation` (Groq/Gemini trả 400) và lỗi với `delta.content` dạng số của Cloudflare; đặt `reasoning-effort` theo từng mục chuỗi; model Gemini là `gemini-3.5-flash-lite` và `gemini-3.5-flash` (2.5 đã đóng); Qwen 3.8 trên Groq chỉ 1.000 token đầu ra/phút nên xếp sau gpt-oss; Cloudflare dùng `@cf/openai/gpt-oss-120b` thay Llama; hồi phục Groq theo header/`retry-after`, Gemini theo `retryDelay` trong thân |
+| Q57 | Chat sửa lỗi câu của người học: AI trả khối `<correction>` trong cùng câu trả lời (không thêm lời gọi), lưu ở `chat_message.correction` của tin USER (V8), gửi event SSE `correction`, FE hiện ô *Sửa lỗi câu* dưới bong bóng người học. Thay quy tắc "không sửa ngữ pháp trừ khi được hỏi" và mục PRD 8.1 #4 phần Chat (08/12/2026, chủ dự án yêu cầu) |
+| Q58 | Chat ghi nhớ hội thoại: lời chào đầu và memo mới nhất (AI tự viết khối `<memo>` mỗi lượt, lưu `chat_message.memo`) đưa vào system prompt, kèm quy tắc không chào lại/không hỏi lại; vẫn chỉ gửi 6 tin gần nhất (Q52). Sửa lỗi AI chào lại và quay về câu đầu sau 6–7 câu (08/12/2026, chủ dự án yêu cầu giữ tiết kiệm token) |

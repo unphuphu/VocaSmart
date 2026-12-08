@@ -1010,6 +1010,25 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [ ] (e) Xem lại hạn mức thật của từng nhà cung cấp trong console và so với `docs/AI_KEYS.md` mục 3.
 - [ ] (f) Gắn tag `v1.1.0` sau khi xong các mục trên, rồi mới tick Task 48, 51, 52 ở mục tiến độ.
 
+#### Task 53: Chat: sửa lỗi câu và ghi nhớ hội thoại
+**Mô tả:** Hai lỗi chủ dự án phát hiện khi thử Chat (08/12/2026): (1) AI không sửa ngữ pháp vì prompt cấm "do not correct grammar unless the learner asks"; (2) sau khoảng 6–7 câu AI chào lại và quay về câu hỏi đầu, vì cửa sổ 6 tin (Q52) trượt qua lời chào và system prompt không mang mạch hội thoại. Làm theo Q57 (khối sửa lỗi riêng có giao diện) và Q58 (lời chào đầu + memo cuốn chiếu trong system prompt, giữ 6 tin).
+
+**Tiêu chí nghiệm thu:**
+- [x] Câu có lỗi ⇒ event `correction`, lưu `chat_message.correction` (tin USER), GET hội thoại trả `correction`; câu đúng ⇒ không có.
+- [x] FE hiện ô *Sửa lỗi câu* dưới bong bóng người học khi đang stream và khi mở lại; chế độ sáng/tối không lỗi axe.
+- [x] Mỗi lượt AI nhận lời chào đầu và memo mới nhất trong system prompt, quy tắc không chào lại/không hỏi lại; lịch sử vẫn ≤ 6 tin; memo không lộ ra FE.
+- [ ] Thử thật trên prod với nhà cung cấp thật: chat 10+ lượt không bị chào lại, câu sai được sửa (chủ dự án).
+
+**Kiểm chứng:** `./mvnw test`; `./mvnw verify` cho `ChatStreamIT`, `SchemaAiChatIT`, `ConversationIT`, `DataIsolationIT`; FE `lint`/`typecheck`/`test`/`build`; Playwright `chat.spec.ts`, `accessibility.spec.ts`.
+**Phụ thuộc:** Task 50, 51.
+**Quy mô:** M.
+
+**Tiến độ (08/12/2026):** Xong phần mã, còn thử thật trên prod. Đã làm:
+- Migration `V8__chat_correction_memo.sql`: `chat_message.correction jsonb` (chỉ USER, phải là đối tượng) và `memo text` (chỉ ASSISTANT, 1–1000 ký tự).
+- `SuggestionStreamFilter` tách thêm `<correction>` và `<memo>` (khối chỉ đóng bằng thẻ cùng tên); `CorrectionParser` đọc lời sửa (bỏ khi chỉ khác hoa thường/khoảng trắng/dấu câu cuối) và memo; `ChatStreamService` lưu và gửi event `correction` trước `suggestions`; `ConversationService.memory` lấy lời chào đầu và memo mới nhất; `ChatContext` thêm `opening`, `memo`; `SpringAiGateway` đưa vào biến `{{conversation_context}}` của `chat-system.txt`. `PromptTemplates.render` thay biến trong một lượt (chữ do AI viết chứa `{{...}}` không bị thay tiếp). `FakeAiGateway` luôn trả memo và sửa từ "goed" thành "went" để dev/e2e thấy ô sửa lỗi.
+- FE: `ChatCorrection`, event `correction` trong `toChatEvent`/`useChatStream`, ô *Sửa lỗi câu* (`CorrectionNote`) trong `ChatConversationPage`; kiểu sinh lại bằng `npm run gen:api`.
+- Test: `SuggestionStreamFilterTest` (+5), `CorrectionParserTest` (6), `FakeAiGatewayTest` (+3), `SpringAiGatewayTest` (+1), `ChatStreamIT` (+4), `SchemaAiChatIT` (+1), Vitest (+3), Playwright `chat.spec.ts` (+1 kịch bản, kiểm memo không lộ) và `accessibility.spec.ts` quét ô sửa lỗi sáng/tối.
+
 ---
 
 ## Song song hóa

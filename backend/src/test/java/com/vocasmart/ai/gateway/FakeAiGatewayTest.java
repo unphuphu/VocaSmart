@@ -1,6 +1,7 @@
 package com.vocasmart.ai.gateway;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,8 +78,51 @@ class FakeAiGatewayTest {
 	@Test
 	void promptChatSystemThayBienVaKhongConPlaceholder() {
 		String prompt = PromptTemplates.render(PromptTemplates.CHAT_SYSTEM,
-				java.util.Map.of("character_name", "Emma", "topic_en", "Daily life"));
-		assertThat(prompt).contains("Emma", "Daily life", "<suggestions>").doesNotContain("{{");
+				java.util.Map.of("character_name", "Emma", "topic_en", "Daily life", "conversation_context", ""));
+		assertThat(prompt).contains("Emma", "Daily life", "<suggestions>", "<correction>", "<memo>",
+				"Never greet the learner again")
+			.doesNotContain("{{")
+			.doesNotContain("do not correct grammar");
+	}
+
+	@Test
+	void giaTriChuaNgoacNhonKhongBiThayTiep() {
+		String prompt = PromptTemplates.render(PromptTemplates.CHAT_SYSTEM, java.util.Map.of("character_name", "Emma",
+				"topic_en", "{{character_name}}", "conversation_context", "memo {{topic_en}} $1 \\"));
+		assertThat(prompt).contains("The conversation topic is: {{character_name}}.", "memo {{topic_en}} $1 \\");
+	}
+
+	@Test
+	void mauConBienChuaThayThiNemLoi() {
+		assertThatThrownBy(() -> PromptTemplates.render(PromptTemplates.CHAT_SYSTEM,
+				java.util.Map.of("character_name", "Emma", "topic_en", "Daily life")))
+			.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void streamChatSuaCauKhiCoTuSaiVaLuonCoMemo() {
+		List<String> deltas = new ArrayList<>();
+		ChatStreamListener listener = new ChatStreamListener() {
+			@Override
+			public void onDelta(String text) {
+				deltas.add(text);
+			}
+
+			@Override
+			public void onComplete(ChatCompletion completion) {
+			}
+
+			@Override
+			public void onError(ApiException error) {
+			}
+		};
+		gateway.streamChat(new ChatContext("Emma", "Daily life", List.of(), "I goed to \"the\" park"), listener);
+		String full = String.join("", deltas);
+		assertThat(full).contains("<correction>{\"corrected\":\"I went to \\\"the\\\" park\"", "<memo>");
+
+		deltas.clear();
+		gateway.streamChat(new ChatContext("Emma", "Daily life", List.of(), "I went to the park"), listener);
+		assertThat(String.join("", deltas)).doesNotContain("<correction>").contains("<memo>");
 	}
 
 	@Test
@@ -87,7 +131,7 @@ class FakeAiGatewayTest {
 				java.util.Map.of("source_language", "English", "target_language", "Vietnamese"));
 		String opening = PromptTemplates.render(PromptTemplates.CONVERSATION_OPENING, java.util.Map.of());
 		for (String prompt : List.of(translation, opening,
-				PromptTemplates.render(PromptTemplates.CHAT_SYSTEM, java.util.Map.of("character_name", "A", "topic_en", "B")))) {
+				PromptTemplates.render(PromptTemplates.CHAT_SYSTEM, java.util.Map.of("character_name", "A", "topic_en", "B", "conversation_context", "")))) {
 			assertThat(prompt.toLowerCase()).doesNotContain("username", "displayname", "userid", "user_id");
 		}
 		assertThat(translation).contains("English", "Vietnamese");

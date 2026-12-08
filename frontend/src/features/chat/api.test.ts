@@ -61,4 +61,17 @@ describe('toChatEvent với luồng thật của backend', () => {
       code: 'AI_UNAVAILABLE',
     })
   })
+
+  it('event correction có câu sửa và giải thích; thiếu câu sửa thì bỏ qua', () => {
+    expect(
+      toChatEvent('correction', '{"correction":{"corrected":"I went home.","explanation":"Dùng quá khứ."}}'),
+    ).toEqual({ type: 'correction', correction: { corrected: 'I went home.', explanation: 'Dùng quá khứ.' } })
+    expect(toChatEvent('correction', '{"correction":{"corrected":"I went home."}}')).toEqual({
+      type: 'correction',
+      correction: { corrected: 'I went home.', explanation: '' },
+    })
+    expect(toChatEvent('correction', '{"correction":null}')).toBeNull()
+    expect(toChatEvent('correction', '{"correction":{"corrected":"  "}}')).toBeNull()
+    expect(toChatEvent('correction', 'hỏng')).toBeNull()
+  })
 })

@@ -179,4 +179,57 @@ class SuggestionStreamFilterTest {
 		assertThat(run.shown()).isEqualTo("Xin chào! 😀 Bạn khỏe không?\n");
 	}
 
+	private static final String ALL_BLOCKS = "Nice! Where do you go?\n"
+			+ "<correction>{\"corrected\":\"I went to the park.\",\"explanation\":\"Dùng quá khứ.\"}</correction>\n"
+			+ "<memo>Learner went to the park.</memo>\n" + BLOCK;
+
+	@Test
+	void correctionAndMemoBlocksAreHiddenAndCollectedSeparately() {
+		Run run = runWhole(ALL_BLOCKS);
+
+		assertThat(run.shown()).doesNotContain("<", ">", "corrected", "Learner");
+		assertThat(run.result().text()).isEqualTo("Nice! Where do you go?");
+		assertThat(run.result().corrections())
+			.containsExactly("{\"corrected\":\"I went to the park.\",\"explanation\":\"Dùng quá khứ.\"}");
+		assertThat(run.result().memos()).containsExactly("Learner went to the park.");
+		assertThat(run.result().blocks()).containsExactly("[{\"en\":\"Hi\",\"vi\":\"Chào\"}]");
+	}
+
+	@Test
+	void everySplitPointWithAllBlocksGivesTheSameResult() {
+		for (int cut = 0; cut <= ALL_BLOCKS.length(); cut++) {
+			Run run = run(List.of(ALL_BLOCKS.substring(0, cut), ALL_BLOCKS.substring(cut)));
+
+			assertThat(run.result().text()).as("cắt tại %d", cut).isEqualTo("Nice! Where do you go?");
+			assertThat(run.result().corrections()).as("cắt tại %d", cut).hasSize(1);
+			assertThat(run.result().memos()).as("cắt tại %d", cut).containsExactly("Learner went to the park.");
+			assertThat(run.result().blocks()).as("cắt tại %d", cut).hasSize(1);
+		}
+	}
+
+	@Test
+	void charByCharWithAllBlocksNeverLeaksATag() {
+		Run run = run(chars(ALL_BLOCKS));
+
+		assertThat(run.shown()).isEqualTo("Nice! Where do you go?\n\n\n");
+		assertThat(run.result().memos()).containsExactly("Learner went to the park.");
+	}
+
+	@Test
+	void blockEndsOnlyAtItsOwnClosingTag() {
+		Run run = runWhole("Hi<memo>a </suggestions> b</memo>there");
+
+		assertThat(run.result().text()).isEqualTo("Hithere");
+		assertThat(run.result().memos()).containsExactly("a </suggestions> b");
+		assertThat(run.result().blocks()).isEmpty();
+	}
+
+	@Test
+	void unclosedMemoIsDropped() {
+		Run run = runWhole("Hello<memo>half");
+
+		assertThat(run.result().text()).isEqualTo("Hello");
+		assertThat(run.result().memos()).isEmpty();
+	}
+
 }

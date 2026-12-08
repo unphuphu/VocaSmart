@@ -1153,7 +1153,10 @@ Tin nhắn (`ChatMessageResponse`):
 | `role` | `USER` \| `ASSISTANT` | Người nói |
 | `content` | string | Nội dung, chỉ hiển thị dạng văn bản thuần |
 | `suggestions` | `[{ "en", "vi" }]` | Gợi ý trả lời đi kèm tin `ASSISTANT` (tối đa 3); mảng rỗng với tin `USER` hoặc khi không có gợi ý |
+| `correction` | `{ "corrected", "explanation" }` \| `null` | Lời sửa câu của tin `USER` có lỗi (kiến trúc 8.4, Q57): `corrected` là câu tiếng Anh đã sửa (≤ 600 ký tự), `explanation` giải thích tiếng Việt (≤ 300 ký tự, có thể rỗng). `null` khi câu đúng, với tin `ASSISTANT` và với tin cũ. Văn bản thuần |
 | `createdAt` | instant | Thời điểm lưu (UTC) |
+
+Ghi nhớ hội thoại (`memo`, Q58) chỉ lưu ở backend để gửi lại cho AI, không có trong response.
 
 Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đã chuẩn hóa, hiển thị "Chủ đề: ..."), `characterName` (hiển thị "Nhân vật: ..."), `messageCount` (đếm cả `USER` và `ASSISTANT`), `createdAt`, `updatedAt`, `messages[]` (`ChatMessageResponse`, cũ trước). Bản tóm tắt (`ConversationSummary`) có các trường trên trừ `messages`.
 
@@ -1209,8 +1212,8 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
 ```json
 {
   "id": "5b1d7c52-8f0e-4d2a-9c61-3a7e4f1b2d90", "topicEn": "Ordering coffee at a cafe",
-  "topicVi": "Đặt đồ uống tại quán cà phê", "characterName": "Emma", "messageCount": 1,
-  "createdAt": "2026-12-08T02:15:30.123456Z", "updatedAt": "2026-12-08T02:15:30.123456Z",
+  "topicVi": "Đặt đồ uống tại quán cà phê", "characterName": "Emma", "messageCount": 3,
+  "createdAt": "2026-12-08T02:15:30.123456Z", "updatedAt": "2026-12-08T02:16:02.000002Z",
   "messages": [
     {
       "id": "c4f8a1d2-6e3b-4b7a-8d15-9e0f2a3b4c5d", "role": "ASSISTANT",
@@ -1220,7 +1223,14 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
         { "en": "What do you recommend?", "vi": "Bạn gợi ý món nào?" },
         { "en": "Just a glass of water.", "vi": "Chỉ cần một ly nước." }
       ],
+      "correction": null,
       "createdAt": "2026-12-08T02:15:30.123456Z"
+    },
+    {
+      "id": "0a6b2c1e-3d4f-4a5b-9c8d-7e6f5a4b3c2d", "role": "USER",
+      "content": "I wants a latte.", "suggestions": [],
+      "correction": { "corrected": "I want a latte.", "explanation": "Chủ ngữ I đi với động từ nguyên mẫu want." },
+      "createdAt": "2026-12-08T02:16:02.000001Z"
     }
   ]
 }
@@ -1262,13 +1272,13 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
 
 ### 11.6. `POST /api/v1/conversations/{id}/messages`: gửi tin (SSE)
 
-- **Mục đích:** gửi một tin của người dùng và nhận câu trả lời của AI dạng stream (PRD 4.6, kiến trúc 8.4). Backend gửi cho AI: system prompt (nhân vật, chủ đề; không có tên đăng nhập, tên hiển thị hay ID người dùng) + tối đa 6 tin gần nhất bắt đầu bằng tin `USER` (không kèm khối gợi ý cũ) + tin mới; `max-output-tokens` 600. Chỉ lưu khi hoàn tất: tin `USER` và tin `ASSISTANT` (đã bỏ khối `<suggestions>`, gợi ý lưu riêng) trong một transaction ngắn; `messageCount` tăng 2. Mỗi tin gửi đi tốn 1 lượt chat (dùng chung 100 lượt/ngày với bắt đầu hội thoại).
+- **Mục đích:** gửi một tin của người dùng và nhận câu trả lời của AI dạng stream (PRD 4.6, kiến trúc 8.4). Backend gửi cho AI: system prompt (nhân vật, chủ đề, lời chào đầu của AI, ghi nhớ hội thoại mới nhất; không có tên đăng nhập, tên hiển thị hay ID người dùng) + tối đa 6 tin gần nhất bắt đầu bằng tin `USER` (không kèm khối ẩn cũ) + tin mới; `max-output-tokens` 600. AI trả câu trả lời kèm các khối ẩn `<correction>` (chỉ khi câu có lỗi), `<memo>`, `<suggestions>` (kiến trúc 8.4, Q57, Q58). Chỉ lưu khi hoàn tất: tin `USER` (kèm `correction`) và tin `ASSISTANT` (đã bỏ các khối ẩn; gợi ý và memo lưu riêng) trong một transaction ngắn; `messageCount` tăng 2. Mỗi tin gửi đi tốn 1 lượt chat (dùng chung 100 lượt/ngày với bắt đầu hội thoại).
 - **Màn hình:** Chat AI, màn hội thoại (`chat-conversation.html`): ô nhập, nút gửi, bấm gợi ý chỉ điền ô nhập. Frontend đọc bằng `fetch` + `ReadableStream` (`lib/api/sse.ts`), không dùng `EventSource` vì cần POST và header CSRF.
 - **Cần đăng nhập:** có. Cần CSRF. Nên gửi `Accept: text/event-stream` (lỗi trước stream vẫn trả JSON `application/problem+json`).
 - **Input:**
 
 ```json
-{ "content": "I usually go hiking on weekends." }
+{ "content": "I go usually hiking on weekends." }
 ```
 
 | Trường | Bắt buộc | Ràng buộc |
@@ -1283,12 +1293,13 @@ Hội thoại (`ConversationDetail`): `id`, `topicEn`, `topicVi` (chủ đề đ
   - `503 AI_CAPACITY_EXHAUSTED`: máy chủ đang chạy đủ số stream cùng lúc tối đa (`vocasmart.chat.max-concurrent-streams`, mặc định 20). Chưa trừ lượt. FE: "Tạm hết lượt, quay lại sau".
   - `429 AI_QUOTA_EXCEEDED`: đã dùng đủ 100 lượt chat hôm nay.
   - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
-- **Output `200`** (`Content-Type: text/event-stream;charset=UTF-8`, `Cache-Control: no-store`, `X-Accel-Buffering: no`, không có `Content-Length`): các event, mỗi event có `event:` và một dòng `data:` là JSON. Thứ tự: `ready` → `delta`… → `suggestions` → `done`, hoặc dừng ở `error`.
+- **Output `200`** (`Content-Type: text/event-stream;charset=UTF-8`, `Cache-Control: no-store`, `X-Accel-Buffering: no`, không có `Content-Length`): các event, mỗi event có `event:` và một dòng `data:` là JSON. Thứ tự: `ready` → `delta`… → `correction` (chỉ khi câu có lỗi) → `suggestions` → `done`, hoặc dừng ở `error`.
 
 | Event | `data` | Ý nghĩa |
 | --- | --- | --- |
 | `ready` | `{}` | Gửi ngay khi qua kiểm tra (trước khi gọi AI), để request có byte đầu tiên sớm, tránh timeout 120 giây chờ byte đầu của Vercel rewrite |
-| `delta` | `{"text":"..."}` | Một đoạn chữ của câu trả lời, nhiều lần. Không bao giờ chứa khối `<suggestions>` hay một phần của thẻ (backend giữ phần đuôi có thể là đầu thẻ cho tới khi chắc chắn). Hiển thị dạng văn bản thuần |
+| `delta` | `{"text":"..."}` | Một đoạn chữ của câu trả lời, nhiều lần. Không bao giờ chứa khối `<suggestions>`, `<correction>`, `<memo>` hay một phần của thẻ (backend giữ phần đuôi có thể là đầu thẻ cho tới khi chắc chắn). Hiển thị dạng văn bản thuần |
+| `correction` | `{"correction":{"corrected":"...","explanation":"..."}}` | Chỉ gửi khi câu tiếng Anh của người dùng có lỗi ngữ pháp, chính tả hay dùng từ (Q57); không gửi khi câu đúng hoặc khối của AI hỏng. Gửi sau khi đã lưu, trước `suggestions`. Cùng dạng với `ChatMessageResponse.correction` của tin `USER` vừa lưu. FE hiện ô *Sửa lỗi câu* dưới tin của người dùng |
 | `suggestions` | `{"suggestions":[{"en":"...","vi":"..."}]}` | Tối đa 3 gợi ý; mảng rỗng khi AI không trả hoặc khối bị hỏng (câu trả lời vẫn được lưu). Gửi sau khi đã lưu |
 | `done` | `{"remainingToday":97}` | Kết thúc thành công, đã lưu. `remainingToday` là số lượt chat còn lại hôm nay (`limit - used`) |
 | `error` | `{"code":"AI_UNAVAILABLE","message":"..."}` | Kết thúc lỗi, KHÔNG lưu gì và đã hoàn lượt (hoàn xong rồi mới gửi event này, nên Gửi lại ngay không bị tính hai lần). `code` là `AI_UNAVAILABLE` (nhà cung cấp lỗi, timeout, câu trả lời rỗng, lưu lỗi), `AI_CAPACITY_EXHAUSTED` (mọi nhà cung cấp tạm hết lượt), `AI_DISABLED`, `CONVERSATION_FULL` (hội thoại đầy giữa lúc đang stream) hoặc `NOT_FOUND` (hội thoại bị xóa giữa lúc đang stream). `message` là câu tiếng Việt tham khảo, FE chọn câu theo `code` |
@@ -1304,6 +1315,9 @@ data:{"text":"That sounds "}
 
 event:delta
 data:{"text":"great! What do you do?\n"}
+
+event:correction
+data:{"correction":{"corrected":"I usually go hiking on weekends.","explanation":"Usually đứng trước động từ thường."}}
 
 event:suggestions
 data:{"suggestions":[{"en":"I read books.","vi":"Tôi đọc sách."},{"en":"I go hiking.","vi":"Tôi đi leo núi."}]}
