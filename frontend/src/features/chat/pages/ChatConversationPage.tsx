@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/shared/Skeleton'
 import {
   CONVERSATION_MAX_MESSAGES,
   MESSAGE_MAX_LENGTH,
+  type ChatCorrection,
   type ChatMessage,
   type ChatSuggestion,
   type ConversationDetail,
@@ -19,7 +20,8 @@ const linkButton =
 
 /**
  * Chuyển từ `.stitch/designs/chat-conversation.html` (PRD 4.6, kiến trúc 8.4). Bong bóng người dùng bên phải,
- * AI bên trái; câu trả lời hiện dần theo SSE. Gợi ý chỉ điền vào ô chat, không tự gửi.
+ * AI bên trái; câu trả lời hiện dần theo SSE. Gợi ý chỉ điền vào ô chat, không tự gửi. Câu của người học có lỗi thì
+ * hiện ô *Sửa lỗi câu* ngay dưới bong bóng (Q57).
  */
 export function ChatConversationPage() {
   const { id } = useParams()
@@ -186,13 +188,18 @@ function ConversationView({ detail }: { detail: ConversationDetail }) {
           {/* Tin đã lưu nằm trong vùng aria-live; bong bóng đang stream nằm ngoài để không đọc từng chữ. */}
           <div role="log" aria-live="polite" aria-relevant="additions" className="flex flex-col gap-4">
             {detail.messages.map((message) => (
-              <Bubble key={message.id} role={message.role} content={message.content} />
+              <Bubble
+                key={message.id}
+                role={message.role}
+                content={message.content}
+                correction={message.correction ?? null}
+              />
             ))}
           </div>
 
           {state.phase !== 'idle' && state.userContent !== null && (
             <div className="flex flex-col gap-4" aria-live="off">
-              <Bubble role="USER" content={state.userContent} unsent={failed} />
+              <Bubble role="USER" content={state.userContent} unsent={failed} correction={state.correction} />
               {streaming && (
                 <>
                   <Bubble role="ASSISTANT" content={state.text} placeholder={m.assistantReplying} streaming />
@@ -292,10 +299,12 @@ interface BubbleProps {
   placeholder?: string
   streaming?: boolean
   unsent?: boolean
+  /** Lời sửa câu của tin `USER`. */
+  correction?: ChatCorrection | null
 }
 
 /** Bong bóng tin nhắn. Nội dung người dùng và AI luôn là văn bản thuần (`whitespace-pre-wrap`), không render Markdown/HTML. */
-function Bubble({ role, content, placeholder, streaming = false, unsent = false }: BubbleProps) {
+function Bubble({ role, content, placeholder, streaming = false, unsent = false, correction = null }: BubbleProps) {
   if (role === 'USER') {
     return (
       <div className="flex flex-col items-end gap-1">
@@ -304,6 +313,7 @@ function Bubble({ role, content, placeholder, streaming = false, unsent = false 
           {content}
         </div>
         {unsent && <span className="font-body text-label-sm text-error">{m.unsent}</span>}
+        {correction && !unsent && <CorrectionNote correction={correction} />}
       </div>
     )
   }
@@ -326,6 +336,30 @@ function Bubble({ role, content, placeholder, streaming = false, unsent = false 
           content
         )}
       </div>
+    </div>
+  )
+}
+
+/** Ô sửa lỗi câu dưới bong bóng của người học (Q57). Văn bản thuần, không render Markdown/HTML. */
+function CorrectionNote({ correction }: { correction: ChatCorrection }) {
+  return (
+    <div
+      data-testid="chat-correction"
+      className="flex max-w-xl flex-col gap-1 rounded-lg border border-outline-variant/80 bg-surface-container-low px-4 py-2.5"
+    >
+      <span className="flex items-center gap-1.5 font-label text-label-sm text-primary">
+        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+          spellcheck
+        </span>
+        {m.correctionTitle}
+        <span className="sr-only">:</span>
+      </span>
+      <p className="whitespace-pre-wrap break-words font-body text-body-md text-on-surface">{correction.corrected}</p>
+      {correction.explanation && (
+        <p className="whitespace-pre-wrap break-words font-body text-label-sm text-on-surface-variant">
+          {correction.explanation}
+        </p>
+      )}
     </div>
   )
 }

@@ -31,6 +31,7 @@ import com.vocasmart.ai.usage.AiQuotaKind;
 import com.vocasmart.ai.usage.AiQuotaService;
 import com.vocasmart.ai.usage.AiQuotaTicket;
 import com.vocasmart.chat.dto.ChatMessageResponse;
+import com.vocasmart.chat.dto.CorrectionResponse;
 import com.vocasmart.chat.dto.ConversationDetail;
 import com.vocasmart.chat.dto.ConversationPage;
 import com.vocasmart.chat.dto.ConversationSummary;
@@ -167,6 +168,28 @@ public class ConversationService {
 		return HistoryWindow.startingWithUser(oldestFirst, m -> m.getRole() == ChatRole.USER);
 	}
 
+	/**
+	 * Bối cảnh lâu dài của hội thoại gửi cho AI ngoài cửa sổ lịch sử (Q58): lời chào đầu của AI (tin đầu tiên, nếu là
+	 * ASSISTANT) và ghi nhớ hội thoại mới nhất. Cả hai có thể {@code null}.
+	 */
+	public Memory memory(UUID userId, UUID conversationId) {
+		String opening = messages.findFirst(userId, conversationId, PageRequest.of(0, 1))
+			.stream()
+			.filter(m -> m.getRole() == ChatRole.ASSISTANT)
+			.map(ChatMessage::getContent)
+			.findFirst()
+			.orElse(null);
+		String memo = messages.findLatestMemo(userId, conversationId, PageRequest.of(0, 1))
+			.stream()
+			.findFirst()
+			.orElse(null);
+		return new Memory(opening, memo);
+	}
+
+	/** Xem {@link #memory}. */
+	public record Memory(String opening, String memo) {
+	}
+
 	private ConversationOpening callGateway(String topic) {
 		// Cổng AI chỉ có khi cấu hình có nhà cung cấp (mọi tính năng AI tắt thì không có bean).
 		AiGateway ai = gateway.getIfAvailable();
@@ -224,7 +247,19 @@ public class ConversationService {
 
 	private ChatMessageResponse toResponse(ChatMessage m) {
 		return new ChatMessageResponse(m.getId(), m.getRole(), m.getContent(), parseSuggestions(m.getSuggestions()),
-				m.getCreatedAt());
+				parseCorrection(m.getCorrection()), m.getCreatedAt());
+	}
+
+	private CorrectionResponse parseCorrection(String stored) {
+		if (stored == null || stored.isBlank()) {
+			return null;
+		}
+		try {
+			return json.readValue(stored, CorrectionResponse.class);
+		}
+		catch (JacksonException ex) {
+			return null;
+		}
 	}
 
 	private List<SuggestionResponse> parseSuggestions(String stored) {

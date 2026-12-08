@@ -36,6 +36,7 @@ import com.vocasmart.ai.usage.AiCostGuard;
 import com.vocasmart.ai.usage.AiQuotaKind;
 import com.vocasmart.ai.usage.AiQuotaService;
 import com.vocasmart.ai.usage.AiQuotaTicket;
+import com.vocasmart.chat.dto.CorrectionResponse;
 import com.vocasmart.chat.dto.SuggestionResponse;
 import com.vocasmart.common.error.ApiException;
 import com.vocasmart.common.error.ErrorCode;
@@ -50,7 +51,8 @@ import com.vocasmart.user.AppUserRepository;
  * stream trên executor riêng (virtual thread, giới hạn số stream cùng lúc) để request không giữ thread của Tomcat; stream
  * KHÔNG giữ kết nối DB (đọc lịch sử, lưu tin đều là transaction ngắn, ngoài lúc chờ AI; pool prod chỉ 5).
  *
- * <p>Luồng event: {@code ready} (gửi ngay) → {@code delta}… → {@code suggestions} → {@code done}, hoặc {@code error}.
+ * <p>Luồng event: {@code ready} (gửi ngay) → {@code delta}… → {@code correction} (chỉ khi câu của người học có lỗi,
+ * Q57) → {@code suggestions} → {@code done}, hoặc {@code error}. Khối {@code <memo>} (Q58) không gửi cho FE.
  * Chỉ lưu khi hoàn tất (tin USER và ASSISTANT trong một transaction). Mọi nhánh không lưu được đều hoàn lượt chat
  * TRƯỚC khi gửi {@code error}, để lần gửi lại ngay không bị tính hai lần. Người dùng rời trang thì lần ghi kế tiếp
  * lỗi hoặc callback của {@link SseEmitter} hủy lời gọi tới nhà cung cấp (thread bị interrupt, hoặc {@code onDelta}
@@ -140,6 +142,7 @@ public class ChatStreamService {
 			.map(m -> new ChatContext.Turn(
 					m.getRole() == ChatRole.USER ? ChatContext.Role.USER : ChatContext.Role.ASSISTANT, m.getContent()))
 			.toList();
+		ConversationService.Memory memory = conversations.memory(userId, conversationId);
 		costGuard.checkAvailable();
 		AiGateway ai = gateway.getIfAvailable();
 		if (ai == null) {
@@ -151,8 +154,8 @@ public class ChatStreamService {
 		}
 		try {
 			AiQuotaTicket ticket = quota.acquire(userId, zone, AiQuotaKind.CHAT);
-			ChatContext context = new ChatContext(conversation.getCharacterName(), conversation.getTopicEn(), history,
-					message);
+			ChatContext context = new ChatContext(conversation.getCharacterName(), conversation.getTopicEn(),
+					memory.opening(), memory.memo(), history, message);
 			Run run = new Run(ai, ticket, userId, conversationId, context, receivedAt);
 			try {
 				executor.execute(run);
@@ -301,8 +304,10 @@ public class ChatStreamService {
 				return;
 			}
 			List<SuggestionResponse> suggestions = SuggestionParser.parse(json, result.blocks());
+			CorrectionResponse correction = CorrectionParser.parse(json, result.corrections(), context.userMessage());
+			String memo = CorrectionParser.memo(result.memos());
 			try {
-				save(result.text(), suggestions);
+				save(result.text(), suggestions, correction, memo);
 			}
 			catch (ApiException ex) {
 				failTerminal(ex);
@@ -315,6 +320,9 @@ public class ChatStreamService {
 			}
 			saved = true;
 			try {
+				if (correction != null) {
+					send("correction", Map.of("correction", correction));
+				}
 				send("suggestions", Map.of("suggestions", suggestions));
 				Map<String, Object> done = new LinkedHashMap<>();
 				done.put("remainingToday", ticket.remaining());
@@ -420,8 +428,10 @@ public class ChatStreamService {
 		}
 
 		/** Lưu tin USER và ASSISTANT theo cặp trong một transaction ngắn; khóa hội thoại để hai lần gửi không vượt 100 tin. */
-		private void save(String answer, List<SuggestionResponse> suggestions) {
+		private void save(String answer, List<SuggestionResponse> suggestions, CorrectionResponse correction,
+				String memo) {
 			String suggestionsJson = json.writeValueAsString(suggestions);
+			String correctionJson = correction == null ? null : json.writeValueAsString(correction);
 			Instant answeredAt = clock.instant();
 			if (!answeredAt.isAfter(receivedAt)) {
 				// Hai tin cùng thời điểm sẽ không sắp xếp được: giữ USER trước ASSISTANT.
@@ -434,10 +444,8 @@ public class ChatStreamService {
 				if (!conversation.hasRoomFor(2)) {
 					throw new ApiException(ErrorCode.CONVERSATION_FULL);
 				}
-				messages.saveAndFlush(new ChatMessage(conversationId, ChatRole.USER, context.userMessage(), null,
-						receivedAt));
-				messages.saveAndFlush(
-						new ChatMessage(conversationId, ChatRole.ASSISTANT, answer, suggestionsJson, assistantAt));
+				messages.saveAndFlush(ChatMessage.user(conversationId, context.userMessage(), correctionJson, receivedAt));
+				messages.saveAndFlush(ChatMessage.assistant(conversationId, answer, suggestionsJson, memo, assistantAt));
 				conversation.recordMessages(2, assistantAt);
 				conversationRepository.saveAndFlush(conversation);
 			});

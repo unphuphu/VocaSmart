@@ -168,6 +168,65 @@ describe('ChatConversationPage', () => {
     expect(screen.getAllByText('One latte, please.', { selector: 'div' })).toHaveLength(1)
   })
 
+  it('câu có lỗi: hiện ô Sửa lỗi câu dưới tin của bạn khi đang stream và sau khi lưu', async () => {
+    const stream = controlledSse()
+    const correction = { corrected: 'I went to the park yesterday.', explanation: 'Quá khứ của go là went.' }
+    const api = setup({
+      conversations: [conversation({ id: 'c1' })],
+      send: ({ conversationId, content }) => {
+        api.persist(conversationId, content, 'Nice! Which park?', REPLY_SUGGESTIONS, correction)
+        return stream.response()
+      },
+    })
+    renderApp('/chat/c1')
+    const user = userEvent.setup()
+
+    await typeAndSend(user, 'I goed to the park yesterday.')
+    await act(async () => {
+      stream.push(sseEvent('ready'))
+      stream.push(sseEvent('delta', { text: 'Nice! Which park?' }))
+    })
+    expect(screen.queryByTestId('chat-correction')).not.toBeInTheDocument()
+
+    await act(async () => {
+      stream.push(sseEvent('correction', { correction }))
+    })
+    const pending = await screen.findByTestId('chat-correction')
+    expect(pending).toHaveTextContent('Sửa lỗi câu')
+    expect(pending).toHaveTextContent('I went to the park yesterday.')
+    expect(pending).toHaveTextContent('Quá khứ của go là went.')
+
+    await act(async () => {
+      stream.push(sseEvent('suggestions', { suggestions: REPLY_SUGGESTIONS }))
+      stream.push(sseEvent('done', { remainingToday: 97 }))
+      stream.close()
+    })
+    await waitFor(() => expect(within(screen.getByRole('log')).getByTestId('chat-correction')).toBeInTheDocument())
+    expect(screen.getAllByTestId('chat-correction')).toHaveLength(1)
+  })
+
+  it('tin đã lưu: chỉ tin của bạn có lỗi mới có ô Sửa lỗi câu, giải thích rỗng thì không hiện dòng giải thích', async () => {
+    setup({
+      conversations: [
+        conversation({
+          id: 'c1',
+          messages: [
+            message({ role: 'ASSISTANT', content: 'Hi! How was your weekend?' }),
+            message({ role: 'USER', content: 'It were great.', correction: { corrected: 'It was great.', explanation: '' } }),
+            message({ role: 'ASSISTANT', content: 'Cool! What did you do?' }),
+            message({ role: 'USER', content: 'I watched a movie.', correction: null }),
+          ],
+        }),
+      ],
+    })
+    renderApp('/chat/c1')
+
+    const note = await screen.findByTestId('chat-correction')
+    expect(screen.getAllByTestId('chat-correction')).toHaveLength(1)
+    expect(note).toHaveTextContent('It was great.')
+    expect(note.querySelectorAll('p')).toHaveLength(1)
+  })
+
   it('Enter trong ô nhập cũng gửi tin', async () => {
     const api = setup({ conversations: [conversation({ id: 'c1' })] })
     renderApp('/chat/c1')

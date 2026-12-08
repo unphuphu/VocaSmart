@@ -9,6 +9,7 @@ import {
   fetchSuggestedTopics,
   sendChatMessage,
   streamError,
+  type ChatCorrection,
   type ChatSuggestion,
 } from '@/features/chat/api'
 import { dashboardKeys } from '@/features/dashboard/hooks'
@@ -81,6 +82,8 @@ export interface ChatStreamState {
   userContent: string | null
   /** Phần trả lời của AI đã nhận. Bị bỏ khi lỗi giữa chừng vì server không lưu tin dở. */
   text: string
+  /** Lời sửa câu người dùng vừa gửi (Q57); `null` khi câu đúng hoặc chưa nhận. */
+  correction: ChatCorrection | null
   /** Gợi ý của lượt vừa xong; `null` khi chưa nhận. */
   suggestions: ChatSuggestion[] | null
   error: unknown
@@ -92,6 +95,7 @@ const IDLE: ChatStreamState = {
   phase: 'idle',
   userContent: null,
   text: '',
+  correction: null,
   suggestions: null,
   error: null,
   remainingToday: null,
@@ -124,6 +128,8 @@ export function useChatStream(conversationId: string) {
         for await (const event of sendChatMessage(conversationId, content, controller.signal)) {
           if (event.type === 'delta') {
             setState((current) => ({ ...current, text: current.text + event.text }))
+          } else if (event.type === 'correction') {
+            setState((current) => ({ ...current, correction: event.correction }))
           } else if (event.type === 'suggestions') {
             setState((current) => ({ ...current, suggestions: event.suggestions }))
           } else if (event.type === 'error') {

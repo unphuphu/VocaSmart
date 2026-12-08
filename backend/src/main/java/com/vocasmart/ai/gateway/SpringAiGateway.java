@@ -113,8 +113,8 @@ public class SpringAiGateway implements AiGateway {
 
 	@Override
 	public void streamChat(ChatContext context, ChatStreamListener listener) {
-		String system = PromptTemplates.render(PromptTemplates.CHAT_SYSTEM,
-				Map.of("character_name", context.characterName(), "topic_en", context.topicEn()));
+		String system = PromptTemplates.render(PromptTemplates.CHAT_SYSTEM, Map.of("character_name",
+				context.characterName(), "topic_en", context.topicEn(), "conversation_context", conversationContext(context)));
 		List<ProviderStreamClient.Message> messages = new ArrayList<>();
 		messages.add(new ProviderStreamClient.Message("system", system));
 		for (ChatContext.Turn turn : context.history()) {
@@ -128,6 +128,27 @@ public class SpringAiGateway implements AiGateway {
 					entry.model(), entry.reasoningEffort(), properties.chat().maxOutputTokens(), messages), timeout,
 					onDelta);
 		}, listener);
+	}
+
+	/**
+	 * Bối cảnh ngoài cửa sổ lịch sử (Q58): lời chào đầu và ghi nhớ hội thoại mới nhất, để AI không chào lại hay hỏi lại
+	 * khi 6 tin gần nhất không còn chứa phần đầu hội thoại. Rỗng khi không có gì.
+	 */
+	static String conversationContext(ChatContext context) {
+		StringBuilder text = new StringBuilder();
+		if (context.opening() != null && !context.opening().isBlank()) {
+			text.append("You opened this conversation by saying: \"").append(oneLine(context.opening())).append("\"\n");
+		}
+		if (context.memo() != null && !context.memo().isBlank()) {
+			text.append("Previous memo of the conversation (older messages are not shown to you): ")
+				.append(oneLine(context.memo()))
+				.append('\n');
+		}
+		return text.toString();
+	}
+
+	private static String oneLine(String value) {
+		return value.strip().replaceAll("\\s+", " ");
 	}
 
 	private <R, T> Result<Called<T>> callJson(List<ChainEntry> entries, String system, String user, Class<R> rawType,

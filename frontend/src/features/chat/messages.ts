@@ -57,6 +57,7 @@ export const chatMessages = {
   send: 'Gửi',
   sending: 'Đang gửi…',
   resend: 'Gửi lại',
+  correctionTitle: 'Sửa lỗi câu',
   hint: 'Gợi ý',
   hintTitle: 'Gợi ý câu tiếng Anh để chat tiếp',
   hintDescription: 'Nhấn vào câu để điền vào khung chat, bạn vẫn cần bấm Gửi',

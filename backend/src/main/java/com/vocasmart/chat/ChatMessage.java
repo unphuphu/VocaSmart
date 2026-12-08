@@ -42,6 +42,18 @@ public class ChatMessage {
 	@Column(updatable = false)
 	private String suggestions;
 
+	/**
+	 * Lời sửa câu của AI cho tin USER (đối tượng JSON {@code {corrected, explanation}}, Q57); {@code null} nếu câu
+	 * không có lỗi, với tin ASSISTANT và với tin cũ.
+	 */
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(updatable = false)
+	private String correction;
+
+	/** Tóm tắt hội thoại tới lượt này do AI tự viết (tin ASSISTANT, Q58); chỉ gửi lại cho AI, không trả cho FE. */
+	@Column(updatable = false)
+	private String memo;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -54,6 +66,21 @@ public class ChatMessage {
 		this.content = content;
 		this.suggestions = suggestions;
 		this.createdAt = now;
+	}
+
+	/** Tin USER kèm lời sửa câu ({@code null} nếu không có lỗi). */
+	public static ChatMessage user(UUID conversationId, String content, String correction, Instant now) {
+		ChatMessage message = new ChatMessage(conversationId, ChatRole.USER, content, null, now);
+		message.correction = correction;
+		return message;
+	}
+
+	/** Tin ASSISTANT kèm gợi ý và ghi nhớ hội thoại ({@code null} nếu AI không viết). */
+	public static ChatMessage assistant(UUID conversationId, String content, String suggestions, String memo,
+			Instant now) {
+		ChatMessage message = new ChatMessage(conversationId, ChatRole.ASSISTANT, content, suggestions, now);
+		message.memo = memo;
+		return message;
 	}
 
 	public UUID getId() {
@@ -74,6 +101,14 @@ public class ChatMessage {
 
 	public String getSuggestions() {
 		return suggestions;
+	}
+
+	public String getCorrection() {
+		return correction;
+	}
+
+	public String getMemo() {
+		return memo;
 	}
 
 	public Instant getCreatedAt() {

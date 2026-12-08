@@ -1,6 +1,7 @@
 package com.vocasmart.it;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -178,6 +179,113 @@ class ChatStreamIT {
 		// Không có tên người dùng, tên hiển thị hay ID người dùng trong bối cảnh gửi AI.
 		String everything = context.toString();
 		assertThat(everything).doesNotContain(a.username()).doesNotContain(a.id().toString()).doesNotContain("Người thử");
+	}
+
+	@Test
+	void correctionAndMemoBlocksAreHiddenSavedAndOnlyTheCorrectionIsSentToTheClient() throws Exception {
+		UUID id = open(a);
+		String answer = "Cool! Which park?";
+		String full = answer + "\n<correction>{\"corrected\":\"I went to the park yesterday.\","
+				+ "\"explanation\":\"Dùng quá khứ went.\"}</correction>\n<memo>Learner went to a park.</memo>\n"
+				+ "<suggestions>" + ScriptedChatGateway.SUGGESTIONS + "</suggestions>";
+		gateway.behavior = (ctx, listener) -> {
+			full.chars().forEach(c -> listener.onDelta(String.valueOf((char) c)));
+			listener.onComplete(new ChatCompletion(full, Optional.empty(), ScriptedChatGateway.MODEL_KEY));
+		};
+
+		List<Event> events;
+		try (Stream stream = client.post(a, id, "{\"content\": \"I go to the park yesterday\"}")) {
+			events = stream.all();
+		}
+
+		List<String> names = events.stream().map(Event::name).toList();
+		assertThat(names.subList(names.size() - 3, names.size())).containsExactly("correction", "suggestions", "done");
+		String shown = String.join("", events.stream().filter(e -> e.name().equals("delta"))
+			.map(e -> e.<String>read("$.text")).toList());
+		assertThat(shown).doesNotContain("<", "corrected", "Learner went");
+		Event correction = events.get(events.size() - 3);
+		assertThat(correction.<String>read("$.correction.corrected")).isEqualTo("I went to the park yesterday.");
+		assertThat(correction.<String>read("$.correction.explanation")).isEqualTo("Dùng quá khứ went.");
+		assertThat(correction.data()).doesNotContain("memo");
+
+		assertThat(jdbc.queryForObject(
+				"select correction->>'corrected' from chat_message where conversation_id = ? and role = 'USER'",
+				String.class, id)).isEqualTo("I went to the park yesterday.");
+		assertThat(jdbc.queryForObject(
+				"select memo from chat_message where conversation_id = ? and role = 'ASSISTANT' order by created_at desc limit 1",
+				String.class, id)).isEqualTo("Learner went to a park.");
+		assertThat(jdbc.queryForObject(
+				"select content from chat_message where conversation_id = ? and role = 'ASSISTANT' order by created_at desc limit 1",
+				String.class, id)).isEqualTo(answer);
+
+		// GET hội thoại trả lời sửa câu kèm tin USER, không lộ memo.
+		String detail = mockMvc.perform(get("/api/v1/conversations/{id}", id).with(a.session()))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		assertThat(com.jayway.jsonpath.JsonPath.<String>read(detail, "$.messages[1].correction.corrected"))
+			.isEqualTo("I went to the park yesterday.");
+		assertThat(com.jayway.jsonpath.JsonPath.<Object>read(detail, "$.messages[0].correction")).isNull();
+		assertThat(com.jayway.jsonpath.JsonPath.<Object>read(detail, "$.messages[2].correction")).isNull();
+		assertThat(detail).doesNotContain("memo", "Learner went");
+	}
+
+	@Test
+	void correctMessageHasNoCorrectionEvent() throws Exception {
+		UUID id = open(a);
+		gateway.behavior = (ctx, listener) -> {
+			String full = "Nice!<correction>{\"corrected\":\"I like tea.\"}</correction>";
+			listener.onDelta(full);
+			listener.onComplete(new ChatCompletion(full, Optional.empty(), ScriptedChatGateway.MODEL_KEY));
+		};
+
+		List<Event> events;
+		try (Stream stream = client.post(a, id, "{\"content\": \"i like tea\"}")) {
+			events = stream.all();
+		}
+
+		assertThat(events).extracting(Event::name).doesNotContain("correction").contains("done");
+		assertThat(jdbc.queryForObject(
+				"select count(*) from chat_message where conversation_id = ? and correction is not null", Integer.class,
+				id)).isZero();
+	}
+
+	@Test
+	void openingAndLatestMemoGoToTheAiEvenWhenOutsideTheWindow() throws Exception {
+		UUID id = open(a);
+		String greeting = jdbc.queryForObject(
+				"select content from chat_message where conversation_id = ? and role = 'ASSISTANT'", String.class, id);
+		for (int i = 2; i <= 20; i++) {
+			boolean user = i % 2 == 0;
+			insertMessage(id, user ? "USER" : "ASSISTANT", "tin " + i, null, i * 10L);
+		}
+		jdbc.update("update chat_message set memo = 'memo cũ' where conversation_id = ? and content = 'tin 5'", id);
+		jdbc.update("update chat_message set memo = 'memo mới' where conversation_id = ? and content = 'tin 11'", id);
+		jdbc.update("update conversation set message_count = 20 where id = ?", id);
+
+		try (Stream stream = client.post(a, id, "{\"content\": \"next\"}")) {
+			assertThat(stream.all()).extracting(Event::name).last().isEqualTo("done");
+		}
+
+		ChatContext context = gateway.contexts.get(0);
+		assertThat(context.opening()).isEqualTo(greeting);
+		// Tin 11 nằm ngoài cửa sổ 6 tin nhưng memo của nó vẫn là memo mới nhất.
+		assertThat(context.memo()).isEqualTo("memo mới");
+		assertThat(context.history()).extracting(ChatContext.Turn::content).doesNotContain("tin 11", greeting);
+	}
+
+	@Test
+	void firstTurnHasOpeningAndNoMemo() throws Exception {
+		UUID id = open(a);
+
+		try (Stream stream = client.post(a, id, "{\"content\": \"hello\"}")) {
+			stream.all();
+		}
+
+		assertThat(gateway.contexts.get(0).opening()).isNotBlank();
+		assertThat(gateway.contexts.get(0).memo()).isNull();
+		assertThat(gateway.contexts.get(0).history()).isEmpty();
 	}
 
 	@Test

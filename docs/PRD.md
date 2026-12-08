@@ -184,7 +184,8 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 *   **Lịch sử:** Lưu hội thoại theo người dùng, xem lại và bắt đầu hội thoại mới.
 *   **Lịch sử:** Người dùng xóa được từng hội thoại (có hộp thoại xác nhận). Mỗi hội thoại tối đa 100 tin nhắn; đến giới hạn thì báo "Hội thoại đã dài, hãy bắt đầu hội thoại mới".
 *   **Giới hạn:** Tin nhắn tối đa 500 ký tự, 100 lượt mỗi ngày mỗi người. Mỗi tin nhắn gửi đi và mỗi lần bắt đầu hội thoại mới tính 1 lượt. Lượt tính theo ngày của người dùng. Khi AI lỗi: không trừ lượt, có nút gửi lại, không mất tin đã nhập. Hai thông báo khác nhau: người dùng hết lượt của mình ⇒ "Bạn đã dùng hết lượt hôm nay, quay lại vào ngày mai"; mọi dịch vụ AI miễn phí tạm hết lượt (mục 6.4) ⇒ "Tạm hết lượt, quay lại sau". Cả hai trường hợp không mất tin đã nhập.
-*   **Ngữ cảnh:** AI giữ đúng nhân vật và chủ đề trong suốt hội thoại, nhưng chỉ nhớ vài lượt trao đổi gần nhất để tiết kiệm chi phí. Câu trả lời của AI ngắn (1–3 câu) để người học nói nhiều hơn.
+*   **Sửa lỗi câu:** Khi câu tiếng Anh của người học sai ngữ pháp, chính tả hoặc dùng từ, dưới bong bóng của người học hiện ô *Sửa lỗi câu* gồm câu đã sửa và giải thích ngắn bằng tiếng Việt. Câu đúng thì không hiện. Thiếu chữ hoa hay dấu câu cuối không tính là lỗi. Mở lại hội thoại vẫn thấy các lời sửa.
+*   **Ngữ cảnh:** AI giữ đúng nhân vật, chủ đề và mạch hội thoại trong suốt hội thoại: không chào lại, không hỏi lại câu đã hỏi. Để tiết kiệm chi phí AI chỉ đọc vài lượt gần nhất kèm một bản tóm tắt ngắn của cả hội thoại. Câu trả lời của AI ngắn (1–3 câu) để người học nói nhiều hơn.
 *   **Quyền riêng tư:** Dưới ô chat luôn có dòng thông báo ở mục 6.2.
 
 ### 4.7. Dịch tiếng Anh (Translation)
@@ -299,7 +300,7 @@ Tiêu chí 1–7, 10 và 11 áp dụng cho v1.0. Tiêu chí 8 và 9 áp dụng c
 | 1 | Số danh mục và số từ khác nhau giữa các màn hình (3, 4, 5 danh mục; 18, 6, 4 từ) | Đó là dữ liệu mẫu. Mọi con số do hệ thống tính từ dữ liệu thật. |
 | 2 | "Theo tuần" và "Từ mới ngẫu nhiên" chưa có màn hình riêng | Dùng chung khung gõ nghĩa với phạm vi khác nhau (mục 4.4). |
 | 3 | "Cần ôn" và "Chưa nhớ" không được định nghĩa riêng | Dùng bảng hộp Leitner ở mục 4.4. |
-| 4 | Phụ đề Dịch ghi "phân tích cấu trúc câu", Chat ghi "sửa lỗi câu" nhưng không có giao diện | Để sau v1, sửa phụ đề cho khớp tính năng thật. |
+| 4 | Phụ đề Dịch ghi "phân tích cấu trúc câu", Chat ghi "sửa lỗi câu" nhưng không có giao diện | Dịch: để sau v1, sửa phụ đề cho khớp tính năng thật. Chat: đã có sửa lỗi câu (mục 4.6, 08/12/2026). |
 | 5 | Dashboard hứa "lưu từ mới" từ màn Dịch nhưng màn Dịch chưa có nút lưu | Bổ sung nút lưu vào danh mục. |
 | 6 | Bài Shadowing gợi ý ghi 3 phút, bài thật chỉ 48 giây | Thời lượng tính từ nội dung bài thật. |
 | 7 | "Cụm động từ" có trong danh sách từ nhưng không có trong form thêm từ | Thêm vào form (6 từ loại). |
