@@ -16,7 +16,7 @@ interface Options {
 }
 
 /**
- * Form tạo / sửa danh mục dùng chung cho trang Tạo danh mục và hộp thoại tạo nhanh, sửa. Lỗi của backend được đưa về
+ * Form tạo / sửa danh mục dùng cho hộp thoại tạo / sửa danh mục. Lỗi của backend được đưa về
  * đúng ô (trùng tên) hoặc thông báo chung (vượt hạn mức, mất mạng).
  */
 export function useCategoryForm({ category, onSaved }: Options) {

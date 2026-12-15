@@ -188,7 +188,7 @@ frontend/
     ├── app/
     │   ├── router.tsx           # Route, RequireAuth, chặn route v1.1 khi tính năng chưa bật
     │   ├── providers.tsx        # QueryClientProvider, ThemeProvider
-    │   └── layout/              # AppShell, Sidebar, Topbar (2 biến thể), QuickAddWordDialog
+    │   └── layout/              # AppShell, Sidebar, Topbar (2 biến thể), AddWordLink, QuickAddWordDialog (màn Dịch)
     ├── features/                # auth, dashboard, vocabulary, review, grammar, search, settings,
     │   │                        # translation, chat, shadowing (v1.1)
     │   └── <feature>/           # pages/, components/, api.ts, hooks.ts, schemas.ts, messages.ts
@@ -800,7 +800,7 @@ Chi tiết cần nhớ khi đọc header Groq:
 | `/login`, `/register` | Đăng nhập, đăng ký (đăng ký có ô *Mã mời* khi `inviteRequired`) | `login.html`, `register.html` | Không | v1.0 |
 | `/` | Tổng quan | `dashboard.html` | Đầy đủ | v1.0 |
 | `/categories`, `/categories/:id` | Quản lý danh mục (2 cột) | `categories.html` | Đầy đủ | v1.0 |
-| `/categories/new` | Tạo danh mục | `category-create.html` | Quay lại | v1.0 |
+| `/categories/new` | Quản lý danh mục, mở sẵn hộp thoại Tạo danh mục (Q59) | `categories.html` | Đầy đủ | v1.0 |
 | `/words/new?categoryId=` | Thêm từ mới | `word-create.html` | Quay lại | v1.0 |
 | `/review?mode=...` | Kiểm tra & Flashcard | `review-*.html` (5 file) | Đầy đủ | v1.0 |
 | `/review/sessions/:id/summary` | Tổng hợp kết quả | `review-summary.html` | Quay lại | v1.0 |
@@ -814,7 +814,7 @@ Chi tiết cần nhớ khi đọc header Groq:
 
 - `RequireAuth` gọi `/auth/me`; `401` ⇒ `/login?next=...`. Đã đăng nhập mà vào `/login` ⇒ `/`.
 - Màn Kiểm tra là **một trang có máy trạng thái** (`useReducer`): `chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây) → hết phiên` ⇒ route Tổng hợp. Có phiên dở ⇒ tiếp tục phiên đó.
-- "Thêm từ mới" và "Tạo danh mục" có cả **hộp thoại nhanh** và **trang đầy đủ**, dùng chung schema và hook.
+- **Thêm từ mới** chỉ dùng trang `/words/new?categoryId=` (nút ở Topbar là liên kết, chọn sẵn danh mục đang xem). Hộp thoại `QuickAddWordDialog` chỉ còn cho *Lưu vào danh mục* ở màn Dịch (điền sẵn từ, nghĩa). **Tạo danh mục** chỉ dùng hộp thoại `CategoryFormDialog`, cùng giao diện với Sửa (tên + mô tả); `/categories/new` mở hộp thoại này (Q59).
 - Chi tiết ngữ pháp lấy theo `:id` từ API. Lưu cấu trúc xong ⇒ toast + `/grammar?tab=structures`.
 
 ### 9.3. Design system
@@ -1192,3 +1192,4 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q56 | Kết quả spike AI (Task 42, 07/12/2026): dùng riêng starter `openai` cho mọi nhà cung cấp, kể cả Gemini qua cổng tương thích OpenAI (không dùng `google-genai`); tắt auto-config bằng `spring.ai.model.*=none`; stream chat bằng client HTTP SSE của dự án vì `stream()` của Spring AI 2.0.3 gửi `include_obfuscation` (Groq/Gemini trả 400) và lỗi với `delta.content` dạng số của Cloudflare; đặt `reasoning-effort` theo từng mục chuỗi; model Gemini là `gemini-3.5-flash-lite` và `gemini-3.5-flash` (2.5 đã đóng); Qwen 3.8 trên Groq chỉ 1.000 token đầu ra/phút nên xếp sau gpt-oss; Cloudflare dùng `@cf/openai/gpt-oss-120b` thay Llama; hồi phục Groq theo header/`retry-after`, Gemini theo `retryDelay` trong thân |
 | Q57 | Chat sửa lỗi câu của người học: AI trả khối `<correction>` trong cùng câu trả lời (không thêm lời gọi), lưu ở `chat_message.correction` của tin USER (V8), gửi event SSE `correction`, FE hiện ô *Sửa lỗi câu* dưới bong bóng người học. Thay quy tắc "không sửa ngữ pháp trừ khi được hỏi" và mục PRD 8.1 #4 phần Chat (08/12/2026, chủ dự án yêu cầu) |
 | Q58 | Chat ghi nhớ hội thoại: lời chào đầu và memo mới nhất (AI tự viết khối `<memo>` mỗi lượt, lưu `chat_message.memo`) đưa vào system prompt, kèm quy tắc không chào lại/không hỏi lại; vẫn chỉ gửi 6 tin gần nhất (Q52). Sửa lỗi AI chào lại và quay về câu đầu sau 6–7 câu (08/12/2026, chủ dự án yêu cầu giữ tiết kiệm token) |
+| Q59 | Thống nhất giao diện thêm từ và tạo danh mục: mọi nút *Thêm từ mới* mở trang Thêm từ mới theo danh mục (`/words/new?categoryId=`), bỏ hộp thoại thêm nhanh ở Topbar (màn Dịch vẫn giữ hộp thoại điền sẵn). Tạo danh mục dùng cùng hộp thoại với Sửa (tên + mô tả), bỏ trang `category-create.html`; `/categories/new` mở hộp thoại đó trên màn Quản lý danh mục. Đóng câu hỏi mở UI-03 (15/12/2026, chủ dự án quyết định) |

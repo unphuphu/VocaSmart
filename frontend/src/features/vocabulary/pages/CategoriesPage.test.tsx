@@ -78,7 +78,7 @@ describe('CategoriesPage', () => {
     expect(currentUrl(router)).toBe('/categories/new')
   })
 
-  it('tạo nhanh bằng hộp thoại thì danh sách cập nhật ngay và chọn danh mục mới', async () => {
+  it('tạo bằng hộp thoại thì danh sách cập nhật ngay và chọn danh mục mới', async () => {
     const api = setup()
     const { router } = renderApp('/categories')
     const user = userEvent.setup()
@@ -92,6 +92,75 @@ describe('CategoriesPage', () => {
     expect(currentUrl(router)).toBe(`/categories/${api.store[0]!.id}`)
     expect(await screen.findByRole('button', { name: 'Tất cả (3)' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 2, name: 'IELTS' })).toBeInTheDocument()
+  })
+
+  it('hộp thoại tạo cùng giao diện với hộp thoại sửa: có tên và mô tả, gửi cả mô tả', async () => {
+    const api = setup()
+    renderApp('/categories')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Tạo danh mục mới' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Tạo danh mục mới' })
+    await user.type(within(dialog).getByLabelText('Tên danh mục'), 'IELTS')
+    await user.type(within(dialog).getByLabelText('Mô tả ngắn (không bắt buộc)'), 'Từ vựng thi IELTS')
+    await user.click(within(dialog).getByRole('button', { name: 'Tạo danh mục' }))
+
+    await waitFor(() => expect(api.store[0]).toMatchObject({ name: 'IELTS', description: 'Từ vựng thi IELTS' }))
+    expect(await screen.findByText('Đã tạo danh mục mới thành công!')).toBeInTheDocument()
+  })
+
+  it('/categories/new mở hộp thoại tạo danh mục; Hủy về /categories', async () => {
+    setup()
+    const { router } = renderApp('/categories/new')
+    const user = userEvent.setup()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Tạo danh mục mới' })
+    expect(within(dialog).getByLabelText('Tên danh mục')).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Mô tả ngắn (không bắt buộc)')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(currentUrl(router)).toBe('/categories')
+  })
+
+  it('/categories/new tạo xong thì chuyển tới danh mục mới', async () => {
+    const api = setup([])
+    const { router } = renderApp('/categories/new')
+    const user = userEvent.setup()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Tạo danh mục mới' })
+    await user.type(within(dialog).getByLabelText('Tên danh mục'), '  Du lịch  ')
+    await user.click(within(dialog).getByRole('button', { name: 'Tạo danh mục' }))
+
+    await waitFor(() => expect(api.store).toHaveLength(1))
+    expect(api.store[0]).toMatchObject({ name: 'Du lịch', description: null })
+    await waitFor(() => expect(currentUrl(router)).toBe(`/categories/${api.store[0]!.id}`))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Du lịch' })).toBeInTheDocument()
+  })
+
+  it('đã có 100 danh mục thì hộp thoại tạo báo vượt hạn mức', async () => {
+    setup()
+    server.use(http.post('/api/v1/categories', () => problem(422, 'LIMIT_EXCEEDED')))
+    renderApp('/categories/new')
+    const user = userEvent.setup()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Tạo danh mục mới' })
+    await user.type(within(dialog).getByLabelText('Tên danh mục'), 'Thứ 101')
+    await user.click(within(dialog).getByRole('button', { name: 'Tạo danh mục' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Bạn đã có 100 danh mục, mức tối đa cho phép.')
+  })
+
+  it('nút Thêm từ mới ở Topbar mở trang Thêm từ mới với danh mục đang xem', async () => {
+    setup()
+    const { router } = renderApp(`/categories/${office.id}`)
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('link', { name: 'Thêm từ mới' }))
+    expect(currentUrl(router)).toBe(`/words/new?categoryId=${office.id}`)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Thêm từ mới theo danh mục' })).toBeInTheDocument()
+    expect(await screen.findByLabelText('Danh mục lưu trữ')).toHaveValue(office.id)
   })
 
   it('ô tên trong hộp thoại không nhận ký tự thứ 61 và có bộ đếm n/60', async () => {
@@ -162,7 +231,7 @@ describe('CategoriesPage', () => {
     expect(edit).toHaveFocus()
   })
 
-  it('đóng hộp thoại tạo nhanh bằng Esc trả focus về nút Tạo danh mục mới', async () => {
+  it('đóng hộp thoại tạo bằng Esc trả focus về nút Tạo danh mục mới', async () => {
     setup()
     renderApp('/categories')
     const user = userEvent.setup()

@@ -125,6 +125,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 50: Chat: gửi tin qua SSE (code và test xong; còn thử tay qua Vercel rewrite trên prod)
 - [ ] Task 51: Màn Chat AI
 - [ ] Task 52: Phát hành v1.1
+- [ ] Task 54: Thống nhất giao diện thêm từ mới và tạo danh mục (code và Vitest xong; chờ Playwright trên CI)
 
 **Checkpoint v1.1:** đạt tiêu chí nghiệm thu PRD 8, 9, 11; tắt AI thì phần từ vựng và kiểm tra vẫn chạy; hết mọi nhà cung cấp free thì báo "Tạm hết lượt, quay lại sau".
 
@@ -1028,6 +1029,21 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - `SuggestionStreamFilter` tách thêm `<correction>` và `<memo>` (khối chỉ đóng bằng thẻ cùng tên); `CorrectionParser` đọc lời sửa (bỏ khi chỉ khác hoa thường/khoảng trắng/dấu câu cuối) và memo; `ChatStreamService` lưu và gửi event `correction` trước `suggestions`; `ConversationService.memory` lấy lời chào đầu và memo mới nhất; `ChatContext` thêm `opening`, `memo`; `SpringAiGateway` đưa vào biến `{{conversation_context}}` của `chat-system.txt`. `PromptTemplates.render` thay biến trong một lượt (chữ do AI viết chứa `{{...}}` không bị thay tiếp). `FakeAiGateway` luôn trả memo và sửa từ "goed" thành "went" để dev/e2e thấy ô sửa lỗi.
 - FE: `ChatCorrection`, event `correction` trong `toChatEvent`/`useChatStream`, ô *Sửa lỗi câu* (`CorrectionNote`) trong `ChatConversationPage`; kiểu sinh lại bằng `npm run gen:api`.
 - Test: `SuggestionStreamFilterTest` (+5), `CorrectionParserTest` (6), `FakeAiGatewayTest` (+3), `SpringAiGatewayTest` (+1), `ChatStreamIT` (+4), `SchemaAiChatIT` (+1), Vitest (+3), Playwright `chat.spec.ts` (+1 kịch bản, kiểm memo không lộ) và `accessibility.spec.ts` quét ô sửa lỗi sáng/tối.
+
+---
+
+#### Task 54: Thống nhất giao diện thêm từ mới và tạo danh mục
+**Mô tả:** Chủ dự án yêu cầu (15/12/2026, Q59): mọi chỗ thêm từ mới dùng trang *Thêm từ mới theo danh mục*; tạo danh mục mới dùng cùng giao diện với sửa danh mục. Đóng câu hỏi mở UI-03 của `SPEC-phase3-polish.md`.
+
+**Tiêu chí nghiệm thu:**
+- [x] Nút *Thêm từ mới* ở Topbar (Tổng quan, Danh mục, Kiểm tra, Ngữ pháp, Shadowing) là liên kết tới `/words/new`, ở màn Danh mục có `?categoryId=` của danh mục đang xem.
+- [x] Hộp thoại tạo danh mục có tên + mô tả như hộp thoại sửa; `/categories/new` mở hộp thoại đó, Hủy về `/categories`, tạo xong tới danh mục mới; bỏ trang `CategoryCreatePage`.
+- [ ] Playwright `keyboard.spec.ts`, `accessibility.spec.ts` chạy xanh trên CI.
+
+**Kiểm chứng:** FE `lint`/`typecheck`/`test`/`build`; Playwright.
+**Quy mô:** S.
+
+**Tiến độ (15/12/2026):** Xong phần mã. `AddWordLink` thay `QuickAddWordButton`; `QuickAddWordDialog` chỉ còn ở màn Dịch. `CategoryFormDialog` luôn có ô mô tả; `CategoriesPage` nhận prop `create` cho route `/categories/new`. Vitest 385/385 xanh (+6 test mới ở `CategoriesPage.test.tsx`, `AddWordLink.test.tsx`; bỏ `CategoryCreatePage.test.tsx`, `QuickAddWordDialog.test.tsx`).
 
 ---
 

@@ -67,8 +67,8 @@ test('không có vi phạm axe mức serious/critical ở các màn chính', asy
   await scan(page, 'Danh mục (trống)', findings)
 
   await page.goto('/categories/new')
-  await expect(page.getByLabel('Tên danh mục')).toBeVisible()
-  await scan(page, 'Tạo danh mục', findings)
+  await expect(page.getByRole('dialog', { name: 'Tạo danh mục mới' }).getByLabel('Tên danh mục')).toBeVisible()
+  await scan(page, 'Hộp thoại Tạo danh mục', findings)
 
   const categoryId = await createCategory(page, 'Công việc')
   await addWords(page, categoryId, [
@@ -82,16 +82,16 @@ test('không có vi phạm axe mức serious/critical ở các màn chính', asy
   await expect(page.getByText('deadline').first()).toBeVisible()
   await scan(page, 'Chi tiết danh mục', findings)
 
-  // Các lớp phủ (Task 34): hộp thoại xác nhận xóa, hộp thoại Thêm từ nhanh, ô tìm kiếm toàn cục đang mở.
+  // Các lớp phủ (Task 34): hộp thoại xác nhận xóa, hộp thoại Sửa danh mục, ô tìm kiếm toàn cục đang mở.
   await page.getByRole('button', { name: 'Xóa danh mục Công việc' }).click()
   await expect(page.getByRole('dialog', { name: 'Xóa danh mục?' })).toBeVisible()
   await scan(page, 'Hộp thoại xác nhận xóa', findings)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Thêm từ mới' }).click()
-  await expect(page.getByRole('dialog', { name: 'Thêm từ mới theo danh mục' }).getByLabel('Từ tiếng Anh')).toBeVisible()
-  await scan(page, 'Hộp thoại Thêm từ nhanh', findings)
+  await page.getByRole('button', { name: 'Sửa danh mục Công việc' }).click()
+  await expect(page.getByRole('dialog', { name: 'Sửa danh mục' })).toBeVisible()
+  await scan(page, 'Hộp thoại Sửa danh mục', findings)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
@@ -236,9 +236,9 @@ test('chế độ tối: không có vi phạm axe mức serious/critical', async
   await scan(page, 'Kiểm tra: phản hồi sai (tối)', findings)
 
   await page.goto(`/categories/${categoryId}`)
-  await page.getByRole('button', { name: 'Thêm từ mới' }).click()
-  await expect(page.getByRole('dialog', { name: 'Thêm từ mới theo danh mục' }).getByLabel('Từ tiếng Anh')).toBeVisible()
-  await scan(page, 'Hộp thoại Thêm từ nhanh (tối)', findings)
+  await page.getByRole('button', { name: 'Tạo danh mục mới' }).click()
+  await expect(page.getByRole('dialog', { name: 'Tạo danh mục mới' }).getByLabel('Tên danh mục')).toBeVisible()
+  await scan(page, 'Hộp thoại Tạo danh mục (tối)', findings)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Xóa danh mục Du lịch' }).click()
   await expect(page.getByRole('dialog', { name: 'Xóa danh mục?' })).toBeVisible()

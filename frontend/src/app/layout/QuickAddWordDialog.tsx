@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { FormAlert } from '@/components/form/FormAlert'
@@ -14,29 +14,6 @@ import { useWordForm } from '@/features/vocabulary/useWordForm'
 
 const TERM_ID = 'quick-word-term'
 
-interface QuickAddWordButtonProps {
-  /** Danh mục chọn sẵn, ví dụ danh mục đang xem. */
-  defaultCategoryId?: string
-}
-
-/**
- * Nút *Thêm từ mới* ở Topbar và hộp thoại thêm nhanh (categories.html, `#add-word-modal`): từ, nghĩa, danh mục.
- * Dùng chung schema và hook với trang Thêm từ mới.
- */
-export function QuickAddWordButton({ defaultCategoryId }: QuickAddWordButtonProps) {
-  const [open, setOpen] = useState(false)
-  return (
-    <QuickAddWordDialog open={open} onOpenChange={setOpen} defaultCategoryId={defaultCategoryId}>
-      <Dialog.Trigger className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-on-primary shadow-xs transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]">
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-          add
-        </span>
-        <span className="font-label text-label-lg">{m.wordForm.quickOpen}</span>
-      </Dialog.Trigger>
-    </QuickAddWordDialog>
-  )
-}
-
 type QuickAddInitial = NonNullable<Parameters<typeof useWordForm>[0]['initial']>
 
 interface QuickAddWordDialogProps {
@@ -49,7 +26,10 @@ interface QuickAddWordDialogProps {
   children?: ReactNode
 }
 
-/** Hộp thoại thêm nhanh điều khiển được từ ngoài; `QuickAddWordButton` là bản có nút mở ở Topbar. */
+/**
+ * Hộp thoại lưu từ điền sẵn của màn Dịch (*Lưu vào danh mục*): từ, nghĩa, danh mục. Nút *Thêm từ mới* ở Topbar mở trang
+ * Thêm từ mới theo danh mục (`AddWordLink`), không dùng hộp thoại này. Dùng chung schema và hook với trang đó.
+ */
 export function QuickAddWordDialog({ open, onOpenChange, defaultCategoryId, initial, children }: QuickAddWordDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

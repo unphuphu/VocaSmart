@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { Page } from '@/app/layout/Page'
-import { QuickAddWordButton } from '@/app/layout/QuickAddWordDialog'
+import { AddWordLink } from '@/app/layout/AddWordLink'
 import { ChipGroup } from '@/components/shared/ChipGroup'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { ErrorState } from '@/components/shared/ErrorState'
@@ -37,7 +37,7 @@ export function ShadowingPage() {
     )
 
   return (
-    <Page title={m.title} subtitle={m.subtitle} actions={<QuickAddWordButton />}>
+    <Page title={m.title} subtitle={m.subtitle} actions={<AddWordLink />}>
       <div className="flex flex-col gap-6">
         <ChipGroup
           label={m.topicsLabel}

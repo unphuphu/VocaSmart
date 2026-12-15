@@ -12,13 +12,13 @@ import { useCategoryForm } from '@/features/vocabulary/useCategoryForm'
 interface CategoryFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Có ⇒ hộp thoại sửa (tên + mô tả); không có ⇒ tạo nhanh chỉ với tên (categories.html, add-cat-modal). */
+  /** Có ⇒ hộp thoại sửa; không có ⇒ hộp thoại tạo. Cả hai cùng một giao diện: tên + mô tả. */
   category?: CategorySummary
   onSaved: (category: CategorySummary) => void
 }
 
 /**
- * Hộp thoại tạo nhanh / sửa danh mục. Nội dung chỉ dựng khi mở để form luôn bắt đầu từ giá trị mới.
+ * Hộp thoại tạo / sửa danh mục, là giao diện duy nhất để tạo danh mục (`/categories/new` mở chính hộp thoại này). Nội dung chỉ dựng khi mở để form luôn bắt đầu từ giá trị mới.
  * Hộp thoại mở bằng state (không có `Dialog.Trigger`) nên tự nhớ phần tử đang focus lúc mở và trả focus về đó khi đóng
  * (kiến trúc mục 9.4).
  */
@@ -85,16 +85,14 @@ function DialogForm({ category, onSaved }: Pick<CategoryFormDialogProps, 'catego
         error={errors.name?.message}
         {...register('name')}
       />
-      {category && (
-        <TextAreaField
-          id="category-dialog-description"
-          label={m.form.description}
-          placeholder={m.form.descriptionPlaceholder}
-          rows={3}
-          error={errors.description?.message}
-          {...register('description')}
-        />
-      )}
+      <TextAreaField
+        id="category-dialog-description"
+        label={m.form.description}
+        placeholder={m.form.descriptionPlaceholder}
+        rows={3}
+        error={errors.description?.message}
+        {...register('description')}
+      />
       <div className="flex items-center justify-end gap-3 pt-2">
         <Dialog.Close className="rounded-full border border-outline-variant px-5 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low">
           {m.form.cancel}

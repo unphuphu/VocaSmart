@@ -1,4 +1,4 @@
-/** Chữ của màn Danh mục (theo categories.html, category-create.html). */
+/** Chữ của màn Danh mục (theo categories.html). */
 export const vocabularyMessages = {
   categories: {
     title: 'Quản lý danh mục từ mới',
@@ -6,7 +6,6 @@ export const vocabularyMessages = {
     filterLabel: 'Lọc danh mục theo trạng thái',
     filters: { ALL: 'Tất cả', DUE_TODAY: 'Cần ôn hôm nay', MASTERED: 'Đã thuộc' },
     create: 'Tạo danh mục mới',
-    createSubtitle: 'Tạo chủ đề từ vựng mới để lưu trữ và lên lịch ôn tập',
     heading: (count: number) => `Danh mục (${count})`,
     loading: 'Đang tải danh mục…',
     words: (count: number) => `${count} từ`,
@@ -68,26 +67,19 @@ export const vocabularyMessages = {
     },
   },
   form: {
-    infoTitle: 'Thông tin danh mục',
-    infoSubtitle: 'Đặt tên rõ ràng và mô tả ngắn để dễ nhận diện khi ôn tập',
     name: 'Tên danh mục',
     nameCounter: (length: number, max: number) => `${length}/${max}`,
-    namePlaceholder: 'Ví dụ: Tiếng Anh du lịch, Thuật ngữ Marketing...',
     quickNamePlaceholder: 'Ví dụ: Tiếng Anh du lịch',
     description: 'Mô tả ngắn (không bắt buộc)',
     descriptionPlaceholder: 'Ghi chú ngữ cảnh sử dụng hoặc mục tiêu của bộ từ này...',
     cancel: 'Hủy',
     submitCreate: 'Tạo danh mục',
-    /** Toast sau khi tạo (banner của category-create.html). */
+    /** Toast sau khi tạo danh mục. */
     created: 'Đã tạo danh mục mới thành công!',
     submitUpdate: 'Lưu thay đổi',
     pending: 'Đang lưu…',
     editTitle: 'Sửa danh mục',
     close: 'Đóng hộp thoại',
-    previewTitle: 'Xem trước danh mục',
-    previewHint: 'Hiển thị trong thư viện',
-    previewPlaceholderName: 'Tên danh mục',
-    previewPlaceholderDescription: 'Mô tả ngắn sẽ hiển thị ở đây.',
     limitExceeded: (limit: number) => `Bạn đã có ${limit} danh mục, mức tối đa cho phép. Hãy xóa bớt danh mục cũ.`,
   },
   errors: {

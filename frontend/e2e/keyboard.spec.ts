@@ -41,33 +41,36 @@ test('dùng các luồng chính chỉ bằng bàn phím', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expectFocusInside(page.getByRole('main'))
 
-  // Thêm từ nhanh: focus nằm trong hộp thoại, Tab không thoát ra ngoài, lưu xong focus về nút đã mở.
-  const quickAdd = page.getByRole('button', { name: 'Thêm từ mới' })
-  await tabTo(page, quickAdd)
+  // Thêm từ mới: nút ở Topbar mở trang Thêm từ mới theo danh mục, thêm từ chỉ bằng bàn phím.
+  const addWord = page.getByRole('link', { name: 'Thêm từ mới' }).first()
+  await tabTo(page, addWord)
   await page.keyboard.press('Enter')
-  const dialog = page.getByRole('dialog', { name: 'Thêm từ mới theo danh mục' })
-  const term = dialog.getByLabel('Từ tiếng Anh')
-  await expect(term).toBeVisible()
-  await expectFocusInside(dialog)
+  await expect(page).toHaveURL(/\/words\/new$/)
+  const term = page.getByLabel('Từ tiếng Anh', { exact: true })
+  await tabTo(page, term)
+  await page.keyboard.type('schedule')
+  await tabTo(page, page.getByLabel('Nghĩa tiếng Việt', { exact: true }))
+  await page.keyboard.type('lịch trình')
+  await page.keyboard.press('Enter')
+  await expect(term).toHaveValue('')
+  await expect(term).toBeFocused()
+
+  // Hộp thoại Tạo danh mục (cùng giao diện với Sửa): focus nằm trong hộp thoại, Esc đóng và trả focus về nút mở.
+  await page.goto('/categories')
+  const create = page.getByRole('button', { name: 'Tạo danh mục mới' })
+  await tabTo(page, create)
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Tạo danh mục mới' })
+  await expect(dialog.getByLabel('Mô tả ngắn (không bắt buộc)')).toBeVisible()
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press('Tab')
     await expectFocusInside(dialog)
   }
-  await tabTo(page, term)
-  await page.keyboard.type('schedule')
-  await page.keyboard.press('Tab')
-  await expect(dialog.getByLabel('Nghĩa tiếng Việt')).toBeFocused()
-  await page.keyboard.type('lịch trình')
-  await page.keyboard.press('Enter')
-  await expect(dialog).toHaveCount(0)
-  await expect(quickAdd).toBeFocused()
-
-  // Esc đóng hộp thoại và trả focus.
-  await page.keyboard.press('Enter')
-  await expect(dialog).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
-  await expect(quickAdd).toBeFocused()
+  await expect(create).toBeFocused()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
   // Tìm kiếm toàn cục: mũi tên chọn gợi ý, Esc đóng danh sách, Enter mở danh mục chứa từ.
   const search = page.getByRole('combobox', { name: 'Tìm từ vựng, thì hoặc cấu trúc' })
