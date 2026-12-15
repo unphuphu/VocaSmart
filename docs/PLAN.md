@@ -125,7 +125,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 50: Chat: gửi tin qua SSE (code và test xong; còn thử tay qua Vercel rewrite trên prod)
 - [ ] Task 51: Màn Chat AI
 - [ ] Task 52: Phát hành v1.1
-- [ ] Task 54: Thống nhất giao diện thêm từ mới và tạo danh mục (code và Vitest xong; chờ Playwright trên CI)
+- [x] Task 54: Thống nhất giao diện thêm từ mới và tạo danh mục
 
 **Checkpoint v1.1:** đạt tiêu chí nghiệm thu PRD 8, 9, 11; tắt AI thì phần từ vựng và kiểm tra vẫn chạy; hết mọi nhà cung cấp free thì báo "Tạm hết lượt, quay lại sau".
 
@@ -1038,12 +1038,12 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 **Tiêu chí nghiệm thu:**
 - [x] Nút *Thêm từ mới* ở Topbar (Tổng quan, Danh mục, Kiểm tra, Ngữ pháp, Shadowing) là liên kết tới `/words/new`, ở màn Danh mục có `?categoryId=` của danh mục đang xem.
 - [x] Hộp thoại tạo danh mục có tên + mô tả như hộp thoại sửa; `/categories/new` mở hộp thoại đó, Hủy về `/categories`, tạo xong tới danh mục mới; bỏ trang `CategoryCreatePage`.
-- [ ] Playwright `keyboard.spec.ts`, `accessibility.spec.ts` chạy xanh trên CI.
+- [x] Playwright `keyboard.spec.ts`, `accessibility.spec.ts` chạy xanh trên CI.
 
 **Kiểm chứng:** FE `lint`/`typecheck`/`test`/`build`; Playwright.
 **Quy mô:** S.
 
-**Tiến độ (15/12/2026):** Xong phần mã. `AddWordLink` thay `QuickAddWordButton`; `QuickAddWordDialog` chỉ còn ở màn Dịch. `CategoryFormDialog` luôn có ô mô tả; `CategoriesPage` nhận prop `create` cho route `/categories/new`. Vitest 385/385 xanh (+6 test mới ở `CategoriesPage.test.tsx`, `AddWordLink.test.tsx`; bỏ `CategoryCreatePage.test.tsx`, `QuickAddWordDialog.test.tsx`).
+**Kết quả (15/12/2026):** Hoàn thành, merge ở PR #72 sau khi CI xanh (Backend, Frontend, Playwright). `AddWordLink` thay `QuickAddWordButton`; `QuickAddWordDialog` chỉ còn ở màn Dịch. `CategoryFormDialog` luôn có ô mô tả; `CategoriesPage` nhận prop `create` cho route `/categories/new`. Vitest 385/385 xanh (+6 test mới ở `CategoriesPage.test.tsx`, `AddWordLink.test.tsx`; bỏ `CategoryCreatePage.test.tsx`, `QuickAddWordDialog.test.tsx`).
 
 ---
 
