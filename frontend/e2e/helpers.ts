@@ -22,11 +22,12 @@ export async function registerNewUser(page: Page): Promise<string> {
   return username
 }
 
-/** Tạo danh mục qua màn Tạo danh mục; trả về id lấy từ URL chi tiết. */
+/** Tạo danh mục qua hộp thoại Tạo danh mục (`/categories/new`); trả về id lấy từ URL chi tiết. */
 export async function createCategory(page: Page, name: string): Promise<string> {
   await page.goto('/categories/new')
-  await page.getByLabel('Tên danh mục').fill(name)
-  await page.getByRole('button', { name: 'Tạo danh mục' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Tạo danh mục mới' })
+  await dialog.getByLabel('Tên danh mục').fill(name)
+  await dialog.getByRole('button', { name: 'Tạo danh mục', exact: true }).click()
   await expect(page).toHaveURL(/\/categories\/[0-9a-f-]{36}$/)
   return page.url().split('/').pop() ?? ''
 }

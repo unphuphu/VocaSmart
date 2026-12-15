@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import { Page } from '@/app/layout/Page'
-import { QuickAddWordButton } from '@/app/layout/QuickAddWordDialog'
+import { AddWordLink } from '@/app/layout/AddWordLink'
 import { ChipGroup } from '@/components/shared/ChipGroup'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { ErrorState } from '@/components/shared/ErrorState'
@@ -18,11 +18,16 @@ import { vocabularyMessages as m } from '@/features/vocabulary/messages'
 
 const FILTERS: CategoryFilter[] = ['ALL', 'DUE_TODAY', 'MASTERED']
 
+interface CategoriesPageProps {
+  /** Route `/categories/new`: mở sẵn hộp thoại tạo danh mục (cùng giao diện với hộp thoại sửa). */
+  create?: boolean
+}
+
 /**
  * Chuyển từ `.stitch/designs/categories.html`: chip lọc, danh sách danh mục (4 cột) và chi tiết danh mục đang chọn
  * (8 cột). Route `/categories/:id?`: không có `id` thì chọn danh mục đầu tiên của danh sách.
  */
-export function CategoriesPage() {
+export function CategoriesPage({ create = false }: CategoriesPageProps) {
   const { id } = useParams()
   const navigate = useNavigate()
   const [filter, setFilter] = useState<CategoryFilter>('ALL')
@@ -42,7 +47,7 @@ export function CategoriesPage() {
       title={m.categories.title}
       subtitle={m.categories.subtitle}
       search={<WordSearch />}
-      actions={<QuickAddWordButton defaultCategoryId={selectedId} />}
+      actions={<AddWordLink categoryId={selectedId} />}
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -118,12 +123,15 @@ export function CategoriesPage() {
         )}
       </div>
       <CategoryFormDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
+        open={create || createOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open)
+          if (!open && create) void navigate('/categories', { replace: true })
+        }}
         onSaved={(category) => {
           setCreateOpen(false)
           toast(m.form.created)
-          void navigate(`/categories/${category.id}`)
+          void navigate(`/categories/${category.id}`, { replace: create })
         }}
       />
     </Page>

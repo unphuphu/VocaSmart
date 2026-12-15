@@ -35,7 +35,7 @@ describe('StreakBadge', () => {
   it('chưa học ngày nào thì hiện 0 ngày; có cả ở Topbar biến thể quay lại', async () => {
     server.use(...signedInHandlers(), ...categoryHandlers([]).handlers)
     meWithStreak(() => 0)
-    renderApp('/categories/new')
+    renderApp('/words/new')
 
     const badge = await findBadge(0)
     expect(within(badge.closest('header')!).getByRole('link', { name: /^Quay lại/ })).toBeInTheDocument()
@@ -46,18 +46,16 @@ describe('StreakBadge', () => {
     const api = categoryHandlers([travel])
     server.use(...signedInHandlers(), ...api.handlers)
     meWithStreak(() => (api.words.length > 0 ? 1 : 0))
-    renderApp(`/categories/${travel.id}`)
+    renderApp(`/words/new?categoryId=${travel.id}`)
     const user = userEvent.setup()
 
     await findBadge(0)
-    await user.click(screen.getByRole('button', { name: 'Thêm từ mới' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Thêm từ mới theo danh mục' })
-    expect(await within(dialog).findByLabelText('Danh mục')).toHaveValue(travel.id)
-    await user.type(within(dialog).getByLabelText('Từ tiếng Anh'), 'airport')
-    await user.type(within(dialog).getByLabelText('Nghĩa tiếng Việt'), 'sân bay')
-    await user.click(within(dialog).getByRole('button', { name: 'Lưu từ mới' }))
+    expect(await screen.findByLabelText('Danh mục lưu trữ')).toHaveValue(travel.id)
+    await user.type(screen.getByLabelText('Từ tiếng Anh'), 'airport')
+    await user.type(screen.getByLabelText('Nghĩa tiếng Việt'), 'sân bay')
+    await user.click(screen.getByRole('button', { name: 'Lưu vào danh mục' }))
 
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(api.words).toHaveLength(1))
     expect(await findBadge(1)).toHaveTextContent('Chuỗi ngày học liên tiếp: 1 ngày')
   })
 

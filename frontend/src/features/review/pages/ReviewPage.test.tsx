@@ -25,7 +25,7 @@ describe('ReviewPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Kiểm tra từ mới & Flashcard' })).toBeVisible()
     expect(screen.getByText('Ôn tập chủ động theo ngày, tuần, ngẫu nhiên hoặc theo danh mục')).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Thêm từ mới' })).toBeVisible()
+    expect(screen.getAllByRole('link', { name: 'Thêm từ mới' })[0]).toHaveAttribute('href', '/words/new')
   })
 
   it('gõ nghĩa: đúng, sai, gợi ý, thống kê và hết phiên thì sang Tổng hợp', async () => {
@@ -123,7 +123,8 @@ describe('ReviewPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Bắt đầu' }))
     expect(await screen.findByRole('heading', { name: 'Không có từ nào trong phạm vi này' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Thêm từ mới' })).toHaveAttribute('href', '/words/new')
+    const stage = screen.getByRole('heading', { name: 'Không có từ nào trong phạm vi này' }).parentElement!
+    expect(within(stage).getByRole('link', { name: 'Thêm từ mới' })).toHaveAttribute('href', '/words/new')
     await user.click(screen.getByRole('button', { name: 'Chọn phạm vi khác' }))
     expect(await screen.findByRole('button', { name: 'Bắt đầu' })).toBeVisible()
   })

@@ -246,7 +246,7 @@ Mỗi danh mục có các trường sau (gọi là `CategorySummary`):
 ### 2.3. `POST /api/v1/categories`: tạo danh mục
 
 - **Mục đích:** tạo danh mục mới.
-- **Màn hình:** Tạo danh mục (`category-create.html`, đường dẫn `/categories/new`).
+- **Màn hình:** Quản lý danh mục, hộp thoại Tạo danh mục (nút *Tạo danh mục mới* hoặc đường dẫn `/categories/new`).
 - **Cần đăng nhập:** có. Cần CSRF.
 - **Input:**
 
@@ -278,7 +278,7 @@ Mỗi danh mục có các trường sau (gọi là `CategorySummary`):
 ### 2.5. `PUT /api/v1/categories/{id}`: sửa danh mục
 
 - **Mục đích:** đổi tên và mô tả.
-- **Màn hình:** Quản lý danh mục, nút Sửa (form như Tạo danh mục).
+- **Màn hình:** Quản lý danh mục, nút Sửa (cùng hộp thoại với Tạo danh mục).
 - **Cần đăng nhập:** có. Cần CSRF.
 - **Input:** `id` trên đường dẫn, body giống `POST /categories`. Gửi đủ cả hai trường; bỏ `description` nghĩa là xóa mô tả. Đổi hoa thường tên của chính danh mục đó vẫn hợp lệ.
 - **Output `200`:** `CategorySummary` sau khi sửa.
@@ -384,7 +384,7 @@ Body thêm / sửa từ (gọi là `WordRequest`):
 ### 3.3. `POST /api/v1/words`: thêm từ
 
 - **Mục đích:** thêm từ vào danh mục. Đồng thời ghi ngày học hôm nay (`study_day.words_added + 1`) trong cùng giao dịch, để tính chuỗi ngày học.
-- **Màn hình:** Thêm từ mới (`word-create.html`, đường dẫn `/words/new?categoryId=`), hộp thoại thêm nhanh ở Topbar.
+- **Màn hình:** Thêm từ mới (`word-create.html`, đường dẫn `/words/new?categoryId=`, mở từ nút *Thêm từ mới* ở Topbar), hộp thoại *Lưu vào danh mục* ở màn Dịch.
 - **Cần đăng nhập:** có. Cần CSRF.
 - **Input:** `WordRequest`.
 - **Output `201`:** `WordResponse` (`box = 0`, `dueToday = true`).

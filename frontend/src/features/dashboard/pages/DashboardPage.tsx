@@ -1,6 +1,6 @@
 import { layoutMessages } from '@/app/layout/messages'
 import { Page } from '@/app/layout/Page'
-import { QuickAddWordButton } from '@/app/layout/QuickAddWordDialog'
+import { AddWordLink } from '@/app/layout/AddWordLink'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { Skeleton } from '@/components/shared/Skeleton'
 import { useMe } from '@/features/auth/hooks'
@@ -25,7 +25,7 @@ export function DashboardPage() {
   const subtitle = data ? m.subtitle(m.date(data.today)) : undefined
 
   return (
-    <Page title={title} subtitle={subtitle} actions={<QuickAddWordButton />}>
+    <Page title={title} subtitle={subtitle} actions={<AddWordLink />}>
       {query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (

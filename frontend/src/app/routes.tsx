@@ -18,7 +18,6 @@ import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { ShadowingPage } from '@/features/shadowing/pages/ShadowingPage'
 import { TranslatePage } from '@/features/translation/pages/TranslatePage'
 import { CategoriesPage } from '@/features/vocabulary/pages/CategoriesPage'
-import { CategoryCreatePage } from '@/features/vocabulary/pages/CategoryCreatePage'
 import { WordCreatePage, WordEditPage } from '@/features/vocabulary/pages/WordFormPage'
 
 /**
@@ -40,7 +39,7 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { path: '/', element: <DashboardPage /> },
-          { path: '/categories/new', element: <CategoryCreatePage /> },
+          { path: '/categories/new', element: <CategoriesPage create /> },
           { path: '/categories/:id?', element: <CategoriesPage /> },
           { path: '/words/new', element: <WordCreatePage /> },
           { path: '/words/:id/edit', element: <WordEditPage /> },

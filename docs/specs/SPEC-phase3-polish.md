@@ -109,3 +109,4 @@ Người dùng: người học dùng desktop ≥ 1280px.
    Chọn (b) hoặc (c) thì mình sửa PRD §4.4 trước.
 2. **BUG-03**: hiện 3 trạng thái theo hộp, kèm dấu "Đến hạn hôm nay" (đề xuất, khớp bảng Leitner trong PRD §4.4), hay chỉ đổi nhãn "Cần ôn" thành "Đến hạn hôm nay"? Cả hai cách đều không cần đổi API.
 3. **UI-03**: hộp thoại tạo nhanh có nên thêm trường mô tả không, hay bỏ hẳn hộp thoại và chỉ dùng trang `/categories/new`? Hay để sau như đề xuất?
+   **Đã quyết định (15/12/2026, kiến trúc Q59):** giữ hộp thoại, thêm trường mô tả cho giống hộp thoại Sửa; bỏ trang `/categories/new` cũ, đường dẫn này mở hộp thoại.

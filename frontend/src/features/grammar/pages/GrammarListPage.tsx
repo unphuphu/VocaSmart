@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { Page } from '@/app/layout/Page'
-import { QuickAddWordButton } from '@/app/layout/QuickAddWordDialog'
+import { AddWordLink } from '@/app/layout/AddWordLink'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { Skeleton } from '@/components/shared/Skeleton'
@@ -72,7 +72,7 @@ export function GrammarListPage() {
       title={m.title}
       subtitle={m.subtitle}
       search={<GrammarSearch value={query} onChange={setQuery} />}
-      actions={<QuickAddWordButton />}
+      actions={<AddWordLink />}
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
