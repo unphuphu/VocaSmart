@@ -1398,7 +1398,7 @@ Buổi học tạo khi nhập bài (mục 12), xem lại thành một bài đầ
 
 ### 13.2. `GET /api/v1/lessons/{session}`: chi tiết buổi
 
-- **Output `200`:** `{ lesson: LessonSummary, prevSession, nextSession, topics[], grammar[], tenses[] }`.
+- **Output `200`:** `{ lessonId, lesson: LessonSummary, prevSession, nextSession, topics[], grammar[], tenses[] }`. `lessonId` dùng cho phạm vi ôn `LESSON` (mục 4.2).
   - `topics[]`: `{ categoryId, categoryName, words[] }`, mỗi danh mục một khối theo thứ tự từ được nhập; `words[]` là `WordResponse` (mục 3).
   - `grammar[]`: cấu trúc cá nhân của buổi, dạng `GrammarTopicResponse` **có** `details`.
   - `tenses[]`: thì hệ thống liên kết với buổi, dạng `GrammarTopicResponse` (không có `details`, mở `/grammar/{id}` để xem bài).

@@ -29,6 +29,7 @@ export const reviewMessages = {
       DUE_TODAY: 'Đến hạn ôn hôm nay',
       ALL: 'Toàn bộ kho',
       CATEGORY: 'Danh mục',
+      LESSON: 'Buổi học',
     } satisfies Record<ReviewScope, string>,
     learnedToday: 'Từ học hôm nay',
     allCategories: 'Tất cả danh mục',

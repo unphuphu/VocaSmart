@@ -4,7 +4,8 @@ import type { components } from '@/lib/api/schema'
 type Schemas = components['schemas']
 
 export type ReviewMode = NonNullable<Schemas['ReviewSessionView']['mode']>
-export type ReviewScope = NonNullable<Schemas['ReviewSessionView']['scope']>
+/** `LESSON`: mọi từ của một buổi học (Phase 9, API mục 4.2); OpenAPI cũ chưa có nên thêm tay. */
+export type ReviewScope = NonNullable<Schemas['ReviewSessionView']['scope']> | 'LESSON'
 export type SessionStatus = NonNullable<Schemas['ReviewSessionView']['status']>
 export type FlashcardRating = NonNullable<Schemas['AnswerRequest']['flashcardRating']>
 export type WordStatus = NonNullable<Schemas['AnswerResult']['wordStatus']>
@@ -56,6 +57,9 @@ export interface ReviewSessionView {
   upcoming: string[]
   items: ItemSummary[]
   stats: SessionStats
+  /** Buổi học của phạm vi `LESSON`; `null` với phạm vi khác. */
+  lessonId?: string | null
+  lessonSession?: number | null
 }
 
 export interface AnswerResult {
@@ -98,6 +102,8 @@ export interface CreateSessionRequest {
   mode: ReviewMode
   scope: ReviewScope
   categoryId: string | null
+  /** Bắt buộc với phạm vi `LESSON`. */
+  lessonId?: string
 }
 
 export type AnswerRequest =
