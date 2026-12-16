@@ -1,0 +1,97 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "mistral",
+  "day": 1,
+  "category": {
+    "name": "Ngày 01 - Giới thiệu bản thân",
+    "description": "12 từ vựng giới thiệu bản thân: introduce, name, job, engineer, company, live, hometown, hobby, enjoy, favorite, meet, friendly."
+  },
+  "words": [
+    {
+      "term": "introduce",
+      "partOfSpeech": "VERB",
+      "meaning": "giới thiệu (bản thân ai đó lần đầu)",
+      "example": "Let me introduce myself.",
+      "exampleMeaning": "Cho tôi tự giới thiệu."
+    },
+    {
+      "term": "name",
+      "partOfSpeech": "NOUN",
+      "meaning": "tên",
+      "example": "My name is Lan.",
+      "exampleMeaning": "Tên tôi là Lan."
+    },
+    {
+      "term": "job",
+      "partOfSpeech": "NOUN",
+      "meaning": "công việc",
+      "example": "I enjoy my job.",
+      "exampleMeaning": "Tôi thích công việc của tôi."
+    },
+    {
+      "term": "engineer",
+      "partOfSpeech": "NOUN",
+      "meaning": "kỹ sư",
+      "example": "I am an IT engineer.",
+      "exampleMeaning": "Tôi là một kỹ sư CNTT."
+    },
+    {
+      "term": "company",
+      "partOfSpeech": "NOUN",
+      "meaning": "công ty",
+      "example": "I work for a big company.",
+      "exampleMeaning": "Tôi làm việc cho một công ty lớn."
+    },
+    {
+      "term": "live",
+      "partOfSpeech": "VERB",
+      "meaning": "sống, ở (tại một nơi)",
+      "example": "I live in Hanoi.",
+      "exampleMeaning": "Tôi sống ở Hà Nội."
+    },
+    {
+      "term": "hometown",
+      "partOfSpeech": "NOUN",
+      "meaning": "quê hương, nơi sinh ra",
+      "example": "My hometown is Hue.",
+      "exampleMeaning": "Quê tôi là Huế."
+    },
+    {
+      "term": "hobby",
+      "partOfSpeech": "NOUN",
+      "meaning": "sở thích",
+      "example": "My hobby is playing football.",
+      "exampleMeaning": "Sở thích của tôi là chơi bóng đá."
+    },
+    {
+      "term": "enjoy",
+      "partOfSpeech": "VERB",
+      "meaning": "thích, tận hưởng",
+      "example": "I enjoy reading.",
+      "exampleMeaning": "Tôi thích đọc sách."
+    },
+    {
+      "term": "favorite",
+      "partOfSpeech": "ADJECTIVE",
+      "meaning": "yêu thích nhất",
+      "example": "My favorite food is pho.",
+      "exampleMeaning": "Món ăn tôi thích nhất là phở."
+    },
+    {
+      "term": "meet",
+      "partOfSpeech": "VERB",
+      "meaning": "gặp (ai đó lần đầu hoặc gặp gỡ)",
+      "example": "Nice to meet you!",
+      "exampleMeaning": "Rất vui được gặp bạn!"
+    },
+    {
+      "term": "friendly",
+      "partOfSpeech": "ADJECTIVE",
+      "meaning": "thân thiện",
+      "example": "My colleagues are very friendly.",
+      "exampleMeaning": "Các đồng nghiệp của tôi rất thân thiện."
+    }
+  ],
+  "grammar": []
+}

@@ -1,0 +1,338 @@
+```json
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "mistral",
+  "day": 20,
+  "category": {
+    "name": "Ngày 20 - Máy tính & Internet, Bưu điện & gửi hàng",
+    "description": "Máy tính & Internet, Bưu điện & gửi hàng"
+  },
+  "words": [
+    {
+      "term": "computer",
+      "partOfSpeech": "NOUN",
+      "meaning": "máy tính",
+      "example": "I always update this computer.",
+      "exampleMeaning": "Tôi luôn cập nhật máy tính này."
+    },
+    {
+      "term": "laptop",
+      "partOfSpeech": "NOUN",
+      "meaning": "máy tính xách tay",
+      "example": "I asked him not to touch my laptop.",
+      "exampleMeaning": "Tôi bảo anh ấy đừng chạm vào laptop của tôi."
+    },
+    {
+      "term": "screen",
+      "partOfSpeech": "NOUN",
+      "meaning": "màn hình",
+      "example": "My screen is broken.",
+      "exampleMeaning": "Màn hình của tôi bị hỏng."
+    },
+    {
+      "term": "keyboard",
+      "partOfSpeech": "NOUN",
+      "meaning": "bàn phím",
+      "example": "The keyboard of my laptop is new.",
+      "exampleMeaning": "Bàn phím laptop của tôi là mới."
+    },
+    {
+      "term": "mouse",
+      "partOfSpeech": "NOUN",
+      "meaning": "con chuột",
+      "example": "Don't play with the mouse.",
+      "exampleMeaning": "Đừng nghịch con chuột."
+    },
+    {
+      "term": "password",
+      "partOfSpeech": "NOUN",
+      "meaning": "mật khẩu",
+      "example": "I need a password to log in.",
+      "exampleMeaning": "Tôi cần mật khẩu để đăng nhập."
+    },
+    {
+      "term": "username",
+      "partOfSpeech": "NOUN",
+      "meaning": "tên đăng nhập",
+      "example": "Log in with your username and password.",
+      "exampleMeaning": "Đăng nhập bằng tên đăng nhập và mật khẩu của bạn."
+    },
+    {
+      "term": "log in",
+      "partOfSpeech": "PHRASAL_VERB",
+      "meaning": "đăng nhập",
+      "example": "Log in with your username and password.",
+      "exampleMeaning": "Đăng nhập bằng tên đăng nhập và mật khẩu của bạn."
+    },
+    {
+      "term": "log out",
+      "partOfSpeech": "PHRASAL_VERB",
+      "meaning": "đăng xuất",
+      "example": "Don't forget to log out on a public computer.",
+      "exampleMeaning": "Đừng quên đăng xuất khi dùng máy tính công cộng."
+    },
+    {
+      "term": "download",
+      "partOfSpeech": "VERB",
+      "meaning": "tải xuống",
+      "example": "Please download this music from the internet.",
+      "exampleMeaning": "Hãy tải bài nhạc này từ internet xuống."
+    },
+    {
+      "term": "upload",
+      "partOfSpeech": "VERB",
+      "meaning": "tải lên",
+      "example": "You can upload photos from your phone to the computer.",
+      "exampleMeaning": "Bạn có thể tải ảnh từ điện thoại lên máy tính."
+    },
+    {
+      "term": "click",
+      "partOfSpeech": "VERB",
+      "meaning": "nhấp, bấm",
+      "example": "Click on the link to open the page.",
+      "exampleMeaning": "Bấm vào liên kết để mở trang."
+    },
+    {
+      "term": "save",
+      "partOfSpeech": "VERB",
+      "meaning": "lưu",
+      "example": "Remember to save your work before you close the file.",
+      "exampleMeaning": "Nhớ lưu công việc trước khi đóng tệp."
+    },
+    {
+      "term": "file",
+      "partOfSpeech": "NOUN",
+      "meaning": "tệp",
+      "example": "I have already downloaded the file.",
+      "exampleMeaning": "Tôi đã tải tệp đó xuống rồi."
+    },
+    {
+      "term": "folder",
+      "partOfSpeech": "NOUN",
+      "meaning": "thư mục",
+      "example": "I put the files in a new folder.",
+      "exampleMeaning": "Tôi đặt các tệp vào một thư mục mới."
+    },
+    {
+      "term": "link",
+      "partOfSpeech": "NOUN",
+      "meaning": "liên kết",
+      "example": "Click on the link to open the page.",
+      "exampleMeaning": "Bấm vào liên kết để mở trang."
+    },
+    {
+      "term": "search",
+      "partOfSpeech": "VERB",
+      "meaning": "tìm kiếm",
+      "example": "I searched for the answer online but found nothing.",
+      "exampleMeaning": "Tôi đã tìm câu trả lời trên mạng nhưng không thấy gì."
+    },
+    {
+      "term": "wifi",
+      "partOfSpeech": "NOUN",
+      "meaning": "mạng không dây, wifi",
+      "example": "The wifi in this hotel is fast.",
+      "exampleMeaning": "Wifi ở khách sạn này nhanh."
+    },
+    {
+      "term": "battery",
+      "partOfSpeech": "NOUN",
+      "meaning": "pin",
+      "example": "My battery is dead.",
+      "exampleMeaning": "Pin của tôi đã hết."
+    },
+    {
+      "term": "charge",
+      "partOfSpeech": "VERB",
+      "meaning": "sạc, sạc pin",
+      "example": "My phone is dead. I have to charge it.",
+      "exampleMeaning": "Điện thoại của tôi hết pin. Tôi phải sạc nó."
+    },
+    {
+      "term": "update",
+      "partOfSpeech": "VERB",
+      "meaning": "cập nhật",
+      "example": "The tracking number just updated.",
+      "exampleMeaning": "Mã theo dõi vừa cập nhật."
+    },
+    {
+      "term": "online",
+      "partOfSpeech": "ADJECTIVE",
+      "meaning": "trực tuyến",
+      "example": "I searched for the answer online.",
+      "exampleMeaning": "Tôi đã tìm câu trả lời trên mạng."
+    },
+    {
+      "term": "post office",
+      "partOfSpeech": "NOUN",
+      "meaning": "bưu điện, bưu cục",
+      "example": "I'll pick up my package at the post office tomorrow.",
+      "exampleMeaning": "Tôi sẽ lấy bưu kiện ở bưu điện vào ngày mai."
+    },
+    {
+      "term": "mail",
+      "partOfSpeech": "NOUN",
+      "meaning": "thư, bưu phẩm",
+      "example": "The mail arrives every morning.",
+      "exampleMeaning": "Thư đến vào mỗi sáng."
+    },
+    {
+      "term": "letter",
+      "partOfSpeech": "NOUN",
+      "meaning": "lá thư",
+      "example": "She wrote a letter to her friend.",
+      "exampleMeaning": "Cô ấy viết một lá thư cho bạn của cô ấy."
+    },
+    {
+      "term": "envelope",
+      "partOfSpeech": "NOUN",
+      "meaning": "phong bì",
+      "example": "I put the letter in an envelope.",
+      "exampleMeaning": "Tôi bỏ lá thư vào một phong bì."
+    },
+    {
+      "term": "stamp",
+      "partOfSpeech": "NOUN",
+      "meaning": "tem thư",
+      "example": "Put a stamp on the envelope.",
+      "exampleMeaning": "Dán con tem lên phong bì."
+    },
+    {
+      "term": "address",
+      "partOfSpeech": "NOUN",
+      "meaning": "địa chỉ",
+      "example": "Write the address on the package.",
+      "exampleMeaning": "Viết địa chỉ lên bưu kiện."
+    },
+    {
+      "term": "zip code",
+      "partOfSpeech": "NOUN",
+      "meaning": "mã bưu chính",
+      "example": "What is the zip code of this area?",
+      "exampleMeaning": "Mã bưu chính của khu vực này là gì?"
+    },
+    {
+      "term": "send",
+      "partOfSpeech": "VERB",
+      "meaning": "gửi",
+      "example": "Can you send this email to the manager?",
+      "exampleMeaning": "Bạn có thể gửi email này cho quản lý không?"
+    },
+    {
+      "term": "deliver",
+      "partOfSpeech": "VERB",
+      "meaning": "giao, chuyển",
+      "example": "The postman delivers letters every morning.",
+      "exampleMeaning": "Người đưa thư giao thư vào mỗi sáng."
+    },
+    {
+      "term": "package",
+      "partOfSpeech": "NOUN",
+      "meaning": "bưu kiện, gói hàng",
+      "example": "I haven't received the package yet.",
+      "exampleMeaning": "Tôi vẫn chưa nhận được bưu kiện."
+    },
+    {
+      "term": "parcel",
+      "partOfSpeech": "NOUN",
+      "meaning": "bưu kiện",
+      "example": "The clerk weighed my parcel before telling me the postage.",
+      "exampleMeaning": "Nhân viên cân bưu kiện của tôi trước khi báo cước."
+    },
+    {
+      "term": "box",
+      "partOfSpeech": "NOUN",
+      "meaning": "hộp",
+      "example": "The box is very heavy.",
+      "exampleMeaning": "Cái hộp rất nặng."
+    },
+    {
+      "term": "weigh",
+      "partOfSpeech": "VERB",
+      "meaning": "cân",
+      "example": "The clerk weighed my parcel before telling me the postage.",
+      "exampleMeaning": "Nhân viên cân bưu kiện của tôi trước khi báo cước."
+    },
+    {
+      "term": "scale",
+      "partOfSpeech": "NOUN",
+      "meaning": "cái cân",
+      "example": "Put the parcel on the scale.",
+      "exampleMeaning": "Đặt bưu kiện lên cái cân."
+    },
+    {
+      "term": "postage",
+      "partOfSpeech": "NOUN",
+      "meaning": "cước bưu phí",
+      "example": "How much is the postage for this parcel?",
+      "exampleMeaning": "Cước bưu phí cho bưu kiện này là bao nhiêu?"
+    },
+    {
+      "term": "courier",
+      "partOfSpeech": "NOUN",
+      "meaning": "người chuyển phát",
+      "example": "I asked the courier to call me before the delivery.",
+      "exampleMeaning": "Tôi nhờ người chuyển phát gọi cho tôi trước khi giao hàng."
+    },
+    {
+      "term": "express mail",
+      "partOfSpeech": "NOUN",
+      "meaning": "thư chuyển phát nhanh",
+      "example": "I sent the documents by express mail.",
+      "exampleMeaning": "Tôi đã gửi tài liệu bằng thư chuyển phát nhanh."
+    },
+    {
+      "term": "tracking number",
+      "partOfSpeech": "NOUN",
+      "meaning": "mã theo dõi",
+      "example": "The tracking number says it is still on the way.",
+      "exampleMeaning": "Mã theo dõi cho biết nó vẫn đang trên đường."
+    },
+    {
+      "term": "sign",
+      "partOfSpeech": "VERB",
+      "meaning": "ký, ký tên",
+      "example": "You need to sign for the package.",
+      "exampleMeaning": "Bạn cần ký để nhận bưu kiện."
+    },
+    {
+      "term": "signature",
+      "partOfSpeech": "NOUN",
+      "meaning": "chữ ký",
+      "example": "The courier needs your signature.",
+      "exampleMeaning": "Người chuyển phát cần chữ ký của bạn."
+    },
+    {
+      "term": "pick up",
+      "partOfSpeech": "PHRASAL_VERB",
+      "meaning": "lấy, nhận",
+      "example": "I'll pick up my package at the post office tomorrow.",
+      "exampleMeaning": "Tôi sẽ lấy bưu kiện ở bưu điện vào ngày mai."
+    },
+    {
+      "term": "fragile",
+      "partOfSpeech": "ADJECTIVE",
+      "meaning": "dễ vỡ",
+      "example": "Be careful: there are fragile things inside.",
+      "exampleMeaning": "Hãy cẩn thận: bên trong có đồ dễ vỡ."
+    }
+  ],
+  "grammar": [
+    {
+      "title": "Động từ sai khiến (Causative Verbs)",
+      "formula": "make/let/help + someone + V nguyên mẫu | ask/tell + someone + (not) to V",
+      "description": "Sau make, let, help động từ giữ nguyên mẫu, KHÔNG dùng to. Sau ask và tell phải có to; phủ định là not to V. Khi bị động thì to quay lại.",
+      "example": "She made me rewrite the whole report.\n(Cô ấy bắt tôi viết lại toàn bộ báo cáo.)",
+      "details": "## Công thức\n| make/let/help + someone + V nguyên mẫu\n| ask/tell + someone + (not) to V\n## Cách dùng\n- make + someone + V nguyên mẫu: bắt ai đó phải làm gì.\n- let + someone + V nguyên mẫu: cho phép ai đó làm gì.\n- help + someone + V nguyên mẫu: giúp ai đó làm gì.\n- ask + someone + to V: nhờ/yêu cầu ai đó làm gì.\n- tell + someone + to V: bảo ai đó làm gì.\n- Phủ định: ask/tell + someone + not to V.\n## Lưu ý quan trọng\n- Sau make/let/help KHÔNG dùng to.\n- Khi câu bị động thì to quay lại: I was made to work overtime yesterday.\n## Ví dụ\n> My mom made me wash the dishes.\n= Mẹ bắt tôi rửa bát.\n> The manager lets us leave at 4 p.m. on Fridays.\n= Quản lý cho chúng tôi về lúc 4 giờ chiều các thứ Sáu.\n> She helped me fill out the form.\n= Cô ấy giúp tôi điền biểu mẫu.\n> I asked the courier to call me before the delivery.\n= Tôi nhờ người chuyển phát gọi cho tôi trước khi giao hàng.\n> The boss told me not to be late again.\n= Ông chủ bảo tôi đừng đi trễ nữa.\n> I was made to work overtime yesterday.\n= Hôm qua tôi bị bắt làm thêm giờ.\n## Lỗi thường gặp\n- Sai: don't let me to stay up late → Đúng: don't let me stay up late (let KHÔNG to)\n- Sai: She made me to rewrite the whole report → Đúng: She made me rewrite the whole report (make KHÔNG to)\n- Sai: I asked him don't touch my laptop → Đúng: I asked him not to touch my laptop\n- Sai: The teacher let us to use the internet → Đúng: The teacher let us use the internet\n- Đúng sẵn: I was made to work overtime yesterday (bị động: was made TO work — TO quay lại khi bị động)"
+    },
+    {
+      "title": "Vị trí trạng từ (Position of Adverbs)",
+      "formula": "still/already/just/always: TRƯỚC động từ thường, SAU be/trợ động từ | yet: CUỐI câu, CHỈ phủ định và câu hỏi",
+      "description": "Các trạng từ still, already, just, always đứng trước động từ thường và sau be hoặc trợ động từ. Yet chỉ dùng trong câu phủ định và câu hỏi, đứng cuối câu.",
+      "example": "I have already finished my report.\n(Tôi đã xong báo cáo rồi.)",
+      "details": "## Công thức\n| still/already/just/always: TRƯỚC động từ thường, SAU be/trợ động từ\n| yet: cuối câu, chỉ câu phủ định và câu hỏi\n## Nghĩa từng trạng từ\n- still: vẫn còn (việc/nhưng trạng thái đang kéo dài đến bây giờ)\n- already: đã... rồi (câu khẳng định, chuyện đã xong, thường là tin tốt)\n- just: vừa mới (mới xong cách đây lát)\n- always: luôn luôn (thói quen)\n- yet: chưa (câu phủ định), chưa... chưa (câu hỏi)\n## Quy tắc vị trí\n- Trước động từ thường: She always arrives at the office before 8 a.m.\n- Sau be hoặc trợ động từ: She is still waiting for the courier. / I have just finished my homework.\n- yet chỉ dùng trong câu phủ định và câu hỏi, đứng cuối câu: I haven't received the package yet.\n- already KHÔNG dùng trong câu phủ định.\n## Ví dụ\n> I have just finished my homework — I did it ten minutes ago.\n= Tôi vừa xong bài tập — tôi làm nó mười phút trước.\n> Are you still angry with me?\n= Bạn vẫn còn giận tôi à?\n> He hasn't answered my email yet.\n= Anh ấy vẫn chưa trả lời email của tôi.\n> She always arrives at the office before 8 a.m.\n= Cô ấy luôn đến văn phòng trước 8 giờ sáng.\n> The parcel has already arrived — I can see it outside the door.\n= Bưu kiện đã đến rồi — tôi có thể thấy nó ngoài cửa.\n> I haven't received the package yet.\n= Tôi vẫn chưa nhận được bưu kiện.\n> She is still waiting for the courier.\n= Cô ấy vẫn đang chờ người chuyển phát.\n> I have already finished my report.\n= Tôi đã xong báo cáo rồi.\n## Lỗi thường gặp\n- Sai: I yet haven't received the package. → Đúng: I haven't received the package yet.\n- Sai: She still is waiting for the courier. → Đúng: She is still waiting for the courier.\n- Sai: I have finished already my report. → Đúng: I have already finished my report.\n- Sai: I haven't already checked my email yet. → Đúng: I haven't checked my email yet.\n- Sai: I already haven't received... → already không vào câu phủ định"
+    }
+  ]
+}
+```
