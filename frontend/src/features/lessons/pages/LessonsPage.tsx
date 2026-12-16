@@ -124,7 +124,6 @@ function LessonCard({ lesson }: { lesson: LessonSummary }) {
   return (
     <Link
       to={`/lessons/${lesson.session}`}
-      aria-label={card.open(lesson.session, lesson.title)}
       className={cn(
         'group flex h-full min-h-44 flex-col gap-4 rounded-lg border bg-surface-container-lowest p-5 shadow-xs transition-[border-color,box-shadow] duration-state-change hover:border-primary/50 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         lesson.status === 'IN_PROGRESS' ? 'border-primary/40' : 'border-outline-variant/70',

@@ -19,7 +19,6 @@ export const lessonMessages = {
       stats: (words: number, grammar: number) => `${words} từ · ${grammar} cấu trúc`,
       mastered: (percent: number) => `${percent}% đã thuộc`,
       due: (n: number) => `${n} từ cần ôn hôm nay`,
-      open: (n: number, title: string) => `Mở Buổi ${n}: ${title}`,
     },
   },
   roadmap: {

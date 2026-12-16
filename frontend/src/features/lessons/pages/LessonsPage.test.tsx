@@ -37,7 +37,7 @@ describe('LessonsPage', () => {
     const list = await screen.findByRole('list', { name: 'Danh sách buổi học' })
     const cards = within(list).getAllByRole('link')
     expect(cards.map((card) => card.getAttribute('href'))).toEqual(['/lessons/1', '/lessons/20', '/lessons/23'])
-    const session20 = within(list).getByRole('link', { name: 'Mở Buổi 20: Máy tính & Internet · Bưu điện & gửi hàng' })
+    const session20 = within(list).getByRole('link', { name: /Buổi 20.*Máy tính & Internet · Bưu điện & gửi hàng/ })
     expect(within(session20).getByText('45 từ · 1 cấu trúc')).toBeInTheDocument()
     expect(within(session20).getByText('2 từ cần ôn hôm nay')).toBeInTheDocument()
     expect(within(session20).getByText('Chưa học')).toBeInTheDocument()
