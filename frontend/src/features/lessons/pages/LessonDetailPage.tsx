@@ -320,17 +320,17 @@ function HeaderStat({ label, value, icon, highlight = false }: { label: string; 
   return (
     <div
       className={cn(
-        'flex items-center gap-3 rounded-md border px-4 py-3',
+        'flex flex-col gap-0.5 rounded-md border px-4 py-3',
         highlight ? 'border-primary/30 bg-secondary-container/50' : 'border-outline-variant/50 bg-surface-container-low/60',
       )}
     >
-      <span className="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">
-        {icon}
-      </span>
-      <div className="flex flex-col">
-        <dt className="font-label text-label-sm text-on-surface-variant">{label}</dt>
-        <dd className="font-headline text-title-lg text-on-surface tabular-nums">{value}</dd>
-      </div>
+      <dt className="flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant">
+        <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
+          {icon}
+        </span>
+        {label}
+      </dt>
+      <dd className="pl-6 font-headline text-title-lg text-on-surface tabular-nums">{value}</dd>
     </div>
   )
 }
