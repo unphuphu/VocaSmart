@@ -2,6 +2,7 @@ package com.vocasmart.grammar;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -148,9 +149,11 @@ public class GrammarService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public int importRules(UUID userId, List<ImportedRule> rules, UUID lessonId, UUID importBatchId) {
 		Instant now = clock.instant();
+		int position = 0;
 		for (ImportedRule rule : rules) {
+			// Lệch 1 micro giây theo thứ tự trong file để buổi học hiện đúng thứ tự (xem WordService.importWords).
 			topics.saveAndFlush(GrammarTopic.imported(userId, rule.title(), rule.formula(), rule.description(),
-					rule.example(), rule.details(), lessonId, importBatchId, now));
+					rule.example(), rule.details(), lessonId, importBatchId, now.plus(position++, ChronoUnit.MICROS)));
 		}
 		return rules.size();
 	}
