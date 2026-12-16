@@ -128,7 +128,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 54: Thống nhất giao diện thêm từ mới và tạo danh mục
 
 ### Phase 9 — Nhập bài học từ JSON và Học theo buổi (`docs/specs/SPEC-day-lessons-import.md`, chờ duyệt)
-- [ ] Task 55: Cập nhật PRD, kiến trúc (Q60) và migration V9 bảng `lesson`, `lesson_tense`, `import_batch` (code xong; chờ `./mvnw verify` trên CI)
+- [x] Task 55: Cập nhật PRD, kiến trúc (Q60) và migration V9 bảng `lesson`, `lesson_tense`, `import_batch` (16/12/2026)
 - [ ] Task 56: Domain `ImportValidator` (parse, chuẩn hóa, cảnh báo)
 - [ ] Task 57: API nhập: xem trước, nhập, lịch sử, hoàn tác
 - [ ] Task 58: Màn Nhập bài học (`/import`)
@@ -1065,12 +1065,12 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 **Mô tả:** Sửa PRD Q9 và thêm mục *Nhập bài học*, *Học theo buổi*; thêm vào kiến trúc bảng mới (mục 4), endpoint (mục 5), `ImportValidator` (mục 7), route `/import`, `/lessons/*` (mục 9.2), cấu hình `vocasmart.lessons.roadmap-sessions`, quyết định Q60. Viết `V9__lessons_and_import.sql` theo spec.
 
 **Tiêu chí nghiệm thu:**
-- [ ] PRD, kiến trúc khớp spec; không còn chỗ ghi "không có nhập dữ liệu".
-- [ ] Flyway chạy V9 sạch trên Postgres 17 (Testcontainers); `ddl-auto=validate` qua với entity `Lesson`, `ImportBatch` và cột mới ở `Word`, `GrammarTopic`.
+- [x] PRD, kiến trúc khớp spec; không còn chỗ ghi "không có nhập dữ liệu".
+- [x] Flyway chạy V9 sạch trên Postgres 17 (Testcontainers); `ddl-auto=validate` qua với entity `Lesson`, `ImportBatch` và cột mới ở `Word`, `GrammarTopic`.
 
 **Kiểm chứng:** `./mvnw verify`. **Quy mô:** S.
 
-**Tiến độ (16/12/2026):** PRD 4.11, 4.12, AC 12, Q9; kiến trúc 2.1, 4.2, 4.4, 4.5, 5.3a, 7.7, 7.8, 9.2, 16, 17, Q60. `V9__lessons_and_import.sql` (thêm `review_session.scope_lesson_id` và phạm vi `LESSON` để Task 59 không cần migration riêng) đã chạy thử sạch V1→V9 trên PostgreSQL 16 cục bộ. Entity `Lesson`, `ImportBatch`, cột mới ở `Word`, `GrammarTopic`; `SchemaLessonsIT`. Phiên làm việc không tải được Maven Central nên `./mvnw verify` chạy trên CI.
+**Tiến độ (16/12/2026):** PRD 4.11, 4.12, AC 12, Q9; kiến trúc 2.1, 4.2, 4.4, 4.5, 5.3a, 7.7, 7.8, 9.2, 16, 17, Q60. `V9__lessons_and_import.sql` (thêm `review_session.scope_lesson_id` và phạm vi `LESSON` để Task 59 không cần migration riêng) đã chạy thử sạch V1→V9 trên PostgreSQL 16 cục bộ. Entity `Lesson`, `ImportBatch`, cột mới ở `Word`, `GrammarTopic`; `SchemaLessonsIT`. CI PR #75 xanh: `SchemaLessonsIT` 14 test, `UserSettingsIT` ghi thêm buổi học và lần nhập để kiểm tra xóa tài khoản xóa cả hai bảng mới.
 
 #### Task 56: Domain `ImportValidator`
 **Mô tả:** Hàm thuần trong `com.vocasmart.domain.importing`: bỏ khung ` ```json `, parse (Jackson có sẵn), kiểm tra `format`/`version`, đọc `topics` (và dạng cũ `day` + `category` + `words`), ánh xạ từ loại kiểu sổ học (`n.`, `v.`, `phr. v.`…), chuẩn hóa và gắn trạng thái từng dòng theo bảng *Chuẩn hóa và cảnh báo* của spec. Không phụ thuộc Spring/JPA.
