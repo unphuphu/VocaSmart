@@ -18,8 +18,9 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Bốn file Mistral xuất thật khi thử ngày 16/12/2026 ({@code src/test/resources/import/}, dạng thử đầu tiên
- * {@code day} + {@code category} + {@code words}). Jackson chỉ dùng trong test để đọc file; validator không biết JSON.
+ * File Mistral xuất thật khi thử ngày 16/12/2026 ({@code src/test/resources/import/}): bốn file dạng thử đầu tiên
+ * ({@code day} + {@code category} + {@code words}) và một file dạng mới ({@code session} + {@code topics}). Jackson chỉ
+ * dùng trong test để đọc file; validator không biết JSON.
  */
 class ImportValidatorMistralFilesTest {
 
@@ -98,6 +99,28 @@ class ImportValidatorMistralFilesTest {
 				.contains(ImportIssueCode.TITLE_MISSING_ENGLISH, ImportIssueCode.DETAILS_NO_EXAMPLES);
 			assertThat(g.status()).isEqualTo(RowStatus.WARNING);
 		});
+	}
+
+	@Test
+	void session20NewFormatSplitsTopicsAndRejectsTooLongTitle() throws IOException {
+		ImportPreview preview = preview("mistral-session20-v3-topics.json", ImportOptions.defaults());
+
+		assertThat(preview.fileValid()).isTrue();
+		assertThat(preview.fileIssues()).isEmpty();
+		assertThat(preview.session()).isEqualTo(20);
+		assertThat(preview.studiedFrom()).isEqualTo(java.time.LocalDate.of(2026, 11, 26));
+		assertThat(preview.studiedTo()).isEqualTo(java.time.LocalDate.of(2026, 11, 27));
+		assertThat(preview.tenses()).isEmpty();
+		assertThat(preview.topics()).extracting(ImportPreview.TopicPreview::name)
+			.containsExactly("Máy tính & Internet", "Bưu điện & gửi hàng");
+		assertThat(preview.topics()).extracting(t -> t.words().size()).containsExactly(22, 23);
+		assertThat(preview.topics()).allSatisfy(
+				t -> assertThat(t.words()).allSatisfy(w -> assertThat(w.status()).isEqualTo(RowStatus.NEW)));
+
+		// Tiêu đề 125 ký tự (tên tiếng Anh quá dài) vượt giới hạn 120: dòng đó lỗi, phần còn lại vẫn nhập được.
+		assertThat(preview.grammar().get(0).issues()).containsExactly(ImportIssue.of(ImportIssueCode.TOO_LONG, "title"));
+		assertThat(preview.grammar().get(1).status()).isEqualTo(RowStatus.NEW);
+		assertThat(preview.importableCount()).isEqualTo(46);
 	}
 
 	@Test
