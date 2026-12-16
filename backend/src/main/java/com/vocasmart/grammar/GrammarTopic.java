@@ -84,6 +84,26 @@ public class GrammarTopic {
 		return topic;
 	}
 
+	/** Cấu trúc cá nhân tạo bởi một lần nhập bài học (V9). */
+	static GrammarTopic imported(UUID userId, String title, String formula, String description, String example,
+			String details, UUID lessonId, UUID importBatchId, Instant now) {
+		GrammarTopic topic = custom(userId, title, formula, description, example, details, now);
+		topic.lessonId = lessonId;
+		topic.importBatchId = importBatchId;
+		return topic;
+	}
+
+	/** Gắn cấu trúc đã có vào buổi học vừa nhập, nếu nó chưa thuộc buổi nào. */
+	void attachToLesson(UUID lessonId) {
+		if (this.lessonId == null) {
+			this.lessonId = lessonId;
+		}
+	}
+
+	public String getTitleVi() {
+		return titleVi;
+	}
+
 	void update(String title, String formula, String description, String example, String details, Instant now) {
 		this.titleVi = title;
 		this.titleEn = null;

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
 	VALIDATION_ERROR(HttpStatus.BAD_REQUEST),
+	IMPORT_INVALID(HttpStatus.BAD_REQUEST),
 	UNAUTHENTICATED(HttpStatus.UNAUTHORIZED),
 	INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED),
 	INVITE_CODE_INVALID(HttpStatus.FORBIDDEN),

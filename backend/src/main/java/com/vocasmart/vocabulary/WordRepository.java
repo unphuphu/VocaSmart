@@ -14,6 +14,13 @@ interface WordRepository extends UserOwnedRepository<Word, UUID> {
 
 	long countByUserId(UUID userId);
 
+	List<Word> findByUserIdAndCategoryId(UUID userId, UUID categoryId);
+
+	/** Từ của một buổi học, theo thứ tự đã nhập (Phase 9). */
+	List<Word> findByUserIdAndLessonIdOrderByCreatedAtAscIdAsc(UUID userId, UUID lessonId);
+
+	List<Word> findByUserIdAndImportBatchId(UUID userId, UUID importBatchId);
+
 	boolean existsByUserIdAndCategoryIdAndTermIgnoreCase(UUID userId, UUID categoryId, String term);
 
 	boolean existsByUserIdAndCategoryIdAndTermIgnoreCaseAndIdNot(UUID userId, UUID categoryId, String term, UUID id);

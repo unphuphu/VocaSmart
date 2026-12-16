@@ -1088,7 +1088,7 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 
 **Tiêu chí nghiệm thu:**
 - [ ] `ImportIT`: nhập Buổi 20 dạng mới ⇒ 2 danh mục theo chủ đề, 2 cấu trúc, 1 buổi, liên kết thì theo `tenses`; nhập lại ⇒ toàn *Trùng*, `next_review_at` không đổi; tùy chọn *Cập nhật* đổi nghĩa nhưng không đổi lịch ôn; hoàn tác chỉ xóa mục do lần nhập tạo.
-- [ ] Test A/B: `DELETE /imports/{id}` của người khác ⇒ 404. Body > 512 KB ⇒ 413.
+- [ ] Test A/B: `DELETE /imports/{id}` của người khác ⇒ 404; danh mục của người khác làm đích ⇒ 404. `content` > 512 KB ⇒ 400 `VALIDATION_ERROR`.
 - [ ] Cập nhật `API_DESCRIPTION.md`.
 
 **Kiểm chứng:** `./mvnw verify`. **Quy mô:** M.
