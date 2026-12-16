@@ -400,6 +400,14 @@ class UserSettingsIT {
 				conversation);
 		jdbc.update("insert into ai_usage_daily (user_id, day, chat_count) values (?, current_date, 1)",
 				account.id());
+
+		// Nhập bài học (Phase 9) chưa có API (Task 57, 59): ghi thẳng một buổi học và một lần nhập.
+		UUID studyLesson = jdbc.queryForObject("""
+				insert into lesson (user_id, session_number, title) values (?, 1, 'Giới thiệu bản thân')
+				returning id""", UUID.class, account.id());
+		jdbc.update("""
+				insert into import_batch (user_id, lesson_id, source, content_hash)
+				values (?, ?, 'mistral', repeat('a', 64))""", account.id(), studyLesson);
 	}
 
 	/**
