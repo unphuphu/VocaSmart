@@ -3,9 +3,12 @@ package com.vocasmart.vocabulary;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -13,12 +16,14 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.vocasmart.activity.ActivityService;
 import com.vocasmart.common.error.ApiException;
 import com.vocasmart.common.error.ErrorCode;
 import com.vocasmart.common.time.UserTimeService;
+import com.vocasmart.domain.importing.ImportValidator;
 import com.vocasmart.user.AppUser;
 import com.vocasmart.user.AppUserRepository;
 import com.vocasmart.vocabulary.Word.WordContent;
@@ -119,6 +124,92 @@ public class WordService {
 	@Transactional
 	public void delete(UUID userId, UUID wordId) {
 		words.delete(words.findByIdAndUserId(wordId, userId).orElseThrow(ApiException::notFound));
+	}
+
+	/** Mọi từ của một buổi học, theo thứ tự đã nhập, kèm tên danh mục (PRD 4.12). */
+	@Transactional(readOnly = true)
+	public List<WordResponse> listInLesson(UUID userId, UUID lessonId) {
+		List<Word> inLesson = words.findByUserIdAndLessonIdOrderByCreatedAtAscIdAsc(userId, lessonId);
+		Map<UUID, String> names = categories
+			.findByUserIdAndIdIn(userId, inLesson.stream().map(Word::getCategoryId).collect(Collectors.toSet()))
+			.stream()
+			.collect(Collectors.toMap(Category::getId, Category::getName));
+		Instant startOfTomorrow = startOfTomorrow(userId);
+		return inLesson.stream().map(word -> toResponse(word, names.get(word.getCategoryId()), startOfTomorrow)).toList();
+	}
+
+	// ------------------------------------------------------------------ nhập bài học (PRD 4.11, Q60)
+
+	/** Khóa so trùng ({@code ImportValidator.key}) của các từ đã có trong danh mục. */
+	@Transactional(readOnly = true)
+	public Set<String> termKeys(UUID userId, UUID categoryId) {
+		return words.findByUserIdAndCategoryId(userId, categoryId)
+			.stream()
+			.map(w -> ImportValidator.key(w.getTerm()))
+			.collect(Collectors.toSet());
+	}
+
+	/** Bảo đảm thêm {@code adding} từ không vượt 5.000 từ mỗi người (kiến trúc mục 11). */
+	@Transactional(readOnly = true)
+	public void checkCapacity(UUID userId, int adding) {
+		if (words.countByUserId(userId) + adding > MAX_WORDS) {
+			throw ApiException.limitExceeded(MAX_WORDS);
+		}
+	}
+
+	/**
+	 * Ghi các từ của một chủ đề vào danh mục, trong transaction của lần nhập. Từ chưa có ⇒ tạo mới (hộp 0, đến hạn
+	 * ngay), gắn buổi học và lần nhập, tính vào ngày học. Từ đã có (so không phân biệt hoa thường) ⇒ cập nhật nghĩa và
+	 * ví dụ nếu {@code updateExisting}, ngược lại bỏ qua; cả hai trường hợp đều gắn từ vào buổi học nếu từ chưa thuộc
+	 * buổi nào, và không đổi lịch ôn. Người gọi đã khóa dòng tài khoản và kiểm tra hạn mức.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public WordImportResult importWords(UUID userId, ZoneId zone, UUID categoryId, List<ImportedWord> imported,
+			boolean updateExisting, UUID lessonId, UUID importBatchId) {
+		ownCategory(userId, categoryId);
+		Map<String, Word> existing = new HashMap<>();
+		for (Word word : words.findByUserIdAndCategoryId(userId, categoryId)) {
+			existing.put(ImportValidator.key(word.getTerm()), word);
+		}
+		Instant now = clock.instant();
+		// Mỗi từ mới lệch 1 micro giây theo thứ tự trong file, để buổi học và "Vừa thêm gần đây" giữ đúng thứ tự nhập
+		// (created_at cùng giá trị thì thứ tự theo id ngẫu nhiên).
+		int position = 0;
+		int created = 0;
+		int updated = 0;
+		int skipped = 0;
+		for (ImportedWord item : imported) {
+			String key = ImportValidator.key(item.term());
+			WordContent content = new WordContent(categoryId, item.term(), item.partOfSpeech(), item.meaning(),
+					item.example(), item.exampleMeaning());
+			Word word = existing.get(key);
+			if (word == null) {
+				word = words.saveAndFlush(
+						Word.imported(userId, content, lessonId, importBatchId, now.plus(position++, ChronoUnit.MICROS)));
+				existing.put(key, word);
+				activity.recordWordAdded(userId, zone);
+				created++;
+				continue;
+			}
+			if (updateExisting) {
+				word.update(content, now);
+				updated++;
+			}
+			else {
+				skipped++;
+			}
+			word.attachToLesson(lessonId);
+			words.saveAndFlush(word);
+		}
+		return new WordImportResult(created, updated, skipped);
+	}
+
+	/** Hoàn tác: xóa các từ do một lần nhập tạo ra (từ chỉ được cập nhật thì giữ nguyên). Trả số từ đã xóa. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int deleteImported(UUID userId, UUID importBatchId) {
+		List<Word> created = words.findByUserIdAndImportBatchId(userId, importBatchId);
+		created.forEach(words::delete);
+		return created.size();
 	}
 
 	/** Danh mục của người khác hoặc không tồn tại ⇒ 404, không tiết lộ nó có tồn tại hay không. */

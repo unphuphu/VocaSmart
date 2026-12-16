@@ -19,6 +19,37 @@ interface GrammarTopicRepository extends UserOwnedRepository<GrammarTopic, UUID>
 
 	long countByUserId(UUID userId);
 
+	/** Cấu trúc cá nhân của một buổi học, kèm bài học chi tiết và trạng thái học (PRD 4.12). */
+	@Query(nativeQuery = true, value = """
+			select t.id as id, t.kind as kind, t.title_vi as titleVi, t.title_en as titleEn, t.formula as formula,
+			       t.description as description, t.example as example, t.details as details,
+			       coalesce(p.status, 'NOT_STARTED') as status
+			from grammar_topic t
+			left join grammar_progress p on p.topic_id = t.id and p.user_id = :userId
+			where t.owner_user_id = :userId and t.lesson_id = :lessonId
+			order by t.created_at, t.id
+			""")
+	List<GrammarTopicRow> findInLesson(@Param("userId") UUID userId, @Param("lessonId") UUID lessonId);
+
+	/** Thì hệ thống liên kết với một buổi học của {@code userId} (không kèm bài học chi tiết). */
+	@Query(nativeQuery = true, value = """
+			select t.id as id, t.kind as kind, t.title_vi as titleVi, t.title_en as titleEn, t.formula as formula,
+			       t.description as description, t.example as example, cast(null as text) as details,
+			       coalesce(p.status, 'NOT_STARTED') as status
+			from lesson_tense lt
+			join lesson l on l.id = lt.lesson_id and l.user_id = :userId
+			join grammar_topic t on t.id = lt.topic_id and t.kind = 'TENSE'
+			left join grammar_progress p on p.topic_id = t.id and p.user_id = :userId
+			where lt.lesson_id = :lessonId
+			order by t.sort_order
+			""")
+	List<GrammarTopicRow> findTensesOfLesson(@Param("userId") UUID userId, @Param("lessonId") UUID lessonId);
+
+	/** Mọi cấu trúc cá nhân của người dùng (thì hệ thống có {@code owner_user_id = null} nên không có ở đây). */
+	List<GrammarTopic> findByUserId(UUID userId);
+
+	List<GrammarTopic> findByUserIdAndImportBatchId(UUID userId, UUID importBatchId);
+
 	@Query(nativeQuery = true, value = """
 			select t.id as id, t.kind as kind, t.title_vi as titleVi, t.title_en as titleEn, t.formula as formula,
 			       t.description as description, t.example as example,

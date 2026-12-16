@@ -15,6 +15,7 @@ const MESSAGES: Record<string, string> = {
   USERNAME_TAKEN: 'Tên đăng nhập này đã có người dùng.',
   CATEGORY_NAME_DUPLICATED: 'Bạn đã có danh mục trùng tên.',
   WORD_DUPLICATED: 'Từ này đã có trong danh mục.',
+  IMPORT_INVALID: 'File bài học không hợp lệ, hãy bấm Kiểm tra để xem lỗi.',
   ITEM_ALREADY_ANSWERED: 'Câu này đã được trả lời.',
   LIMIT_EXCEEDED: 'Bạn đã đạt giới hạn cho phép.',
   CONVERSATION_FULL: 'Hội thoại đã dài, hãy bắt đầu hội thoại mới.',

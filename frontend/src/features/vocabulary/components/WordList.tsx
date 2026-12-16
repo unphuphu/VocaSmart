@@ -132,7 +132,7 @@ function WordRow({ word }: { word: Word }) {
 }
 
 /** Trạng thái hiển thị theo hộp Leitner (PRD 4.4): hộp 0 Chưa nhớ, hộp 1–2 Cần ôn, hộp ≥ 3 Đã thuộc. */
-function WordStatusBadge({ box }: { box: number }) {
+export function WordStatusBadge({ box }: { box: number }) {
   if (box >= 3) return <StatusBadge label={m.words.mastered} icon="check_circle" tone="neutral" />
   if (box >= 1) return <StatusBadge label={m.words.needsReview} icon="schedule" tone="attention" />
   return <StatusBadge label={m.words.notRemembered} icon="radio_button_unchecked" tone="muted" />

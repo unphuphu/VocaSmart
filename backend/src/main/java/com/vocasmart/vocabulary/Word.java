@@ -78,6 +78,21 @@ public class Word {
 		this.updatedAt = now;
 	}
 
+	/** Từ tạo bởi một lần nhập bài học (V9): như từ mới, kèm buổi học và lần nhập để hoàn tác. */
+	static Word imported(UUID userId, WordContent content, UUID lessonId, UUID importBatchId, Instant now) {
+		Word word = new Word(userId, content, now);
+		word.lessonId = lessonId;
+		word.importBatchId = importBatchId;
+		return word;
+	}
+
+	/** Gắn từ đã có vào buổi học vừa nhập, nếu từ chưa thuộc buổi nào; không đổi lịch ôn. */
+	void attachToLesson(UUID lessonId) {
+		if (this.lessonId == null) {
+			this.lessonId = lessonId;
+		}
+	}
+
 	/** Sửa nội dung, không đổi lịch ôn (kiến trúc mục 5.2). */
 	void update(WordContent content, Instant now) {
 		apply(content);

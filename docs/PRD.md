@@ -282,7 +282,7 @@ Chủ dự án học với gia sư AI (Mistral) theo lộ trình 90 buổi; sau 
 | Từ tiếng Anh | 1 đến 80 ký tự |
 | Nghĩa tiếng Việt | 1 đến 200 ký tự |
 | Câu ví dụ và nghĩa | Tối đa 300 ký tự |
-| Số danh mục mỗi người | 100 |
+| Số danh mục mỗi người | 300 (nâng từ 100 khi có nhập bài học, mỗi chủ đề là một danh mục) |
 | Số từ mỗi người | 5.000 |
 | Tên đăng nhập | 3 đến 30 ký tự, `a-z 0-9 . _` |
 | Họ và tên | 1 đến 60 ký tự |

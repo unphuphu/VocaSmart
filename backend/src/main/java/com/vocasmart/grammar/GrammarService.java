@@ -1,10 +1,15 @@
 package com.vocasmart.grammar;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.vocasmart.common.error.ApiException;
@@ -13,6 +18,7 @@ import com.vocasmart.domain.grammar.GrammarExampleParser;
 import com.vocasmart.domain.grammar.GrammarTitleParser;
 import com.vocasmart.domain.grammar.ParsedExample;
 import com.vocasmart.domain.grammar.ParsedTitle;
+import com.vocasmart.domain.importing.ImportValidator;
 import com.vocasmart.grammar.dto.GrammarListResponse;
 import com.vocasmart.grammar.dto.GrammarRequest;
 import com.vocasmart.grammar.dto.GrammarTopicResponse;
@@ -97,6 +103,81 @@ public class GrammarService {
 		topics.findVisibleById(topicId, userId).orElseThrow(ApiException::notFound);
 		progress.upsert(userId, topicId, status.name(), clock.instant());
 		return get(userId, topicId);
+	}
+
+	/** Cấu trúc cá nhân của một buổi học, đầy đủ bài học chi tiết (PRD 4.12). */
+	@Transactional(readOnly = true)
+	public List<GrammarTopicResponse> listInLesson(UUID userId, UUID lessonId) {
+		return topics.findInLesson(userId, lessonId).stream().map(GrammarService::toResponse).toList();
+	}
+
+	/** Thì hệ thống đã học trong buổi (PRD 4.12, quyết định 2 của spec). */
+	@Transactional(readOnly = true)
+	public List<GrammarTopicResponse> tensesOfLesson(UUID userId, UUID lessonId) {
+		return topics.findTensesOfLesson(userId, lessonId).stream().map(GrammarService::toResponse).toList();
+	}
+
+	// ------------------------------------------------------------------ nhập bài học (PRD 4.11, Q60)
+
+	/** 12 thì hệ thống theo thứ tự của V2. */
+	@Transactional(readOnly = true)
+	public List<TenseRef> tenses(UUID userId) {
+		return topics.findVisible(userId, GrammarKind.TENSE.name())
+			.stream()
+			.map(row -> new TenseRef(row.getId(), row.getTitleVi(), row.getTitleEn()))
+			.toList();
+	}
+
+	/** Khóa so trùng ({@code ImportValidator.key}) của tiêu đề các cấu trúc cá nhân đã có. */
+	@Transactional(readOnly = true)
+	public Set<String> customTitleKeys(UUID userId) {
+		return topics.findByUserId(userId)
+			.stream()
+			.map(t -> ImportValidator.key(t.getTitleVi()))
+			.collect(Collectors.toSet());
+	}
+
+	/** Bảo đảm thêm {@code adding} cấu trúc không vượt 200 cấu trúc mỗi người. */
+	@Transactional(readOnly = true)
+	public void checkCapacity(UUID userId, int adding) {
+		if (adding > 0 && topics.countByUserId(userId) + adding > MAX_STRUCTURES) {
+			throw ApiException.limitExceeded(MAX_STRUCTURES);
+		}
+	}
+
+	/** Tạo các cấu trúc mới của lần nhập, gắn buổi học và lần nhập. Trả số cấu trúc đã tạo. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int importRules(UUID userId, List<ImportedRule> rules, UUID lessonId, UUID importBatchId) {
+		Instant now = clock.instant();
+		int position = 0;
+		for (ImportedRule rule : rules) {
+			// Lệch 1 micro giây theo thứ tự trong file để buổi học hiện đúng thứ tự (xem WordService.importWords).
+			topics.saveAndFlush(GrammarTopic.imported(userId, rule.title(), rule.formula(), rule.description(),
+					rule.example(), rule.details(), lessonId, importBatchId, now.plus(position++, ChronoUnit.MICROS)));
+		}
+		return rules.size();
+	}
+
+	/** Gắn các cấu trúc đã có (theo khóa tiêu đề) vào buổi học, nếu chúng chưa thuộc buổi nào. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void attachExisting(UUID userId, Set<String> titleKeys, UUID lessonId) {
+		if (titleKeys.isEmpty()) {
+			return;
+		}
+		for (GrammarTopic topic : topics.findByUserId(userId)) {
+			if (titleKeys.contains(ImportValidator.key(topic.getTitleVi()))) {
+				topic.attachToLesson(lessonId);
+				topics.saveAndFlush(topic);
+			}
+		}
+	}
+
+	/** Hoàn tác: xóa các cấu trúc do một lần nhập tạo ra. Trả số cấu trúc đã xóa. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int deleteImported(UUID userId, UUID importBatchId) {
+		List<GrammarTopic> created = topics.findByUserIdAndImportBatchId(userId, importBatchId);
+		created.forEach(topics::delete);
+		return created.size();
 	}
 
 	/**

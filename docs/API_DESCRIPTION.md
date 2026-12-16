@@ -32,6 +32,7 @@ Mọi lỗi trả theo RFC 9457 (`application/problem+json`):
 | Mã | HTTP | Ý nghĩa |
 | --- | --- | --- |
 | `VALIDATION_ERROR` | 400 | Dữ liệu gửi lên sai hoặc thiếu, JSON hỏng, tham số query sai giá trị |
+| `IMPORT_INVALID` | 400 | File nhập bài học lỗi cả file (mục 12.2), kèm `issues[]` |
 | `UNAUTHENTICATED` | 401 | Chưa đăng nhập hoặc phiên đã hết hạn |
 | `INVALID_CREDENTIALS` | 401 | Sai tên đăng nhập hoặc mật khẩu |
 | `INVITE_CODE_INVALID` | 403 | Mã mời sai khi hệ thống yêu cầu mã mời |
@@ -444,6 +445,7 @@ Trạng thái một phiên (gọi là `ReviewSessionView`):
 | `id` | uuid \| null | Mã phiên. `null` khi phạm vi rỗng (không tạo phiên) |
 | `mode`, `scope` | string | Như bảng trên |
 | `categoryId`, `categoryName` | uuid, string \| null | Danh mục đã chọn, nếu có |
+| `lessonId`, `lessonSession` | uuid, int \| null | Buổi học của phạm vi `LESSON` (Phase 9), null với phạm vi khác hoặc khi buổi đã bị xóa |
 | `status` | `IN_PROGRESS` \| `COMPLETED` \| `ABANDONED` \| null | `null` khi phạm vi rỗng |
 | `total` | number | Số từ trong phiên (N) |
 | `answered` | number | Số từ đã trả lời |
@@ -490,11 +492,13 @@ Trạng thái một phiên (gọi là `ReviewSessionView`):
 { "mode": "FLASHCARD", "scope": "DUE_TODAY", "categoryId": null }
 ```
 
+- **Phạm vi `LESSON` (Phase 9, PRD 4.12):** `{ "mode": "FLASHCARD" | "DAILY", "scope": "LESSON", "lessonId": "<id buổi>" }` ⇒ mọi từ của buổi (tối đa 50); Flashcard theo `next_review_at` tăng dần, Gõ nghĩa ngẫu nhiên. Không kèm `categoryId`. Ô *Phạm vi* không liệt kê buổi học: màn Học theo buổi gửi `lessonId` trực tiếp.
+
 - **Output `200`:** `ReviewSessionView` của phiên mới, đứng ở từ đầu tiên.
   - **Phạm vi rỗng:** vẫn trả `200` với `id: null`, `status: null`, `total: 0`, `items: []`, `current: null`. Không tạo phiên và không bỏ dở phiên đang làm. Frontend hiện "Thêm từ mới" / "Chọn phạm vi khác".
 - **Lỗi:**
-  - `400 VALIDATION_ERROR`: thiếu `mode` hoặc `scope` (`errors.mode = "NotNull"`); tổ hợp sai (`errors.scope = "InvalidForMode"`); `CATEGORY` thiếu `categoryId` (`errors.categoryId = "NotNull"`).
-  - `404 NOT_FOUND`: `categoryId` không tồn tại hoặc của người khác.
+  - `400 VALIDATION_ERROR`: thiếu `mode` hoặc `scope` (`errors.mode = "NotNull"`); tổ hợp sai (`errors.scope = "InvalidForMode"`); `CATEGORY` thiếu `categoryId` (`errors.categoryId = "NotNull"`); `LESSON` thiếu `lessonId` (`errors.lessonId = "NotNull"`).
+  - `404 NOT_FOUND`: `categoryId` hoặc `lessonId` không tồn tại hoặc của người khác.
   - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
 
 ### 4.3. `GET /api/v1/review-sessions/active`: phiên đang làm
@@ -1329,3 +1333,84 @@ data:{"remainingToday":97}
 - **Hủy và timeout:** người dùng rời trang (client đóng kết nối) thì lời gọi tới nhà cung cấp bị hủy, không lưu gì và lượt được hoàn. Việc ngắt kết nối chỉ phát hiện được khi server ghi: sau `ready`, nếu AI chưa trả chữ nào thì lời gọi chạy tiếp tới khi có `delta` đầu tiên (tối đa 10 giây mỗi mục của chuỗi, 30 giây cả chuỗi) hoặc hết giờ stream. Một stream tối đa 60 giây (`vocasmart.chat.stream-timeout`); hết giờ ⇒ `error` `AI_UNAVAILABLE`, hủy lời gọi, hoàn lượt.
 - **Lỗi của nhà cung cấp:** vì stream đã mở (HTTP 200), mọi lỗi từ lúc có `ready` đều đi qua event `error`, kể cả khi hết chuỗi nhà cung cấp trước `delta` đầu. Chỉ chuyển nhà cung cấp trước `delta` đầu tiên (kiến trúc 8.6). Chi phí (token) vẫn được ghi khi AI trả lời xong nhưng không lưu được.
 - **Thứ tự `error` và `done`:** FE coi stream kết thúc đúng khi nhận `done`; stream đóng mà không có `done` hay `error` (mất kết nối) là lỗi, tin chưa chắc đã lưu: tải lại hội thoại (mục 11.3) để biết.
+
+---
+
+## 12. Nhập bài học (`/imports`, Phase 9)
+
+Nhập một buổi học do gia sư AI (Mistral) xuất ra, định dạng `vocasmart-import` v1 (PRD 4.11, kiến trúc mục 5.3a, 7.8, Q60; đặc tả file: `docs/specs/SPEC-day-lessons-import.md`). Mỗi chủ đề từ vựng thành một danh mục (dùng danh mục cùng tên nếu đã có); từ và cấu trúc gắn với buổi học (`lesson`) và lần nhập (`import_batch`).
+
+Body chung của 12.1 và 12.2 (`ImportRequest`):
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `content` | string, bắt buộc, ≤ 524.288 ký tự | Nội dung dán nguyên văn; backend tự bỏ khung ```` ```json ```` và chữ ngoài cặp `{ … }` |
+| `options.stripMeaningParentheses` | boolean, mặc định `true` | Bỏ phần trong ngoặc ở nghĩa (phần này làm chấm gõ nghĩa sai) |
+| `options.updateExistingWords` | boolean, mặc định `false` | Từ đã có trong danh mục: cập nhật nghĩa và ví dụ (không đổi lịch ôn) thay vì bỏ qua |
+| `options.topicCategories` | object `{ "<tên chủ đề>": "<categoryId>" }` | Nhập chủ đề vào danh mục có sẵn thay cho danh mục cùng tên. Danh mục của người khác ⇒ `404` |
+
+Trạng thái mỗi dòng (`status`): `NEW` (sẽ tạo), `WARNING` (sẽ tạo, có lưu ý), `DUPLICATE` (đã có: bỏ qua, hoặc cập nhật nếu `updateExistingWords`; cấu trúc trùng một trong 12 thì thì liên kết buổi với thì đó), `ERROR` (không nhập). `issues[]` là `{ code, field }`; mã (`ImportIssueCode`) do frontend đổi thành câu tiếng Việt: lỗi cả file `NOT_JSON`, `FORMAT_INVALID`, `VERSION_UNSUPPORTED`, `SESSION_REQUIRED`, `SESSION_OUT_OF_RANGE`, `EMPTY_FILE`, `TOO_MANY_TOPICS`, `TOO_MANY_WORDS`, `TOO_MANY_GRAMMAR`; cảnh báo file `LEGACY_FORMAT`, `DATE_INVALID`, `DATE_RANGE_INVALID`, `SOURCE_TRUNCATED`, `TENSE_UNKNOWN`; chủ đề `TOPIC_NAME_REQUIRED`, `TOPIC_NAME_TOO_LONG`, `TOPIC_DESCRIPTION_TOO_LONG`; dòng `REQUIRED`, `TOO_LONG`, `TOPIC_INVALID`, `DUPLICATE_IN_FILE`, `DUPLICATE_EXISTING`, `DUPLICATE_SYSTEM_TENSE`, `MEANING_HAS_PARENTHESES`, `MEANING_PARENTHESES_REMOVED`, `PART_OF_SPEECH_UNKNOWN`, `TITLE_MISSING_ENGLISH`, `DETAILS_NO_EXAMPLES`, `DETAILS_EXAMPLE_WITHOUT_MEANING`.
+
+### 12.1. `POST /api/v1/imports/preview`: xem trước
+
+- **Mục đích:** kiểm tra, chuẩn hóa và đánh dấu trùng; **không ghi gì**.
+- **Màn hình:** Nhập bài học (`/import`), nút *Kiểm tra* và mỗi lần đổi tùy chọn.
+- **Cần đăng nhập:** có. Cần CSRF.
+- **Output `200`:** `{ fileValid, fileIssues[], session, studiedFrom, studiedTo, source, alreadyImportedAt, lessonExists, topics[], grammar[], tenses[], summary }`.
+  - `topics[]`: `{ name, description, issues[], categoryId, categoryName, words[] }`; `categoryId = null` ⇒ sẽ tạo danh mục mới tên `categoryName`.
+  - `words[]`: `{ index, status, issues[], term, partOfSpeech, meaning, example, exampleMeaning }` (giá trị đã chuẩn hóa).
+  - `grammar[]`: `{ index, status, issues[], title, formula, description, example, details, matchedTense }`.
+  - `tenses[]`: tên tiếng Anh các thì hệ thống sẽ liên kết.
+  - `summary`: `{ words, grammar, newRows, warningRows, duplicateRows, errorRows, importable, newCategories }`.
+  - `alreadyImportedAt`: thời điểm đã nhập đúng file này (so SHA-256 của JSON đã chuẩn hóa), `null` nếu chưa.
+  - `fileValid = false` vẫn trả `200`, lý do ở `fileIssues`.
+- **Lỗi:** `400 VALIDATION_ERROR` (`content` trống hoặc quá dài), `404 NOT_FOUND` (`topicCategories` trỏ danh mục không có hoặc của người khác), `401`, `403 CSRF_INVALID`.
+
+### 12.2. `POST /api/v1/imports`: nhập
+
+- **Mục đích:** kiểm tra lại từ đầu rồi ghi trong một transaction: tạo hoặc gộp buổi học (`session`), tạo danh mục cho chủ đề chưa có, tạo từ (hộp 0, đến hạn ngay, tính vào ngày học), cập nhật hoặc bỏ qua từ đã có (vẫn gắn vào buổi nếu từ chưa thuộc buổi nào), tạo cấu trúc cá nhân, liên kết thì.
+- **Output `201`:** `{ importId, session, wordsCreated, wordsUpdated, grammarCreated, skipped, tensesLinked }`.
+- **Lỗi:** `400 IMPORT_INVALID` (lỗi cả file, kèm `issues[]`), `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `422 LIMIT_EXCEEDED` (vượt 5.000 từ, 300 danh mục hoặc 200 cấu trúc; không ghi gì), `401`, `403 CSRF_INVALID`.
+
+### 12.3. `GET /api/v1/imports?page=&size=`: lịch sử nhập
+
+- **Output `200`:** `{ items[], page, size, totalItems, totalPages }`, mới nhất trước; mỗi mục `{ id, session, source, wordsCreated, wordsUpdated, grammarCreated, skipped, createdAt }` (`session = null` khi buổi đã bị xóa). `size` 1–50, mặc định 10.
+
+### 12.4. `DELETE /api/v1/imports/{id}`: hoàn tác
+
+- **Mục đích:** xóa các từ và cấu trúc **do lần nhập này tạo** (từ chỉ được cập nhật thì giữ nguyên nội dung mới), xóa bản ghi lần nhập, và xóa buổi học nếu buổi không còn từ hay cấu trúc nào.
+- **Output `200`:** `{ deletedWords, deletedGrammar, lessonDeleted }`.
+- **Lỗi:** `404 NOT_FOUND` (không có hoặc của người khác), `401`, `403 CSRF_INVALID`.
+
+---
+
+## 13. Học theo buổi (`/lessons`, Phase 9)
+
+Buổi học tạo khi nhập bài (mục 12), xem lại thành một bài đầy đủ (PRD 4.12, kiến trúc mục 4.5, 5.3a, Q60). Buổi được gọi bằng **số buổi** (`session`, 1–365) trong lộ trình của chính người gọi; số buổi người khác có mà người gọi không có ⇒ `404`.
+
+`LessonSummary`: `{ session, title, studiedFrom, studiedTo, status, wordCount, masteredCount, masteredPercent, dueCount, grammarCount, tenseCount }`. `status`: `NOT_STARTED` (*Chưa học*), `IN_PROGRESS` (*Đang học*), `DONE` (*Đã học*). `masteredPercent` = từ hộp ≥ 3 / tổng số từ, làm tròn xuống; `dueCount` = số từ của buổi đến hạn hôm nay.
+
+### 13.1. `GET /api/v1/lessons?status=`: danh sách buổi
+
+- **Màn hình:** Bài học (`/lessons`), thẻ *Lộ trình* ở Tổng quan.
+- **Output `200`:** `{ items[], counts: { all, notStarted, inProgress, done }, roadmap: { current, currentTitle, next, done, imported, total } }`. `items` theo số buổi tăng dần, lọc theo `status` nếu có; `counts` luôn tính trên mọi buổi. `roadmap.current`: buổi lớn nhất chưa *Đã học* (mọi buổi đã học ⇒ buổi lớn nhất; chưa nhập buổi nào ⇒ `null`); `roadmap.next`: buổi lớn nhất đã nhập + 1 (`1` khi chưa có buổi nào, `null` khi đã tới buổi cuối); `roadmap.total`: cấu hình `vocasmart.lessons.roadmap-sessions` (90).
+- **Lỗi:** `400 VALIDATION_ERROR` (`status` sai giá trị), `401`.
+
+### 13.2. `GET /api/v1/lessons/{session}`: chi tiết buổi
+
+- **Output `200`:** `{ lessonId, lesson: LessonSummary, prevSession, nextSession, topics[], grammar[], tenses[] }`. `lessonId` dùng cho phạm vi ôn `LESSON` (mục 4.2).
+  - `topics[]`: `{ categoryId, categoryName, words[] }`, mỗi danh mục một khối theo thứ tự từ được nhập; `words[]` là `WordResponse` (mục 3).
+  - `grammar[]`: cấu trúc cá nhân của buổi, dạng `GrammarTopicResponse` **có** `details`.
+  - `tenses[]`: thì hệ thống liên kết với buổi, dạng `GrammarTopicResponse` (không có `details`, mở `/grammar/{id}` để xem bài).
+  - `prevSession`, `nextSession`: buổi đã nhập gần nhất trước/sau, `null` nếu không có.
+- **Lỗi:** `404 NOT_FOUND` (chưa nhập buổi này), `400 VALIDATION_ERROR` (`session` ngoài 1–365), `401`.
+
+### 13.3. `PUT /api/v1/lessons/{session}/status`: đổi trạng thái buổi
+
+- **Input:** `{ "status": "IN_PROGRESS" }`. **Output `200`:** `LessonSummary`.
+- **Lỗi:** `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `401`, `403 CSRF_INVALID`.
+
+### 13.4. `DELETE /api/v1/lessons/{session}`: xóa buổi
+
+- **Mục đích:** xóa buổi khỏi lộ trình; **từ và cấu trúc giữ nguyên** (vẫn ôn, tìm kiếm được), liên kết thì bị xóa theo. Muốn xóa cả từ thì hoàn tác lần nhập (mục 12.4).
+- **Output:** `204`. **Lỗi:** `404 NOT_FOUND`, `401`, `403 CSRF_INVALID`.

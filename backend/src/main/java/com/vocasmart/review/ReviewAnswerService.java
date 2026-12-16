@@ -142,10 +142,12 @@ public class ReviewAnswerService {
 		List<UUID> wrong = sessions.findWrongWordIds(sessionId, userId);
 		if (wrong.isEmpty()) {
 			return new ReviewSessionView(null, parent.getMode(), parent.getScope(), parent.getScopeCategoryId(), null,
-					null, 0, 0, 0, null, List.of(), List.of(), ReviewSessionService.stats(List.of()));
+					null, 0, 0, 0, null, List.of(), List.of(), ReviewSessionService.stats(List.of()),
+					parent.getScopeLessonId(), null);
 		}
 		return sessionService.view(sessionService.start(userId, parent.getMode(), parent.getScope(),
-				parent.getScopeCategoryId(), parent.getId(), wrong.stream().limit(ReviewSessionService.MAX_ITEMS).toList()));
+				parent.getScopeCategoryId(), parent.getScopeLessonId(), parent.getId(),
+				wrong.stream().limit(ReviewSessionService.MAX_ITEMS).toList()));
 	}
 
 	/** Flashcard phải gửi {@code flashcardRating}; gõ nghĩa không được gửi nó. */

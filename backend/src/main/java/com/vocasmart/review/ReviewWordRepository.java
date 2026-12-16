@@ -97,6 +97,25 @@ interface ReviewWordRepository extends Repository<ReviewSession, UUID> {
 	List<UUID> inCategoryRandom(@Param("userId") UUID userId, @Param("categoryId") UUID categoryId,
 			@Param("limit") int limit);
 
+	// --- Buổi học (phạm vi LESSON, Phase 9) ---
+
+	@Query(nativeQuery = true, value = """
+			select id from word where user_id = :userId and lesson_id = :lessonId
+			order by next_review_at, id limit :limit
+			""")
+	List<UUID> inLessonByNextReview(@Param("userId") UUID userId, @Param("lessonId") UUID lessonId,
+			@Param("limit") int limit);
+
+	@Query(nativeQuery = true, value = """
+			select id from word where user_id = :userId and lesson_id = :lessonId order by random() limit :limit
+			""")
+	List<UUID> inLessonRandom(@Param("userId") UUID userId, @Param("lessonId") UUID lessonId,
+			@Param("limit") int limit);
+
+	@Query(nativeQuery = true,
+			value = "select session_number from lesson where id = :lessonId and user_id = :userId")
+	Optional<Integer> lessonSession(@Param("userId") UUID userId, @Param("lessonId") UUID lessonId);
+
 	// --- Danh mục ---
 
 	/** Mọi danh mục của người dùng kèm tổng số từ và số từ đến hạn trước {@code before}. */
