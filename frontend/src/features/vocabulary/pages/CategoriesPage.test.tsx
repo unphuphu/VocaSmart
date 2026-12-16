@@ -139,17 +139,17 @@ describe('CategoriesPage', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Du lịch' })).toBeInTheDocument()
   })
 
-  it('đã có 100 danh mục thì hộp thoại tạo báo vượt hạn mức', async () => {
+  it('đã có 300 danh mục thì hộp thoại tạo báo vượt hạn mức', async () => {
     setup()
     server.use(http.post('/api/v1/categories', () => problem(422, 'LIMIT_EXCEEDED')))
     renderApp('/categories/new')
     const user = userEvent.setup()
 
     const dialog = await screen.findByRole('dialog', { name: 'Tạo danh mục mới' })
-    await user.type(within(dialog).getByLabelText('Tên danh mục'), 'Thứ 101')
+    await user.type(within(dialog).getByLabelText('Tên danh mục'), 'Thứ 301')
     await user.click(within(dialog).getByRole('button', { name: 'Tạo danh mục' }))
 
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Bạn đã có 100 danh mục, mức tối đa cho phép.')
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Bạn đã có 300 danh mục, mức tối đa cho phép.')
   })
 
   it('nút Thêm từ mới ở Topbar mở trang Thêm từ mới với danh mục đang xem', async () => {

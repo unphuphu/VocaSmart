@@ -15,8 +15,8 @@ export type CategoryValues = z.output<typeof categorySchema>
 
 export const CATEGORY_NAME_MAX = 60
 export const CATEGORY_DESCRIPTION_MAX = 200
-/** Tối đa 100 danh mục mỗi người (kiến trúc mục 11). */
-export const CATEGORY_LIMIT = 100
+/** Tối đa 300 danh mục mỗi người (kiến trúc mục 11, Q60: mỗi chủ đề nhập vào là một danh mục). */
+export const CATEGORY_LIMIT = 300
 
 export const PARTS_OF_SPEECH = ['VERB', 'NOUN', 'ADJECTIVE', 'ADVERB', 'PHRASAL_VERB', 'PHRASE'] as const
 

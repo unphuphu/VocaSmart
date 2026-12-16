@@ -3,6 +3,7 @@ package com.vocasmart.vocabulary;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.Query;
@@ -13,6 +14,8 @@ import com.vocasmart.common.persistence.UserOwnedRepository;
 interface CategoryRepository extends UserOwnedRepository<Category, UUID> {
 
 	long countByUserId(UUID userId);
+
+	Optional<Category> findByUserIdAndNameIgnoreCase(UUID userId, String name);
 
 	List<Category> findByUserIdAndIdIn(UUID userId, Collection<UUID> ids);
 

@@ -332,7 +332,7 @@ erDiagram
 |---|---|---|
 | `lesson` | `id`, `user_id`, `session_number` (1–365), `title` (≤ 120, tên các chủ đề nối " · "), `studied_from`, `studied_to` (`date`, có thể null), `status` (`NOT_STARTED`/`IN_PROGRESS`/`DONE`), `created_at`, `updated_at` | Unique `(user_id, session_number)`: nhập lại cùng buổi thì gộp. Số buổi là thứ tự trong lộ trình, không phải ngày lịch |
 | `lesson_tense` | `lesson_id`, `topic_id` | PK `(lesson_id, topic_id)`; `topic_id` là thì hệ thống (`kind = 'TENSE'`) |
-| `import_batch` | `id`, `user_id`, `lesson_id`, `source` (≤ 30), `content_hash` (`char(64)`, SHA-256), `words_created`, `words_updated`, `grammar_created`, `skipped`, `created_at` | Lịch sử nhập, báo file đã nhập, hoàn tác |
+| `import_batch` | `id`, `user_id`, `lesson_id`, `source` (≤ 30), `content_hash` (`char(64)`, SHA-256), `words_created`, `words_updated`, `grammar_created`, `skipped`, `created_at` | Lịch sử nhập, báo file đã nhập, hoàn tác. File nhập: ≤ 512 KB, ≤ 4 chủ đề, ≤ 300 từ, ≤ 30 cấu trúc |
 | `word.lesson_id`, `word.import_batch_id` | | Khóa ngoại kép `(…, user_id)`; xóa buổi hoặc lần nhập ⇒ đặt null, **không** xóa từ. Hoàn tác xóa từ bằng code |
 | `grammar_topic.lesson_id`, `grammar_topic.import_batch_id` | | Chỉ cấu trúc `CUSTOM` (`CHECK`); service bảo đảm cùng chủ sở hữu |
 | `review_session.scope_lesson_id` | | Phạm vi ôn `LESSON`; xóa buổi ⇒ null |
@@ -985,7 +985,7 @@ Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đ�
 | Đăng nhập sai | 5 lần / 15 phút / tên đăng nhập | PRD 4.1 |
 | Mục tiêu ngày | 1–200, mặc định 25 | PRD 4.10 (Q28) |
 | Tên / mô tả danh mục | 1–60 / ≤ 200 | PRD 6.5 |
-| Danh mục / từ mỗi người | 100 / 5.000 | PRD 6.5 |
+| Danh mục / từ mỗi người | 300 / 5.000 (danh mục nâng từ 100, Q60) | PRD 6.5 |
 | Từ / nghĩa / ví dụ / nghĩa ví dụ | 1–80 / 1–200 / ≤ 300 / ≤ 300 | PRD 6.5 |
 | Từ mỗi trang / mỗi phiên / Ngẫu nhiên | 10 / 50 / 10 | PRD 4.3, 4.4 |
 | Ngữ pháp: tiêu đề / công thức / mô tả / ví dụ | 120 / 200 / không giới hạn / không giới hạn (Q47) | PRD 4.5 |
@@ -1242,4 +1242,4 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q57 | Chat sửa lỗi câu của người học: AI trả khối `<correction>` trong cùng câu trả lời (không thêm lời gọi), lưu ở `chat_message.correction` của tin USER (V8), gửi event SSE `correction`, FE hiện ô *Sửa lỗi câu* dưới bong bóng người học. Thay quy tắc "không sửa ngữ pháp trừ khi được hỏi" và mục PRD 8.1 #4 phần Chat (08/12/2026, chủ dự án yêu cầu) |
 | Q58 | Chat ghi nhớ hội thoại: lời chào đầu và memo mới nhất (AI tự viết khối `<memo>` mỗi lượt, lưu `chat_message.memo`) đưa vào system prompt, kèm quy tắc không chào lại/không hỏi lại; vẫn chỉ gửi 6 tin gần nhất (Q52). Sửa lỗi AI chào lại và quay về câu đầu sau 6–7 câu (08/12/2026, chủ dự án yêu cầu giữ tiết kiệm token) |
 | Q59 | Thống nhất giao diện thêm từ và tạo danh mục: mọi nút *Thêm từ mới* mở trang Thêm từ mới theo danh mục (`/words/new?categoryId=`), bỏ hộp thoại thêm nhanh ở Topbar (màn Dịch vẫn giữ hộp thoại điền sẵn). Tạo danh mục dùng cùng hộp thoại với Sửa (tên + mô tả), bỏ trang `category-create.html`; `/categories/new` mở hộp thoại đó trên màn Quản lý danh mục. Đóng câu hỏi mở UI-03 (15/12/2026, chủ dự án quyết định) |
-| Q60 | Nhập bài học từ JSON và Học theo buổi (Phase 9, spec `docs/specs/SPEC-day-lessons-import.md`): định dạng `vocasmart-import` v1, một file một buổi; mỗi chủ đề từ vựng là một danh mục; từ và cấu trúc gắn buổi qua `lesson_id` (không qua danh mục), xóa buổi không xóa từ; buổi liên kết tới 12 thì qua `lesson_tense`; lộ trình tính theo **buổi đã nhập**, không theo ngày lịch (một buổi có thể kéo dài nhiều ngày), tổng số buổi trong cấu hình `vocasmart.lessons.roadmap-sessions` (90); thêm phạm vi ôn `LESSON`. Thay câu PRD Q9 "không có nhập/xuất" (16/12/2026, chủ dự án quyết định) |
+| Q60 | Nhập bài học từ JSON và Học theo buổi (Phase 9, spec `docs/specs/SPEC-day-lessons-import.md`): định dạng `vocasmart-import` v1, một file một buổi; mỗi chủ đề từ vựng là một danh mục; từ và cấu trúc gắn buổi qua `lesson_id` (không qua danh mục), xóa buổi không xóa từ; buổi liên kết tới 12 thì qua `lesson_tense`; lộ trình tính theo **buổi đã nhập**, không theo ngày lịch (một buổi có thể kéo dài nhiều ngày), tổng số buổi trong cấu hình `vocasmart.lessons.roadmap-sessions` (90); thêm phạm vi ôn `LESSON`; nâng hạn mức danh mục từ 100 lên 300 (90 buổi × 2 chủ đề). Thay câu PRD Q9 "không có nhập/xuất" (16/12/2026, chủ dự án quyết định) |

@@ -217,7 +217,7 @@ class CategoryIT {
 				{"name": "Thứ 101"}"""))
 			.andExpect(status().isUnprocessableContent())
 			.andExpect(jsonPath("$.code").value("LIMIT_EXCEEDED"))
-			.andExpect(jsonPath("$.limit").value(100));
+			.andExpect(jsonPath("$.limit").value(CategoryService.MAX_CATEGORIES));
 	}
 
 	@Test

@@ -19,6 +19,11 @@ interface GrammarTopicRepository extends UserOwnedRepository<GrammarTopic, UUID>
 
 	long countByUserId(UUID userId);
 
+	/** Mọi cấu trúc cá nhân của người dùng (thì hệ thống có {@code owner_user_id = null} nên không có ở đây). */
+	List<GrammarTopic> findByUserId(UUID userId);
+
+	List<GrammarTopic> findByUserIdAndImportBatchId(UUID userId, UUID importBatchId);
+
 	@Query(nativeQuery = true, value = """
 			select t.id as id, t.kind as kind, t.title_vi as titleVi, t.title_en as titleEn, t.formula as formula,
 			       t.description as description, t.example as example,

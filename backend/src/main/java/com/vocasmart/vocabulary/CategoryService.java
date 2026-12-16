@@ -5,11 +5,13 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.vocasmart.common.error.ApiException;
@@ -27,8 +29,11 @@ import com.vocasmart.vocabulary.dto.DeleteCategoryResponse;
 @Service
 public class CategoryService {
 
-	/** Tối đa 100 danh mục mỗi người (kiến trúc mục 11). */
-	public static final int MAX_CATEGORIES = 100;
+	/**
+	 * Tối đa 300 danh mục mỗi người (kiến trúc mục 11). Nâng từ 100 khi có nhập bài học (Q60): mỗi chủ đề từ vựng là
+	 * một danh mục, lộ trình 90 buổi × 2 chủ đề cần khoảng 180 danh mục.
+	 */
+	public static final int MAX_CATEGORIES = 300;
 
 	private final CategoryRepository categories;
 
@@ -103,6 +108,39 @@ public class CategoryService {
 		long words = categories.countWords(categoryId, userId);
 		categories.delete(category);
 		return new DeleteCategoryResponse(words);
+	}
+
+	// ------------------------------------------------------------------ nhập bài học (PRD 4.11, Q60)
+
+	/** Danh mục cùng tên (không phân biệt hoa thường) của người dùng, nếu có. */
+	@Transactional(readOnly = true)
+	public Optional<UUID> findIdByName(UUID userId, String name) {
+		return categories.findByUserIdAndNameIgnoreCase(userId, name).map(Category::getId);
+	}
+
+	/** Tên danh mục của chính người dùng; của người khác hoặc không có ⇒ 404. */
+	@Transactional(readOnly = true)
+	public String ownName(UUID userId, UUID categoryId) {
+		return categories.findByIdAndUserId(categoryId, userId).orElseThrow(ApiException::notFound).getName();
+	}
+
+	/** Bảo đảm tạo thêm {@code adding} danh mục không vượt hạn mức. */
+	@Transactional(readOnly = true)
+	public void checkCapacity(UUID userId, int adding) {
+		if (adding > 0 && categories.countByUserId(userId) + adding > MAX_CATEGORIES) {
+			throw ApiException.limitExceeded(MAX_CATEGORIES);
+		}
+	}
+
+	/**
+	 * Danh mục cho một chủ đề khi nhập: dùng danh mục cùng tên nếu đã có, ngược lại tạo mới. Người gọi đã khóa dòng tài
+	 * khoản và kiểm tra hạn mức.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public UUID findOrCreateForImport(UUID userId, String name, String description) {
+		return categories.findByUserIdAndNameIgnoreCase(userId, name)
+			.map(Category::getId)
+			.orElseGet(() -> saveOrDuplicate(new Category(userId, name, description, clock.instant())).getId());
 	}
 
 	private Category saveOrDuplicate(Category category) {
