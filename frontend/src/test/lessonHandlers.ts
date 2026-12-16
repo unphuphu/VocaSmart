@@ -1,0 +1,279 @@
+import { http, HttpResponse } from 'msw'
+
+import type { ImportBatch, ImportPreview } from '@/features/importing/api'
+import type { LessonDetail, LessonList, LessonSummary } from '@/features/lessons/api'
+
+export function lesson(session: number, overrides: Partial<LessonSummary> = {}): LessonSummary {
+  return {
+    session,
+    title: `Chủ đề buổi ${session}`,
+    studiedFrom: '2026-11-26',
+    studiedTo: '2026-11-27',
+    status: 'NOT_STARTED',
+    wordCount: 2,
+    masteredCount: 0,
+    masteredPercent: 0,
+    dueCount: 2,
+    grammarCount: 1,
+    tenseCount: 0,
+    ...overrides,
+  }
+}
+
+export function lessonList(items: LessonSummary[], total = 90): LessonList {
+  const sorted = [...items].sort((a, b) => a.session - b.session)
+  const open = [...sorted].reverse().find((l) => l.status !== 'DONE') ?? sorted.at(-1)
+  const last = sorted.at(-1)
+  return {
+    items: sorted,
+    counts: {
+      all: sorted.length,
+      notStarted: sorted.filter((l) => l.status === 'NOT_STARTED').length,
+      inProgress: sorted.filter((l) => l.status === 'IN_PROGRESS').length,
+      done: sorted.filter((l) => l.status === 'DONE').length,
+    },
+    roadmap: {
+      current: open?.session ?? null,
+      currentTitle: open?.title ?? null,
+      next: last ? (last.session >= total ? null : last.session + 1) : 1,
+      done: sorted.filter((l) => l.status === 'DONE').length,
+      imported: sorted.length,
+      total,
+    },
+  }
+}
+
+const word = (id: string, term: string, meaning: string, categoryId: string, categoryName: string) => ({
+  id,
+  categoryId,
+  categoryName,
+  term,
+  partOfSpeech: 'NOUN' as const,
+  meaning,
+  example: `This is a ${term}.`,
+  exampleMeaning: `Đây là ${meaning}.`,
+  box: 0,
+  mastered: false,
+  dueToday: true,
+  nextReviewAt: '2026-12-05T00:00:00Z',
+  lastReviewedAt: null,
+  createdAt: '2026-12-05T00:00:00Z',
+})
+
+export function lessonDetail(summary: LessonSummary, overrides: Partial<LessonDetail> = {}): LessonDetail {
+  return {
+    lessonId: `lesson-${summary.session}`,
+    lesson: summary,
+    prevSession: null,
+    nextSession: null,
+    topics: [
+      {
+        categoryId: 'cat-it',
+        categoryName: 'Máy tính & Internet',
+        words: [word('w1', 'laptop', 'máy tính xách tay', 'cat-it', 'Máy tính & Internet')],
+      },
+      {
+        categoryId: 'cat-post',
+        categoryName: 'Bưu điện & gửi hàng',
+        words: [word('w2', 'parcel', 'bưu kiện', 'cat-post', 'Bưu điện & gửi hàng')],
+      },
+    ],
+    grammar: [
+      {
+        id: 'g1',
+        kind: 'CUSTOM',
+        title: 'Vị trí trạng từ (Position of Adverbs)',
+        titleVi: 'Vị trí trạng từ',
+        titleEn: 'Position of Adverbs',
+        formula: 'S + already + V3',
+        description: 'Trạng từ đứng trước động từ thường.',
+        example: 'I have already finished.\n(Tôi đã xong rồi.)',
+        exampleEn: 'I have already finished.',
+        exampleVi: 'Tôi đã xong rồi.',
+        details: '## Yet\n- yet đứng cuối câu\n> I haven\'t received it yet.\n= Tôi vẫn chưa nhận được.',
+        status: 'NOT_STARTED',
+      },
+    ],
+    tenses: [
+      {
+        id: '00000000-0000-4000-a000-000000000005',
+        kind: 'TENSE',
+        title: 'Quá khứ đơn (Past Simple)',
+        titleVi: 'Quá khứ đơn',
+        titleEn: 'Past Simple',
+        formula: 'S + V2/ed',
+        description: 'Hành động đã xong.',
+        example: 'I went.\n(Tôi đã đi.)',
+        exampleEn: 'I went.',
+        exampleVi: 'Tôi đã đi.',
+        details: null,
+        status: 'LEARNED',
+      },
+    ],
+    ...overrides,
+  }
+}
+
+/** Backend giả của API buổi học; ghi lại body đổi trạng thái và phiên ôn được tạo. */
+export function lessonHandlers(items: LessonSummary[] = [], details: Record<number, LessonDetail> = {}) {
+  const statusCalls: { session: number; status: string }[] = []
+  const reviewBodies: unknown[] = []
+  const deleted: number[] = []
+  return {
+    statusCalls,
+    reviewBodies,
+    deleted,
+    handlers: [
+      http.get('/api/v1/lessons', ({ request }) => {
+        const status = new URL(request.url).searchParams.get('status')
+        const list = lessonList(items)
+        return HttpResponse.json(status ? { ...list, items: list.items.filter((l) => l.status === status) } : list)
+      }),
+      http.get('/api/v1/lessons/:session', ({ params }) => {
+        const detail = details[Number(params.session)]
+        return detail
+          ? HttpResponse.json(detail)
+          : HttpResponse.json({ status: 404, code: 'NOT_FOUND', title: 'NOT_FOUND' }, { status: 404 })
+      }),
+      http.put('/api/v1/lessons/:session/status', async ({ params, request }) => {
+        const body = (await request.json()) as { status: LessonSummary['status'] }
+        const session = Number(params.session)
+        statusCalls.push({ session, status: body.status })
+        const index = items.findIndex((l) => l.session === session)
+        items[index] = { ...items[index]!, status: body.status }
+        const detail = details[session]
+        if (detail) details[session] = { ...detail, lesson: { ...detail.lesson, status: body.status } }
+        return HttpResponse.json(items[index])
+      }),
+      http.delete('/api/v1/lessons/:session', ({ params }) => {
+        deleted.push(Number(params.session))
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.post('/api/v1/review-sessions', async ({ request }) => {
+        const body = await request.json()
+        reviewBodies.push(body)
+        return HttpResponse.json({
+          id: 'session-1',
+          mode: (body as { mode: string }).mode,
+          scope: 'LESSON',
+          categoryId: null,
+          categoryName: null,
+          status: 'IN_PROGRESS',
+          total: 2,
+          answered: 0,
+          position: 1,
+          current: null,
+          upcoming: [],
+          items: [],
+          stats: { answered: 0, correct: 0, percent: 0, mastered: 0, needsReview: 0, notRemembered: 0 },
+          lessonId: 'lesson-20',
+          lessonSession: 20,
+        })
+      }),
+    ],
+  }
+}
+
+export function previewResponse(overrides: Partial<ImportPreview> = {}): ImportPreview {
+  return {
+    fileValid: true,
+    fileIssues: [],
+    session: 20,
+    studiedFrom: '2026-11-26',
+    studiedTo: '2026-11-27',
+    source: 'mistral',
+    alreadyImportedAt: null,
+    lessonExists: false,
+    topics: [
+      {
+        name: 'Máy tính & Internet',
+        description: null,
+        issues: [],
+        categoryId: null,
+        categoryName: 'Máy tính & Internet',
+        words: [
+          {
+            index: 0,
+            status: 'NEW',
+            issues: [],
+            term: 'laptop',
+            partOfSpeech: 'NOUN',
+            meaning: 'máy tính xách tay',
+            example: 'My laptop is new.',
+            exampleMeaning: 'Laptop của tôi mới.',
+          },
+          {
+            index: 1,
+            status: 'WARNING',
+            issues: [{ code: 'MEANING_PARENTHESES_REMOVED', field: 'meaning' }],
+            term: 'meet',
+            partOfSpeech: 'VERB',
+            meaning: 'gặp',
+            example: null,
+            exampleMeaning: null,
+          },
+        ],
+      },
+    ],
+    grammar: [
+      {
+        index: 0,
+        status: 'ERROR',
+        issues: [{ code: 'TOO_LONG', field: 'title' }],
+        title: 'Tiêu đề quá dài',
+        formula: 'make + O + V',
+        description: 'Mô tả',
+        example: 'Ví dụ',
+        details: null,
+        matchedTense: null,
+      },
+    ],
+    tenses: ['Past Simple'],
+    summary: {
+      words: 2,
+      grammar: 1,
+      newRows: 1,
+      warningRows: 1,
+      duplicateRows: 0,
+      errorRows: 1,
+      importable: 2,
+      newCategories: 1,
+    },
+    ...overrides,
+  }
+}
+
+/** Backend giả của API nhập; ghi lại body của xem trước và nhập. */
+export function importHandlers(preview: ImportPreview = previewResponse(), history: ImportBatch[] = []) {
+  const previewBodies: unknown[] = []
+  const commitBodies: unknown[] = []
+  const undone: string[] = []
+  return {
+    previewBodies,
+    commitBodies,
+    undone,
+    handlers: [
+      http.post('/api/v1/imports/preview', async ({ request }) => {
+        previewBodies.push(await request.json())
+        return HttpResponse.json(preview)
+      }),
+      http.post('/api/v1/imports', async ({ request }) => {
+        commitBodies.push(await request.json())
+        return HttpResponse.json(
+          { importId: 'imp-1', session: preview.session, wordsCreated: 2, wordsUpdated: 0, grammarCreated: 0, skipped: 1, tensesLinked: 1 },
+          { status: 201 },
+        )
+      }),
+      http.get('/api/v1/imports', () =>
+        HttpResponse.json({ items: history, page: 0, size: 10, totalItems: history.length, totalPages: 1 }),
+      ),
+      http.delete('/api/v1/imports/:id', ({ params }) => {
+        undone.push(String(params.id))
+        return HttpResponse.json({ deletedWords: 2, deletedGrammar: 0, lessonDeleted: true })
+      }),
+      http.get('/api/v1/categories/options', () =>
+        HttpResponse.json([{ id: 'cat-tech', name: 'Công nghệ', wordCount: 3, dueCount: 0 }]),
+      ),
+    ],
+  }
+}

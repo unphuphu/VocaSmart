@@ -3,6 +3,7 @@ package com.vocasmart.vocabulary;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -125,6 +126,18 @@ public class WordService {
 		words.delete(words.findByIdAndUserId(wordId, userId).orElseThrow(ApiException::notFound));
 	}
 
+	/** Mọi từ của một buổi học, theo thứ tự đã nhập, kèm tên danh mục (PRD 4.12). */
+	@Transactional(readOnly = true)
+	public List<WordResponse> listInLesson(UUID userId, UUID lessonId) {
+		List<Word> inLesson = words.findByUserIdAndLessonIdOrderByCreatedAtAscIdAsc(userId, lessonId);
+		Map<UUID, String> names = categories
+			.findByUserIdAndIdIn(userId, inLesson.stream().map(Word::getCategoryId).collect(Collectors.toSet()))
+			.stream()
+			.collect(Collectors.toMap(Category::getId, Category::getName));
+		Instant startOfTomorrow = startOfTomorrow(userId);
+		return inLesson.stream().map(word -> toResponse(word, names.get(word.getCategoryId()), startOfTomorrow)).toList();
+	}
+
 	// ------------------------------------------------------------------ nhập bài học (PRD 4.11, Q60)
 
 	/** Khóa so trùng ({@code ImportValidator.key}) của các từ đã có trong danh mục. */
@@ -159,6 +172,9 @@ public class WordService {
 			existing.put(ImportValidator.key(word.getTerm()), word);
 		}
 		Instant now = clock.instant();
+		// Mỗi từ mới lệch 1 micro giây theo thứ tự trong file, để buổi học và "Vừa thêm gần đây" giữ đúng thứ tự nhập
+		// (created_at cùng giá trị thì thứ tự theo id ngẫu nhiên).
+		int position = 0;
 		int created = 0;
 		int updated = 0;
 		int skipped = 0;
@@ -168,7 +184,8 @@ public class WordService {
 					item.example(), item.exampleMeaning());
 			Word word = existing.get(key);
 			if (word == null) {
-				word = words.saveAndFlush(Word.imported(userId, content, lessonId, importBatchId, now));
+				word = words.saveAndFlush(
+						Word.imported(userId, content, lessonId, importBatchId, now.plus(position++, ChronoUnit.MICROS)));
 				existing.put(key, word);
 				activity.recordWordAdded(userId, zone);
 				created++;

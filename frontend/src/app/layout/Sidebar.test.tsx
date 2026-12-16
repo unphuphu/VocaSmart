@@ -15,12 +15,12 @@ function signedInWith(features: Partial<typeof ME.features>) {
 }
 
 describe('Sidebar', () => {
-  it('có đủ 7 mục, logo auto_stories, tên và mục tiêu ngày', async () => {
+  it('có đủ 8 mục (7 mục của dashboard.html và Bài học), logo auto_stories, tên và mục tiêu ngày', async () => {
     signedInWith({})
     renderApp('/')
 
     const nav = await screen.findByRole('navigation', { name: 'Điều hướng chính' })
-    for (const label of ['Tổng quan', 'Danh mục từ mới', 'Kiểm tra & Flashcard', 'Ngữ pháp tiếng Anh']) {
+    for (const label of ['Tổng quan', 'Bài học', 'Danh mục từ mới', 'Kiểm tra & Flashcard', 'Ngữ pháp tiếng Anh']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument()
     }
     expect(within(nav).getAllByText('Sắp ra mắt')).toHaveLength(3)

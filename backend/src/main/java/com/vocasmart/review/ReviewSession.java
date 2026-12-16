@@ -50,6 +50,10 @@ public class ReviewSession {
 	@Column(name = "parent_session_id", updatable = false)
 	private UUID parentSessionId;
 
+	/** Buổi học của phạm vi {@code LESSON} (V9); null với phạm vi khác hoặc khi buổi đã bị xóa. */
+	@Column(name = "scope_lesson_id", updatable = false)
+	private UUID scopeLessonId;
+
 	protected ReviewSession() {
 	}
 
@@ -62,6 +66,16 @@ public class ReviewSession {
 		this.parentSessionId = parentSessionId;
 		this.status = SessionStatus.IN_PROGRESS;
 		this.startedAt = now;
+	}
+
+	ReviewSession(UUID userId, ReviewMode mode, ReviewScope scope, UUID scopeCategoryId, UUID scopeLessonId,
+			UUID parentSessionId, Instant now) {
+		this(userId, mode, scope, scopeCategoryId, parentSessionId, now);
+		this.scopeLessonId = scopeLessonId;
+	}
+
+	public UUID getScopeLessonId() {
+		return scopeLessonId;
 	}
 
 	/** Chuyển sang item ở vị trí {@code position}. */

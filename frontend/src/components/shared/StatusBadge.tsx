@@ -1,12 +1,14 @@
 import { cn } from '@/lib/utils'
 
-export type StatusTone = 'attention' | 'neutral' | 'success' | 'muted'
+export type StatusTone = 'attention' | 'neutral' | 'success' | 'muted' | 'error' | 'warning'
 
 const TONES: Record<StatusTone, string> = {
   attention: 'bg-secondary-container text-on-secondary-container',
   neutral: 'bg-surface-container text-on-surface-variant',
   success: 'bg-success/15 text-success',
   muted: 'bg-surface-container-high text-on-surface-variant',
+  error: 'bg-error-container text-on-error-container',
+  warning: 'bg-tertiary/10 text-tertiary',
 }
 
 interface StatusBadgeProps {

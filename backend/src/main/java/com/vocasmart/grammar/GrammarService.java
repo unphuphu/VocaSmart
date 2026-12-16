@@ -2,6 +2,7 @@ package com.vocasmart.grammar;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -104,6 +105,18 @@ public class GrammarService {
 		return get(userId, topicId);
 	}
 
+	/** Cấu trúc cá nhân của một buổi học, đầy đủ bài học chi tiết (PRD 4.12). */
+	@Transactional(readOnly = true)
+	public List<GrammarTopicResponse> listInLesson(UUID userId, UUID lessonId) {
+		return topics.findInLesson(userId, lessonId).stream().map(GrammarService::toResponse).toList();
+	}
+
+	/** Thì hệ thống đã học trong buổi (PRD 4.12, quyết định 2 của spec). */
+	@Transactional(readOnly = true)
+	public List<GrammarTopicResponse> tensesOfLesson(UUID userId, UUID lessonId) {
+		return topics.findTensesOfLesson(userId, lessonId).stream().map(GrammarService::toResponse).toList();
+	}
+
 	// ------------------------------------------------------------------ nhập bài học (PRD 4.11, Q60)
 
 	/** 12 thì hệ thống theo thứ tự của V2. */
@@ -136,9 +149,11 @@ public class GrammarService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public int importRules(UUID userId, List<ImportedRule> rules, UUID lessonId, UUID importBatchId) {
 		Instant now = clock.instant();
+		int position = 0;
 		for (ImportedRule rule : rules) {
+			// Lệch 1 micro giây theo thứ tự trong file để buổi học hiện đúng thứ tự (xem WordService.importWords).
 			topics.saveAndFlush(GrammarTopic.imported(userId, rule.title(), rule.formula(), rule.description(),
-					rule.example(), rule.details(), lessonId, importBatchId, now));
+					rule.example(), rule.details(), lessonId, importBatchId, now.plus(position++, ChronoUnit.MICROS)));
 		}
 		return rules.size();
 	}

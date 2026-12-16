@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import type { Dashboard } from '@/features/dashboard/api'
 import { problem, signedInHandlers } from '@/test/authHandlers'
 import { dashboard, dashboardHandlers } from '@/test/dashboardHandlers'
+import { lesson, lessonHandlers } from '@/test/lessonHandlers'
 import { renderApp } from '@/test/renderApp'
 import { server } from '@/test/server'
 
@@ -233,5 +234,31 @@ describe('DashboardPage', () => {
     const alert = await screen.findByRole('alert')
     expect(within(alert).getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
     expect(reviewCard()).toBeInTheDocument()
+  })
+
+  it('thẻ Lộ trình hiện buổi đang học, số từ cần ôn của buổi và nút xem lại', async () => {
+    setup()
+    server.use(
+      ...lessonHandlers([
+        lesson(1, { status: 'DONE' }),
+        lesson(20, { title: 'Máy tính & Internet', status: 'IN_PROGRESS', dueCount: 7 }),
+      ]).handlers,
+    )
+    renderApp('/')
+
+    const card = await screen.findByRole('region', { name: 'Đang học: Buổi 20 / 90' })
+    expect(within(card).getByText('Máy tính & Internet')).toBeInTheDocument()
+    expect(within(card).getByText('7 từ của buổi này cần ôn hôm nay')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Xem lại Buổi 20' })).toHaveAttribute('href', '/lessons/20')
+    expect(within(card).getByRole('link', { name: 'Nhập Buổi 21' })).toHaveAttribute('href', '/import')
+  })
+
+  it('chưa nhập buổi nào thì thẻ Lộ trình mời nhập buổi đầu tiên', async () => {
+    setup()
+    server.use(...lessonHandlers([]).handlers)
+    renderApp('/')
+
+    const card = await screen.findByRole('region', { name: 'Chưa bắt đầu lộ trình' })
+    expect(within(card).getByRole('link', { name: 'Nhập buổi học đầu tiên' })).toHaveAttribute('href', '/import')
   })
 })

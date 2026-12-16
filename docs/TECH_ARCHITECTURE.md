@@ -419,8 +419,8 @@ erDiagram
 | Lesson | `GET /lessons?status=` | Danh sách buổi + `counts` + `roadmap { current, next, done, total }` |
 | | `GET /lessons/{session}` | Chi tiết: chủ đề (danh mục + từ), cấu trúc kèm `details`, thì liên kết, `prevSession`, `nextSession` |
 | | `PUT /lessons/{session}/status`, `DELETE /lessons/{session}` | Đổi trạng thái; xóa buổi (giữ từ và cấu trúc) |
-| Review | `POST /review-sessions` | Thêm `scope = LESSON` + `lessonId` |
-| Dashboard | `GET /dashboard` | Thêm khối `roadmap` |
+| Review | `POST /review-sessions` | Thêm `scope = LESSON` + `lessonId` (chế độ `FLASHCARD`, `DAILY`); `ReviewSessionView` thêm `lessonId`, `lessonSession` |
+| Dashboard | *(không đổi)* | Thẻ *Lộ trình* ở Tổng quan đọc `roadmap` của `GET /lessons` |
 
 ### 5.4. Quy tắc riêng cho màn Kiểm tra
 - **Gõ nghĩa:** `GET /review-sessions/{id}` không trả nghĩa của từ hiện tại, chỉ trả `term`, `partOfSpeech`, `categoryName`, `example` (nút *Gợi ý*). Nghĩa đúng chỉ có trong response của `POST /answers`. Chấm bài luôn ở backend.
@@ -864,6 +864,7 @@ Chi tiết cần nhớ khi đọc header Groq:
 - Màn Kiểm tra là **một trang có máy trạng thái** (`useReducer`): `chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây) → hết phiên` ⇒ route Tổng hợp. Có phiên dở ⇒ tiếp tục phiên đó.
 - **Thêm từ mới** chỉ dùng trang `/words/new?categoryId=` (nút ở Topbar là liên kết, chọn sẵn danh mục đang xem). Hộp thoại `QuickAddWordDialog` chỉ còn cho *Lưu vào danh mục* ở màn Dịch (điền sẵn từ, nghĩa). **Tạo danh mục** chỉ dùng hộp thoại `CategoryFormDialog`, cùng giao diện với Sửa (tên + mô tả); `/categories/new` mở hộp thoại này (Q59).
 - Chi tiết ngữ pháp lấy theo `:id` từ API. Lưu cấu trúc xong ⇒ toast + `/grammar?tab=structures`.
+- **Bài học (Phase 9, Q60):** menu trái có thêm mục *Bài học* (`/lessons`) sau *Tổng quan*. `/import` và `/lessons/*` tự thiết kế theo token (chưa có màn Stitch). Thẻ *Lộ trình* ở Tổng quan và đầu `/lessons` dùng chung component `RoadmapCard`, đọc `GET /lessons`. Ôn từ của buổi: tạo phiên phạm vi `LESSON` rồi chuyển tới `/review` (màn Kiểm tra tự tiếp tục phiên đang làm).
 
 ### 9.3. Design system
 Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đặt tên token theo ngữ nghĩa**: bỏ tiền tố `light-`/`dark-` của Stitch, giá trị đổi theo class `.dark`.

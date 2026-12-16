@@ -108,24 +108,27 @@ public class ReviewSessionService {
 		ReviewMode mode = request.mode();
 		ReviewScope scope = request.scope();
 		UUID categoryId = request.categoryId();
-		validateScope(mode, scope, categoryId);
+		UUID lessonId = request.lessonId();
+		validateScope(mode, scope, categoryId, lessonId);
 		String categoryName = categoryId == null ? null
 				: wordQueries.categoryName(userId, categoryId).orElseThrow(ApiException::notFound);
+		Integer lessonSession = lessonId == null ? null
+				: wordQueries.lessonSession(userId, lessonId).orElseThrow(ApiException::notFound);
 
-		List<UUID> wordIds = selectWords(userId, mode, scope, categoryId, day(user.zone()));
+		List<UUID> wordIds = selectWords(userId, mode, scope, categoryId, lessonId, day(user.zone()));
 		if (wordIds.isEmpty()) {
 			return new ReviewSessionView(null, mode, scope, categoryId, categoryName, null, 0, 0, 0, null, List.of(),
-					List.of(), stats(List.of()));
+					List.of(), stats(List.of()), lessonId, lessonSession);
 		}
-		return view(start(userId, mode, scope, categoryId, null, wordIds), categoryName);
+		return view(start(userId, mode, scope, categoryId, lessonId, null, wordIds), categoryName);
 	}
 
 	/** Mở phiên mới chứa {@code wordIds} theo thứ tự; dùng chung cho tạo phiên và ôn lại từ sai. */
-	ReviewSession start(UUID userId, ReviewMode mode, ReviewScope scope, UUID categoryId, UUID parentSessionId,
-			List<UUID> wordIds) {
+	ReviewSession start(UUID userId, ReviewMode mode, ReviewScope scope, UUID categoryId, UUID lessonId,
+			UUID parentSessionId, List<UUID> wordIds) {
 		sessions.abandonInProgress(userId, SessionStatus.IN_PROGRESS, SessionStatus.ABANDONED);
-		ReviewSession session = sessions
-			.saveAndFlush(new ReviewSession(userId, mode, scope, categoryId, parentSessionId, clock.instant()));
+		ReviewSession session = sessions.saveAndFlush(
+				new ReviewSession(userId, mode, scope, categoryId, lessonId, parentSessionId, clock.instant()));
 		items.saveAll(IntStream.range(0, wordIds.size())
 			.mapToObj(i -> new ReviewSessionItem(session.getId(), wordIds.get(i), i))
 			.toList());
@@ -142,11 +145,16 @@ public class ReviewSessionService {
 		return view(sessions.findByIdAndUserId(sessionId, userId).orElseThrow(ApiException::notFound));
 	}
 
-	/** Tổ hợp chế độ/phạm vi hợp lệ theo bảng 7.7; sai ⇒ 400 {@code errors.scope = "InvalidForMode"}. */
-	static void validateScope(ReviewMode mode, ReviewScope scope, UUID categoryId) {
+	/**
+	 * Tổ hợp chế độ/phạm vi hợp lệ theo bảng 7.7; sai ⇒ 400 {@code errors.scope = "InvalidForMode"}. Phạm vi
+	 * {@code LESSON} (Phase 9) dùng với Flashcard và Gõ nghĩa ({@code DAILY}), cần {@code lessonId}, không kèm danh mục.
+	 */
+	static void validateScope(ReviewMode mode, ReviewScope scope, UUID categoryId, UUID lessonId) {
+		boolean lessonScope = scope == ReviewScope.LESSON && categoryId == null;
 		boolean valid = switch (mode) {
-			case FLASHCARD -> scope == ReviewScope.DUE_TODAY;
-			case DAILY -> scope == ReviewScope.DUE_TODAY || (scope == ReviewScope.LEARNED_TODAY && categoryId == null);
+			case FLASHCARD -> scope == ReviewScope.DUE_TODAY || lessonScope;
+			case DAILY -> scope == ReviewScope.DUE_TODAY || (scope == ReviewScope.LEARNED_TODAY && categoryId == null)
+					|| lessonScope;
 			case WEEKLY, RANDOM -> scope == ReviewScope.ALL && categoryId == null;
 			case CATEGORY -> scope == ReviewScope.CATEGORY;
 		};
@@ -156,9 +164,17 @@ public class ReviewSessionService {
 		if (mode == ReviewMode.CATEGORY && categoryId == null) {
 			throw new ApiException(ErrorCode.VALIDATION_ERROR, Map.of("errors", Map.of("categoryId", "NotNull")));
 		}
+		if (scope == ReviewScope.LESSON && lessonId == null) {
+			throw new ApiException(ErrorCode.VALIDATION_ERROR, Map.of("errors", Map.of("lessonId", "NotNull")));
+		}
 	}
 
-	private List<UUID> selectWords(UUID userId, ReviewMode mode, ReviewScope scope, UUID categoryId, Day day) {
+	private List<UUID> selectWords(UUID userId, ReviewMode mode, ReviewScope scope, UUID categoryId, UUID lessonId,
+			Day day) {
+		if (scope == ReviewScope.LESSON) {
+			return mode == ReviewMode.FLASHCARD ? wordQueries.inLessonByNextReview(userId, lessonId, MAX_ITEMS)
+					: wordQueries.inLessonRandom(userId, lessonId, MAX_ITEMS);
+		}
 		return switch (mode) {
 			case FLASHCARD -> categoryId == null
 					? wordQueries.dueOldestFirst(userId, day.startOfTomorrow(), MAX_ITEMS)
@@ -192,9 +208,12 @@ public class ReviewSessionService {
 			.map(r -> new ItemSummary(r.getItemId(), r.getPosition(), r.getTerm(), r.isAnswered(), r.getCorrect()))
 			.toList();
 		int position = current == null ? rows.size() : answered + 1;
+		Integer lessonSession = session.getScopeLessonId() == null ? null
+				: wordQueries.lessonSession(session.getUserId(), session.getScopeLessonId()).orElse(null);
 		return new ReviewSessionView(session.getId(), session.getMode(), session.getScope(),
 				session.getScopeCategoryId(), categoryName, session.getStatus(), rows.size(), answered, position,
-				current == null ? null : currentItem(current, session.isFlashcard()), upcoming, summaries, stats(rows));
+				current == null ? null : currentItem(current, session.isFlashcard()), upcoming, summaries, stats(rows),
+				session.getScopeLessonId(), lessonSession);
 	}
 
 	private static CurrentItem currentItem(SessionItemRow r, boolean flashcard) {
