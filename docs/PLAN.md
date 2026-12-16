@@ -127,9 +127,9 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [ ] Task 52: Phát hành v1.1
 - [x] Task 54: Thống nhất giao diện thêm từ mới và tạo danh mục
 
-### Phase 9 — Nhập bài học từ JSON và Học theo buổi (`docs/specs/SPEC-day-lessons-import.md`, chờ duyệt)
+### Phase 9 — Nhập bài học từ JSON và Học theo buổi (`docs/specs/SPEC-day-lessons-import.md`, đã duyệt 16/12/2026)
 - [x] Task 55: Cập nhật PRD, kiến trúc (Q60) và migration V9 bảng `lesson`, `lesson_tense`, `import_batch` (16/12/2026)
-- [ ] Task 56: Domain `ImportValidator` (parse, chuẩn hóa, cảnh báo)
+- [x] Task 56: Domain `ImportValidator` (parse, chuẩn hóa, cảnh báo) (16/12/2026)
 - [ ] Task 57: API nhập: xem trước, nhập, lịch sử, hoàn tác
 - [ ] Task 58: Màn Nhập bài học (`/import`)
 - [ ] Task 59: API bài học + phạm vi ôn `LESSON`
@@ -1076,10 +1076,12 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 **Mô tả:** Hàm thuần trong `com.vocasmart.domain.importing`: bỏ khung ` ```json `, parse (Jackson có sẵn), kiểm tra `format`/`version`, đọc `topics` (và dạng cũ `day` + `category` + `words`), ánh xạ từ loại kiểu sổ học (`n.`, `v.`, `phr. v.`…), chuẩn hóa và gắn trạng thái từng dòng theo bảng *Chuẩn hóa và cảnh báo* của spec. Không phụ thuộc Spring/JPA.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Unit test cho mọi dòng của bảng *Chuẩn hóa và cảnh báo* và cho 4 file Mistral thử ngày 16/12/2026 ở `src/test/resources/import/`.
-- [ ] `details` đi qua nguyên văn (so từng ký tự).
+- [x] Unit test cho mọi dòng của bảng *Chuẩn hóa và cảnh báo* và cho 4 file Mistral thử ngày 16/12/2026 ở `src/test/resources/import/`.
+- [x] `details` đi qua nguyên văn (so từng ký tự).
 
 **Kiểm chứng:** `./mvnw test -Dtest=ImportValidatorTest`. **Quy mô:** M.
+
+**Tiến độ (16/12/2026):** `com.vocasmart.domain.importing`: `ImportJson.extract` (bỏ khung ```json), `ImportValidator` (file, chủ đề, từ, ngữ pháp, thì), `MeaningNormalizer`, `PartOfSpeechMapper`, record `RawImport`, `ExistingContent`, `ImportPreview`, mã `ImportIssueCode` (frontend dịch sang tiếng Việt). Jackson chỉ dùng ở service (Task 57) và trong test đọc fixture. Test: `ImportValidatorTest`, `ImportValidatorMistralFilesTest` (4 file Mistral, kiểm cả việc `AnswerGrader` chấm đúng "giới thiệu", "gặp", "ở" sau khi bỏ ngoặc), `ImportJsonTest`, `MeaningNormalizerTest`, `PartOfSpeechMapperTest`. CI PR #76 xanh: 74 test domain mới (`ImportValidatorTest` 38, `PartOfSpeechMapperTest` 17, `MeaningNormalizerTest` 8, `ImportJsonTest` 6, `ImportValidatorMistralFilesTest` 5). Thêm vào spec: `topics` được rỗng (phần TIẾP), tiêu đề phải kết thúc bằng ngoặc tên tiếng Anh.
 
 #### Task 57: API nhập
 **Mô tả:** `POST /imports/preview`, `POST /imports`, `GET /imports`, `DELETE /imports/{id}`. Ghi qua `WordService`, `GrammarService`, `CategoryService` để giữ mọi quy tắc hiện có; một transaction mỗi lần nhập; tra trùng theo `(category, lower(term))` và `lower(title_vi)`.

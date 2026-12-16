@@ -66,7 +66,7 @@ Một file là **một buổi học**. Mistral thường bọc JSON trong khối
 | `source` | không | Tối đa 30 ký tự, chỉ để hiển thị trong lịch sử |
 | `session` | có | Số buổi, nguyên 1–365. Nhận cả tên cũ `day` (bản thử đầu tiên với Mistral) |
 | `studiedFrom`, `studiedTo` | không | Ngày `YYYY-MM-DD`; `studiedTo` ≥ `studiedFrom`. Thiếu ⇒ để trống, không báo lỗi |
-| `topics[]` | có (≥ 1, ≤ 4) | Mỗi chủ đề thành một danh mục |
+| `topics[]` | không (≤ 4) | Mỗi chủ đề thành một danh mục. Được rỗng (phần TIẾP của bài dài chỉ có ngữ pháp), nhưng file phải có ít nhất một chủ đề, một cấu trúc hoặc một thì |
 | `topics[].name` | có | 1–60 ký tự (như `category.name`) |
 | `topics[].description` | không | ≤ 200 ký tự |
 | `topics[].words[].term` | có | 1–80 ký tự |
@@ -93,7 +93,7 @@ Mỗi dòng có một trong 4 trạng thái: **Mới**, **Trùng** (bỏ qua ho�
 | `meaning` có phần trong ngoặc (`"giới thiệu (bản thân ai đó)"`) | **Cảnh báo**: phần trong ngoặc làm `AnswerGrader` chấm sai khi gõ một phần. Tùy chọn *Bỏ phần trong ngoặc* (mặc định bật) |
 | `partOfSpeech` lạ | Đặt null, **Cảnh báo** |
 | Tên thì trong `tenses` không khớp 12 thì | **Cảnh báo**, bỏ qua tên đó |
-| Tiêu đề ngữ pháp không có tên tiếng Anh trong ngoặc cuối | **Cảnh báo** |
+| Tiêu đề ngữ pháp không có tên tiếng Anh trong ngoặc **ở cuối** (kể cả tiêu đề dạng công thức như "… + (not) to V") | **Cảnh báo** |
 | `details` có nội dung nhưng không có dòng `> ` nào | **Cảnh báo** "Bài học chưa có câu ví dụ theo ký hiệu > / =" |
 | Dòng `> ` không có dòng `= ` ngay sau | **Cảnh báo** |
 | Trường bắt buộc rỗng hoặc quá dài | **Lỗi** dòng đó, các dòng khác vẫn nhập |
