@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/shared/Skeleton'
 import { useMe } from '@/features/auth/hooks'
 import { DashboardCalendar } from '@/features/dashboard/components/DashboardCalendar'
 import { DashboardCategories } from '@/features/dashboard/components/DashboardCategories'
+import { DashboardRoadmap } from '@/features/dashboard/components/DashboardRoadmap'
 import { ReviewCard } from '@/features/dashboard/components/ReviewCard'
 import { SkillModules } from '@/features/dashboard/components/SkillModules'
 import { useDashboard } from '@/features/dashboard/hooks'
@@ -46,6 +47,7 @@ export function DashboardPage() {
             )}
           </div>
           <div className="col-span-4 flex flex-col gap-6">
+            <DashboardRoadmap />
             {data ? <DashboardCategories categories={data.categories} /> : <LoadingBlock heights={['h-80']} />}
             <DashboardCalendar />
           </div>

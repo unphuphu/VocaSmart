@@ -124,6 +124,7 @@ class LessonIT {
 
 		mockMvc.perform(get(BASE + "/20").with(a.session()))
 			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.lessonId").value(notNullValue()))
 			.andExpect(jsonPath("$.lesson.session").value(20))
 			.andExpect(jsonPath("$.lesson.studiedTo").value("2026-11-27"))
 			.andExpect(jsonPath("$.prevSession").value(1))

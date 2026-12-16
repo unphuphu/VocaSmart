@@ -12,6 +12,9 @@ import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { GrammarDetailPage } from '@/features/grammar/pages/GrammarDetailPage'
 import { GrammarFormPage } from '@/features/grammar/pages/GrammarFormPage'
 import { GrammarListPage } from '@/features/grammar/pages/GrammarListPage'
+import { ImportPage } from '@/features/importing/pages/ImportPage'
+import { LessonDetailPage } from '@/features/lessons/pages/LessonDetailPage'
+import { LessonsPage } from '@/features/lessons/pages/LessonsPage'
 import { ReviewPage } from '@/features/review/pages/ReviewPage'
 import { ReviewSummaryPage } from '@/features/review/pages/ReviewSummaryPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
@@ -50,6 +53,9 @@ export const routes: RouteObject[] = [
           { path: '/grammar/:id/edit', element: <GrammarFormPage /> },
           { path: '/grammar/:id', element: <GrammarDetailPage /> },
           { path: '/settings', element: <SettingsPage /> },
+          { path: '/import', element: <ImportPage /> },
+          { path: '/lessons', element: <LessonsPage /> },
+          { path: '/lessons/:session', element: <LessonDetailPage /> },
           { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate', element: <TranslatePage /> }] },
           { element: <FeatureRoute feature="shadowing" />, children: [{ path: '/shadowing', element: <ShadowingPage /> }] },
           { element: <FeatureRoute feature="chat" />, 

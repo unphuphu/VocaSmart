@@ -97,7 +97,7 @@ public class LessonService {
 				.words()
 				.add(word);
 		}
-		return new LessonDetail(summary, prev, next, List.copyOf(topics.values()),
+		return new LessonDetail(lesson.getId(), summary, prev, next, List.copyOf(topics.values()),
 				grammar.listInLesson(userId, lesson.getId()), grammar.tensesOfLesson(userId, lesson.getId()));
 	}
 
