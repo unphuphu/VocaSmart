@@ -864,6 +864,7 @@ Chi tiết cần nhớ khi đọc header Groq:
 - Màn Kiểm tra là **một trang có máy trạng thái** (`useReducer`): `chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây) → hết phiên` ⇒ route Tổng hợp. Có phiên dở ⇒ tiếp tục phiên đó.
 - **Thêm từ mới** chỉ dùng trang `/words/new?categoryId=` (nút ở Topbar là liên kết, chọn sẵn danh mục đang xem). Hộp thoại `QuickAddWordDialog` chỉ còn cho *Lưu vào danh mục* ở màn Dịch (điền sẵn từ, nghĩa). **Tạo danh mục** chỉ dùng hộp thoại `CategoryFormDialog`, cùng giao diện với Sửa (tên + mô tả); `/categories/new` mở hộp thoại này (Q59).
 - Chi tiết ngữ pháp lấy theo `:id` từ API. Lưu cấu trúc xong ⇒ toast + `/grammar?tab=structures`.
+- **Bài học (Phase 9, Q60):** menu trái có thêm mục *Bài học* (`/lessons`) sau *Tổng quan*. `/import` và `/lessons/*` tự thiết kế theo token (chưa có màn Stitch). Thẻ *Lộ trình* ở Tổng quan và đầu `/lessons` dùng chung component `RoadmapCard`, đọc `GET /lessons`. Ôn từ của buổi: tạo phiên phạm vi `LESSON` rồi chuyển tới `/review` (màn Kiểm tra tự tiếp tục phiên đang làm).
 
 ### 9.3. Design system
 Nguồn token: `docs/DESIGN.md`, gồm bảng màu Material 3 sáng/tối. **Đặt tên token theo ngữ nghĩa**: bỏ tiền tố `light-`/`dark-` của Stitch, giá trị đổi theo class `.dark`.

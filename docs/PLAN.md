@@ -130,12 +130,12 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 ### Phase 9 — Nhập bài học từ JSON và Học theo buổi (`docs/specs/SPEC-day-lessons-import.md`, đã duyệt 16/12/2026)
 - [x] Task 55: Cập nhật PRD, kiến trúc (Q60) và migration V9 bảng `lesson`, `lesson_tense`, `import_batch` (16/12/2026)
 - [x] Task 56: Domain `ImportValidator` (parse, chuẩn hóa, cảnh báo) (16/12/2026)
-- [ ] Task 57: API nhập: xem trước, nhập, lịch sử, hoàn tác
-- [ ] Task 58: Màn Nhập bài học (`/import`)
-- [ ] Task 59: API bài học + phạm vi ôn `LESSON`
-- [ ] Task 60: Màn Học theo buổi (`/lessons`, `/lessons/:session`) + thẻ Lộ trình ở Tổng quan
+- [x] Task 57: API nhập: xem trước, nhập, lịch sử, hoàn tác (16/12/2026)
+- [x] Task 58: Màn Nhập bài học (`/import`) (16/12/2026)
+- [x] Task 59: API bài học + phạm vi ôn `LESSON` (16/12/2026)
+- [x] Task 60: Màn Học theo buổi (`/lessons`, `/lessons/:session`) + thẻ Lộ trình ở Tổng quan (16/12/2026)
 
-**Checkpoint Phase 9:** dán nguyên văn JSON Mistral Buổi 1 và Buổi 20 ⇒ nhập được, xem lại thành bài đầy đủ (từ theo chủ đề, ngữ pháp, thì liên kết), ôn được từ của buổi; Tổng quan hiện "Đang học: Buổi N / 90"; nhập lại không tạo bản sao; hoàn tác xóa đúng.
+**Checkpoint Phase 9 (đạt 16/12/2026, chờ chủ dự án duyệt PR #75–#79):** dán nguyên văn JSON Mistral Buổi 1 và Buổi 20 ⇒ nhập được, xem lại thành bài đầy đủ (từ theo chủ đề, ngữ pháp, thì liên kết), ôn được từ của buổi; Tổng quan hiện "Đang học: Buổi N / 90"; nhập lại không tạo bản sao; hoàn tác xóa đúng.
 
 **Checkpoint v1.1:** đạt tiêu chí nghiệm thu PRD 8, 9, 11; tắt AI thì phần từ vựng và kiểm tra vẫn chạy; hết mọi nhà cung cấp free thì báo "Tạm hết lượt, quay lại sau".
 
@@ -1087,18 +1087,20 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 **Mô tả:** `POST /imports/preview`, `POST /imports`, `GET /imports`, `DELETE /imports/{id}`. Ghi qua `WordService`, `GrammarService`, `CategoryService` để giữ mọi quy tắc hiện có; một transaction mỗi lần nhập; tra trùng theo `(category, lower(term))` và `lower(title_vi)`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] `ImportIT`: nhập Buổi 20 dạng mới ⇒ 2 danh mục theo chủ đề, 2 cấu trúc, 1 buổi, liên kết thì theo `tenses`; nhập lại ⇒ toàn *Trùng*, `next_review_at` không đổi; tùy chọn *Cập nhật* đổi nghĩa nhưng không đổi lịch ôn; hoàn tác chỉ xóa mục do lần nhập tạo.
-- [ ] Test A/B: `DELETE /imports/{id}` của người khác ⇒ 404; danh mục của người khác làm đích ⇒ 404. `content` > 512 KB ⇒ 400 `VALIDATION_ERROR`.
-- [ ] Cập nhật `API_DESCRIPTION.md`.
+- [x] `ImportIT`: nhập Buổi 20 dạng mới ⇒ 2 danh mục theo chủ đề, 2 cấu trúc, 1 buổi, liên kết thì theo `tenses`; nhập lại ⇒ toàn *Trùng*, `next_review_at` không đổi; tùy chọn *Cập nhật* đổi nghĩa nhưng không đổi lịch ôn; hoàn tác chỉ xóa mục do lần nhập tạo.
+- [x] Test A/B: `DELETE /imports/{id}` của người khác ⇒ 404; danh mục của người khác làm đích ⇒ 404. `content` > 512 KB ⇒ 400 `VALIDATION_ERROR`.
+- [x] Cập nhật `API_DESCRIPTION.md`.
 
 **Kiểm chứng:** `./mvnw verify`. **Quy mô:** M.
+
+**Tiến độ (16/12/2026, PR #77):** `ImportService`/`ImportController`, mã `IMPORT_INVALID`, hạn mức danh mục 100 → 300 (Q60). `ImportIT` 19 test trên file Mistral thật, `DataIsolationIT` thêm 3 probe. Từ và cấu trúc của một lần nhập lệch 1 µs theo thứ tự file để buổi học giữ đúng thứ tự.
 
 #### Task 58: Màn Nhập bài học
 **Mô tả:** `features/import`: ô dán JSON + chọn file, xem trước (từ nhóm theo chủ đề, ngữ pháp, thì) với nhãn trạng thái, chọn danh mục cho từng chủ đề, các tùy chọn, nút nhập, lịch sử + hoàn tác (hộp thoại xác nhận). Tự thiết kế theo token (không có màn Stitch).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Vitest/MSW: dán JSON có khối ` ```json ` ⇒ hiện xem trước; dòng lỗi không tính vào nút *Nhập N mục*; nhập xong chuyển `/lessons/:session`.
-- [ ] Trạng thái trống, đang tải, lỗi; bàn phím; axe.
+- [x] Vitest/MSW: dán JSON có khối ` ```json ` ⇒ hiện xem trước; dòng lỗi không tính vào nút *Nhập N mục*; nhập xong chuyển `/lessons/:session`.
+- [x] Trạng thái trống, đang tải, lỗi; bàn phím; axe.
 
 **Kiểm chứng:** FE `lint`/`typecheck`/`test`/`build`. **Quy mô:** M.
 
@@ -1106,20 +1108,24 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 **Mô tả:** `GET /lessons` (kèm `roadmap`), `GET /lessons/{session}`, `PUT /lessons/{session}/status`, `DELETE /lessons/{session}`; thêm `LESSON` vào `ReviewScope` và `lessonId` vào `POST /review-sessions` (ô *Phạm vi* không liệt kê buổi; thẻ Tổng quan đọc `roadmap` của `GET /lessons`, không đổi `GET /dashboard`).
 
 **Tiêu chí nghiệm thu:**
-- [ ] `LessonIT`: chi tiết trả từ nhóm theo danh mục, cấu trúc kèm `details`, thì liên kết, `prevSession`/`nextSession` đúng khi có buổi bị bỏ trống; `roadmap` đúng (đang học, tiếp theo, đã học / 90); xóa buổi giữ từ.
-- [ ] Phiên ôn `LESSON` chỉ gồm từ của bài; test A/B với `lessonId` của người khác ⇒ 404.
-- [ ] Cập nhật `API_DESCRIPTION.md`.
+- [x] `LessonIT`: chi tiết trả từ nhóm theo danh mục, cấu trúc kèm `details`, thì liên kết, `prevSession`/`nextSession` đúng khi có buổi bị bỏ trống; `roadmap` đúng (đang học, tiếp theo, đã học / 90); xóa buổi giữ từ.
+- [x] Phiên ôn `LESSON` chỉ gồm từ của bài; test A/B với `lessonId` của người khác ⇒ 404.
+- [x] Cập nhật `API_DESCRIPTION.md`.
 
 **Kiểm chứng:** `./mvnw verify`. **Quy mô:** M.
+
+**Tiến độ (16/12/2026, PR #78):** `LessonController`, lộ trình suy ra (cấu hình `vocasmart.lessons.roadmap-sessions`), `ReviewScope.LESSON` + `lessonId`; thẻ Lộ trình đọc `GET /lessons` nên không đổi `GET /dashboard`. `LessonIT` 9 test, `DataIsolationIT` thêm 4 probe.
 
 #### Task 60: Màn Học theo buổi + thẻ Lộ trình
 **Mô tả:** `features/lessons`: `/lessons` (khối Lộ trình, lưới thẻ có thẻ "Chưa nhập", chip lọc), `/lessons/:session` (Từ mới theo chủ đề, Ngữ pháp dựng bằng `GrammarLesson`, Thì đã học, mục lục sticky, trạng thái buổi, buổi trước/sau, *Ôn từ của buổi này*); mục menu *Bài học*; thẻ Lộ trình ở Tổng quan; ô *Phạm vi* ở màn Kiểm tra có "Theo buổi học".
 
 **Tiêu chí nghiệm thu:**
-- [ ] Vitest/MSW cho hai màn, thẻ Lộ trình và phạm vi mới; 404 khi buổi chưa nhập.
-- [ ] Playwright: nhập file Buổi 20 → mở buổi → ôn từ của buổi.
+- [x] Vitest/MSW cho hai màn, thẻ Lộ trình và phạm vi mới; 404 khi buổi chưa nhập.
+- [x] Playwright: nhập file Buổi 20 → mở buổi → ôn từ của buổi.
 
 **Kiểm chứng:** FE `lint`/`typecheck`/`test`/`build`; Playwright. **Quy mô:** M.
+
+**Tiến độ (16/12/2026, Task 58 + 60, PR #79):** Stitch không có trong phiên làm việc nên ba màn tự thiết kế theo `DESIGN.md` và token; đã dựng bản build và chụp màn hình bằng Chrome để rà bố cục. `features/importing` (`ImportPage`, xem trước theo chủ đề có chọn danh mục đích, lịch sử + hoàn tác), `features/lessons` (`LessonsPage` có khối Lộ trình và thẻ mờ buổi chưa nhập, `LessonDetailPage` có số liệu, trạng thái buổi, ôn Flashcard/gõ nghĩa phạm vi `LESSON`, từ theo chủ đề, ngữ pháp dựng bằng `GrammarLesson`, thì đã học, mục lục, buổi trước/sau, xóa buổi), thẻ Lộ trình ở Tổng quan, mục menu *Bài học*. Kiểu TS của API mới viết tay theo DTO (chưa chạy `gen:api`). `StatusBadge` thêm tông `error`, `warning` (tông `success` cũ không đạt tương phản AA nên nhãn mới không dùng). Vitest 405/405; Playwright `lessons.spec.ts` (nhập file Mistral thật → xem buổi → ôn `1 / 45`, axe 3 màn) xanh trên CI.
 
 ---
 
