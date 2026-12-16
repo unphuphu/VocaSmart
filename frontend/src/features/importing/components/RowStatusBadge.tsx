@@ -3,8 +3,8 @@ import type { RowStatus } from '@/features/importing/api'
 import { importMessages as m } from '@/features/importing/messages'
 
 const STYLE: Record<RowStatus, { icon: string; tone: StatusTone }> = {
-  NEW: { icon: 'add_circle', tone: 'success' },
-  WARNING: { icon: 'warning', tone: 'attention' },
+  NEW: { icon: 'add_circle', tone: 'attention' },
+  WARNING: { icon: 'warning', tone: 'warning' },
   DUPLICATE: { icon: 'content_copy', tone: 'muted' },
   ERROR: { icon: 'error', tone: 'error' },
 }
