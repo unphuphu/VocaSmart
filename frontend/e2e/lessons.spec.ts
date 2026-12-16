@@ -39,7 +39,7 @@ test('nhập Buổi 20 từ JSON, xem lại buổi học và ôn từ của bu�
 
   await expect(page).toHaveURL(/\/lessons\/20$/)
   await expect(page.getByRole('heading', { level: 2, name: 'Máy tính & Internet · Bưu điện & gửi hàng' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Từ vựng chủ đề Máy tính & Internet' }).getByText('computer')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Từ vựng chủ đề Máy tính & Internet' }).getByText('computer', { exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Bài học chi tiết' })).toBeVisible()
   await expectAccessible(page, 'Chi tiết buổi học')
 
