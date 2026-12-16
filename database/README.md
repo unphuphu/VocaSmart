@@ -19,6 +19,7 @@ psql -h localhost -p 5433 -U vocasmart vocasmart                     # mật kh�
 | `V1__init_schema.sql` | Extension `unaccent`, `pg_trgm` (schema `extensions`), hàm `public.immutable_unaccent`, bảng Spring Session, mọi bảng v1.0 |
 | `V2__seed_grammar_tenses.sql` | 12 thì hệ thống (Task 22) |
 | `V3+` | Bảng và dữ liệu v1.1, số lấy tiếp khi tới lượt (Task 38, 44) |
+| `V9__lessons_and_import.sql` | Phase 9: `lesson`, `lesson_tense`, `import_batch`, cột `lesson_id`/`import_batch_id` ở `word` và `grammar_topic`, phạm vi ôn `LESSON` (Task 55, Q60) |
 
 ## Quy ước
 

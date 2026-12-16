@@ -215,6 +215,26 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 *   **Streak:** Số ngày học liên tiếp tính đến hôm nay (hoặc hôm qua nếu hôm nay chưa học). Ngày tính theo múi giờ người dùng, mặc định `Asia/Ho_Chi_Minh`.
 *   **Cài đặt:** Tên hiển thị, mục tiêu ngày, múi giờ, chế độ sáng/tối, đổi mật khẩu (nhập mật khẩu cũ; các phiên đăng nhập khác bị đăng xuất), xóa tài khoản và toàn bộ dữ liệu (phải nhập lại mật khẩu).
 
+### 4.11. Nhập bài học từ JSON (Import)
+Chủ dự án học với gia sư AI (Mistral) theo lộ trình 90 buổi; sau mỗi buổi, gia sư xuất nội dung buổi đó thành file JSON định dạng `vocasmart-import` v1 (đặc tả đầy đủ: `docs/specs/SPEC-day-lessons-import.md`). Màn *Nhập bài học* đưa nội dung đó vào ứng dụng, không phải gõ tay.
+*   **Một file là một buổi học:** số buổi, ngày học, các chủ đề từ vựng (mỗi chủ đề kèm danh sách từ), các thì hệ thống đã học trong buổi và các cấu trúc ngữ pháp kèm bài học chi tiết.
+*   **Nguồn:** dán nội dung JSON (cách chính) hoặc chọn file `.json`. Ứng dụng tự bỏ khung ` ```json ` và chữ thừa quanh JSON.
+*   **Xem trước trước khi ghi:** mỗi từ và mỗi cấu trúc có nhãn *Mới*, *Trùng*, *Cảnh báo* hoặc *Lỗi* kèm lý do. Dòng lỗi không được nhập, các dòng khác vẫn nhập.
+*   **Danh mục theo chủ đề:** mỗi chủ đề từ vựng thành một danh mục mang tên chủ đề; đã có danh mục cùng tên thì dùng luôn. Người học đổi được sang danh mục có sẵn cho từng chủ đề.
+*   **Từ đã có trong danh mục:** mặc định bỏ qua; có tùy chọn cập nhật nghĩa và ví dụ (không đổi lịch ôn).
+*   **Nghĩa có phần trong ngoặc** (ví dụ "giới thiệu (bản thân ai đó)") bị cảnh báo vì làm chấm bài gõ nghĩa sai; tùy chọn *Bỏ phần trong ngoặc* bật sẵn.
+*   **Ngữ pháp:** cấu trúc nhập vào là cấu trúc cá nhân; bài học chi tiết lưu nguyên văn. Cấu trúc trùng tên một trong 12 thì thì không tạo mới mà liên kết buổi học với thì đó.
+*   **Nhập lại cùng buổi** gộp vào buổi cũ, không tạo bản sao. File đã nhập trước đó được báo "File này đã nhập lúc …".
+*   **Lịch sử nhập và hoàn tác:** mỗi lần nhập có thể hoàn tác; hoàn tác xóa các từ và cấu trúc do lần nhập đó tạo, không đụng từ thêm tay.
+*   **Giới hạn:** mỗi file tối đa 300 từ, 30 cấu trúc, 512 KB.
+
+### 4.12. Học theo buổi (Lessons)
+*   **Lộ trình:** đầu trang *Bài học* và thẻ *Lộ trình* ở Tổng quan hiện "Đang học: Buổi N / 90" và buổi tiếp theo cần nhập. Tiến độ tính theo **buổi đã nhập**, không theo ngày lịch, vì một buổi có thể kéo dài nhiều ngày.
+*   **Danh sách buổi:** thẻ theo thứ tự buổi: số buổi, ngày học, tên các chủ đề, số từ, số cấu trúc, % từ đã thuộc, trạng thái buổi (*Chưa học*, *Đang học*, *Đã học*). Buổi còn thiếu giữa hai buổi đã nhập hiện thẻ mờ "Chưa nhập". Lọc theo trạng thái.
+*   **Chi tiết buổi:** một bài học đầy đủ gồm *Từ mới* (nhóm theo chủ đề, có phát âm, từ loại, nghĩa, câu ví dụ, trạng thái từ), *Ngữ pháp* (toàn bộ bài học chi tiết, hiển thị như màn Chi tiết ngữ pháp) và *Thì đã học trong buổi* (liên kết tới trang thì). Có mục lục, nút buổi trước/sau và ba nút trạng thái buổi.
+*   **Ôn theo buổi:** nút *Ôn từ của buổi này* mở phiên Flashcard hoặc Gõ nghĩa chỉ gồm từ của buổi; màn Kiểm tra có thêm phạm vi *Theo buổi học*.
+*   **Xóa buổi** giữ nguyên từ và cấu trúc (vẫn ôn, tìm kiếm được). Từ và cấu trúc nhập vào sửa, xóa như dữ liệu thêm tay.
+
 ---
 
 ## 5. Thiết kế & Mỹ thuật (Visuals & Art Style)
@@ -276,7 +296,7 @@ Phần Ngữ pháp gồm 3 màn hình: **Danh sách**, **Chi tiết cấu trúc*
 
 ## 7. Tiêu chí nghiệm thu (Acceptance Criteria)
 
-Tiêu chí 1–7, 10 và 11 áp dụng cho v1.0. Tiêu chí 8 và 9 áp dụng cho v1.1.
+Tiêu chí 1–7, 10 và 11 áp dụng cho v1.0. Tiêu chí 8 và 9 áp dụng cho v1.1. Tiêu chí 12 áp dụng cho Phase 9 (Nhập bài học, Học theo buổi).
 
 1.  Người dùng có thể đăng ký, đăng nhập, đăng xuất. Chưa đăng nhập thì mọi trang trong ứng dụng đều chuyển về màn hình Đăng nhập.
 2.  Hai người dùng khác nhau không thấy dữ liệu của nhau, kể cả khi đoán ID trong URL hoặc API.
@@ -289,6 +309,7 @@ Tiêu chí 1–7, 10 và 11 áp dụng cho v1.0. Tiêu chí 8 và 9 áp dụng c
 9.  Shadowing phát đúng tốc độ, ghi âm được và hiển thị điểm. Báo rõ khi từ chối micro hoặc trình duyệt không hỗ trợ.
 10. Mọi màn hình dùng được bằng bàn phím, đạt kiểm tra trợ năng tự động không có lỗi nghiêm trọng, và khớp thiết kế Stitch.
 11. Khi dịch vụ AI không dùng được, phần từ vựng và kiểm tra vẫn hoạt động bình thường.
+12. Dán nguyên văn JSON một buổi học do Mistral xuất ⇒ xem trước, nhập được; mở lại buổi đó thấy đủ từ theo chủ đề, toàn bộ bài học ngữ pháp và thì liên kết; ôn được riêng từ của buổi; nhập lại không tạo bản sao; hoàn tác xóa đúng các mục đã nhập (mục 4.11, 4.12).
 
 ---
 
@@ -322,6 +343,6 @@ Các câu hỏi mở của bản PRD trước đã được chủ dự án trả
 | Q6 | Ngân sách AI mỗi tháng? | ~~Tối đa 20 USD, có trần chi phí.~~ Cập nhật 07/12/2026: chỉ dùng gói miễn phí không cần thẻ của nhiều nhà cung cấp, tự chuyển khi hết lượt (mục 6.4). Trần chi phí vẫn giữ để phòng khi sau này thêm gói trả phí. |
 | Q7 | Ai soạn nội dung 12 thì và các bài Shadowing? | Claude soạn bản đầu, chủ dự án duyệt. |
 | Q8 | Có chế độ tối ngay từ v1? | Có, ở v1.0. |
-| Q9 | Có nhập/xuất từ vựng bằng CSV? | Không có ở v1. |
+| Q9 | Có nhập/xuất từ vựng bằng CSV? | Không có CSV và không có xuất. Có nhập bài học bằng JSON `vocasmart-import` v1 (mục 4.11, quyết định 16/12/2026). |
 | Q10 | Chat AI có cho chọn trình độ? | Không ở v1, AI tự điều chỉnh theo cách người dùng viết. |
 | Q11 | Phát hành một lần hay chia giai đoạn? | Chia v1.0 (lõi) và v1.1 (Chat AI, Dịch, Shadowing), xem mục 2a. |

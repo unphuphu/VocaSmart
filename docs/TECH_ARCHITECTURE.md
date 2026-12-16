@@ -84,7 +84,9 @@ database/
 │   ├── V5__shadowing.sql                # Bảng Shadowing (mục 4.4)
 │   ├── V6__seed_shadowing.sql           # 9 bài Shadowing, sinh bởi frontend/scripts/generate-shadowing-audio.mjs (Q50)
 │   ├── V7__ai_chat.sql                  # Bảng AI và Chat (mục 4.4)
-│   └── V8+...                           # số lấy tiếp khi cần migration mới
+│   ├── V8__chat_correction_memo.sql     # Sửa lỗi câu và ghi nhớ hội thoại (Q57, Q58)
+│   ├── V9__lessons_and_import.sql       # Bài học theo buổi, lần nhập, phạm vi ôn LESSON (mục 4.4, Q60)
+│   └── V10+...                          # số lấy tiếp khi cần migration mới
 ├── seed/
 │   └── dev_sample_data.sql              # Dữ liệu mẫu CHỈ cho dev, không bao giờ chạy trên Supabase
 └── README.md                            # ERD, quy ước đặt tên, cách chạy
@@ -287,6 +289,14 @@ erDiagram
     shadowing_lesson ||--o{ shadowing_sentence : contains
     app_user ||--o{ shadowing_attempt : "records (v1.1)"
     shadowing_lesson ||--o{ shadowing_attempt : "attempted in"
+    app_user ||--o{ lesson : "imports (Phase 9)"
+    lesson ||--o{ word : groups
+    lesson ||--o{ grammar_topic : "groups (custom)"
+    lesson ||--o{ lesson_tense : links
+    grammar_topic ||--o{ lesson_tense : "is linked by"
+    app_user ||--o{ import_batch : "imports (Phase 9)"
+    import_batch ||--o{ word : created
+    lesson ||--o{ review_session : "scopes (LESSON)"
 ```
 
 ### 4.3. Bảng v1.0
@@ -316,6 +326,17 @@ erDiagram
 | `shadowing_sentence` | `id`, `lesson_id`, `position`, `text_en`, `text_vi`, `duration_ms`, `audio_url` | `duration_ms` ở tốc độ 1.0x, lấy từ file âm thanh. `audio_url` là đường dẫn file mp3 tạo sẵn, ví dụ `/audio/shadowing/office-1/01.mp3` (Q50); `NULL` ⇒ dùng giọng trình duyệt |
 | `shadowing_attempt` | `id`, `user_id`, `lesson_id`, `pronunciation_score`, `speed_score`, `total_score`, `sentences_practiced`, `created_at` | Điểm bài = trung bình các câu đã luyện (Q34). Không lưu âm thanh |
 
+**Bảng Phase 9 — Nhập bài học và Học theo buổi (V9, Q60):**
+
+| Bảng / cột | Cột chính | Ghi chú |
+|---|---|---|
+| `lesson` | `id`, `user_id`, `session_number` (1–365), `title` (≤ 120, tên các chủ đề nối " · "), `studied_from`, `studied_to` (`date`, có thể null), `status` (`NOT_STARTED`/`IN_PROGRESS`/`DONE`), `created_at`, `updated_at` | Unique `(user_id, session_number)`: nhập lại cùng buổi thì gộp. Số buổi là thứ tự trong lộ trình, không phải ngày lịch |
+| `lesson_tense` | `lesson_id`, `topic_id` | PK `(lesson_id, topic_id)`; `topic_id` là thì hệ thống (`kind = 'TENSE'`) |
+| `import_batch` | `id`, `user_id`, `lesson_id`, `source` (≤ 30), `content_hash` (`char(64)`, SHA-256), `words_created`, `words_updated`, `grammar_created`, `skipped`, `created_at` | Lịch sử nhập, báo file đã nhập, hoàn tác |
+| `word.lesson_id`, `word.import_batch_id` | | Khóa ngoại kép `(…, user_id)`; xóa buổi hoặc lần nhập ⇒ đặt null, **không** xóa từ. Hoàn tác xóa từ bằng code |
+| `grammar_topic.lesson_id`, `grammar_topic.import_batch_id` | | Chỉ cấu trúc `CUSTOM` (`CHECK`); service bảo đảm cùng chủ sở hữu |
+| `review_session.scope_lesson_id` | | Phạm vi ôn `LESSON`; xóa buổi ⇒ null |
+
 ### 4.5. Trạng thái suy ra (không lưu cột riêng)
 
 | Khái niệm | Định nghĩa |
@@ -327,6 +348,9 @@ erDiagram
 | Danh mục *Cần ôn hôm nay* | Còn ≥ 1 từ đến hạn |
 | Danh mục *Đã thuộc* | Có ≥ 1 từ và mọi từ hộp ≥ 3 (Q19) |
 | Danh mục "Đã hoàn thành hôm nay" | Có ≥ 1 từ được ôn hôm nay và không còn từ đến hạn |
+| Lộ trình: buổi *Đang học* | Buổi có số lớn nhất mà `status <> 'DONE'`; nếu mọi buổi đã học thì buổi lớn nhất đã nhập (Q60) |
+| Lộ trình: buổi *Tiếp theo* | Số buổi lớn nhất đã nhập + 1 (không quá tổng số buổi) |
+| Lộ trình: tổng số buổi | Cấu hình `vocasmart.lessons.roadmap-sessions` (mặc định 90) |
 
 ---
 
@@ -384,6 +408,19 @@ erDiagram
 | | `POST /conversations/{id}/messages` | **SSE** (mục 8.4) |
 | Shadowing | `GET /shadowing/lessons?topic=`, `GET /shadowing/lessons/{id}` | |
 | | `POST /shadowing/lessons/{id}/attempts` | Điểm từng câu đã luyện; backend tính trung bình và lưu |
+
+### 5.3a. Endpoint Phase 9 — Nhập bài học và Học theo buổi (Q60)
+
+| Nhóm | Method & đường dẫn | Mô tả |
+|---|---|---|
+| Import | `POST /imports/preview` | `{ content, options }` (chuỗi JSON thô) ⇒ kết quả kiểm tra từng dòng, không ghi DB |
+| | `POST /imports` | Cùng body; kiểm tra lại rồi ghi trong một transaction ⇒ `importId`, `session`, số đếm. Lỗi cả file ⇒ `400 IMPORT_INVALID` |
+| | `GET /imports?page=&size=`, `DELETE /imports/{id}` | Lịch sử nhập; hoàn tác |
+| Lesson | `GET /lessons?status=` | Danh sách buổi + `counts` + `roadmap { current, next, done, total }` |
+| | `GET /lessons/{session}` | Chi tiết: chủ đề (danh mục + từ), cấu trúc kèm `details`, thì liên kết, `prevSession`, `nextSession` |
+| | `PUT /lessons/{session}/status`, `DELETE /lessons/{session}` | Đổi trạng thái; xóa buổi (giữ từ và cấu trúc) |
+| Review | `POST /review-sessions` | Thêm `scope = LESSON` + `lessonId` |
+| Dashboard | `GET /dashboard` | Thêm khối `roadmap` |
 
 ### 5.4. Quy tắc riêng cho màn Kiểm tra
 - **Gõ nghĩa:** `GET /review-sessions/{id}` không trả nghĩa của từ hiện tại, chỉ trả `term`, `partOfSpeech`, `categoryName`, `example` (nút *Gợi ý*). Nghĩa đúng chỉ có trong response của `POST /answers`. Chấm bài luôn ở backend.
@@ -548,10 +585,19 @@ Trong **cùng transaction** với thêm từ hoặc trả lời câu ôn, servic
 | `WEEKLY` | Thêm trong 7 ngày qua **hoặc** có item sai trong 7 ngày qua | Ngẫu nhiên |
 | `RANDOM` | Toàn bộ kho | Ngẫu nhiên, lấy 10 |
 | `CATEGORY` | Mọi từ của danh mục đã chọn | Ngẫu nhiên |
+| Phạm vi `LESSON` (Phase 9) | Mọi từ có `lesson_id` = buổi đã chọn | Ngẫu nhiên (Gõ nghĩa); `next_review_at` tăng dần (Flashcard) |
 
 - Tối đa **50 từ/phiên**, "chụp" vào `review_session_item` khi tạo. Mỗi người tối đa 1 phiên `IN_PROGRESS`.
 - Phạm vi rỗng ⇒ `items: []`, FE hiện "Thêm từ mới" / "Chọn phạm vi khác".
 - "Ôn lại N từ sai" = item `is_correct = false`. Đếm ngược 3 giây là logic frontend.
+
+### 7.8. `ImportValidator` (PRD 4.11, Q60)
+Hàm thuần trong `com.vocasmart.domain.importing`, chỉ dùng JDK. Service `importing` parse JSON bằng Jackson thành record thuần rồi gọi validator; validator không biết Jackson, Spring hay JPA.
+- **Bỏ khung**: cắt khối ` ```json … ``` ` và mọi chữ ngoài cặp `{ … }` ngoài cùng (hàm `extractJson`, chạy trước khi parse).
+- **Kiểm tra cả file**: `format = "vocasmart-import"`, `version = 1`, `session` (hoặc `day` cũ) 1–365, ≥ 1 chủ đề. Sai ⇒ lỗi cả file.
+- **Chuẩn hóa từng dòng**: cắt khoảng trắng; gộp nghĩa lặp; bỏ phần trong ngoặc ở nghĩa khi bật tùy chọn; ánh xạ từ loại (chữ thường, ký hiệu `n.`, `v.`, `adj.`, `adv.`, `phr. v.`, `expr.`, nhiều từ loại lấy từ loại đầu); dạng cũ `category` + `words` đọc thành một chủ đề.
+- **Gắn trạng thái** *Mới*/*Trùng*/*Cảnh báo*/*Lỗi* kèm mã thông báo theo bảng *Chuẩn hóa và cảnh báo* của spec. Tra trùng với dữ liệu trong DB (từ trong danh mục, tiêu đề cấu trúc, 12 thì) là việc của service, truyền vào validator dưới dạng tập khóa.
+- `details` đi qua nguyên văn, chỉ kiểm tra cảnh báo (`> ` thiếu `= `, không có dòng `> `).
 
 ---
 
@@ -811,6 +857,8 @@ Chi tiết cần nhớ khi đọc header Groq:
 | `/translate` | Dịch | `translation.html` | Đầy đủ | v1.1 |
 | `/shadowing?topic=&lesson=` | Shadowing | `shadowing.html` | Đầy đủ | v1.1 |
 | `/chat`, `/chat/:conversationId` | Chat AI | `chat-start.html`, `chat-conversation.html` | Đầy đủ | v1.1 |
+| `/import` | Nhập bài học | *Chưa có thiết kế*, theo token | Quay lại | Phase 9 |
+| `/lessons`, `/lessons/:session` | Học theo buổi (danh sách, chi tiết buổi) | *Chưa có thiết kế*, theo token | Đầy đủ / Quay lại | Phase 9 |
 
 - `RequireAuth` gọi `/auth/me`; `401` ⇒ `/login?next=...`. Đã đăng nhập mà vào `/login` ⇒ `/`.
 - Màn Kiểm tra là **một trang có máy trạng thái** (`useReducer`): `chọn chế độ → chọn phạm vi → đang làm → phản hồi (đếm ngược 3 giây) → hết phiên` ⇒ route Tổng hợp. Có phiên dở ⇒ tiếp tục phiên đó.
@@ -1115,12 +1163,13 @@ Profile dev (v1.1) dùng NVIDIA NIM (`dev-only`) hoặc key free của chủ d�
 | 6.5 Giới hạn | 11 | Integration test |
 | AC 1–7, 10, 11 (v1.0) | 6, 7, 9 | Integration + Playwright |
 | AC 8, 9 (v1.1) | 8, 9.5 | Test AI + kiểm tra tay trên Chrome/Edge |
+| 4.11, 4.12 Nhập bài học, Học theo buổi; AC 12 | 4.4, 4.5, 5.3a, 7.7, 7.8, 9.2 | Unit test `ImportValidator`, integration test `ImportIT`/`LessonIT`, Playwright |
 
 ---
 
 ## 17. Ngoài phạm vi v1
 - Quên mật khẩu, đăng nhập OAuth, giao diện di động.
-- Nhập/xuất CSV, chấm ngữ điệu, chọn trình độ AI, trang quản trị đổi AI lúc đang chạy, gói AI trả phí.
+- Nhập/xuất CSV, xuất dữ liệu (chỉ có nhập bài học JSON, Q60), chấm ngữ điệu, chọn trình độ AI, trang quản trị đổi AI lúc đang chạy, gói AI trả phí.
 - Chấm hoặc sửa câu của người học bằng AI (Q53).
 - Nhận dạng giọng nói ở backend cho Shadowing; khi làm, Groq Whisper là lựa chọn đầu tiên (Q53).
 - Lưu lịch sử dịch, lưu/phát lại bản ghi Shadowing, người dùng tự thêm bài Shadowing.
@@ -1193,3 +1242,4 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q57 | Chat sửa lỗi câu của người học: AI trả khối `<correction>` trong cùng câu trả lời (không thêm lời gọi), lưu ở `chat_message.correction` của tin USER (V8), gửi event SSE `correction`, FE hiện ô *Sửa lỗi câu* dưới bong bóng người học. Thay quy tắc "không sửa ngữ pháp trừ khi được hỏi" và mục PRD 8.1 #4 phần Chat (08/12/2026, chủ dự án yêu cầu) |
 | Q58 | Chat ghi nhớ hội thoại: lời chào đầu và memo mới nhất (AI tự viết khối `<memo>` mỗi lượt, lưu `chat_message.memo`) đưa vào system prompt, kèm quy tắc không chào lại/không hỏi lại; vẫn chỉ gửi 6 tin gần nhất (Q52). Sửa lỗi AI chào lại và quay về câu đầu sau 6–7 câu (08/12/2026, chủ dự án yêu cầu giữ tiết kiệm token) |
 | Q59 | Thống nhất giao diện thêm từ và tạo danh mục: mọi nút *Thêm từ mới* mở trang Thêm từ mới theo danh mục (`/words/new?categoryId=`), bỏ hộp thoại thêm nhanh ở Topbar (màn Dịch vẫn giữ hộp thoại điền sẵn). Tạo danh mục dùng cùng hộp thoại với Sửa (tên + mô tả), bỏ trang `category-create.html`; `/categories/new` mở hộp thoại đó trên màn Quản lý danh mục. Đóng câu hỏi mở UI-03 (15/12/2026, chủ dự án quyết định) |
+| Q60 | Nhập bài học từ JSON và Học theo buổi (Phase 9, spec `docs/specs/SPEC-day-lessons-import.md`): định dạng `vocasmart-import` v1, một file một buổi; mỗi chủ đề từ vựng là một danh mục; từ và cấu trúc gắn buổi qua `lesson_id` (không qua danh mục), xóa buổi không xóa từ; buổi liên kết tới 12 thì qua `lesson_tense`; lộ trình tính theo **buổi đã nhập**, không theo ngày lịch (một buổi có thể kéo dài nhiều ngày), tổng số buổi trong cấu hình `vocasmart.lessons.roadmap-sessions` (90); thêm phạm vi ôn `LESSON`. Thay câu PRD Q9 "không có nhập/xuất" (16/12/2026, chủ dự án quyết định) |

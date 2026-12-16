@@ -62,6 +62,14 @@ public class GrammarTopic {
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
 
+	/** Buổi học chứa cấu trúc (chỉ CUSTOM) này, khi được nhập từ file (V9); null nếu thêm tay hoặc buổi đã bị xóa. */
+	@Column(name = "lesson_id")
+	private UUID lessonId;
+
+	/** Lần nhập đã tạo cấu trúc (chỉ CUSTOM) này (V9), dùng để hoàn tác; null nếu thêm tay. */
+	@Column(name = "import_batch_id")
+	private UUID importBatchId;
+
 	protected GrammarTopic() {
 	}
 
@@ -84,6 +92,14 @@ public class GrammarTopic {
 		this.example = example;
 		this.details = details;
 		this.updatedAt = now;
+	}
+
+	public UUID getLessonId() {
+		return lessonId;
+	}
+
+	public UUID getImportBatchId() {
+		return importBatchId;
 	}
 
 	public UUID getId() {
