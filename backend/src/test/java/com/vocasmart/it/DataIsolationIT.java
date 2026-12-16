@@ -76,7 +76,10 @@ class DataIsolationIT {
 			"DELETE /api/v1/conversations/{id}",
 			"POST /api/v1/imports/preview",
 			"POST /api/v1/imports",
-			"DELETE /api/v1/imports/{id}");
+			"DELETE /api/v1/imports/{id}",
+			"GET /api/v1/lessons/{session}",
+			"PUT /api/v1/lessons/{session}/status",
+			"DELETE /api/v1/lessons/{session}");
 
 	/** Endpoint không nhận ID tài nguyên nào: chỉ đọc/ghi dữ liệu của người đang đăng nhập (hoặc không cần đăng nhập). */
 	private static final Map<String, String> EXEMPT = Map.ofEntries(
@@ -110,6 +113,7 @@ class DataIsolationIT {
 			Map.entry("POST /api/v1/shadowing/lessons/{id}/attempts",
 					"ID là bài dùng chung; lượt luyện luôn ghi cho người gọi, body không có ID"),
 			Map.entry("GET /api/v1/imports", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
+			Map.entry("GET /api/v1/lessons", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
 			Map.entry("POST /api/v1/translations",
 					"Không có ID tài nguyên; chỉ gửi văn bản của người gọi tới AI, hạn mức tính theo người gọi"));
 
@@ -161,8 +165,10 @@ class DataIsolationIT {
 	/** Lượt luyện Shadowing của B. */
 	private UUID bAttempt;
 
-	/** Lần nhập bài học của B (Phase 9). */
+	/** Lần nhập bài học của B (Phase 9) và buổi học 7 mà nó tạo. */
 	private UUID bImport;
+
+	private UUID bLesson;
 
 	/** Bài Shadowing B đã luyện (dữ liệu chung, A cũng mở được). */
 	private UUID lesson;
@@ -203,6 +209,8 @@ class DataIsolationIT {
 		bImport = UUID.fromString(JsonPath.read(body(mockMvc.perform(b.json(post("/api/v1/imports"),
 				importBody(bLessonFile, null)))
 			.andExpect(status().isCreated())), "$.importId"));
+		bLesson = jdbc.queryForObject("select id from lesson where user_id = ? and session_number = 7", UUID.class,
+				b.id());
 
 		aCategory = createId(a, post("/api/v1/categories"), """
 				{"name": "Của A"}""");
@@ -267,7 +275,8 @@ class DataIsolationIT {
 				get("/api/v1/review-sessions/scopes").param("mode", "FLASHCARD"), get("/api/v1/dashboard"),
 				get("/api/v1/dashboard/calendar"), get("/api/v1/auth/me"), get("/api/v1/shadowing/lessons"),
 				get("/api/v1/shadowing/lessons").param("topic", "OFFICE"), get("/api/v1/shadowing/lessons/" + lesson),
-				get("/api/v1/conversations"), get("/api/v1/chat/suggested-topics"), get("/api/v1/imports"));
+				get("/api/v1/conversations"), get("/api/v1/chat/suggested-topics"), get("/api/v1/imports"),
+				get("/api/v1/lessons"));
 		for (MockHttpServletRequestBuilder request : lists) {
 			MockHttpServletResponse response = mockMvc.perform(request.with(a.session())).andReturn().getResponse();
 			assertThat(response.getStatus()).as(response.getContentAsString()).isLessThan(300);
@@ -337,7 +346,15 @@ class DataIsolationIT {
 				new Probe("POST /api/v1/imports", "nhập vào danh mục của B",
 						a.json(post("/api/v1/imports"), importBody(IMPORT_FILE, bCategory))),
 				new Probe("DELETE /api/v1/imports/{id}", "hoàn tác lần nhập của B",
-						write(delete("/api/v1/imports/" + bImport))));
+						write(delete("/api/v1/imports/" + bImport))),
+				new Probe("GET /api/v1/lessons/{session}", "buổi 7 chỉ B có", read(get("/api/v1/lessons/7"))),
+				new Probe("PUT /api/v1/lessons/{session}/status", "đổi trạng thái buổi 7 chỉ B có",
+						a.json(put("/api/v1/lessons/7/status"), "{\"status\": \"DONE\"}")),
+				new Probe("DELETE /api/v1/lessons/{session}", "xóa buổi 7 chỉ B có",
+						write(delete("/api/v1/lessons/7"))),
+				new Probe("POST /api/v1/review-sessions", "ôn theo buổi học của B",
+						a.json(post("/api/v1/review-sessions"), """
+								{"mode": "FLASHCARD", "scope": "LESSON", "lessonId": "%s"}""".formatted(bLesson))));
 	}
 
 	/** Body nhập bài học; {@code category} khác null ⇒ nhập chủ đề "Probe" vào danh mục đó. */

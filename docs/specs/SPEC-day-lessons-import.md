@@ -207,7 +207,7 @@ Quyết định:
 | `GET /lessons/{session}` | Chi tiết: buổi, `topics[]` (danh mục + từ), `grammar[]` (có `details`), `tenses[]`, `prevSession`, `nextSession` |
 | `PUT /lessons/{session}/status` | `status` |
 | `DELETE /lessons/{session}` | Xóa buổi, giữ từ và cấu trúc |
-| `GET /dashboard` | Thêm khối `roadmap` (buổi đang học, chủ đề, số từ cần ôn của buổi) |
+| `GET /lessons` (thẻ Tổng quan) | Thẻ *Lộ trình* ở Tổng quan dùng `roadmap` và `dueCount` của buổi đang học từ `GET /lessons`, không đổi `GET /dashboard` |
 
 Mọi endpoint lọc theo `@CurrentUser`, repository kế thừa `UserOwnedRepository`, có test A/B (người dùng A dùng `importId`/`session` của B ⇒ 404).
 

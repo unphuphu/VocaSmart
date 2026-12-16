@@ -104,6 +104,18 @@ public class GrammarService {
 		return get(userId, topicId);
 	}
 
+	/** Cấu trúc cá nhân của một buổi học, đầy đủ bài học chi tiết (PRD 4.12). */
+	@Transactional(readOnly = true)
+	public List<GrammarTopicResponse> listInLesson(UUID userId, UUID lessonId) {
+		return topics.findInLesson(userId, lessonId).stream().map(GrammarService::toResponse).toList();
+	}
+
+	/** Thì hệ thống đã học trong buổi (PRD 4.12, quyết định 2 của spec). */
+	@Transactional(readOnly = true)
+	public List<GrammarTopicResponse> tensesOfLesson(UUID userId, UUID lessonId) {
+		return topics.findTensesOfLesson(userId, lessonId).stream().map(GrammarService::toResponse).toList();
+	}
+
 	// ------------------------------------------------------------------ nhập bài học (PRD 4.11, Q60)
 
 	/** 12 thì hệ thống theo thứ tự của V2. */

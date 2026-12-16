@@ -419,8 +419,8 @@ erDiagram
 | Lesson | `GET /lessons?status=` | Danh sách buổi + `counts` + `roadmap { current, next, done, total }` |
 | | `GET /lessons/{session}` | Chi tiết: chủ đề (danh mục + từ), cấu trúc kèm `details`, thì liên kết, `prevSession`, `nextSession` |
 | | `PUT /lessons/{session}/status`, `DELETE /lessons/{session}` | Đổi trạng thái; xóa buổi (giữ từ và cấu trúc) |
-| Review | `POST /review-sessions` | Thêm `scope = LESSON` + `lessonId` |
-| Dashboard | `GET /dashboard` | Thêm khối `roadmap` |
+| Review | `POST /review-sessions` | Thêm `scope = LESSON` + `lessonId` (chế độ `FLASHCARD`, `DAILY`); `ReviewSessionView` thêm `lessonId`, `lessonSession` |
+| Dashboard | *(không đổi)* | Thẻ *Lộ trình* ở Tổng quan đọc `roadmap` của `GET /lessons` |
 
 ### 5.4. Quy tắc riêng cho màn Kiểm tra
 - **Gõ nghĩa:** `GET /review-sessions/{id}` không trả nghĩa của từ hiện tại, chỉ trả `term`, `partOfSpeech`, `categoryName`, `example` (nút *Gợi ý*). Nghĩa đúng chỉ có trong response của `POST /answers`. Chấm bài luôn ở backend.

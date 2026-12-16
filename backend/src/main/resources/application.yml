@@ -53,6 +53,9 @@ server:
 vocasmart:
   registration:
     invite-code: ${REGISTRATION_INVITE_CODE:}
+  # Lộ trình học theo buổi (Phase 9, kiến trúc mục 4.5, Q60): tổng số buổi hiển thị "Đang học: Buổi N / 90".
+  lessons:
+    roadmap-sessions: ${LESSONS_ROADMAP_SESSIONS:90}
   features:
     translation: ${FEATURE_TRANSLATION:false}
     chat: ${FEATURE_CHAT:false}

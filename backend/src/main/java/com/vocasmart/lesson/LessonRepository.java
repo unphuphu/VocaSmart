@@ -1,5 +1,6 @@
 package com.vocasmart.lesson;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,25 @@ interface LessonRepository extends UserOwnedRepository<Lesson, UUID> {
 	List<Lesson> findByUserIdAndIdIn(UUID userId, Collection<UUID> ids);
 
 	List<Lesson> findByUserIdOrderBySessionNumberAsc(UUID userId);
+
+	/** Mọi buổi của người dùng kèm số liệu, theo số buổi tăng dần (một truy vấn, không N+1). */
+	@Query(nativeQuery = true, value = """
+			select l.id as id, l.session_number as sessionNumber, l.title as title,
+			       cast(l.studied_from as text) as studiedFrom, cast(l.studied_to as text) as studiedTo,
+			       l.status as status,
+			       (select count(*) from word w where w.lesson_id = l.id and w.user_id = l.user_id) as wordCount,
+			       (select count(*) from word w where w.lesson_id = l.id and w.user_id = l.user_id
+			                                     and w.box >= 3) as masteredCount,
+			       (select count(*) from word w where w.lesson_id = l.id and w.user_id = l.user_id
+			                                     and w.next_review_at < :before) as dueCount,
+			       (select count(*) from grammar_topic g where g.lesson_id = l.id
+			                                              and g.owner_user_id = l.user_id) as grammarCount,
+			       (select count(*) from lesson_tense lt where lt.lesson_id = l.id) as tenseCount
+			from lesson l
+			where l.user_id = :userId
+			order by l.session_number
+			""")
+	List<LessonStats> findStats(@Param("userId") UUID userId, @Param("before") Instant before);
 
 	/** Liên kết buổi với một thì hệ thống; đã có thì bỏ qua. Chỉ liên kết buổi của chính {@code userId}. */
 	@Modifying

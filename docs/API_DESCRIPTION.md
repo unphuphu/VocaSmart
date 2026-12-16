@@ -445,6 +445,7 @@ Trạng thái một phiên (gọi là `ReviewSessionView`):
 | `id` | uuid \| null | Mã phiên. `null` khi phạm vi rỗng (không tạo phiên) |
 | `mode`, `scope` | string | Như bảng trên |
 | `categoryId`, `categoryName` | uuid, string \| null | Danh mục đã chọn, nếu có |
+| `lessonId`, `lessonSession` | uuid, int \| null | Buổi học của phạm vi `LESSON` (Phase 9), null với phạm vi khác hoặc khi buổi đã bị xóa |
 | `status` | `IN_PROGRESS` \| `COMPLETED` \| `ABANDONED` \| null | `null` khi phạm vi rỗng |
 | `total` | number | Số từ trong phiên (N) |
 | `answered` | number | Số từ đã trả lời |
@@ -491,11 +492,13 @@ Trạng thái một phiên (gọi là `ReviewSessionView`):
 { "mode": "FLASHCARD", "scope": "DUE_TODAY", "categoryId": null }
 ```
 
+- **Phạm vi `LESSON` (Phase 9, PRD 4.12):** `{ "mode": "FLASHCARD" | "DAILY", "scope": "LESSON", "lessonId": "<id buổi>" }` ⇒ mọi từ của buổi (tối đa 50); Flashcard theo `next_review_at` tăng dần, Gõ nghĩa ngẫu nhiên. Không kèm `categoryId`. Ô *Phạm vi* không liệt kê buổi học: màn Học theo buổi gửi `lessonId` trực tiếp.
+
 - **Output `200`:** `ReviewSessionView` của phiên mới, đứng ở từ đầu tiên.
   - **Phạm vi rỗng:** vẫn trả `200` với `id: null`, `status: null`, `total: 0`, `items: []`, `current: null`. Không tạo phiên và không bỏ dở phiên đang làm. Frontend hiện "Thêm từ mới" / "Chọn phạm vi khác".
 - **Lỗi:**
-  - `400 VALIDATION_ERROR`: thiếu `mode` hoặc `scope` (`errors.mode = "NotNull"`); tổ hợp sai (`errors.scope = "InvalidForMode"`); `CATEGORY` thiếu `categoryId` (`errors.categoryId = "NotNull"`).
-  - `404 NOT_FOUND`: `categoryId` không tồn tại hoặc của người khác.
+  - `400 VALIDATION_ERROR`: thiếu `mode` hoặc `scope` (`errors.mode = "NotNull"`); tổ hợp sai (`errors.scope = "InvalidForMode"`); `CATEGORY` thiếu `categoryId` (`errors.categoryId = "NotNull"`); `LESSON` thiếu `lessonId` (`errors.lessonId = "NotNull"`).
+  - `404 NOT_FOUND`: `categoryId` hoặc `lessonId` không tồn tại hoặc của người khác.
   - `401 UNAUTHENTICATED`, `403 CSRF_INVALID`.
 
 ### 4.3. `GET /api/v1/review-sessions/active`: phiên đang làm
@@ -1378,3 +1381,36 @@ Trạng thái mỗi dòng (`status`): `NEW` (sẽ tạo), `WARNING` (sẽ tạo,
 - **Mục đích:** xóa các từ và cấu trúc **do lần nhập này tạo** (từ chỉ được cập nhật thì giữ nguyên nội dung mới), xóa bản ghi lần nhập, và xóa buổi học nếu buổi không còn từ hay cấu trúc nào.
 - **Output `200`:** `{ deletedWords, deletedGrammar, lessonDeleted }`.
 - **Lỗi:** `404 NOT_FOUND` (không có hoặc của người khác), `401`, `403 CSRF_INVALID`.
+
+---
+
+## 13. Học theo buổi (`/lessons`, Phase 9)
+
+Buổi học tạo khi nhập bài (mục 12), xem lại thành một bài đầy đủ (PRD 4.12, kiến trúc mục 4.5, 5.3a, Q60). Buổi được gọi bằng **số buổi** (`session`, 1–365) trong lộ trình của chính người gọi; số buổi người khác có mà người gọi không có ⇒ `404`.
+
+`LessonSummary`: `{ session, title, studiedFrom, studiedTo, status, wordCount, masteredCount, masteredPercent, dueCount, grammarCount, tenseCount }`. `status`: `NOT_STARTED` (*Chưa học*), `IN_PROGRESS` (*Đang học*), `DONE` (*Đã học*). `masteredPercent` = từ hộp ≥ 3 / tổng số từ, làm tròn xuống; `dueCount` = số từ của buổi đến hạn hôm nay.
+
+### 13.1. `GET /api/v1/lessons?status=`: danh sách buổi
+
+- **Màn hình:** Bài học (`/lessons`), thẻ *Lộ trình* ở Tổng quan.
+- **Output `200`:** `{ items[], counts: { all, notStarted, inProgress, done }, roadmap: { current, currentTitle, next, done, imported, total } }`. `items` theo số buổi tăng dần, lọc theo `status` nếu có; `counts` luôn tính trên mọi buổi. `roadmap.current`: buổi lớn nhất chưa *Đã học* (mọi buổi đã học ⇒ buổi lớn nhất; chưa nhập buổi nào ⇒ `null`); `roadmap.next`: buổi lớn nhất đã nhập + 1 (`1` khi chưa có buổi nào, `null` khi đã tới buổi cuối); `roadmap.total`: cấu hình `vocasmart.lessons.roadmap-sessions` (90).
+- **Lỗi:** `400 VALIDATION_ERROR` (`status` sai giá trị), `401`.
+
+### 13.2. `GET /api/v1/lessons/{session}`: chi tiết buổi
+
+- **Output `200`:** `{ lesson: LessonSummary, prevSession, nextSession, topics[], grammar[], tenses[] }`.
+  - `topics[]`: `{ categoryId, categoryName, words[] }`, mỗi danh mục một khối theo thứ tự từ được nhập; `words[]` là `WordResponse` (mục 3).
+  - `grammar[]`: cấu trúc cá nhân của buổi, dạng `GrammarTopicResponse` **có** `details`.
+  - `tenses[]`: thì hệ thống liên kết với buổi, dạng `GrammarTopicResponse` (không có `details`, mở `/grammar/{id}` để xem bài).
+  - `prevSession`, `nextSession`: buổi đã nhập gần nhất trước/sau, `null` nếu không có.
+- **Lỗi:** `404 NOT_FOUND` (chưa nhập buổi này), `400 VALIDATION_ERROR` (`session` ngoài 1–365), `401`.
+
+### 13.3. `PUT /api/v1/lessons/{session}/status`: đổi trạng thái buổi
+
+- **Input:** `{ "status": "IN_PROGRESS" }`. **Output `200`:** `LessonSummary`.
+- **Lỗi:** `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `401`, `403 CSRF_INVALID`.
+
+### 13.4. `DELETE /api/v1/lessons/{session}`: xóa buổi
+
+- **Mục đích:** xóa buổi khỏi lộ trình; **từ và cấu trúc giữ nguyên** (vẫn ôn, tìm kiếm được), liên kết thì bị xóa theo. Muốn xóa cả từ thì hoàn tác lần nhập (mục 12.4).
+- **Output:** `204`. **Lỗi:** `404 NOT_FOUND`, `401`, `403 CSRF_INVALID`.

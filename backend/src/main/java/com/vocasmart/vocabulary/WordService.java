@@ -125,6 +125,18 @@ public class WordService {
 		words.delete(words.findByIdAndUserId(wordId, userId).orElseThrow(ApiException::notFound));
 	}
 
+	/** Mọi từ của một buổi học, theo thứ tự đã nhập, kèm tên danh mục (PRD 4.12). */
+	@Transactional(readOnly = true)
+	public List<WordResponse> listInLesson(UUID userId, UUID lessonId) {
+		List<Word> inLesson = words.findByUserIdAndLessonIdOrderByCreatedAtAscIdAsc(userId, lessonId);
+		Map<UUID, String> names = categories
+			.findByUserIdAndIdIn(userId, inLesson.stream().map(Word::getCategoryId).collect(Collectors.toSet()))
+			.stream()
+			.collect(Collectors.toMap(Category::getId, Category::getName));
+		Instant startOfTomorrow = startOfTomorrow(userId);
+		return inLesson.stream().map(word -> toResponse(word, names.get(word.getCategoryId()), startOfTomorrow)).toList();
+	}
+
 	// ------------------------------------------------------------------ nhập bài học (PRD 4.11, Q60)
 
 	/** Khóa so trùng ({@code ImportValidator.key}) của các từ đã có trong danh mục. */

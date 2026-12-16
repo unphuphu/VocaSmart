@@ -1103,7 +1103,7 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 **Kiểm chứng:** FE `lint`/`typecheck`/`test`/`build`. **Quy mô:** M.
 
 #### Task 59: API bài học + phạm vi ôn `LESSON`
-**Mô tả:** `GET /lessons` (kèm `roadmap`), `GET /lessons/{session}`, `PUT /lessons/{session}/status`, `DELETE /lessons/{session}`; thêm `LESSON` vào `ReviewScope` và `lessonId` vào `POST /review-sessions`, `GET /review-sessions/scopes`; thêm khối `roadmap` vào `GET /dashboard`.
+**Mô tả:** `GET /lessons` (kèm `roadmap`), `GET /lessons/{session}`, `PUT /lessons/{session}/status`, `DELETE /lessons/{session}`; thêm `LESSON` vào `ReviewScope` và `lessonId` vào `POST /review-sessions` (ô *Phạm vi* không liệt kê buổi; thẻ Tổng quan đọc `roadmap` của `GET /lessons`, không đổi `GET /dashboard`).
 
 **Tiêu chí nghiệm thu:**
 - [ ] `LessonIT`: chi tiết trả từ nhóm theo danh mục, cấu trúc kèm `details`, thì liên kết, `prevSession`/`nextSession` đúng khi có buổi bị bỏ trống; `roadmap` đúng (đang học, tiếp theo, đã học / 90); xóa buổi giữ từ.
