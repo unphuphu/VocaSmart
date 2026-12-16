@@ -73,7 +73,10 @@ class DataIsolationIT {
 			"PUT /api/v1/grammar/{id}/progress",
 			"GET /api/v1/conversations/{id}",
 			"POST /api/v1/conversations/{id}/messages",
-			"DELETE /api/v1/conversations/{id}");
+			"DELETE /api/v1/conversations/{id}",
+			"POST /api/v1/imports/preview",
+			"POST /api/v1/imports",
+			"DELETE /api/v1/imports/{id}");
 
 	/** Endpoint không nhận ID tài nguyên nào: chỉ đọc/ghi dữ liệu của người đang đăng nhập (hoặc không cần đăng nhập). */
 	private static final Map<String, String> EXEMPT = Map.ofEntries(
@@ -106,8 +109,14 @@ class DataIsolationIT {
 			Map.entry("POST /api/v1/conversations", "Tạo mới, body không có ID; hội thoại luôn ghi cho người gọi"),
 			Map.entry("POST /api/v1/shadowing/lessons/{id}/attempts",
 					"ID là bài dùng chung; lượt luyện luôn ghi cho người gọi, body không có ID"),
+			Map.entry("GET /api/v1/imports", "Danh sách; kiểm ở listEndpointsNeverShowOtherUsersData"),
 			Map.entry("POST /api/v1/translations",
 					"Không có ID tài nguyên; chỉ gửi văn bản của người gọi tới AI, hạn mức tính theo người gọi"));
+
+	/** File nhập tối thiểu của A, chủ đề "Probe" (A thử nhập chủ đề này vào danh mục của B). */
+	private static final String IMPORT_FILE = """
+			{"format": "vocasmart-import", "version": 1, "session": 3,
+			 "topics": [{"name": "Probe", "words": [{"term": "probe", "meaning": "thử"}]}]}""";
 
 	private static final String GRAMMAR_BODY = """
 			{"title": "Cấu trúc thử (Probe)", "formula": "S + V", "description": "Thử.", "example": "I go.\\n(Tôi đi.)"}""";
@@ -152,6 +161,9 @@ class DataIsolationIT {
 	/** Lượt luyện Shadowing của B. */
 	private UUID bAttempt;
 
+	/** Lần nhập bài học của B (Phase 9). */
+	private UUID bImport;
+
 	/** Bài Shadowing B đã luyện (dữ liệu chung, A cũng mở được). */
 	private UUID lesson;
 
@@ -183,6 +195,14 @@ class DataIsolationIT {
 				ShadowingIT.scores("[1, 77, 66, 71]"));
 
 		bConversation = createId(b, post("/api/v1/conversations"), "{\"topicInput\": \"Chủ đề của B\"}");
+
+		String bLessonFile = """
+				{"format": "vocasmart-import", "version": 1, "session": 7,
+				 "topics": [{"name": "%s chủ đề", "words": [{"term": "%sthree", "meaning": "ba"}]}]}"""
+			.formatted(bMarker, bMarker);
+		bImport = UUID.fromString(JsonPath.read(body(mockMvc.perform(b.json(post("/api/v1/imports"),
+				importBody(bLessonFile, null)))
+			.andExpect(status().isCreated())), "$.importId"));
 
 		aCategory = createId(a, post("/api/v1/categories"), """
 				{"name": "Của A"}""");
@@ -247,7 +267,7 @@ class DataIsolationIT {
 				get("/api/v1/review-sessions/scopes").param("mode", "FLASHCARD"), get("/api/v1/dashboard"),
 				get("/api/v1/dashboard/calendar"), get("/api/v1/auth/me"), get("/api/v1/shadowing/lessons"),
 				get("/api/v1/shadowing/lessons").param("topic", "OFFICE"), get("/api/v1/shadowing/lessons/" + lesson),
-				get("/api/v1/conversations"), get("/api/v1/chat/suggested-topics"));
+				get("/api/v1/conversations"), get("/api/v1/chat/suggested-topics"), get("/api/v1/imports"));
 		for (MockHttpServletRequestBuilder request : lists) {
 			MockHttpServletResponse response = mockMvc.perform(request.with(a.session())).andReturn().getResponse();
 			assertThat(response.getStatus()).as(response.getContentAsString()).isLessThan(300);
@@ -311,7 +331,25 @@ class DataIsolationIT {
 				new Probe("POST /api/v1/conversations/{id}/messages", "gửi tin vào hội thoại của B",
 						a.json(post("/api/v1/conversations/" + bConversation + "/messages"), "{\"content\": \"Hello\"}")),
 				new Probe("DELETE /api/v1/conversations/{id}", "xóa hội thoại của B",
-						write(delete("/api/v1/conversations/" + bConversation))));
+						write(delete("/api/v1/conversations/" + bConversation))),
+				new Probe("POST /api/v1/imports/preview", "xem trước nhập vào danh mục của B",
+						a.json(post("/api/v1/imports/preview"), importBody(IMPORT_FILE, bCategory))),
+				new Probe("POST /api/v1/imports", "nhập vào danh mục của B",
+						a.json(post("/api/v1/imports"), importBody(IMPORT_FILE, bCategory))),
+				new Probe("DELETE /api/v1/imports/{id}", "hoàn tác lần nhập của B",
+						write(delete("/api/v1/imports/" + bImport))));
+	}
+
+	/** Body nhập bài học; {@code category} khác null ⇒ nhập chủ đề "Probe" vào danh mục đó. */
+	private static String importBody(String file, UUID category) {
+		Map<String, Object> options = new LinkedHashMap<>();
+		if (category != null) {
+			options.put("topicCategories", Map.of("Probe", category.toString()));
+		}
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("content", file);
+		body.put("options", options);
+		return tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsString(body);
 	}
 
 	/** Mapping của ứng dụng dạng {@code "METHOD /path"}, bỏ qua springdoc, actuator và trang lỗi của Spring Boot. */
@@ -356,6 +394,9 @@ class DataIsolationIT {
 				jdbc.queryForList("select * from grammar_progress where user_id = ? order by topic_id", id));
 		snapshot.put("shadowing_attempt",
 				jdbc.queryForList("select * from shadowing_attempt where user_id = ? order by id", id));
+		snapshot.put("lesson", jdbc.queryForList("select * from lesson where user_id = ? order by id", id));
+		snapshot.put("import_batch",
+				jdbc.queryForList("select * from import_batch where user_id = ? order by id", id));
 		snapshot.put("conversation", jdbc.queryForList("select * from conversation where user_id = ? order by id", id));
 		snapshot.put("chat_message", jdbc.queryForList("""
 				select m.* from chat_message m join conversation c on c.id = m.conversation_id
