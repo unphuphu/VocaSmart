@@ -1,0 +1,444 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 27,
+  "topics": [
+    {
+      "name": "Công tác & di chuyển",
+      "description": "Từ vựng cho chuyến công tác: lịch trình, sân bay, hành lý, chuyến bay và phương tiện đi lại.",
+      "words": [
+        {
+          "term": "business trip",
+          "partOfSpeech": "NOUN",
+          "meaning": "chuyến công tác",
+          "example": "I'm going on a business trip to Singapore next week.",
+          "exampleMeaning": "Tôi sẽ đi công tác Singapore vào tuần tới."
+        },
+        {
+          "term": "itinerary",
+          "partOfSpeech": "NOUN",
+          "meaning": "lịch trình chuyến đi",
+          "example": "The travel agent emailed me the itinerary for the conference.",
+          "exampleMeaning": "Đại lý du lịch đã gửi email cho tôi lịch trình cho hội nghị."
+        },
+        {
+          "term": "depart",
+          "partOfSpeech": "VERB",
+          "meaning": "khởi hành, rời đi",
+          "example": "The flight to Tokyo departs at 7:15 a.m.",
+          "exampleMeaning": "Chuyến bay đi Tokyo khởi hành lúc 7 giờ 15 sáng."
+        },
+        {
+          "term": "departure",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự khởi hành, chuyến đi",
+          "example": "Please arrive at the airport two hours before departure.",
+          "exampleMeaning": "Vui lòng đến sân bay hai giờ trước giờ khởi hành."
+        },
+        {
+          "term": "arrival",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự đến nơi",
+          "example": "Our driver will meet you at the arrival gate.",
+          "exampleMeaning": "Tài xế của chúng tôi sẽ đón bạn ở cửa đến."
+        },
+        {
+          "term": "destination",
+          "partOfSpeech": "NOUN",
+          "meaning": "điểm đến",
+          "example": "Bangkok is a popular destination for business conferences.",
+          "exampleMeaning": "Bangkok là điểm đến phổ biến cho các hội nghị kinh doanh."
+        },
+        {
+          "term": "boarding pass",
+          "partOfSpeech": "NOUN",
+          "meaning": "thẻ lên máy bay",
+          "example": "You can show your boarding pass on your phone.",
+          "exampleMeaning": "Bạn có thể xuất trình thẻ lên máy bay trên điện thoại."
+        },
+        {
+          "term": "luggage",
+          "partOfSpeech": "NOUN",
+          "meaning": "hành lý",
+          "example": "Each passenger may bring one piece of carry-on luggage.",
+          "exampleMeaning": "Mỗi hành khách được mang một kiện hành lý xách tay."
+        },
+        {
+          "term": "baggage claim",
+          "partOfSpeech": "NOUN",
+          "meaning": "khu nhận hành lý",
+          "example": "I'll meet you at baggage claim after the flight lands.",
+          "exampleMeaning": "Tôi sẽ gặp bạn ở khu nhận hành lý sau khi máy bay hạ cánh."
+        },
+        {
+          "term": "check in",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "làm thủ tục, nhận phòng",
+          "example": "You can check in online 24 hours before your flight.",
+          "exampleMeaning": "Bạn có thể làm thủ tục trực tuyến 24 giờ trước chuyến bay."
+        },
+        {
+          "term": "round-trip",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "khứ hồi",
+          "example": "A round-trip ticket to Da Nang costs about three million dong.",
+          "exampleMeaning": "Vé khứ hồi đi Đà Nẵng có giá khoảng ba triệu đồng."
+        },
+        {
+          "term": "delay",
+          "partOfSpeech": "VERB",
+          "meaning": "trì hoãn, làm chậm",
+          "example": "Our flight was delayed for two hours due to bad weather.",
+          "exampleMeaning": "Chuyến bay của chúng tôi bị hoãn hai giờ do thời tiết xấu."
+        },
+        {
+          "term": "layover",
+          "partOfSpeech": "NOUN",
+          "meaning": "thời gian quá cảnh, điểm dừng chờ",
+          "example": "There is a three-hour layover in Seoul.",
+          "exampleMeaning": "Có ba giờ quá cảnh ở Seoul."
+        },
+        {
+          "term": "transportation",
+          "partOfSpeech": "NOUN",
+          "meaning": "phương tiện đi lại, sự vận chuyển",
+          "example": "The company will provide transportation from the hotel to the conference center.",
+          "exampleMeaning": "Công ty sẽ bố trí phương tiện đưa đón từ khách sạn đến trung tâm hội nghị."
+        },
+        {
+          "term": "commute",
+          "partOfSpeech": "VERB",
+          "meaning": "đi làm hằng ngày, đi lại giữa nhà và nơi làm",
+          "example": "Many employees commute to the office by motorbike.",
+          "exampleMeaning": "Nhiều nhân viên đi làm bằng xe máy."
+        },
+        {
+          "term": "fare",
+          "partOfSpeech": "NOUN",
+          "meaning": "giá vé, tiền vé",
+          "example": "The taxi fare from the airport is about 200,000 dong.",
+          "exampleMeaning": "Giá taxi từ sân bay khoảng 200.000 đồng."
+        },
+        {
+          "term": "aisle seat",
+          "partOfSpeech": "NOUN",
+          "meaning": "ghế cạnh lối đi",
+          "example": "I always ask for an aisle seat on long flights.",
+          "exampleMeaning": "Tôi luôn xin ghế cạnh lối đi trên các chuyến bay dài."
+        },
+        {
+          "term": "rental car",
+          "partOfSpeech": "NOUN",
+          "meaning": "xe thuê",
+          "example": "We booked a rental car for the three-day visit to the factory.",
+          "exampleMeaning": "Chúng tôi đã đặt một chiếc xe thuê cho chuyến thăm nhà máy ba ngày."
+        },
+        {
+          "term": "passport",
+          "partOfSpeech": "NOUN",
+          "meaning": "hộ chiếu",
+          "example": "Make sure your passport is valid for at least six months.",
+          "exampleMeaning": "Hãy chắc chắn hộ chiếu của bạn còn hạn ít nhất sáu tháng."
+        },
+        {
+          "term": "board",
+          "partOfSpeech": "VERB",
+          "meaning": "lên máy bay, lên tàu xe",
+          "example": "Passengers in rows 20 to 35 may now board the plane.",
+          "exampleMeaning": "Hành khách ở hàng 20 đến 35 bây giờ có thể lên máy bay."
+        }
+      ]
+    },
+    {
+      "name": "Khách sạn & nhà hàng",
+      "description": "Từ vựng về đặt phòng, nhận và trả phòng, tiện nghi khách sạn, đặt bàn và tiếp khách ở nhà hàng.",
+      "words": [
+        {
+          "term": "accommodation",
+          "partOfSpeech": "NOUN",
+          "meaning": "chỗ ở, nơi lưu trú",
+          "example": "The conference fee includes accommodation for three nights.",
+          "exampleMeaning": "Phí hội nghị đã bao gồm chỗ ở ba đêm."
+        },
+        {
+          "term": "reservation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự đặt chỗ, sự đặt phòng",
+          "example": "I made a reservation for six people at 7 p.m.",
+          "exampleMeaning": "Tôi đã đặt bàn cho sáu người lúc 7 giờ tối."
+        },
+        {
+          "term": "reserve",
+          "partOfSpeech": "VERB",
+          "meaning": "đặt trước, giữ chỗ",
+          "example": "We reserved a meeting room at the hotel for the client presentation.",
+          "exampleMeaning": "Chúng tôi đã đặt trước một phòng họp ở khách sạn cho buổi thuyết trình với khách hàng."
+        },
+        {
+          "term": "book",
+          "partOfSpeech": "VERB",
+          "meaning": "đặt chỗ, đặt phòng",
+          "example": "Please book a hotel near the conference venue.",
+          "exampleMeaning": "Vui lòng đặt khách sạn gần địa điểm hội nghị."
+        },
+        {
+          "term": "check out",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "trả phòng",
+          "example": "Guests must check out by 12 noon.",
+          "exampleMeaning": "Khách phải trả phòng trước 12 giờ trưa."
+        },
+        {
+          "term": "front desk",
+          "partOfSpeech": "NOUN",
+          "meaning": "quầy lễ tân",
+          "example": "You can leave your luggage at the front desk.",
+          "exampleMeaning": "Bạn có thể gửi hành lý ở quầy lễ tân."
+        },
+        {
+          "term": "amenities",
+          "partOfSpeech": "NOUN",
+          "meaning": "tiện nghi, tiện ích",
+          "example": "The hotel's amenities include a gym, a pool and free Wi-Fi.",
+          "exampleMeaning": "Tiện nghi của khách sạn gồm phòng tập, hồ bơi và Wi-Fi miễn phí."
+        },
+        {
+          "term": "complimentary",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "miễn phí, tặng kèm",
+          "example": "All guests receive a complimentary breakfast.",
+          "exampleMeaning": "Tất cả khách được tặng bữa sáng miễn phí."
+        },
+        {
+          "term": "room service",
+          "partOfSpeech": "NOUN",
+          "meaning": "dịch vụ phục vụ tại phòng",
+          "example": "I ordered room service because I had to finish my slides.",
+          "exampleMeaning": "Tôi gọi phục vụ tại phòng vì phải làm xong slide."
+        },
+        {
+          "term": "suite",
+          "partOfSpeech": "NOUN",
+          "meaning": "phòng hạng sang, dãy phòng",
+          "example": "The CEO stayed in a suite on the top floor.",
+          "exampleMeaning": "Giám đốc điều hành ở trong một phòng hạng sang trên tầng cao nhất."
+        },
+        {
+          "term": "cater",
+          "partOfSpeech": "VERB",
+          "meaning": "cung cấp đồ ăn uống, phục vụ tiệc",
+          "example": "A local restaurant will cater the year-end party.",
+          "exampleMeaning": "Một nhà hàng địa phương sẽ cung cấp đồ ăn cho tiệc cuối năm."
+        },
+        {
+          "term": "catering",
+          "partOfSpeech": "NOUN",
+          "meaning": "dịch vụ ăn uống",
+          "example": "The catering for the workshop costs 150,000 dong per person.",
+          "exampleMeaning": "Dịch vụ ăn uống cho buổi hội thảo có giá 150.000 đồng mỗi người."
+        },
+        {
+          "term": "dine",
+          "partOfSpeech": "VERB",
+          "meaning": "dùng bữa, ăn tối",
+          "example": "We dined with our Japanese partners at a seafood restaurant.",
+          "exampleMeaning": "Chúng tôi đã ăn tối với đối tác Nhật tại một nhà hàng hải sản."
+        },
+        {
+          "term": "cuisine",
+          "partOfSpeech": "NOUN",
+          "meaning": "ẩm thực, món ăn",
+          "example": "The hotel restaurant serves traditional Vietnamese cuisine.",
+          "exampleMeaning": "Nhà hàng của khách sạn phục vụ ẩm thực truyền thống Việt Nam."
+        },
+        {
+          "term": "beverage",
+          "partOfSpeech": "NOUN",
+          "meaning": "đồ uống",
+          "example": "Snacks and beverages will be served during the break.",
+          "exampleMeaning": "Đồ ăn nhẹ và đồ uống sẽ được phục vụ trong giờ giải lao."
+        },
+        {
+          "term": "appetizer",
+          "partOfSpeech": "NOUN",
+          "meaning": "món khai vị",
+          "example": "We ordered spring rolls as an appetizer.",
+          "exampleMeaning": "Chúng tôi gọi chả giò làm món khai vị."
+        },
+        {
+          "term": "bill",
+          "partOfSpeech": "NOUN",
+          "meaning": "hóa đơn tính tiền, phiếu tính tiền",
+          "example": "Could we have the bill, please?",
+          "exampleMeaning": "Cho chúng tôi xin hóa đơn tính tiền được không?"
+        },
+        {
+          "term": "tip",
+          "partOfSpeech": "NOUN",
+          "meaning": "tiền boa",
+          "example": "In Japan, leaving a tip is not common.",
+          "exampleMeaning": "Ở Nhật Bản, để lại tiền boa không phổ biến."
+        },
+        {
+          "term": "venue",
+          "partOfSpeech": "NOUN",
+          "meaning": "địa điểm tổ chức",
+          "example": "The venue for the product launch has not been decided yet.",
+          "exampleMeaning": "Địa điểm tổ chức buổi ra mắt sản phẩm vẫn chưa được quyết định."
+        },
+        {
+          "term": "fully booked",
+          "partOfSpeech": "PHRASE",
+          "meaning": "kín chỗ, hết phòng",
+          "example": "The hotel is fully booked during the conference week.",
+          "exampleMeaning": "Khách sạn đã kín phòng trong tuần hội nghị."
+        }
+      ]
+    }
+  ],
+  "tenses": [
+    "Future Simple"
+  ],
+  "grammar": [
+    {
+      "title": "Câu điều kiện loại 1 (First conditional)",
+      "formula": "If + S + V hiện tại đơn, S + will/can/may + V | Unless + S + V = If + S + not V | As long as + S + V = miễn là",
+      "description": "Câu điều kiện loại 1 diễn tả điều có thể xảy ra ở hiện tại hoặc tương lai và kết quả của nó. Mệnh đề if dùng thì hiện tại đơn, không dùng will.",
+      "example": "If the flight is delayed, we will reschedule the meeting.\n(Nếu chuyến bay bị hoãn, chúng tôi sẽ dời lịch cuộc họp.)",
+      "details": "## Cấu trúc cơ bản\n| If + S + V(s/es), S + will + V nguyên mẫu\n| S + will + V + if + S + V(s/es)\n- Mệnh đề if dùng hiện tại đơn dù đang nói về tương lai\n- Khi mệnh đề if đứng đầu câu, có dấu phẩy ngăn cách hai mệnh đề\n> If you book today, you will get a 15 percent discount.\n= Nếu bạn đặt hôm nay, bạn sẽ được giảm giá 15%.\n> We will miss the flight if we don't leave now.\n= Chúng ta sẽ lỡ chuyến bay nếu không đi ngay bây giờ.\n## Mệnh đề chính có thể dùng\n| can / may / should / must + V\n| Câu mệnh lệnh: If you need help, call the front desk.\n> If you need a taxi, please call the front desk.\n= Nếu bạn cần taxi, vui lòng gọi quầy lễ tân.\n## Unless và as long as\n| Unless + S + V khẳng định = If + S + do/does not + V\n| As long as / Provided that + S + V = miễn là, với điều kiện là\n> Unless you check in online, you will have to wait at the counter.\n= Nếu bạn không làm thủ tục trực tuyến, bạn sẽ phải chờ ở quầy.\n> The company will pay for your hotel as long as you keep the receipt.\n= Công ty sẽ chi trả tiền khách sạn miễn là bạn giữ biên lai.\n## Lỗi thường gặp\n1. Sai: If it will rain, we will cancel the trip → Đúng: If it rains, we will cancel the trip\n2. Sai: Unless you don't book early → Đúng: Unless you book early\n3. Sai: If he come late → Đúng: If he comes late\n4. Đừng nhầm in case với if: Take an umbrella in case it rains = mang ô phòng khi trời mưa\n## Mẹo làm bài TOEIC\n1. Mệnh đề còn lại có will hoặc can + V → mệnh đề if chia hiện tại đơn\n2. Chỗ trống nối hai mệnh đề, nghĩa là nếu không → unless\n3. Nghĩa là miễn là, chỉ cần → as long as, provided that\n4. Đáp án will + V nằm trong mệnh đề if gần như luôn sai\n## Ghi nhớ nhanh\n| If + hiện tại đơn, will + V\n| Unless = If not, không thêm not\n| As long as = miễn là"
+    },
+    {
+      "title": "Danh động từ và động từ nguyên mẫu có to (Gerunds and infinitives)",
+      "formula": "avoid/consider/finish/suggest + V-ing | plan/decide/want/agree/expect + to V | giới từ + V-ing",
+      "description": "Một số động từ đi với V-ing, một số khác đi với to V, cần học theo nhóm. Sau giới từ luôn dùng V-ing.",
+      "example": "We are considering booking a larger venue.\n(Chúng tôi đang cân nhắc đặt một địa điểm lớn hơn.)",
+      "details": "## Động từ + V-ing\n| avoid, consider, finish, suggest, recommend, mind, postpone, keep, enjoy + V-ing\n> We are considering booking a larger venue.\n= Chúng tôi đang cân nhắc đặt một địa điểm lớn hơn.\n> Would you mind changing my seat to an aisle seat?\n= Bạn có phiền đổi chỗ của tôi sang ghế cạnh lối đi không?\n## Động từ + to V\n| plan, decide, want, hope, agree, expect, need, offer, refuse, promise, afford + to V\n| ask / allow / encourage / require + O + to V\n> The manager decided to cancel the business trip.\n= Quản lý quyết định hủy chuyến công tác.\n> The hotel allows guests to check out late on Sundays.\n= Khách sạn cho phép khách trả phòng muộn vào Chủ nhật.\n## Giới từ + V-ing\n| in, on, at, for, about, without, before, after, by + V-ing\n| look forward to / be used to / be committed to + V-ing, vì to ở đây là giới từ\n> Thank you for choosing our hotel.\n= Cảm ơn bạn đã chọn khách sạn của chúng tôi.\n> We look forward to meeting you in Osaka.\n= Chúng tôi mong được gặp bạn ở Osaka.\n## Lỗi thường gặp\n1. Sai: avoid to travel → Đúng: avoid traveling\n2. Sai: plan visiting → Đúng: plan to visit\n3. Sai: look forward to meet → Đúng: look forward to meeting\n4. Sai: before to leave → Đúng: before leaving\n## Mẹo làm bài TOEIC\n1. Ngay sau giới từ như for, by, without, before, after → chọn V-ing\n2. Nhận ra cụm có to là giới từ: look forward to, be committed to, be dedicated to, in addition to → V-ing\n3. Chỗ trống sau in order, plan, decide, ask + O → to V\n4. Học thuộc nhóm động từ + V-ing ngắn gọn: avoid, consider, finish, suggest, recommend\n## Ghi nhớ nhanh\n| avoid/consider/finish/suggest + V-ing\n| plan/decide/want/agree/expect + to V\n| giới từ + V-ing ; look forward to + V-ing"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "If the flight ___ on time, we will arrive in Singapore before noon.",
+      "options": [
+        "will depart",
+        "departs",
+        "departed",
+        "departing"
+      ],
+      "answer": 1,
+      "explanation": "Câu điều kiện loại 1: mệnh đề chính có will arrive nên mệnh đề if dùng hiện tại đơn → departs."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "___ you check in online, you will need to wait in line at the counter.",
+      "options": [
+        "Unless",
+        "If",
+        "As long as",
+        "Because"
+      ],
+      "answer": 0,
+      "explanation": "Nghĩa đúng: nếu bạn không làm thủ tục trực tuyến thì phải xếp hàng → Unless = If not. If, As long as, Because đều làm câu vô lý."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The finance team suggested ___ a cheaper hotel near the venue.",
+      "options": [
+        "to book",
+        "book",
+        "booking",
+        "booked"
+      ],
+      "answer": 2,
+      "explanation": "suggest + V-ing → suggested booking. Không dùng suggest to V."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "We look forward to ___ you at the conference in Osaka.",
+      "options": [
+        "welcome",
+        "to welcome",
+        "welcomed",
+        "welcoming"
+      ],
+      "answer": 3,
+      "explanation": "look forward to + V-ing vì to là giới từ → welcoming. Đây là bẫy rất hay gặp trong email TOEIC."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "All guests receive a ___ breakfast during their stay.",
+      "options": [
+        "complement",
+        "complimentary",
+        "complimented",
+        "complimenting"
+      ],
+      "answer": 1,
+      "explanation": "Trước danh từ breakfast cần tính từ mang nghĩa miễn phí → complimentary. complement là động từ hoặc danh từ có nghĩa bổ sung."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Please arrive at the gate 30 minutes before ___.",
+      "options": [
+        "depart",
+        "departs",
+        "to depart",
+        "departure"
+      ],
+      "answer": 3,
+      "explanation": "Sau giới từ before cần danh từ hoặc V-ing → departure. Các dạng depart, departs, to depart không đứng sau giới từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Where is the baggage claim area?",
+      "options": [
+        "I claimed it yesterday.",
+        "Downstairs, next to exit B.",
+        "Around three bags."
+      ],
+      "answer": 1,
+      "explanation": "Where hỏi nơi chốn → Downstairs, next to exit B. claimed là bẫy lặp âm; Around three bags trả lời How many."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Would you like a window seat or an aisle seat?",
+      "options": [
+        "Yes, I would.",
+        "I'll see you there.",
+        "The aisle, please."
+      ],
+      "answer": 2,
+      "explanation": "Câu hỏi lựa chọn A or B → chọn một trong hai: The aisle, please. Yes không trả lời câu hỏi lựa chọn; I'll là bẫy phát âm giống aisle."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Have you booked the accommodation for the conference?",
+      "options": [
+        "Yes, at a hotel near the venue.",
+        "I read that book last month.",
+        "The conference room is small."
+      ],
+      "answer": 0,
+      "explanation": "Câu hỏi Yes/No → Yes, at a hotel near the venue. book ở đáp án B là danh từ quyển sách, bẫy đồng âm với động từ booked."
+    }
+  ]
+}

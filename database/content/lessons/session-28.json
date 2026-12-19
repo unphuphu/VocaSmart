@@ -1,0 +1,442 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 28,
+  "topics": [
+    {
+      "name": "Marketing & bán hàng",
+      "description": "Từ vựng về chiến dịch quảng cáo, nghiên cứu thị trường, đối thủ cạnh tranh và ra mắt sản phẩm.",
+      "words": [
+        {
+          "term": "advertise",
+          "partOfSpeech": "VERB",
+          "meaning": "quảng cáo",
+          "example": "We advertise our software mainly on social media.",
+          "exampleMeaning": "Chúng tôi quảng cáo phần mềm chủ yếu trên mạng xã hội."
+        },
+        {
+          "term": "advertisement",
+          "partOfSpeech": "NOUN",
+          "meaning": "mẩu quảng cáo",
+          "example": "The advertisement for the new app appeared in several newspapers.",
+          "exampleMeaning": "Mẩu quảng cáo cho ứng dụng mới xuất hiện trên nhiều tờ báo."
+        },
+        {
+          "term": "campaign",
+          "partOfSpeech": "NOUN",
+          "meaning": "chiến dịch",
+          "example": "The marketing campaign increased website traffic by 40 percent.",
+          "exampleMeaning": "Chiến dịch marketing đã làm tăng lượng truy cập trang web 40%."
+        },
+        {
+          "term": "promotional",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "mang tính quảng bá, khuyến mãi",
+          "example": "Promotional prices are valid until the end of the month.",
+          "exampleMeaning": "Giá khuyến mãi có hiệu lực đến cuối tháng."
+        },
+        {
+          "term": "target",
+          "partOfSpeech": "VERB",
+          "meaning": "nhắm đến, hướng tới",
+          "example": "The new product targets small and medium-sized businesses.",
+          "exampleMeaning": "Sản phẩm mới nhắm đến các doanh nghiệp vừa và nhỏ."
+        },
+        {
+          "term": "market research",
+          "partOfSpeech": "NOUN",
+          "meaning": "nghiên cứu thị trường",
+          "example": "Market research shows that customers want a simpler interface.",
+          "exampleMeaning": "Nghiên cứu thị trường cho thấy khách hàng muốn giao diện đơn giản hơn."
+        },
+        {
+          "term": "survey",
+          "partOfSpeech": "NOUN",
+          "meaning": "cuộc khảo sát, bản khảo sát",
+          "example": "We sent a short survey to 2,000 users.",
+          "exampleMeaning": "Chúng tôi đã gửi một bản khảo sát ngắn đến 2.000 người dùng."
+        },
+        {
+          "term": "consumer",
+          "partOfSpeech": "NOUN",
+          "meaning": "người tiêu dùng",
+          "example": "Consumers are becoming more interested in online banking.",
+          "exampleMeaning": "Người tiêu dùng ngày càng quan tâm đến ngân hàng trực tuyến."
+        },
+        {
+          "term": "competitor",
+          "partOfSpeech": "NOUN",
+          "meaning": "đối thủ cạnh tranh",
+          "example": "Our main competitor lowered its prices last week.",
+          "exampleMeaning": "Đối thủ cạnh tranh chính của chúng tôi đã giảm giá tuần trước."
+        },
+        {
+          "term": "competitive",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "cạnh tranh, có tính cạnh tranh",
+          "example": "The IT market in Vietnam is highly competitive.",
+          "exampleMeaning": "Thị trường IT ở Việt Nam có tính cạnh tranh rất cao."
+        },
+        {
+          "term": "launch",
+          "partOfSpeech": "VERB",
+          "meaning": "ra mắt, tung ra",
+          "example": "The company will launch its new mobile app in March.",
+          "exampleMeaning": "Công ty sẽ ra mắt ứng dụng di động mới vào tháng Ba."
+        },
+        {
+          "term": "brand",
+          "partOfSpeech": "NOUN",
+          "meaning": "thương hiệu",
+          "example": "A strong brand helps customers trust your product.",
+          "exampleMeaning": "Một thương hiệu mạnh giúp khách hàng tin tưởng sản phẩm của bạn."
+        },
+        {
+          "term": "sales representative",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhân viên kinh doanh, đại diện bán hàng",
+          "example": "A sales representative will contact you to arrange a demo.",
+          "exampleMeaning": "Một nhân viên kinh doanh sẽ liên hệ với bạn để sắp xếp buổi demo."
+        },
+        {
+          "term": "demand",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhu cầu",
+          "example": "There is a growing demand for cloud services.",
+          "exampleMeaning": "Nhu cầu về dịch vụ đám mây ngày càng tăng."
+        },
+        {
+          "term": "boost",
+          "partOfSpeech": "VERB",
+          "meaning": "thúc đẩy, làm tăng",
+          "example": "The holiday discount helped boost sales.",
+          "exampleMeaning": "Chương trình giảm giá dịp lễ đã giúp thúc đẩy doanh số."
+        },
+        {
+          "term": "attract",
+          "partOfSpeech": "VERB",
+          "meaning": "thu hút",
+          "example": "The free trial attracted many new customers.",
+          "exampleMeaning": "Bản dùng thử miễn phí đã thu hút nhiều khách hàng mới."
+        },
+        {
+          "term": "potential",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "tiềm năng",
+          "example": "We met several potential clients at the trade fair.",
+          "exampleMeaning": "Chúng tôi đã gặp vài khách hàng tiềm năng tại hội chợ thương mại."
+        },
+        {
+          "term": "trend",
+          "partOfSpeech": "NOUN",
+          "meaning": "xu hướng",
+          "example": "AI tools are one of the biggest trends in software development.",
+          "exampleMeaning": "Công cụ AI là một trong những xu hướng lớn nhất trong phát triển phần mềm."
+        },
+        {
+          "term": "commercial",
+          "partOfSpeech": "NOUN",
+          "meaning": "đoạn quảng cáo truyền hình, quảng cáo phát thanh",
+          "example": "The company hired a famous actor to appear in its TV commercial.",
+          "exampleMeaning": "Công ty đã thuê một diễn viên nổi tiếng xuất hiện trong quảng cáo truyền hình của mình."
+        },
+        {
+          "term": "word of mouth",
+          "partOfSpeech": "PHRASE",
+          "meaning": "truyền miệng",
+          "example": "Most of our new clients found us through word of mouth.",
+          "exampleMeaning": "Hầu hết khách hàng mới tìm đến chúng tôi qua hình thức truyền miệng."
+        }
+      ]
+    },
+    {
+      "name": "Chăm sóc khách hàng",
+      "description": "Từ vựng để xử lý khiếu nại, xin lỗi, đổi trả, bảo hành và đo mức độ hài lòng của khách hàng.",
+      "words": [
+        {
+          "term": "complaint",
+          "partOfSpeech": "NOUN",
+          "meaning": "lời phàn nàn, khiếu nại",
+          "example": "We received a complaint about the slow loading time.",
+          "exampleMeaning": "Chúng tôi nhận được một khiếu nại về thời gian tải chậm."
+        },
+        {
+          "term": "complain",
+          "partOfSpeech": "VERB",
+          "meaning": "phàn nàn, khiếu nại",
+          "example": "Several users complained about the new layout.",
+          "exampleMeaning": "Một số người dùng phàn nàn về bố cục mới."
+        },
+        {
+          "term": "customer service",
+          "partOfSpeech": "NOUN",
+          "meaning": "dịch vụ khách hàng, bộ phận chăm sóc khách hàng",
+          "example": "Please call customer service if you have any questions.",
+          "exampleMeaning": "Vui lòng gọi bộ phận chăm sóc khách hàng nếu bạn có câu hỏi."
+        },
+        {
+          "term": "satisfaction",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự hài lòng",
+          "example": "Customer satisfaction increased after we added live chat.",
+          "exampleMeaning": "Sự hài lòng của khách hàng tăng lên sau khi chúng tôi thêm chat trực tiếp."
+        },
+        {
+          "term": "satisfied",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "hài lòng",
+          "example": "Most clients were satisfied with the new features.",
+          "exampleMeaning": "Hầu hết khách hàng hài lòng với các tính năng mới."
+        },
+        {
+          "term": "dissatisfied",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "không hài lòng, bất mãn",
+          "example": "If you are dissatisfied with our service, please let us know.",
+          "exampleMeaning": "Nếu bạn không hài lòng với dịch vụ của chúng tôi, hãy cho chúng tôi biết."
+        },
+        {
+          "term": "feedback",
+          "partOfSpeech": "NOUN",
+          "meaning": "phản hồi, ý kiến đóng góp",
+          "example": "We use customer feedback to improve our products.",
+          "exampleMeaning": "Chúng tôi dùng ý kiến phản hồi của khách hàng để cải thiện sản phẩm."
+        },
+        {
+          "term": "resolve",
+          "partOfSpeech": "VERB",
+          "meaning": "giải quyết",
+          "example": "The support team resolved the problem within an hour.",
+          "exampleMeaning": "Đội hỗ trợ đã giải quyết sự cố trong vòng một giờ."
+        },
+        {
+          "term": "apologize",
+          "partOfSpeech": "VERB",
+          "meaning": "xin lỗi",
+          "example": "We apologize for the delay in processing your request.",
+          "exampleMeaning": "Chúng tôi xin lỗi vì sự chậm trễ trong việc xử lý yêu cầu của bạn."
+        },
+        {
+          "term": "apology",
+          "partOfSpeech": "NOUN",
+          "meaning": "lời xin lỗi",
+          "example": "Please accept our sincere apology for the error.",
+          "exampleMeaning": "Xin vui lòng nhận lời xin lỗi chân thành của chúng tôi về lỗi này."
+        },
+        {
+          "term": "inconvenience",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự bất tiện",
+          "example": "We are sorry for any inconvenience this may cause.",
+          "exampleMeaning": "Chúng tôi rất tiếc về bất kỳ sự bất tiện nào điều này có thể gây ra."
+        },
+        {
+          "term": "replacement",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự thay thế, vật thay thế",
+          "example": "We will send you a replacement free of charge.",
+          "exampleMeaning": "Chúng tôi sẽ gửi cho bạn sản phẩm thay thế miễn phí."
+        },
+        {
+          "term": "warranty",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự bảo hành, giấy bảo hành",
+          "example": "The headset comes with a two-year warranty.",
+          "exampleMeaning": "Tai nghe được bảo hành hai năm."
+        },
+        {
+          "term": "defective",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "bị lỗi, có khuyết tật",
+          "example": "Customers can return defective products within 30 days.",
+          "exampleMeaning": "Khách hàng có thể trả lại sản phẩm bị lỗi trong vòng 30 ngày."
+        },
+        {
+          "term": "exchange",
+          "partOfSpeech": "VERB",
+          "meaning": "đổi, trao đổi",
+          "example": "You can exchange the item for a different size.",
+          "exampleMeaning": "Bạn có thể đổi món hàng sang cỡ khác."
+        },
+        {
+          "term": "return policy",
+          "partOfSpeech": "NOUN",
+          "meaning": "chính sách đổi trả",
+          "example": "Please read our return policy before you buy.",
+          "exampleMeaning": "Vui lòng đọc chính sách đổi trả trước khi mua."
+        },
+        {
+          "term": "handle",
+          "partOfSpeech": "VERB",
+          "meaning": "xử lý, giải quyết",
+          "example": "Mr. Duc handles all complaints from corporate clients.",
+          "exampleMeaning": "Anh Đức xử lý tất cả khiếu nại từ khách hàng doanh nghiệp."
+        },
+        {
+          "term": "deal with",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "xử lý, đối phó với",
+          "example": "Our support staff are trained to deal with difficult customers.",
+          "exampleMeaning": "Nhân viên hỗ trợ của chúng tôi được đào tạo để xử lý những khách hàng khó tính."
+        },
+        {
+          "term": "assistance",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự hỗ trợ, sự giúp đỡ",
+          "example": "If you need any assistance, please contact the help desk.",
+          "exampleMeaning": "Nếu bạn cần bất kỳ hỗ trợ nào, vui lòng liên hệ bộ phận hỗ trợ."
+        },
+        {
+          "term": "loyal",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "trung thành, thân thiết",
+          "example": "We offer special discounts to loyal customers.",
+          "exampleMeaning": "Chúng tôi giảm giá đặc biệt cho khách hàng thân thiết."
+        }
+      ]
+    }
+  ],
+  "tenses": [],
+  "grammar": [
+    {
+      "title": "Liên từ và giới từ chỉ nguyên nhân, nhượng bộ (Conjunctions vs prepositions: because, because of, although, despite)",
+      "formula": "because / since / although / even though + S + V | because of / due to / despite / in spite of + N hoặc V-ing",
+      "description": "Liên từ đi với một mệnh đề có chủ ngữ và động từ, còn giới từ đi với danh từ hoặc V-ing. Đây là bẫy rất phổ biến trong TOEIC Part 5.",
+      "example": "Although the product was defective, the customer was satisfied with our service.\n(Mặc dù sản phẩm bị lỗi, khách hàng vẫn hài lòng với dịch vụ của chúng tôi.)",
+      "details": "## Chỉ nguyên nhân\n| because / since / as + S + V\n| because of / due to / owing to + N hoặc V-ing\n> The campaign was successful because it targeted young users.\n= Chiến dịch thành công vì nó nhắm đến người dùng trẻ.\n> The launch was delayed because of a technical problem.\n= Buổi ra mắt bị hoãn vì một sự cố kỹ thuật.\n## Chỉ nhượng bộ\n| although / though / even though + S + V\n| despite / in spite of + N hoặc V-ing\n> Although sales increased, profits remained low.\n= Mặc dù doanh số tăng, lợi nhuận vẫn thấp.\n> Despite the high price, the new model sold well.\n= Mặc dù giá cao, mẫu mới vẫn bán chạy.\n## Chuyển đổi qua lại\n| Although it rained → Despite the rain\n| because the service was slow → because of the slow service\n| despite / in spite of + the fact that + S + V\n> Despite having a small budget, the team ran a successful campaign.\n= Mặc dù ngân sách nhỏ, nhóm vẫn triển khai một chiến dịch thành công.\n## Lỗi thường gặp\n1. Sai: Despite the price was high → Đúng: Despite the high price hoặc Although the price was high\n2. Sai: because of the server crashed → Đúng: because the server crashed\n3. Sai: In spite the delay → Đúng: In spite of the delay\n4. Sai: Although sales rose, but profits fell → Đúng: Although sales rose, profits fell\n## Mẹo làm bài TOEIC\n1. Nhìn sau chỗ trống trước: có S + V chia thì → liên từ ; chỉ có cụm danh từ → giới từ\n2. Sau đó mới xét nghĩa: nguyên nhân thì because, because of ; tương phản thì although, despite\n3. Cụm danh từ dài như the strong demand for our products vẫn là danh từ vì không có động từ chia\n4. Trong Part 6, các trạng từ nối however, therefore đứng sau dấu chấm hoặc chấm phẩy, không nối hai mệnh đề bằng dấu phẩy\n## Ghi nhớ nhanh\n| because / although + S + V\n| because of / despite + N hoặc V-ing\n| due to = because of ; in spite of = despite"
+    },
+    {
+      "title": "Đại từ nhân xưng, sở hữu và phản thân (Personal, possessive and reflexive pronouns)",
+      "formula": "Chủ ngữ: I, we, they | Tân ngữ: me, us, them | + N: my, our, their | Đứng một mình: mine, ours, theirs | Phản thân: myself, themselves",
+      "description": "Chọn đại từ theo vị trí trong câu: chủ ngữ, tân ngữ, đứng trước danh từ hay đứng một mình. Đại từ phản thân dùng khi chủ ngữ và tân ngữ là một hoặc để nhấn mạnh tự làm.",
+      "example": "Many customers prefer to install the software themselves.\n(Nhiều khách hàng thích tự cài đặt phần mềm.)",
+      "details": "## Bảng đại từ\n| I – me – my – mine – myself\n| you – you – your – yours – yourself, yourselves\n| he – him – his – his – himself ; she – her – her – hers – herself\n| it – it – its – không có – itself ; we – us – our – ours – ourselves\n| they – them – their – theirs – themselves\n## Chọn theo vị trí\n- Trước động từ, làm chủ ngữ → I, we, they\n- Sau động từ hoặc giới từ, làm tân ngữ → me, us, them\n- Ngay trước danh từ → my, our, their\n- Đứng một mình thay cho cụm tính từ sở hữu + danh từ → mine, ours, theirs\n> They asked us to resolve the problem quickly.\n= Họ yêu cầu chúng tôi giải quyết sự cố nhanh chóng.\n> Please send your feedback to our support team.\n= Vui lòng gửi phản hồi của bạn cho đội hỗ trợ của chúng tôi.\n> Our warranty is longer than theirs.\n= Thời hạn bảo hành của chúng tôi dài hơn của họ.\n## Đại từ phản thân\n| S + V + oneself: chủ ngữ và tân ngữ là cùng một người\n| S + V + O + oneself: nhấn mạnh chính ai đó tự làm\n| by + oneself = một mình, tự mình\n> The manager called the customer herself to apologize.\n= Chính bà quản lý đã tự gọi cho khách hàng để xin lỗi.\n> New staff should familiarize themselves with the return policy.\n= Nhân viên mới nên tự làm quen với chính sách đổi trả.\n## Lỗi thường gặp\n1. Sai: Please contact Mr. Lee or I → Đúng: Please contact Mr. Lee or me\n2. Sai: The company changed it's policy → Đúng: The company changed its policy\n3. Sai: This desk is my → Đúng: This desk is mine\n4. Sai: He fixed the bug by him → Đúng: He fixed the bug by himself\n## Mẹo làm bài TOEIC\n1. Ngay trước danh từ → chọn tính từ sở hữu như their, its, your\n2. Câu đã đủ nghĩa, chủ ngữ trùng với người được nhắc lại → chọn đại từ phản thân\n3. by + ___ → đại từ phản thân ; sau chỗ trống không có danh từ và nghĩa là của ai đó → đại từ sở hữu\n4. Kiểm tra số ít, số nhiều: the company → its ; the employees → their\n## Ghi nhớ nhanh\n| they làm chủ ngữ ; them làm tân ngữ ; their + N ; theirs đứng một mình ; themselves tự mình\n| its = của nó ; it's = it is"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "___ the high price, the new headset has sold very well.",
+      "options": [
+        "Although",
+        "Despite",
+        "Because",
+        "Even though"
+      ],
+      "answer": 1,
+      "explanation": "Sau chỗ trống chỉ có cụm danh từ the high price, không có động từ → cần giới từ. Nghĩa tương phản → Despite."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The product launch was postponed ___ the design team needed more time.",
+      "options": [
+        "because",
+        "because of",
+        "due to",
+        "despite"
+      ],
+      "answer": 0,
+      "explanation": "Sau chỗ trống là mệnh đề có chủ ngữ the design team và động từ needed → cần liên từ. Nghĩa nguyên nhân → because."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Customers can install the update ___ by following the online guide.",
+      "options": [
+        "they",
+        "their",
+        "themselves",
+        "theirs"
+      ],
+      "answer": 2,
+      "explanation": "Câu đã đủ thành phần, cần nhấn mạnh khách hàng tự cài đặt → đại từ phản thân themselves."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Ms. Tran asked the customers to send ___ feedback directly to her.",
+      "options": [
+        "they",
+        "them",
+        "theirs",
+        "their"
+      ],
+      "answer": 3,
+      "explanation": "Ngay trước danh từ feedback cần tính từ sở hữu → their."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Most of our clients were very ___ with the quick response from the support team.",
+      "options": [
+        "satisfy",
+        "satisfaction",
+        "satisfied",
+        "satisfyingly"
+      ],
+      "answer": 2,
+      "explanation": "Sau were very cần tính từ chỉ cảm xúc của người → satisfied with = hài lòng với."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "The company spent a large amount of money on online ___ last year.",
+      "options": [
+        "advertise",
+        "advertising",
+        "advertised",
+        "advertises"
+      ],
+      "answer": 1,
+      "explanation": "Sau tính từ online và giới từ on cần danh từ → advertising = hoạt động quảng cáo, danh từ không đếm được."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Who handles customer complaints?",
+      "options": [
+        "Mr. Duc in customer service.",
+        "Yes, it's been handled.",
+        "The door handle is broken."
+      ],
+      "answer": 0,
+      "explanation": "Who hỏi người → Mr. Duc in customer service. Yes không trả lời câu hỏi Wh; door handle là bẫy đồng âm."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Why did sales increase last quarter?",
+      "options": [
+        "The sale ends on Friday.",
+        "Because of the new campaign.",
+        "Yes, they did."
+      ],
+      "answer": 1,
+      "explanation": "Why hỏi lý do → Because of the new campaign. The sale ends on Friday lặp từ sale; Yes, they did dùng Yes cho câu hỏi Wh."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Can I exchange this defective headset?",
+      "options": [
+        "The exchange rate is low.",
+        "It's next to the desk.",
+        "Sure, do you have the receipt?"
+      ],
+      "answer": 2,
+      "explanation": "Đây là lời đề nghị → Sure, do you have the receipt? exchange rate là bẫy lặp từ với nghĩa khác; It's next to the desk trả lời Where."
+    }
+  ]
+}

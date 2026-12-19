@@ -1,0 +1,445 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 25,
+  "topics": [
+    {
+      "name": "Cuộc họp & lịch làm việc",
+      "description": "Từ vựng để sắp xếp, dời, hủy cuộc họp, ghi biên bản và theo dõi đầu việc sau họp.",
+      "words": [
+        {
+          "term": "agenda",
+          "partOfSpeech": "NOUN",
+          "meaning": "chương trình nghị sự, nội dung cuộc họp",
+          "example": "The first item on the agenda is the new deployment schedule.",
+          "exampleMeaning": "Mục đầu tiên trong chương trình họp là lịch triển khai mới."
+        },
+        {
+          "term": "attend",
+          "partOfSpeech": "VERB",
+          "meaning": "tham dự",
+          "example": "All team leaders are required to attend the Monday meeting.",
+          "exampleMeaning": "Tất cả trưởng nhóm bắt buộc phải tham dự cuộc họp thứ Hai."
+        },
+        {
+          "term": "attendee",
+          "partOfSpeech": "NOUN",
+          "meaning": "người tham dự",
+          "example": "Each attendee will receive a copy of the slides after the meeting.",
+          "exampleMeaning": "Mỗi người tham dự sẽ nhận một bản slide sau cuộc họp."
+        },
+        {
+          "term": "attendance",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự tham dự, sự có mặt",
+          "example": "Attendance at the quarterly meeting is required for all managers.",
+          "exampleMeaning": "Việc tham dự cuộc họp quý là bắt buộc đối với tất cả quản lý."
+        },
+        {
+          "term": "postpone",
+          "partOfSpeech": "VERB",
+          "meaning": "hoãn lại",
+          "example": "The client meeting was postponed until next Tuesday.",
+          "exampleMeaning": "Cuộc họp với khách hàng đã bị hoãn đến thứ Ba tuần sau."
+        },
+        {
+          "term": "reschedule",
+          "partOfSpeech": "VERB",
+          "meaning": "sắp xếp lại lịch, dời lịch",
+          "example": "Could we reschedule the demo for Thursday afternoon?",
+          "exampleMeaning": "Chúng ta có thể dời buổi demo sang chiều thứ Năm không?"
+        },
+        {
+          "term": "call off",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "hủy bỏ",
+          "example": "The workshop was called off because the speaker was sick.",
+          "exampleMeaning": "Buổi hội thảo bị hủy vì diễn giả bị ốm."
+        },
+        {
+          "term": "minutes",
+          "partOfSpeech": "NOUN",
+          "meaning": "biên bản cuộc họp",
+          "example": "Linh will take the minutes and share them with everyone.",
+          "exampleMeaning": "Linh sẽ ghi biên bản và chia sẻ cho mọi người."
+        },
+        {
+          "term": "conference room",
+          "partOfSpeech": "NOUN",
+          "meaning": "phòng họp",
+          "example": "The conference room on the fifth floor is booked all morning.",
+          "exampleMeaning": "Phòng họp ở tầng năm đã được đặt cả buổi sáng."
+        },
+        {
+          "term": "participant",
+          "partOfSpeech": "NOUN",
+          "meaning": "người tham gia",
+          "example": "Participants were asked to turn on their cameras during the online meeting.",
+          "exampleMeaning": "Người tham gia được yêu cầu bật camera trong cuộc họp trực tuyến."
+        },
+        {
+          "term": "briefing",
+          "partOfSpeech": "NOUN",
+          "meaning": "buổi giao ban, buổi họp phổ biến thông tin",
+          "example": "There is a short briefing for the support team at 8:30 every morning.",
+          "exampleMeaning": "Có một buổi giao ban ngắn cho đội hỗ trợ lúc 8 giờ 30 mỗi sáng."
+        },
+        {
+          "term": "schedule",
+          "partOfSpeech": "VERB",
+          "meaning": "lên lịch, sắp xếp",
+          "example": "The sprint review is scheduled for Friday at 3 p.m.",
+          "exampleMeaning": "Buổi review sprint được lên lịch vào thứ Sáu lúc 3 giờ chiều."
+        },
+        {
+          "term": "availability",
+          "partOfSpeech": "NOUN",
+          "meaning": "lịch trống, sự sẵn có",
+          "example": "Please let me know your availability for next week.",
+          "exampleMeaning": "Vui lòng cho tôi biết lịch trống của bạn tuần tới."
+        },
+        {
+          "term": "available",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "rảnh, có sẵn",
+          "example": "Is the project manager available for a quick call?",
+          "exampleMeaning": "Quản lý dự án có rảnh cho một cuộc gọi nhanh không?"
+        },
+        {
+          "term": "appointment",
+          "partOfSpeech": "NOUN",
+          "meaning": "cuộc hẹn",
+          "example": "I have an appointment with a client at 10 a.m.",
+          "exampleMeaning": "Tôi có cuộc hẹn với một khách hàng lúc 10 giờ sáng."
+        },
+        {
+          "term": "ahead of schedule",
+          "partOfSpeech": "PHRASE",
+          "meaning": "sớm hơn kế hoạch, vượt tiến độ",
+          "example": "The data migration was completed two days ahead of schedule.",
+          "exampleMeaning": "Việc chuyển đổi dữ liệu đã hoàn tất sớm hơn kế hoạch hai ngày."
+        },
+        {
+          "term": "behind schedule",
+          "partOfSpeech": "PHRASE",
+          "meaning": "chậm tiến độ",
+          "example": "The mobile app project is behind schedule because of staff shortages.",
+          "exampleMeaning": "Dự án ứng dụng di động bị chậm tiến độ vì thiếu nhân sự."
+        },
+        {
+          "term": "wrap up",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "kết thúc, tổng kết",
+          "example": "Let's wrap up the meeting and continue tomorrow.",
+          "exampleMeaning": "Chúng ta hãy kết thúc cuộc họp và tiếp tục vào ngày mai."
+        },
+        {
+          "term": "action item",
+          "partOfSpeech": "NOUN",
+          "meaning": "việc cần làm, đầu việc được giao",
+          "example": "Each action item has an owner and a due date.",
+          "exampleMeaning": "Mỗi đầu việc đều có người phụ trách và hạn hoàn thành."
+        },
+        {
+          "term": "follow up on",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "theo dõi tiếp, xử lý tiếp",
+          "example": "I will follow up on the open bugs after the meeting.",
+          "exampleMeaning": "Tôi sẽ theo dõi tiếp các lỗi còn mở sau cuộc họp."
+        }
+      ]
+    },
+    {
+      "name": "Điện thoại & tin nhắn công việc",
+      "description": "Mẫu câu và từ vựng khi gọi điện, để lại lời nhắn, chuyển máy và phản hồi tin nhắn công việc.",
+      "words": [
+        {
+          "term": "extension",
+          "partOfSpeech": "NOUN",
+          "meaning": "số máy lẻ",
+          "example": "You can reach me at extension 245.",
+          "exampleMeaning": "Bạn có thể liên lạc với tôi qua số máy lẻ 245."
+        },
+        {
+          "term": "voicemail",
+          "partOfSpeech": "NOUN",
+          "meaning": "hộp thư thoại, tin nhắn thoại",
+          "example": "I left a voicemail for the supplier, but nobody called me back.",
+          "exampleMeaning": "Tôi đã để lại tin nhắn thoại cho nhà cung cấp nhưng không ai gọi lại."
+        },
+        {
+          "term": "leave a message",
+          "partOfSpeech": "PHRASE",
+          "meaning": "để lại lời nhắn",
+          "example": "Mr. Lee is in a meeting. Would you like to leave a message?",
+          "exampleMeaning": "Ông Lee đang họp. Bạn có muốn để lại lời nhắn không?"
+        },
+        {
+          "term": "get back to",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "liên lạc lại, trả lời lại sau",
+          "example": "I'll check the logs and get back to you this afternoon.",
+          "exampleMeaning": "Tôi sẽ kiểm tra log và trả lời lại bạn chiều nay."
+        },
+        {
+          "term": "call back",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "gọi lại",
+          "example": "Could you ask her to call me back when she is free?",
+          "exampleMeaning": "Bạn có thể nhờ cô ấy gọi lại cho tôi khi rảnh không?"
+        },
+        {
+          "term": "hold on",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "giữ máy, chờ một chút",
+          "example": "Please hold on while I transfer your call.",
+          "exampleMeaning": "Vui lòng giữ máy trong khi tôi chuyển cuộc gọi của bạn."
+        },
+        {
+          "term": "put through",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "nối máy, chuyển máy",
+          "example": "Could you put me through to the technical support team?",
+          "exampleMeaning": "Bạn có thể nối máy cho tôi tới đội hỗ trợ kỹ thuật không?"
+        },
+        {
+          "term": "reach",
+          "partOfSpeech": "VERB",
+          "meaning": "liên lạc được với, đạt tới",
+          "example": "I tried to reach the vendor all morning, but the line was busy.",
+          "exampleMeaning": "Tôi cố liên lạc với nhà cung cấp cả buổi sáng nhưng máy bận."
+        },
+        {
+          "term": "contact",
+          "partOfSpeech": "VERB",
+          "meaning": "liên hệ",
+          "example": "Please contact the help desk if you cannot access the system.",
+          "exampleMeaning": "Vui lòng liên hệ bộ phận hỗ trợ nếu bạn không thể truy cập hệ thống."
+        },
+        {
+          "term": "respond",
+          "partOfSpeech": "VERB",
+          "meaning": "phản hồi, trả lời",
+          "example": "Our team usually responds to client emails within 24 hours.",
+          "exampleMeaning": "Nhóm chúng tôi thường phản hồi email của khách trong vòng 24 giờ."
+        },
+        {
+          "term": "response",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự phản hồi, câu trả lời",
+          "example": "Thank you for your quick response.",
+          "exampleMeaning": "Cảm ơn bạn đã phản hồi nhanh."
+        },
+        {
+          "term": "urgent",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "khẩn cấp, gấp",
+          "example": "This is an urgent matter, so please call me right away.",
+          "exampleMeaning": "Đây là việc khẩn cấp, vì vậy hãy gọi tôi ngay."
+        },
+        {
+          "term": "notify",
+          "partOfSpeech": "VERB",
+          "meaning": "thông báo",
+          "example": "We will notify all users before the system maintenance.",
+          "exampleMeaning": "Chúng tôi sẽ thông báo cho tất cả người dùng trước khi bảo trì hệ thống."
+        },
+        {
+          "term": "notification",
+          "partOfSpeech": "NOUN",
+          "meaning": "thông báo, sự thông báo",
+          "example": "You will receive a notification when your request is approved.",
+          "exampleMeaning": "Bạn sẽ nhận được thông báo khi yêu cầu của bạn được phê duyệt."
+        },
+        {
+          "term": "inquiry",
+          "partOfSpeech": "NOUN",
+          "meaning": "câu hỏi, yêu cầu thông tin",
+          "example": "We received several inquiries about the new pricing plan.",
+          "exampleMeaning": "Chúng tôi nhận được một số câu hỏi về gói giá mới."
+        },
+        {
+          "term": "in person",
+          "partOfSpeech": "PHRASE",
+          "meaning": "trực tiếp, gặp mặt",
+          "example": "I'd prefer to discuss the contract in person rather than by phone.",
+          "exampleMeaning": "Tôi muốn thảo luận hợp đồng trực tiếp hơn là qua điện thoại."
+        },
+        {
+          "term": "out of the office",
+          "partOfSpeech": "PHRASE",
+          "meaning": "không có mặt ở văn phòng, đi vắng",
+          "example": "I will be out of the office until Monday with limited access to email.",
+          "exampleMeaning": "Tôi sẽ vắng mặt ở văn phòng đến thứ Hai và ít khi kiểm tra email."
+        },
+        {
+          "term": "receptionist",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhân viên lễ tân",
+          "example": "The receptionist will give you a visitor badge.",
+          "exampleMeaning": "Nhân viên lễ tân sẽ đưa cho bạn thẻ khách."
+        },
+        {
+          "term": "hang up",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "cúp máy",
+          "example": "Please don't hang up; I'm checking your order now.",
+          "exampleMeaning": "Xin đừng cúp máy, tôi đang kiểm tra đơn hàng của bạn."
+        },
+        {
+          "term": "missed call",
+          "partOfSpeech": "NOUN",
+          "meaning": "cuộc gọi nhỡ",
+          "example": "I had three missed calls from the client during the meeting.",
+          "exampleMeaning": "Tôi có ba cuộc gọi nhỡ từ khách hàng trong lúc họp."
+        }
+      ]
+    }
+  ],
+  "tenses": [
+    "Present Simple",
+    "Past Simple"
+  ],
+  "grammar": [
+    {
+      "title": "Giới từ chỉ thời gian in, on, at, by, until, within (Prepositions of time)",
+      "formula": "at + giờ | on + thứ, ngày | in + tháng, năm, buổi | by + hạn chót | until + mốc kéo dài đến | within + khoảng thời gian",
+      "description": "Giới từ thời gian giúp nói chính xác khi nào một việc xảy ra. TOEIC rất hay hỏi phân biệt by với until và within với during.",
+      "example": "Please send the minutes by Friday.\n(Vui lòng gửi biên bản họp chậm nhất là thứ Sáu.)",
+      "details": "## At, on, in\n| at + giờ cụ thể: at 9 a.m., at noon, at the end of the day\n| on + thứ, ngày: on Monday, on May 5, on Friday afternoon\n| in + tháng, năm, mùa, buổi: in June, in 2027, in the morning\n- Có thứ hoặc ngày cụ thể thì dùng on: on Friday afternoon, nhưng in the afternoon\n> The briefing starts at 8:30.\n= Buổi giao ban bắt đầu lúc 8 giờ 30.\n> We have a sprint review on Friday afternoon.\n= Chúng tôi có buổi review sprint vào chiều thứ Sáu.\n## By và until\n| by + mốc thời gian = trước hoặc đúng hạn đó, việc hoàn thành một lần\n| until + mốc thời gian = kéo dài liên tục cho đến lúc đó\n> Please submit your report by 5 p.m. today.\n= Vui lòng nộp báo cáo trước 5 giờ chiều nay.\n> The office will be closed until Monday.\n= Văn phòng sẽ đóng cửa đến thứ Hai.\n## Within, during, for\n| within + khoảng thời gian = trong vòng, không quá\n| during + danh từ chỉ sự kiện = trong suốt\n| for + khoảng thời gian = trong bao lâu\n> We will respond to your inquiry within 24 hours.\n= Chúng tôi sẽ phản hồi câu hỏi của bạn trong vòng 24 giờ.\n> Please turn off your phone during the meeting.\n= Vui lòng tắt điện thoại trong suốt cuộc họp.\n## Lỗi thường gặp\n1. Sai: in Monday → Đúng: on Monday\n2. Sai: I will wait for you by 6 p.m. → Đúng: I will wait for you until 6 p.m.\n3. Sai: during two hours → Đúng: for two hours\n4. Không dùng giới từ trước next, last, this, every: Sai: on next Monday → Đúng: next Monday\n## Mẹo làm bài TOEIC\n1. Động từ hoàn thành một lần như submit, finish, complete, send + ___ + mốc → by\n2. Động từ kéo dài như stay, wait, remain, be closed, continue + ___ + mốc → until\n3. ___ + số + days, hours, weeks với nghĩa hạn tối đa → within\n4. ___ + sự kiện như the meeting, the conference, the holiday → during\n## Ghi nhớ nhanh\n| at giờ – on ngày – in tháng, năm\n| by = chậm nhất là ; until = cho đến khi\n| within + khoảng ; during + sự kiện ; for + độ dài"
+    },
+    {
+      "title": "Câu bị động thì hiện tại và quá khứ (Passive voice)",
+      "formula": "S + am/is/are + V3/ed (+ by O) | S + was/were + V3/ed (+ by O)",
+      "description": "Câu bị động dùng khi muốn nhấn mạnh đối tượng chịu tác động của hành động. Trong TOEIC, bị động thường gặp khi chủ ngữ là vật như report, meeting, order.",
+      "example": "The meeting was postponed until next week.\n(Cuộc họp đã bị hoãn đến tuần sau.)",
+      "details": "## Cấu trúc\n| Hiện tại đơn: S + am/is/are + V3/ed\n| Quá khứ đơn: S + was/were + V3/ed\n| Có tác nhân: ... + by + người hoặc vật thực hiện\n- Chỉ động từ có tân ngữ mới chuyển sang bị động được\n## Chuyển chủ động sang bị động\n| Chủ động: The manager approves all requests.\n| Bị động: All requests are approved by the manager.\n> All requests are approved by the manager.\n= Tất cả yêu cầu đều được quản lý phê duyệt.\n> The minutes are sent to all participants after each meeting.\n= Biên bản được gửi cho tất cả người tham gia sau mỗi cuộc họp.\n> The client meeting was rescheduled for Thursday.\n= Cuộc họp với khách hàng đã được dời sang thứ Năm.\n> Two new developers were hired last month.\n= Hai lập trình viên mới đã được tuyển vào tháng trước.\n## Khi nào dùng bị động\n- Không biết hoặc không cần nói ai làm: The server was restarted at midnight.\n- Chủ ngữ là vật không tự làm hành động: report, email, meeting, order, invoice\n## Lỗi thường gặp\n1. Sai: The report was write yesterday → Đúng: The report was written yesterday\n2. Sai: The accident was happened → Đúng: The accident happened. Các động từ happen, occur, arrive không có dạng bị động\n3. Sai: The emails are send every day → Đúng: The emails are sent every day\n4. Chia to be theo chủ ngữ: Sai: The reports was checked → Đúng: The reports were checked\n## Mẹo làm bài TOEIC\n1. Sau chỗ trống không có tân ngữ, chỉ có by, giới từ hoặc dấu chấm → ưu tiên bị động\n2. Chủ ngữ là vật như meeting, invoice, order + động từ cần tân ngữ → bị động\n3. Có yesterday, last week → was/were + V3 ; có every day, usually → is/are + V3\n4. Đáp án be + V-ing thường là bẫy khi chủ ngữ là vật chịu tác động\n## Ghi nhớ nhanh\n| is/are + V3 = được, bị ở hiện tại\n| was/were + V3 = đã được, đã bị ở quá khứ\n| Không có tân ngữ sau chỗ trống → nghĩ ngay đến bị động"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Please submit your travel report ___ Friday at noon.",
+      "options": [
+        "until",
+        "by",
+        "during",
+        "within"
+      ],
+      "answer": 1,
+      "explanation": "submit là hành động hoàn thành một lần trước hạn chót → by. until dùng cho hành động kéo dài; during đi với sự kiện; within đi với khoảng thời gian."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "We will respond to all customer inquiries ___ two business days.",
+      "options": [
+        "during",
+        "until",
+        "within",
+        "at"
+      ],
+      "answer": 2,
+      "explanation": "Sau chỗ trống là một khoảng thời gian và nghĩa là không quá hai ngày → within. during cần danh từ sự kiện, until và at cần mốc thời gian."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The quarterly meeting ___ until next Tuesday because the director was sick.",
+      "options": [
+        "postponed",
+        "is postponing",
+        "postpones",
+        "was postponed"
+      ],
+      "answer": 3,
+      "explanation": "Cuộc họp không tự hoãn được và sau chỗ trống không có tân ngữ → bị động. Sự việc đã xảy ra trong quá khứ → was postponed."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Detailed minutes ___ to all participants after every meeting.",
+      "options": [
+        "are sent",
+        "send",
+        "sent",
+        "are sending"
+      ],
+      "answer": 0,
+      "explanation": "Chủ ngữ minutes là vật chịu tác động, có after every meeting chỉ thói quen → bị động hiện tại đơn: are sent."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Please check the ___ of the conference rooms before you book one.",
+      "options": [
+        "available",
+        "availability",
+        "availably",
+        "avail"
+      ],
+      "answer": 1,
+      "explanation": "Sau the và trước of cần danh từ → availability = tình trạng còn trống."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Thank you for your prompt ___ to our inquiry.",
+      "options": [
+        "respond",
+        "responsive",
+        "response",
+        "responded"
+      ],
+      "answer": 2,
+      "explanation": "Sau tính từ sở hữu your và tính từ prompt cần danh từ → response."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Could you put me through to the sales department?",
+      "options": [
+        "Sure, please hold on.",
+        "I put it on the desk.",
+        "Sales went up last month."
+      ],
+      "answer": 0,
+      "explanation": "Đây là lời đề nghị nối máy → Sure, please hold on. Hai đáp án còn lại lặp lại từ put và sales để gây nhiễu."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Why was the meeting called off?",
+      "options": [
+        "In conference room B.",
+        "The manager is out of the office.",
+        "Yes, I called him."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi Why → cần lý do: quản lý đi vắng. In conference room B trả lời Where; Yes, I called him dùng Yes cho câu hỏi Wh và lặp từ called."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "When can you get back to me about the agenda?",
+      "options": [
+        "Yes, I'll go back.",
+        "It's on the second page.",
+        "By the end of the day."
+      ],
+      "answer": 2,
+      "explanation": "Câu hỏi When → cần thời gian: By the end of the day. go back là bẫy từ gần giống get back; It's on the second page trả lời Where."
+    }
+  ]
+}

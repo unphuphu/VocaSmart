@@ -1,0 +1,442 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 26,
+  "topics": [
+    {
+      "name": "Mua hàng & đơn đặt hàng",
+      "description": "Từ vựng về đặt hàng, nhà cung cấp, báo giá, tồn kho và xác nhận hoặc hủy đơn hàng.",
+      "words": [
+        {
+          "term": "purchase",
+          "partOfSpeech": "VERB",
+          "meaning": "mua, mua sắm",
+          "example": "The IT department purchased 30 new monitors last month.",
+          "exampleMeaning": "Phòng IT đã mua 30 màn hình mới vào tháng trước."
+        },
+        {
+          "term": "place an order",
+          "partOfSpeech": "PHRASE",
+          "meaning": "đặt hàng",
+          "example": "We need to place an order for printer paper before Friday.",
+          "exampleMeaning": "Chúng ta cần đặt hàng giấy in trước thứ Sáu."
+        },
+        {
+          "term": "supplier",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà cung cấp",
+          "example": "Our main supplier offers free shipping on large orders.",
+          "exampleMeaning": "Nhà cung cấp chính của chúng tôi miễn phí vận chuyển cho các đơn hàng lớn."
+        },
+        {
+          "term": "vendor",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà cung cấp, người bán",
+          "example": "The software vendor provides 24-hour technical support.",
+          "exampleMeaning": "Nhà cung cấp phần mềm hỗ trợ kỹ thuật 24 giờ."
+        },
+        {
+          "term": "quantity",
+          "partOfSpeech": "NOUN",
+          "meaning": "số lượng",
+          "example": "Please check the quantity before you submit the order.",
+          "exampleMeaning": "Vui lòng kiểm tra số lượng trước khi gửi đơn hàng."
+        },
+        {
+          "term": "in stock",
+          "partOfSpeech": "PHRASE",
+          "meaning": "còn hàng, có sẵn trong kho",
+          "example": "The wireless headsets are currently in stock.",
+          "exampleMeaning": "Tai nghe không dây hiện đang còn hàng."
+        },
+        {
+          "term": "out of stock",
+          "partOfSpeech": "PHRASE",
+          "meaning": "hết hàng",
+          "example": "This model is out of stock, but we can order it for you.",
+          "exampleMeaning": "Mẫu này đã hết hàng, nhưng chúng tôi có thể đặt cho bạn."
+        },
+        {
+          "term": "quotation",
+          "partOfSpeech": "NOUN",
+          "meaning": "bảng báo giá",
+          "example": "We asked three vendors for a quotation for the new servers.",
+          "exampleMeaning": "Chúng tôi đã yêu cầu ba nhà cung cấp gửi báo giá cho các máy chủ mới."
+        },
+        {
+          "term": "discount",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự giảm giá, chiết khấu",
+          "example": "The supplier gave us a 10 percent discount for paying early.",
+          "exampleMeaning": "Nhà cung cấp giảm giá 10% cho chúng tôi vì thanh toán sớm."
+        },
+        {
+          "term": "in bulk",
+          "partOfSpeech": "PHRASE",
+          "meaning": "với số lượng lớn, mua sỉ",
+          "example": "Buying office supplies in bulk saves the company money.",
+          "exampleMeaning": "Mua văn phòng phẩm với số lượng lớn giúp công ty tiết kiệm tiền."
+        },
+        {
+          "term": "procurement",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự mua sắm, công tác thu mua",
+          "example": "All purchases over $5,000 must go through the procurement team.",
+          "exampleMeaning": "Mọi khoản mua trên 5.000 đô la phải thông qua bộ phận thu mua."
+        },
+        {
+          "term": "inventory",
+          "partOfSpeech": "NOUN",
+          "meaning": "hàng tồn kho, sự kiểm kê",
+          "example": "We check the inventory of spare parts every month.",
+          "exampleMeaning": "Chúng tôi kiểm tra hàng tồn kho linh kiện dự phòng mỗi tháng."
+        },
+        {
+          "term": "warehouse",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà kho",
+          "example": "The new equipment is stored in the warehouse until Monday.",
+          "exampleMeaning": "Thiết bị mới được cất trong kho đến thứ Hai."
+        },
+        {
+          "term": "shipment",
+          "partOfSpeech": "NOUN",
+          "meaning": "lô hàng, chuyến hàng",
+          "example": "The shipment of network cables arrived two days late.",
+          "exampleMeaning": "Lô hàng cáp mạng đã đến trễ hai ngày."
+        },
+        {
+          "term": "catalog",
+          "partOfSpeech": "NOUN",
+          "meaning": "danh mục sản phẩm, ca-ta-lô",
+          "example": "You can find the full price list in our online catalog.",
+          "exampleMeaning": "Bạn có thể tìm bảng giá đầy đủ trong danh mục sản phẩm trực tuyến của chúng tôi."
+        },
+        {
+          "term": "confirm",
+          "partOfSpeech": "VERB",
+          "meaning": "xác nhận",
+          "example": "Please confirm your order by replying to this email.",
+          "exampleMeaning": "Vui lòng xác nhận đơn hàng bằng cách trả lời email này."
+        },
+        {
+          "term": "confirmation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự xác nhận, thư xác nhận",
+          "example": "You will receive an order confirmation within one hour.",
+          "exampleMeaning": "Bạn sẽ nhận được thư xác nhận đơn hàng trong vòng một giờ."
+        },
+        {
+          "term": "cancellation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự hủy bỏ",
+          "example": "Cancellations must be made at least 48 hours in advance.",
+          "exampleMeaning": "Việc hủy phải được thực hiện trước ít nhất 48 giờ."
+        },
+        {
+          "term": "wholesale",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "bán sỉ, bán buôn",
+          "example": "Wholesale prices are usually lower than retail prices.",
+          "exampleMeaning": "Giá bán sỉ thường thấp hơn giá bán lẻ."
+        },
+        {
+          "term": "retailer",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà bán lẻ",
+          "example": "The retailer sells our products in over 200 stores.",
+          "exampleMeaning": "Nhà bán lẻ đó bán sản phẩm của chúng tôi ở hơn 200 cửa hàng."
+        }
+      ]
+    },
+    {
+      "name": "Hóa đơn & thanh toán",
+      "description": "Từ vựng về hóa đơn, hạn thanh toán, phí, hoàn tiền và các hình thức chi trả trong doanh nghiệp.",
+      "words": [
+        {
+          "term": "invoice",
+          "partOfSpeech": "NOUN",
+          "meaning": "hóa đơn",
+          "example": "The vendor sent us an invoice for the software licenses.",
+          "exampleMeaning": "Nhà cung cấp đã gửi hóa đơn cho chúng tôi về các giấy phép phần mềm."
+        },
+        {
+          "term": "receipt",
+          "partOfSpeech": "NOUN",
+          "meaning": "biên lai, phiếu thu",
+          "example": "Keep your receipts so that you can claim your travel costs.",
+          "exampleMeaning": "Hãy giữ biên lai để bạn có thể yêu cầu hoàn chi phí đi lại."
+        },
+        {
+          "term": "payment",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự thanh toán, khoản thanh toán",
+          "example": "Payment is due within 30 days of the invoice date.",
+          "exampleMeaning": "Khoản thanh toán đến hạn trong vòng 30 ngày kể từ ngày lập hóa đơn."
+        },
+        {
+          "term": "due",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "đến hạn, phải trả",
+          "example": "The rent for the office is due on the first day of each month.",
+          "exampleMeaning": "Tiền thuê văn phòng đến hạn vào ngày đầu tiên của mỗi tháng."
+        },
+        {
+          "term": "overdue",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "quá hạn",
+          "example": "We sent the client a reminder about the overdue invoice.",
+          "exampleMeaning": "Chúng tôi đã gửi khách hàng lời nhắc về hóa đơn quá hạn."
+        },
+        {
+          "term": "outstanding",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "chưa thanh toán, nổi bật",
+          "example": "Please pay the outstanding amount by the end of the week.",
+          "exampleMeaning": "Vui lòng thanh toán số tiền còn nợ trước cuối tuần."
+        },
+        {
+          "term": "balance",
+          "partOfSpeech": "NOUN",
+          "meaning": "số dư, số tiền còn lại",
+          "example": "The remaining balance will be paid after installation.",
+          "exampleMeaning": "Số tiền còn lại sẽ được thanh toán sau khi lắp đặt."
+        },
+        {
+          "term": "amount",
+          "partOfSpeech": "NOUN",
+          "meaning": "số tiền, lượng",
+          "example": "The total amount includes tax and shipping.",
+          "exampleMeaning": "Tổng số tiền đã bao gồm thuế và phí vận chuyển."
+        },
+        {
+          "term": "fee",
+          "partOfSpeech": "NOUN",
+          "meaning": "phí, lệ phí",
+          "example": "There is a small fee for paying by credit card.",
+          "exampleMeaning": "Có một khoản phí nhỏ khi thanh toán bằng thẻ tín dụng."
+        },
+        {
+          "term": "refund",
+          "partOfSpeech": "NOUN",
+          "meaning": "tiền hoàn lại, sự hoàn tiền",
+          "example": "If the item is damaged, you can request a full refund.",
+          "exampleMeaning": "Nếu món hàng bị hư hỏng, bạn có thể yêu cầu hoàn tiền toàn bộ."
+        },
+        {
+          "term": "deposit",
+          "partOfSpeech": "NOUN",
+          "meaning": "tiền đặt cọc, khoản gửi",
+          "example": "A 20 percent deposit is required to confirm the order.",
+          "exampleMeaning": "Cần đặt cọc 20% để xác nhận đơn hàng."
+        },
+        {
+          "term": "installment",
+          "partOfSpeech": "NOUN",
+          "meaning": "khoản trả góp, đợt thanh toán",
+          "example": "The company paid for the equipment in three monthly installments.",
+          "exampleMeaning": "Công ty trả tiền thiết bị thành ba đợt hàng tháng."
+        },
+        {
+          "term": "transaction",
+          "partOfSpeech": "NOUN",
+          "meaning": "giao dịch",
+          "example": "Every transaction is recorded in the accounting system.",
+          "exampleMeaning": "Mọi giao dịch đều được ghi lại trong hệ thống kế toán."
+        },
+        {
+          "term": "bank transfer",
+          "partOfSpeech": "NOUN",
+          "meaning": "chuyển khoản ngân hàng",
+          "example": "Most of our clients pay by bank transfer.",
+          "exampleMeaning": "Hầu hết khách hàng của chúng tôi thanh toán bằng chuyển khoản ngân hàng."
+        },
+        {
+          "term": "billing",
+          "partOfSpeech": "NOUN",
+          "meaning": "việc lập hóa đơn, bộ phận thu phí",
+          "example": "Please contact the billing department about the incorrect amount.",
+          "exampleMeaning": "Vui lòng liên hệ bộ phận hóa đơn về số tiền bị tính sai."
+        },
+        {
+          "term": "tax",
+          "partOfSpeech": "NOUN",
+          "meaning": "thuế",
+          "example": "All prices on the website include value-added tax.",
+          "exampleMeaning": "Tất cả giá trên trang web đã bao gồm thuế giá trị gia tăng."
+        },
+        {
+          "term": "in advance",
+          "partOfSpeech": "PHRASE",
+          "meaning": "trước, sẵn từ trước",
+          "example": "Please let us know in advance if you need an invoice in English.",
+          "exampleMeaning": "Vui lòng báo trước cho chúng tôi nếu bạn cần hóa đơn bằng tiếng Anh."
+        },
+        {
+          "term": "issue",
+          "partOfSpeech": "VERB",
+          "meaning": "phát hành, cấp, xuất",
+          "example": "The accounting team will issue the invoice tomorrow.",
+          "exampleMeaning": "Bộ phận kế toán sẽ xuất hóa đơn vào ngày mai."
+        },
+        {
+          "term": "settle",
+          "partOfSpeech": "VERB",
+          "meaning": "thanh toán, giải quyết",
+          "example": "Please settle your account before the end of the month.",
+          "exampleMeaning": "Vui lòng thanh toán hết các khoản trong tài khoản trước cuối tháng."
+        },
+        {
+          "term": "payable",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "phải trả, có thể thanh toán",
+          "example": "The invoice is payable within 30 days.",
+          "exampleMeaning": "Hóa đơn này phải được thanh toán trong vòng 30 ngày."
+        }
+      ]
+    }
+  ],
+  "tenses": [],
+  "grammar": [
+    {
+      "title": "So sánh hơn và so sánh nhất (Comparatives and superlatives)",
+      "formula": "adj-er / more + adj + than | the + adj-est / the most + adj (+ in/of) | as + adj + as",
+      "description": "So sánh hơn dùng cho hai đối tượng, so sánh nhất dùng cho ba đối tượng trở lên. TOEIC thường cho dấu hiệu than, the, of all, ever để chọn dạng đúng.",
+      "example": "This supplier offers lower prices than the previous one.\n(Nhà cung cấp này đưa ra giá thấp hơn nhà cung cấp trước.)",
+      "details": "## So sánh hơn\n| Tính từ ngắn: adj + -er + than → cheaper than, faster than\n| Tính từ dài: more + adj + than → more expensive than, more reliable than\n| Nhấn mạnh: much / far / even / a lot + so sánh hơn\n> This supplier offers lower prices than the previous one.\n= Nhà cung cấp này đưa ra giá thấp hơn nhà cung cấp trước.\n> The new invoicing system is much faster than the old one.\n= Hệ thống lập hóa đơn mới nhanh hơn nhiều so với hệ thống cũ.\n## So sánh nhất\n| the + adj-est (+ in/of) → the cheapest in the catalog\n| the most + adj → the most reliable vendor\n| one of the + so sánh nhất + N số nhiều\n> This is the most reliable vendor we have ever worked with.\n= Đây là nhà cung cấp đáng tin cậy nhất mà chúng tôi từng hợp tác.\n> Of all the quotations, theirs was the lowest.\n= Trong tất cả các bảng báo giá, báo giá của họ là thấp nhất.\n## So sánh bằng và dạng bất quy tắc\n| as + adj/adv + as ; not as/so + adj + as\n| good → better → the best ; bad → worse → the worst\n| many/much → more → the most ; little → less → the least\n> Our prices are as competitive as those of large retailers.\n= Giá của chúng tôi cạnh tranh không kém các nhà bán lẻ lớn.\n## Lỗi thường gặp\n1. Sai: more cheaper → Đúng: cheaper\n2. Sai: the most cheapest → Đúng: the cheapest\n3. Sai: very better → Đúng: much better\n4. Sai: as faster as → Đúng: as fast as\n## Mẹo làm bài TOEIC\n1. Thấy than phía sau chỗ trống → chọn so sánh hơn\n2. Thấy the ___ + of, in, ever, yet hoặc one of the ___ → chọn so sánh nhất\n3. as ___ as → chọn dạng nguyên; xem động từ để quyết định tính từ hay trạng từ\n4. Trước so sánh hơn chỉ dùng much, far, even, still, a lot, không dùng very\n## Ghi nhớ nhanh\n| ... than → hơn ; the ...est / the most → nhất\n| as ... as → bằng ; much/far + -er → hơn nhiều"
+    },
+    {
+      "title": "Lượng từ với danh từ đếm được và không đếm được (Quantifiers)",
+      "formula": "many/few/a few/several/a number of + N số nhiều | much/little/a little/an amount of + N không đếm được | each/every + N số ít",
+      "description": "Lượng từ phải hợp với loại danh từ đi sau nó: danh từ đếm được số nhiều, không đếm được hay số ít. Đây là dạng câu hỏi ngắn, làm nhanh được trong Part 5.",
+      "example": "We received a large number of inquiries about the discount.\n(Chúng tôi nhận được rất nhiều câu hỏi về chương trình giảm giá.)",
+      "details": "## Với danh từ đếm được số nhiều\n| many, few, a few, several, a number of, both + N số nhiều\n- a few = một vài, đủ dùng ; few = rất ít, gần như không có\n> Several suppliers sent us their quotations.\n= Một vài nhà cung cấp đã gửi bảng báo giá cho chúng tôi.\n## Với danh từ không đếm được\n| much, little, a little, a great deal of, an amount of + N không đếm được\n- Danh từ không đếm được hay gặp: information, equipment, furniture, advice, money, feedback, software, merchandise\n> We don't have much information about the new vendor.\n= Chúng tôi không có nhiều thông tin về nhà cung cấp mới.\n## Each, every, another với số ít\n| each / every / another + N số ít + V số ít\n| each of / one of / some of + the + N số nhiều\n> Every invoice is checked by two accountants.\n= Mỗi hóa đơn đều được hai kế toán kiểm tra.\n> Each of the shipments has a tracking code.\n= Mỗi lô hàng đều có mã theo dõi.\n## Dùng cho cả hai loại\n| some, any, a lot of, lots of, plenty of, most, all + N số nhiều hoặc không đếm được\n> Most customers pay by bank transfer.\n= Hầu hết khách hàng thanh toán bằng chuyển khoản.\n## Lỗi thường gặp\n1. Sai: many equipments → Đúng: much equipment\n2. Sai: every orders → Đúng: every order\n3. Sai: a number of order → Đúng: a number of orders\n4. Phân biệt: a number of + N số nhiều + V số nhiều ; the number of + N số nhiều + V số ít\n## Mẹo làm bài TOEIC\n1. Nhìn danh từ sau chỗ trống: có -s → loại much, little, each, every\n2. Danh từ không đếm được như information, equipment → loại many, few, several\n3. Có of the + N số nhiều → chọn each of, one of, most of ; không có every of\n4. Dùng động từ để kiểm tra: every, each → động từ số ít\n## Ghi nhớ nhanh\n| many/few/several + Ns ; much/little + N không đếm được\n| each/every + N số ít ; each of the + Ns\n| a number of + Ns + V số nhiều ; the number of + Ns + V số ít"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Our new supplier offers ___ prices than the previous vendor.",
+      "options": [
+        "low",
+        "lowest",
+        "lower",
+        "most low"
+      ],
+      "answer": 2,
+      "explanation": "Có than phía sau → so sánh hơn. low là tính từ ngắn nên thêm -er: lower."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Of all the quotations we received, the one from Delta Tech was the ___.",
+      "options": [
+        "cheaper",
+        "cheapest",
+        "more cheap",
+        "cheaply"
+      ],
+      "answer": 1,
+      "explanation": "Có of all và the → so sánh nhất của tính từ ngắn cheap: the cheapest."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "We do not have ___ information about the shipment yet.",
+      "options": [
+        "many",
+        "several",
+        "much",
+        "a few"
+      ],
+      "answer": 2,
+      "explanation": "information là danh từ không đếm được → dùng much. many, several, a few chỉ đi với danh từ đếm được số nhiều."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "___ invoice must be approved by the finance manager before payment.",
+      "options": [
+        "Every",
+        "All",
+        "Many",
+        "Most"
+      ],
+      "answer": 0,
+      "explanation": "invoice là danh từ số ít, không có -s → chỉ Every phù hợp. All, Many, Most cần danh từ số nhiều invoices."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Please pay the ___ balance before March 31 to avoid a late fee.",
+      "options": [
+        "outstandingly",
+        "outstand",
+        "stand out",
+        "outstanding"
+      ],
+      "answer": 3,
+      "explanation": "Trước danh từ balance cần tính từ → outstanding = chưa thanh toán."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "You will receive an email ___ once your order has been processed.",
+      "options": [
+        "confirm",
+        "confirmed",
+        "confirmation",
+        "confirming"
+      ],
+      "answer": 2,
+      "explanation": "email confirmation là cụm danh từ = thư xác nhận qua email. confirming cần tân ngữ phía sau, các dạng còn lại không hợp vị trí."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Is the printer paper in stock?",
+      "options": [
+        "The stock price rose.",
+        "Yes, we have plenty.",
+        "Print two copies."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi Yes/No về tình trạng còn hàng → Yes, we have plenty. stock và print là bẫy lặp từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "How would you like to pay the invoice?",
+      "options": [
+        "By bank transfer.",
+        "About 500 dollars.",
+        "Yes, I'd like that."
+      ],
+      "answer": 0,
+      "explanation": "How hỏi cách thức → By bank transfer. About 500 dollars trả lời How much; Yes không dùng cho câu hỏi Wh."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "When is the payment due?",
+      "options": [
+        "It costs two hundred dollars.",
+        "Through the online system.",
+        "Next Friday."
+      ],
+      "answer": 2,
+      "explanation": "When hỏi thời gian → Next Friday. Đáp án về giá trả lời How much, đáp án về hệ thống trả lời How."
+    }
+  ]
+}

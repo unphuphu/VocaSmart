@@ -1,0 +1,442 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 29,
+  "topics": [
+    {
+      "name": "Sản xuất & nhà máy",
+      "description": "Từ vựng về nhà máy, dây chuyền sản xuất, máy móc, năng suất và kiểm soát chất lượng.",
+      "words": [
+        {
+          "term": "manufacture",
+          "partOfSpeech": "VERB",
+          "meaning": "sản xuất, chế tạo",
+          "example": "The factory manufactures circuit boards for smartphones.",
+          "exampleMeaning": "Nhà máy sản xuất bảng mạch cho điện thoại thông minh."
+        },
+        {
+          "term": "manufacturer",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà sản xuất",
+          "example": "We are a leading manufacturer of electronic components.",
+          "exampleMeaning": "Chúng tôi là nhà sản xuất linh kiện điện tử hàng đầu."
+        },
+        {
+          "term": "production",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự sản xuất, sản lượng",
+          "example": "Production will increase when the new machines arrive.",
+          "exampleMeaning": "Sản lượng sẽ tăng khi máy móc mới đến."
+        },
+        {
+          "term": "productivity",
+          "partOfSpeech": "NOUN",
+          "meaning": "năng suất",
+          "example": "The new software has improved productivity by 20 percent.",
+          "exampleMeaning": "Phần mềm mới đã cải thiện năng suất thêm 20%."
+        },
+        {
+          "term": "plant",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà máy, xưởng",
+          "example": "The company is opening a new plant in Bac Ninh.",
+          "exampleMeaning": "Công ty đang mở một nhà máy mới ở Bắc Ninh."
+        },
+        {
+          "term": "facility",
+          "partOfSpeech": "NOUN",
+          "meaning": "cơ sở, khu sản xuất, cơ sở vật chất",
+          "example": "Visitors must wear a badge at all times inside the facility.",
+          "exampleMeaning": "Khách tham quan phải luôn đeo thẻ khi ở trong khu cơ sở."
+        },
+        {
+          "term": "assembly line",
+          "partOfSpeech": "NOUN",
+          "meaning": "dây chuyền lắp ráp",
+          "example": "Robots now do most of the work on the assembly line.",
+          "exampleMeaning": "Robot giờ đây làm phần lớn công việc trên dây chuyền lắp ráp."
+        },
+        {
+          "term": "equipment",
+          "partOfSpeech": "NOUN",
+          "meaning": "thiết bị",
+          "example": "All equipment must be checked before each shift.",
+          "exampleMeaning": "Tất cả thiết bị phải được kiểm tra trước mỗi ca."
+        },
+        {
+          "term": "machinery",
+          "partOfSpeech": "NOUN",
+          "meaning": "máy móc",
+          "example": "The factory invested in new machinery last year.",
+          "exampleMeaning": "Nhà máy đã đầu tư máy móc mới vào năm ngoái."
+        },
+        {
+          "term": "raw material",
+          "partOfSpeech": "NOUN",
+          "meaning": "nguyên liệu thô",
+          "example": "The price of raw materials has risen sharply.",
+          "exampleMeaning": "Giá nguyên liệu thô đã tăng mạnh."
+        },
+        {
+          "term": "output",
+          "partOfSpeech": "NOUN",
+          "meaning": "sản lượng, đầu ra",
+          "example": "Monthly output reached 50,000 units in October.",
+          "exampleMeaning": "Sản lượng hàng tháng đạt 50.000 đơn vị vào tháng Mười."
+        },
+        {
+          "term": "capacity",
+          "partOfSpeech": "NOUN",
+          "meaning": "công suất, sức chứa",
+          "example": "The plant is operating at full capacity.",
+          "exampleMeaning": "Nhà máy đang hoạt động hết công suất."
+        },
+        {
+          "term": "efficient",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "hiệu quả, tiết kiệm",
+          "example": "The new cooling system is more energy efficient.",
+          "exampleMeaning": "Hệ thống làm mát mới tiết kiệm năng lượng hơn."
+        },
+        {
+          "term": "efficiency",
+          "partOfSpeech": "NOUN",
+          "meaning": "hiệu suất, sự hiệu quả",
+          "example": "Automation has greatly improved the efficiency of the warehouse.",
+          "exampleMeaning": "Tự động hóa đã cải thiện đáng kể hiệu suất của nhà kho."
+        },
+        {
+          "term": "operate",
+          "partOfSpeech": "VERB",
+          "meaning": "vận hành, hoạt động",
+          "example": "Only trained staff may operate this machine.",
+          "exampleMeaning": "Chỉ nhân viên được đào tạo mới được vận hành máy này."
+        },
+        {
+          "term": "maintenance",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự bảo trì",
+          "example": "The production line will stop for maintenance on Sunday.",
+          "exampleMeaning": "Dây chuyền sản xuất sẽ ngừng để bảo trì vào Chủ nhật."
+        },
+        {
+          "term": "inspect",
+          "partOfSpeech": "VERB",
+          "meaning": "kiểm tra, thanh tra",
+          "example": "Technicians inspect the equipment every morning.",
+          "exampleMeaning": "Kỹ thuật viên kiểm tra thiết bị mỗi sáng."
+        },
+        {
+          "term": "inspection",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự kiểm tra, cuộc thanh tra",
+          "example": "The factory passed the safety inspection last week.",
+          "exampleMeaning": "Nhà máy đã vượt qua đợt kiểm tra an toàn tuần trước."
+        },
+        {
+          "term": "quality control",
+          "partOfSpeech": "NOUN",
+          "meaning": "kiểm soát chất lượng",
+          "example": "Every product goes through quality control before shipping.",
+          "exampleMeaning": "Mọi sản phẩm đều qua khâu kiểm soát chất lượng trước khi giao."
+        },
+        {
+          "term": "shift",
+          "partOfSpeech": "NOUN",
+          "meaning": "ca làm việc",
+          "example": "The night shift starts at 10 p.m.",
+          "exampleMeaning": "Ca đêm bắt đầu lúc 10 giờ tối."
+        }
+      ]
+    },
+    {
+      "name": "An toàn & quy định",
+      "description": "Từ vựng về quy định an toàn lao động, quy trình khẩn cấp, sự tuân thủ và các hành vi bị cấm.",
+      "words": [
+        {
+          "term": "regulation",
+          "partOfSpeech": "NOUN",
+          "meaning": "quy định, điều lệ",
+          "example": "All employees must follow the company's safety regulations.",
+          "exampleMeaning": "Tất cả nhân viên phải tuân thủ quy định an toàn của công ty."
+        },
+        {
+          "term": "comply with",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "tuân thủ, làm theo",
+          "example": "Our data center complies with international security standards.",
+          "exampleMeaning": "Trung tâm dữ liệu của chúng tôi tuân thủ các tiêu chuẩn bảo mật quốc tế."
+        },
+        {
+          "term": "compliance",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự tuân thủ",
+          "example": "The legal team checks our compliance with data protection laws.",
+          "exampleMeaning": "Bộ phận pháp lý kiểm tra việc tuân thủ luật bảo vệ dữ liệu của chúng tôi."
+        },
+        {
+          "term": "hazard",
+          "partOfSpeech": "NOUN",
+          "meaning": "mối nguy hiểm, rủi ro",
+          "example": "Wet floors are a common hazard in factories.",
+          "exampleMeaning": "Sàn ướt là mối nguy hiểm phổ biến trong nhà máy."
+        },
+        {
+          "term": "hazardous",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "nguy hiểm, độc hại",
+          "example": "Hazardous waste must be stored in a separate area.",
+          "exampleMeaning": "Chất thải nguy hại phải được lưu trữ ở khu vực riêng."
+        },
+        {
+          "term": "protective",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "bảo hộ, có tính bảo vệ",
+          "example": "Workers must wear protective glasses in this area.",
+          "exampleMeaning": "Công nhân phải đeo kính bảo hộ ở khu vực này."
+        },
+        {
+          "term": "precaution",
+          "partOfSpeech": "NOUN",
+          "meaning": "biện pháp phòng ngừa",
+          "example": "As a precaution, we back up the database every night.",
+          "exampleMeaning": "Để phòng ngừa, chúng tôi sao lưu cơ sở dữ liệu mỗi đêm."
+        },
+        {
+          "term": "emergency exit",
+          "partOfSpeech": "NOUN",
+          "meaning": "lối thoát hiểm",
+          "example": "Do not block the emergency exits.",
+          "exampleMeaning": "Không được chặn các lối thoát hiểm."
+        },
+        {
+          "term": "evacuate",
+          "partOfSpeech": "VERB",
+          "meaning": "sơ tán",
+          "example": "Staff were evacuated from the building during the fire drill.",
+          "exampleMeaning": "Nhân viên được sơ tán khỏi tòa nhà trong buổi diễn tập phòng cháy."
+        },
+        {
+          "term": "procedure",
+          "partOfSpeech": "NOUN",
+          "meaning": "quy trình, thủ tục",
+          "example": "Please follow the standard procedure for reporting accidents.",
+          "exampleMeaning": "Vui lòng làm theo quy trình chuẩn để báo cáo tai nạn."
+        },
+        {
+          "term": "mandatory",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "bắt buộc",
+          "example": "Safety training is mandatory for all new employees.",
+          "exampleMeaning": "Đào tạo an toàn là bắt buộc đối với mọi nhân viên mới."
+        },
+        {
+          "term": "prohibit",
+          "partOfSpeech": "VERB",
+          "meaning": "cấm",
+          "example": "Smoking is prohibited inside the factory.",
+          "exampleMeaning": "Hút thuốc bị cấm bên trong nhà máy."
+        },
+        {
+          "term": "permit",
+          "partOfSpeech": "NOUN",
+          "meaning": "giấy phép",
+          "example": "You need a special permit to enter the server room.",
+          "exampleMeaning": "Bạn cần giấy phép đặc biệt để vào phòng máy chủ."
+        },
+        {
+          "term": "authorized",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "được ủy quyền, được phép",
+          "example": "Only authorized personnel may enter the laboratory.",
+          "exampleMeaning": "Chỉ nhân viên được phép mới được vào phòng thí nghiệm."
+        },
+        {
+          "term": "personnel",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhân sự, toàn thể nhân viên",
+          "example": "All personnel must attend the safety briefing on Monday.",
+          "exampleMeaning": "Toàn bộ nhân sự phải tham dự buổi phổ biến an toàn vào thứ Hai."
+        },
+        {
+          "term": "fire drill",
+          "partOfSpeech": "NOUN",
+          "meaning": "buổi diễn tập phòng cháy chữa cháy",
+          "example": "We have a fire drill twice a year.",
+          "exampleMeaning": "Chúng tôi diễn tập phòng cháy chữa cháy hai lần một năm."
+        },
+        {
+          "term": "injury",
+          "partOfSpeech": "NOUN",
+          "meaning": "chấn thương, thương tích",
+          "example": "No injuries were reported after the accident.",
+          "exampleMeaning": "Không có thương tích nào được báo cáo sau vụ tai nạn."
+        },
+        {
+          "term": "violation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự vi phạm",
+          "example": "Sharing your account with others is a violation of company policy.",
+          "exampleMeaning": "Chia sẻ tài khoản của bạn với người khác là hành vi vi phạm chính sách công ty."
+        },
+        {
+          "term": "guideline",
+          "partOfSpeech": "NOUN",
+          "meaning": "hướng dẫn, nguyên tắc chỉ đạo",
+          "example": "The new guidelines explain how to handle customer data safely.",
+          "exampleMeaning": "Hướng dẫn mới giải thích cách xử lý dữ liệu khách hàng an toàn."
+        },
+        {
+          "term": "adhere to",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "tuân theo, bám sát",
+          "example": "All contractors must adhere to our safety rules.",
+          "exampleMeaning": "Tất cả nhà thầu phải tuân theo các quy tắc an toàn của chúng tôi."
+        }
+      ]
+    }
+  ],
+  "tenses": [],
+  "grammar": [
+    {
+      "title": "Tính từ đuôi -ed và -ing (Participial adjectives)",
+      "formula": "Vật, sự việc + be + adj-ing: gây ra cảm xúc | Người + be + adj-ed: cảm thấy | V-ing + N: chủ động | V-ed + N: bị động",
+      "description": "Tính từ đuôi -ing mô tả sự vật gây ra cảm xúc, tính từ đuôi -ed mô tả cảm xúc của người. Khi đứng trước danh từ, V-ing mang nghĩa chủ động còn V-ed mang nghĩa bị động.",
+      "example": "The workers were surprised by the inspection results.\n(Công nhân bất ngờ trước kết quả kiểm tra.)",
+      "details": "## -ing và -ed chỉ cảm xúc\n| sự vật + be + -ing: The results are surprising.\n| người + be + -ed: The staff are surprised.\n- Các cặp hay gặp: interesting/interested, exciting/excited, boring/bored, confusing/confused, satisfying/satisfied, disappointing/disappointed, tiring/tired\n> The new safety procedure is confusing.\n= Quy trình an toàn mới thật khó hiểu.\n> Many workers were confused by the new procedure.\n= Nhiều công nhân cảm thấy bối rối với quy trình mới.\n## -ing và -ed đứng trước danh từ\n| V-ing + N: nghĩa chủ động, danh từ tự thực hiện hành động → rising costs, a growing demand\n| V-ed + N: nghĩa bị động, danh từ chịu tác động → a revised schedule, trained staff, a detailed report\n> Rising costs of raw materials affected our profits.\n= Chi phí nguyên liệu thô tăng đã ảnh hưởng đến lợi nhuận của chúng tôi.\n> Only trained personnel may operate the machine.\n= Chỉ nhân viên đã được đào tạo mới được vận hành máy.\n> Please read the attached document before the inspection.\n= Vui lòng đọc tài liệu đính kèm trước buổi kiểm tra.\n## Lỗi thường gặp\n1. Sai: I am boring with this meeting → Đúng: I am bored with this meeting\n2. Sai: The results were disappointed → Đúng: The results were disappointing\n3. Sai: an attaching file → Đúng: an attached file\n4. Sai: the existed equipment → Đúng: the existing equipment, vì exist không có dạng bị động\n## Mẹo làm bài TOEIC\n1. Chủ ngữ là người và nói về cảm xúc → -ed ; chủ ngữ là vật, sự việc → -ing\n2. Trước danh từ: tự hỏi danh từ tự làm hay bị làm → tự làm chọn -ing, bị làm chọn -ed\n3. Cụm cố định hay gặp: attached file, enclosed document, experienced staff, qualified applicant, leading company, remaining balance, existing customers\n4. Có by + tác nhân phía sau → thường chọn -ed\n## Ghi nhớ nhanh\n| người cảm thấy → -ed ; vật gây ra cảm xúc → -ing\n| N tự làm → V-ing + N ; N bị làm → V-ed + N"
+    },
+    {
+      "title": "Ôn tập chiến lược Part 5 buổi 24–28 (Part 5 review strategy)",
+      "formula": "Xem 4 đáp án → xác định dạng câu → nhìn từ trước và sau chỗ trống → chọn → kiểm tra lại nghĩa",
+      "description": "Tổng hợp quy trình làm nhanh câu hỏi Part 5 với các điểm ngữ pháp đã học từ buổi 24 đến buổi 28. Mục tiêu là trả lời mỗi câu ngữ pháp trong khoảng 20 giây.",
+      "example": "Despite the delay, the customers were satisfied with their order.\n(Mặc dù bị chậm trễ, khách hàng vẫn hài lòng với đơn hàng của họ.)",
+      "details": "## Bước 1: Nhìn 4 đáp án trước\n- Cùng gốc từ, khác đuôi → câu từ loại\n- Toàn giới từ hoặc liên từ → câu giới từ, liên từ\n- Toàn đại từ → câu đại từ\n- Cùng một động từ ở nhiều dạng → câu thì, bị động, V-ing hay to V\n- 4 từ khác nghĩa → câu từ vựng, phải đọc cả câu\n## Bước 2: Từ loại và đại từ quan hệ – buổi 24\n| a/the/my + ___ + giới từ → danh từ ; ___ + N → tính từ ; câu đủ thành phần → trạng từ\n| người + who ; vật + which ; ___ + N + V → whose\n> The applicant gave an impressive presentation.\n= Ứng viên đã có một bài thuyết trình ấn tượng.\n## Bước 3: Giới từ thời gian và bị động – buổi 25\n| submit, finish + by ; remain, wait + until ; within + khoảng thời gian\n| Chủ ngữ là vật và không có tân ngữ sau chỗ trống → be + V3\n> The invoices were sent to the client within two days.\n= Các hóa đơn đã được gửi cho khách hàng trong vòng hai ngày.\n## Bước 4: So sánh và lượng từ – buổi 26\n| than → so sánh hơn ; the ... of, in → so sánh nhất\n| much, little + N không đếm được ; many, few + N số nhiều ; every, each + N số ít\n> This is the most efficient machine in the plant.\n= Đây là chiếc máy hiệu quả nhất trong nhà máy.\n## Bước 5: Điều kiện, V-ing và to V – buổi 27\n| If + hiện tại đơn, will + V ; unless = if not\n| giới từ + V-ing ; plan, decide + to V ; avoid, consider + V-ing\n> If the shipment arrives late, we will contact the supplier.\n= Nếu lô hàng đến trễ, chúng tôi sẽ liên hệ nhà cung cấp.\n## Bước 6: Liên từ, giới từ và đại từ – buổi 28\n| ___ + S + V → because, although ; ___ + N → because of, despite\n| trước N → their, its ; by + ___ → themselves\n> Despite the delay, the customers were satisfied with their order.\n= Mặc dù bị chậm trễ, khách hàng vẫn hài lòng với đơn hàng của họ.\n## Lỗi thường gặp\n1. Đọc và dịch cả câu trước khi xem đáp án → mất thời gian ; hãy xem đáp án trước\n2. Chọn theo cảm giác nghe quen tai → luôn kiểm tra vị trí và dấu hiệu ngữ pháp\n3. Quên kiểm tra số ít, số nhiều của chủ ngữ khi chọn động từ hoặc đại từ\n4. Thấy because và because of cùng nghĩa nhưng không xem phía sau là mệnh đề hay danh từ\n## Mẹo làm bài TOEIC\n1. Câu ngữ pháp tối đa 20 giây, câu từ vựng tối đa 30 giây ; không chắc thì chọn tạm, đánh dấu và đi tiếp\n2. Part 5 có 30 câu, nên làm xong trong khoảng 10 đến 12 phút để dành thời gian cho Part 7\n3. Ghi các câu sai vào sổ lỗi theo nhóm: từ loại, giới từ, bị động, so sánh, đại từ\n4. Với Part 6, dùng cùng quy trình nhưng đọc thêm câu trước và sau để chọn thì và đại từ\n## Ghi nhớ nhanh\n| Đáp án → Dạng câu → Trước và sau chỗ trống → Chọn → Kiểm tra nghĩa\n| Từ loại: nhìn vị trí ; Giới từ hay liên từ: N hay S + V ; Đại từ: vị trí và số ít, số nhiều"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The quality control team checked every product ___ before shipping.",
+      "options": [
+        "carefully",
+        "careful",
+        "care",
+        "carefulness"
+      ],
+      "answer": 0,
+      "explanation": "Ôn buổi 24: câu đã đủ chủ ngữ, động từ checked và tân ngữ every product → chỗ trống cần trạng từ bổ nghĩa cho động từ: carefully."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "___ the machine broke down twice, the factory met its production target.",
+      "options": [
+        "Despite",
+        "Although",
+        "Because of",
+        "Unless"
+      ],
+      "answer": 1,
+      "explanation": "Ôn buổi 28: sau chỗ trống là mệnh đề có động từ broke → cần liên từ. Nghĩa tương phản → Although. Despite và Because of là giới từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The new safety guidelines ___ to all personnel last Monday.",
+      "options": [
+        "sent",
+        "are sending",
+        "send",
+        "were sent"
+      ],
+      "answer": 3,
+      "explanation": "Ôn buổi 25: guidelines là vật được gửi, sau chỗ trống không có tân ngữ → bị động ; có last Monday → quá khứ: were sent."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Line 3 is the ___ of all the assembly lines in our plant.",
+      "options": [
+        "efficient",
+        "more efficient",
+        "most efficient",
+        "efficiently"
+      ],
+      "answer": 2,
+      "explanation": "Ôn buổi 26: có the và of all → so sánh nhất. efficient là tính từ dài nên dùng the most efficient."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "All visitors must ___ with the safety regulations while inside the plant.",
+      "options": [
+        "adhere",
+        "follow",
+        "comply",
+        "obey"
+      ],
+      "answer": 2,
+      "explanation": "Chỉ comply đi với giới từ with: comply with = tuân thủ. adhere đi với to ; follow và obey không cần giới từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Regular ___ of the machinery helps prevent accidents.",
+      "options": [
+        "maintain",
+        "maintenance",
+        "maintained",
+        "maintains"
+      ],
+      "answer": 1,
+      "explanation": "Sau tính từ Regular và trước of cần danh từ làm chủ ngữ → maintenance."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Who is going to inspect the equipment?",
+      "options": [
+        "Someone from the safety team.",
+        "Yes, I expect so.",
+        "At the end of the shift."
+      ],
+      "answer": 0,
+      "explanation": "Who hỏi người → Someone from the safety team. expect là bẫy phát âm gần giống inspect ; At the end of the shift trả lời When."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Is it mandatory to wear protective glasses here?",
+      "options": [
+        "The glass is broken.",
+        "Yes, at all times.",
+        "I wear size medium."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi Yes/No → Yes, at all times. glass và wear là bẫy lặp từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Where is the nearest emergency exit?",
+      "options": [
+        "It's an emergency.",
+        "Exit the program first.",
+        "Just down the hall on your left."
+      ],
+      "answer": 2,
+      "explanation": "Where hỏi vị trí → Just down the hall on your left. Hai đáp án còn lại lặp từ emergency và exit để gây nhiễu."
+    }
+  ]
+}
