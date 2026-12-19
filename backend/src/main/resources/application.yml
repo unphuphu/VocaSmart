@@ -133,6 +133,13 @@ management:
   endpoint:
     health:
       show-details: never
+  # /actuator/health là health check của Render (kiến trúc 13.3, Q62): chỉ báo tiến trình còn trả lời HTTP, không kiểm tra database.
+  # Kiểm tra database cần một kết nối trong pool 5 kết nối; ngay sau khởi động lạnh trên 0.1 CPU, các request đầu tiên giữ hết
+  # pool nên health chờ quá 5 giây, Render coi là lỗi và khởi động lại instance (16–18/12/2026). Database lỗi thì khởi động lại
+  # cũng không sửa được.
+  health:
+    db:
+      enabled: false
 
 # OpenAPI chỉ bật ở profile dev (kiến trúc mục 5.7)
 springdoc:

@@ -139,6 +139,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 61: Domain `PracticeGenerator` + API `POST /lessons/{session}/practice`, `/practice/check` (Q61) (19/12/2026)
 - [ ] Task 62: Màn Luyện tập (`/lessons/:session/practice`) + nút *Luyện tập* ở chi tiết buổi
 - [x] Task 63 (giai đoạn 2): bộ câu tới 120 câu, 9 dạng (gõ từ, nghe chép, xếp câu, Part 5/Part 2 soạn sẵn); nhập `exercises` từ file bài học, migration V10 (19/12/2026)
+- [x] Task 64: Render Free ổn định: health check không kiểm tra database, workflow giữ thức trong giờ học (Q62) (19/12/2026)
 
 **Checkpoint Phase 9 (đạt 16/12/2026, chờ chủ dự án duyệt PR #75–#79):** dán nguyên văn JSON Mistral Buổi 1 và Buổi 20 ⇒ nhập được, xem lại thành bài đầy đủ (từ theo chủ đề, ngữ pháp, thì liên kết), ôn được từ của buổi; Tổng quan hiện "Đang học: Buổi N / 90"; nhập lại không tạo bản sao; hoàn tác xóa đúng.
 
@@ -1155,6 +1156,15 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 - [x] `PracticeIT`: gõ chấm theo chữ, bỏ qua là sai; buổi 2 từ chỉ có dạng gõ; `count` 121 ⇒ 400; bài soạn sẵn nhập từ file, không trùng khi nhập lại, mất khi hoàn tác, A/B. `ImportIT`, `DataIsolationIT` vẫn xanh (chạy trên CI).
 - [x] Vitest/MSW: Part 5 có lời giải, Part 2 ẩn câu hỏi, gõ từ có gợi ý và Enter, nghe chép bỏ qua, xếp câu bấm/bỏ mảnh, tổng kết theo nhóm bài.
 - [x] Migration `V10__lesson_exercise.sql`; cập nhật spec, `API_DESCRIPTION.md` mục 12.2 và 14, kiến trúc 4.4, 5.3b, Q61, PRD 4.13.
+
+#### Task 64: Render Free ổn định (health check, giữ thức)
+
+Bối cảnh: Render báo health check quá 5 giây 4 lần (16–18/12/2026), lần nào cũng ngay sau khởi động lạnh, rồi khởi động lại instance.
+
+**Tiêu chí:**
+- [x] `management.health.db.enabled=false`; `ApplicationSmokeIT` kiểm tra health vẫn `UP` và không còn bean kiểm tra database (chạy trên CI).
+- [x] `.github/workflows/keep-warm.yml` gọi `/actuator/health` mỗi 10 phút trong 06:00–22:59 giờ Việt Nam, không làm job đỏ khi Render lỗi.
+- [x] Kiến trúc 13.3 và Q62.
 
 ---
 
