@@ -408,6 +408,11 @@ class UserSettingsIT {
 		jdbc.update("""
 				insert into import_batch (user_id, lesson_id, source, content_hash)
 				values (?, ?, 'mistral', repeat('a', 64))""", account.id(), studyLesson);
+		// Bài tập soạn sẵn của buổi (V10, Task 63).
+		jdbc.update("""
+				insert into lesson_exercise (user_id, lesson_id, position, skill, question, options, answer)
+				values (?, ?, 0, 'GRAMMAR', 'All ___ must sign.', E'apply\\napplicants', 1)""", account.id(),
+				studyLesson);
 	}
 
 	/**
