@@ -135,7 +135,8 @@ describe('CategoriesPage', () => {
     await waitFor(() => expect(api.store).toHaveLength(1))
     expect(api.store[0]).toMatchObject({ name: 'Du lịch', description: null })
     await waitFor(() => expect(currentUrl(router)).toBe(`/categories/${api.store[0]!.id}`))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    // Hộp thoại đóng ở lượt render sau khi đổi URL; kiểm ngay sau khi URL đổi có lúc còn thấy hộp thoại trên CI.
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(await screen.findByRole('heading', { level: 2, name: 'Du lịch' })).toBeInTheDocument()
   })
 
