@@ -5,294 +5,294 @@
   "session": 26,
   "topics": [
     {
-      "name": "Mua hàng & đơn đặt hàng",
-      "description": "Từ vựng về đặt hàng, nhà cung cấp, báo giá, tồn kho và xác nhận hoặc hủy đơn hàng.",
+      "name": "Cuộc họp & lịch làm việc",
+      "description": "Từ vựng để sắp xếp, dời, hủy cuộc họp, xử lý trùng lịch, ghi biên bản và theo dõi đầu việc sau họp.",
       "words": [
         {
-          "term": "purchase",
+          "term": "agenda",
+          "partOfSpeech": "NOUN",
+          "meaning": "chương trình nghị sự, nội dung cuộc họp",
+          "example": "The first item on the agenda is the new deployment plan.",
+          "exampleMeaning": "Mục đầu tiên trong chương trình họp là kế hoạch triển khai mới."
+        },
+        {
+          "term": "attend",
           "partOfSpeech": "VERB",
-          "meaning": "mua, mua sắm",
-          "example": "The IT department purchased 30 new monitors last month.",
-          "exampleMeaning": "Phòng IT đã mua 30 màn hình mới vào tháng trước."
+          "meaning": "tham dự",
+          "example": "All team leaders are required to attend the Monday meeting.",
+          "exampleMeaning": "Tất cả trưởng nhóm bắt buộc phải tham dự cuộc họp thứ Hai."
         },
         {
-          "term": "place an order",
-          "partOfSpeech": "PHRASE",
-          "meaning": "đặt hàng",
-          "example": "We need to place an order for printer paper before Friday.",
-          "exampleMeaning": "Chúng ta cần đặt hàng giấy in trước thứ Sáu."
-        },
-        {
-          "term": "supplier",
+          "term": "attendee",
           "partOfSpeech": "NOUN",
-          "meaning": "nhà cung cấp",
-          "example": "Our main supplier offers free shipping on large orders.",
-          "exampleMeaning": "Nhà cung cấp chính của chúng tôi miễn phí vận chuyển cho các đơn hàng lớn."
+          "meaning": "người tham dự",
+          "example": "Each attendee will receive a copy of the slides after the meeting.",
+          "exampleMeaning": "Mỗi người tham dự sẽ nhận một bản slide sau cuộc họp."
         },
         {
-          "term": "vendor",
+          "term": "attendance",
           "partOfSpeech": "NOUN",
-          "meaning": "nhà cung cấp, người bán",
-          "example": "The software vendor provides 24-hour technical support.",
-          "exampleMeaning": "Nhà cung cấp phần mềm hỗ trợ kỹ thuật 24 giờ."
+          "meaning": "sự tham dự, sự có mặt",
+          "example": "Attendance at the quarterly meeting is required for all managers.",
+          "exampleMeaning": "Việc tham dự cuộc họp quý là bắt buộc đối với tất cả quản lý."
         },
         {
-          "term": "quantity",
-          "partOfSpeech": "NOUN",
-          "meaning": "số lượng",
-          "example": "Please check the quantity before you submit the order.",
-          "exampleMeaning": "Vui lòng kiểm tra số lượng trước khi gửi đơn hàng."
-        },
-        {
-          "term": "in stock",
-          "partOfSpeech": "PHRASE",
-          "meaning": "còn hàng, có sẵn trong kho",
-          "example": "The wireless headsets are currently in stock.",
-          "exampleMeaning": "Tai nghe không dây hiện đang còn hàng."
-        },
-        {
-          "term": "out of stock",
-          "partOfSpeech": "PHRASE",
-          "meaning": "hết hàng",
-          "example": "This model is out of stock, but we can order it for you.",
-          "exampleMeaning": "Mẫu này đã hết hàng, nhưng chúng tôi có thể đặt cho bạn."
-        },
-        {
-          "term": "quotation",
-          "partOfSpeech": "NOUN",
-          "meaning": "bảng báo giá",
-          "example": "We asked three vendors for a quotation for the new servers.",
-          "exampleMeaning": "Chúng tôi đã yêu cầu ba nhà cung cấp gửi báo giá cho các máy chủ mới."
-        },
-        {
-          "term": "discount",
-          "partOfSpeech": "NOUN",
-          "meaning": "sự giảm giá, chiết khấu",
-          "example": "The supplier gave us a 10 percent discount for paying early.",
-          "exampleMeaning": "Nhà cung cấp giảm giá 10% cho chúng tôi vì thanh toán sớm."
-        },
-        {
-          "term": "in bulk",
-          "partOfSpeech": "PHRASE",
-          "meaning": "với số lượng lớn, mua sỉ",
-          "example": "Buying office supplies in bulk saves the company money.",
-          "exampleMeaning": "Mua văn phòng phẩm với số lượng lớn giúp công ty tiết kiệm tiền."
-        },
-        {
-          "term": "procurement",
-          "partOfSpeech": "NOUN",
-          "meaning": "sự mua sắm, công tác thu mua",
-          "example": "All purchases over $5,000 must go through the procurement team.",
-          "exampleMeaning": "Mọi khoản mua trên 5.000 đô la phải thông qua bộ phận thu mua."
-        },
-        {
-          "term": "inventory",
-          "partOfSpeech": "NOUN",
-          "meaning": "hàng tồn kho, sự kiểm kê",
-          "example": "We check the inventory of spare parts every month.",
-          "exampleMeaning": "Chúng tôi kiểm tra hàng tồn kho linh kiện dự phòng mỗi tháng."
-        },
-        {
-          "term": "warehouse",
-          "partOfSpeech": "NOUN",
-          "meaning": "nhà kho",
-          "example": "The new equipment is stored in the warehouse until Monday.",
-          "exampleMeaning": "Thiết bị mới được cất trong kho đến thứ Hai."
-        },
-        {
-          "term": "shipment",
-          "partOfSpeech": "NOUN",
-          "meaning": "lô hàng, chuyến hàng",
-          "example": "The shipment of network cables arrived two days late.",
-          "exampleMeaning": "Lô hàng cáp mạng đã đến trễ hai ngày."
-        },
-        {
-          "term": "catalog",
-          "partOfSpeech": "NOUN",
-          "meaning": "danh mục sản phẩm, ca-ta-lô",
-          "example": "You can find the full price list in our online catalog.",
-          "exampleMeaning": "Bạn có thể tìm bảng giá đầy đủ trong danh mục sản phẩm trực tuyến của chúng tôi."
-        },
-        {
-          "term": "confirm",
+          "term": "adjourn",
           "partOfSpeech": "VERB",
-          "meaning": "xác nhận",
-          "example": "Please confirm your order by replying to this email.",
-          "exampleMeaning": "Vui lòng xác nhận đơn hàng bằng cách trả lời email này."
+          "meaning": "tạm dừng cuộc họp, kết thúc phiên họp",
+          "example": "The chairperson adjourned the meeting at 5 p.m.",
+          "exampleMeaning": "Chủ tọa đã kết thúc cuộc họp lúc 5 giờ chiều."
         },
         {
-          "term": "confirmation",
+          "term": "chairperson",
           "partOfSpeech": "NOUN",
-          "meaning": "sự xác nhận, thư xác nhận",
-          "example": "You will receive an order confirmation within one hour.",
-          "exampleMeaning": "Bạn sẽ nhận được thư xác nhận đơn hàng trong vòng một giờ."
+          "meaning": "chủ tọa, chủ tịch cuộc họp",
+          "example": "The chairperson opened the meeting with a short update.",
+          "exampleMeaning": "Chủ tọa mở đầu cuộc họp bằng một cập nhật ngắn."
         },
         {
-          "term": "cancellation",
+          "term": "call off",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "hủy bỏ",
+          "example": "The workshop was called off because the speaker was sick.",
+          "exampleMeaning": "Buổi hội thảo bị hủy vì diễn giả bị ốm."
+        },
+        {
+          "term": "minutes",
           "partOfSpeech": "NOUN",
-          "meaning": "sự hủy bỏ",
-          "example": "Cancellations must be made at least 48 hours in advance.",
-          "exampleMeaning": "Việc hủy phải được thực hiện trước ít nhất 48 giờ."
+          "meaning": "biên bản cuộc họp",
+          "example": "Linh will take the minutes and share them with everyone.",
+          "exampleMeaning": "Linh sẽ ghi biên bản và chia sẻ cho mọi người."
         },
         {
-          "term": "wholesale",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "bán sỉ, bán buôn",
-          "example": "Wholesale prices are usually lower than retail prices.",
-          "exampleMeaning": "Giá bán sỉ thường thấp hơn giá bán lẻ."
-        },
-        {
-          "term": "retailer",
+          "term": "conference room",
           "partOfSpeech": "NOUN",
-          "meaning": "nhà bán lẻ",
-          "example": "The retailer sells our products in over 200 stores.",
-          "exampleMeaning": "Nhà bán lẻ đó bán sản phẩm của chúng tôi ở hơn 200 cửa hàng."
+          "meaning": "phòng họp",
+          "example": "The conference room on the fifth floor is booked all morning.",
+          "exampleMeaning": "Phòng họp ở tầng năm đã được đặt cả buổi sáng."
+        },
+        {
+          "term": "participant",
+          "partOfSpeech": "NOUN",
+          "meaning": "người tham gia",
+          "example": "Participants were asked to turn on their cameras during the online meeting.",
+          "exampleMeaning": "Người tham gia được yêu cầu bật camera trong cuộc họp trực tuyến."
+        },
+        {
+          "term": "briefing",
+          "partOfSpeech": "NOUN",
+          "meaning": "buổi giao ban, buổi họp phổ biến thông tin",
+          "example": "There is a short briefing for the support team at 8:30 every morning.",
+          "exampleMeaning": "Có một buổi giao ban ngắn cho đội hỗ trợ lúc 8 giờ 30 mỗi sáng."
+        },
+        {
+          "term": "push back",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "dời lại, lùi lịch",
+          "example": "Can we push back the sprint review to Friday?",
+          "exampleMeaning": "Chúng ta có thể lùi buổi review sprint sang thứ Sáu không?"
+        },
+        {
+          "term": "availability",
+          "partOfSpeech": "NOUN",
+          "meaning": "lịch trống, sự sẵn có",
+          "example": "Please let me know your availability for next week.",
+          "exampleMeaning": "Vui lòng cho tôi biết lịch trống của bạn tuần tới."
+        },
+        {
+          "term": "scheduling conflict",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự trùng lịch",
+          "example": "I have a scheduling conflict, so I can't join the 2 p.m. call.",
+          "exampleMeaning": "Tôi bị trùng lịch nên không thể tham gia cuộc gọi lúc 2 giờ chiều."
+        },
+        {
+          "term": "time slot",
+          "partOfSpeech": "NOUN",
+          "meaning": "khung giờ",
+          "example": "The only free time slot this week is Wednesday at 10 a.m.",
+          "exampleMeaning": "Khung giờ trống duy nhất tuần này là 10 giờ sáng thứ Tư."
+        },
+        {
+          "term": "ahead of schedule",
+          "partOfSpeech": "PHRASE",
+          "meaning": "sớm hơn kế hoạch, vượt tiến độ",
+          "example": "The data migration was completed two days ahead of schedule.",
+          "exampleMeaning": "Việc chuyển đổi dữ liệu đã hoàn tất sớm hơn kế hoạch hai ngày."
+        },
+        {
+          "term": "behind schedule",
+          "partOfSpeech": "PHRASE",
+          "meaning": "chậm tiến độ",
+          "example": "The mobile app project is behind schedule because of staff shortages.",
+          "exampleMeaning": "Dự án ứng dụng di động bị chậm tiến độ vì thiếu nhân sự."
+        },
+        {
+          "term": "wrap up",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "kết thúc, tổng kết",
+          "example": "Let's wrap up the meeting and continue tomorrow.",
+          "exampleMeaning": "Chúng ta hãy kết thúc cuộc họp và tiếp tục vào ngày mai."
+        },
+        {
+          "term": "action item",
+          "partOfSpeech": "NOUN",
+          "meaning": "việc cần làm, đầu việc được giao",
+          "example": "Each action item has an owner and a due date.",
+          "exampleMeaning": "Mỗi đầu việc đều có người phụ trách và hạn hoàn thành."
+        },
+        {
+          "term": "follow up on",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "theo dõi tiếp, xử lý tiếp",
+          "example": "I will follow up on the open bugs after the meeting.",
+          "exampleMeaning": "Tôi sẽ theo dõi tiếp các lỗi còn mở sau cuộc họp."
         }
       ]
     },
     {
-      "name": "Hóa đơn & thanh toán",
-      "description": "Từ vựng về hóa đơn, hạn thanh toán, phí, hoàn tiền và các hình thức chi trả trong doanh nghiệp.",
+      "name": "Điện thoại & tin nhắn công việc",
+      "description": "Mẫu câu và từ vựng khi gọi điện, ghi lời nhắn, nối máy và phản hồi thư từ công việc.",
       "words": [
         {
-          "term": "invoice",
+          "term": "extension",
           "partOfSpeech": "NOUN",
-          "meaning": "hóa đơn",
-          "example": "The vendor sent us an invoice for the software licenses.",
-          "exampleMeaning": "Nhà cung cấp đã gửi hóa đơn cho chúng tôi về các giấy phép phần mềm."
+          "meaning": "số máy lẻ",
+          "example": "You can reach me at extension 245.",
+          "exampleMeaning": "Bạn có thể liên lạc với tôi qua số máy lẻ 245."
         },
         {
-          "term": "receipt",
-          "partOfSpeech": "NOUN",
-          "meaning": "biên lai, phiếu thu",
-          "example": "Keep your receipts so that you can claim your travel costs.",
-          "exampleMeaning": "Hãy giữ biên lai để bạn có thể yêu cầu hoàn chi phí đi lại."
-        },
-        {
-          "term": "payment",
-          "partOfSpeech": "NOUN",
-          "meaning": "sự thanh toán, khoản thanh toán",
-          "example": "Payment is due within 30 days of the invoice date.",
-          "exampleMeaning": "Khoản thanh toán đến hạn trong vòng 30 ngày kể từ ngày lập hóa đơn."
-        },
-        {
-          "term": "due",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "đến hạn, phải trả",
-          "example": "The rent for the office is due on the first day of each month.",
-          "exampleMeaning": "Tiền thuê văn phòng đến hạn vào ngày đầu tiên của mỗi tháng."
-        },
-        {
-          "term": "overdue",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "quá hạn",
-          "example": "We sent the client a reminder about the overdue invoice.",
-          "exampleMeaning": "Chúng tôi đã gửi khách hàng lời nhắc về hóa đơn quá hạn."
-        },
-        {
-          "term": "outstanding",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "chưa thanh toán, nổi bật",
-          "example": "Please pay the outstanding amount by the end of the week.",
-          "exampleMeaning": "Vui lòng thanh toán số tiền còn nợ trước cuối tuần."
-        },
-        {
-          "term": "balance",
-          "partOfSpeech": "NOUN",
-          "meaning": "số dư, số tiền còn lại",
-          "example": "The remaining balance will be paid after installation.",
-          "exampleMeaning": "Số tiền còn lại sẽ được thanh toán sau khi lắp đặt."
-        },
-        {
-          "term": "amount",
-          "partOfSpeech": "NOUN",
-          "meaning": "số tiền, lượng",
-          "example": "The total amount includes tax and shipping.",
-          "exampleMeaning": "Tổng số tiền đã bao gồm thuế và phí vận chuyển."
-        },
-        {
-          "term": "fee",
-          "partOfSpeech": "NOUN",
-          "meaning": "phí, lệ phí",
-          "example": "There is a small fee for paying by credit card.",
-          "exampleMeaning": "Có một khoản phí nhỏ khi thanh toán bằng thẻ tín dụng."
-        },
-        {
-          "term": "refund",
-          "partOfSpeech": "NOUN",
-          "meaning": "tiền hoàn lại, sự hoàn tiền",
-          "example": "If the item is damaged, you can request a full refund.",
-          "exampleMeaning": "Nếu món hàng bị hư hỏng, bạn có thể yêu cầu hoàn tiền toàn bộ."
-        },
-        {
-          "term": "deposit",
-          "partOfSpeech": "NOUN",
-          "meaning": "tiền đặt cọc, khoản gửi",
-          "example": "A 20 percent deposit is required to confirm the order.",
-          "exampleMeaning": "Cần đặt cọc 20% để xác nhận đơn hàng."
-        },
-        {
-          "term": "installment",
-          "partOfSpeech": "NOUN",
-          "meaning": "khoản trả góp, đợt thanh toán",
-          "example": "The company paid for the equipment in three monthly installments.",
-          "exampleMeaning": "Công ty trả tiền thiết bị thành ba đợt hàng tháng."
-        },
-        {
-          "term": "transaction",
-          "partOfSpeech": "NOUN",
-          "meaning": "giao dịch",
-          "example": "Every transaction is recorded in the accounting system.",
-          "exampleMeaning": "Mọi giao dịch đều được ghi lại trong hệ thống kế toán."
-        },
-        {
-          "term": "bank transfer",
-          "partOfSpeech": "NOUN",
-          "meaning": "chuyển khoản ngân hàng",
-          "example": "Most of our clients pay by bank transfer.",
-          "exampleMeaning": "Hầu hết khách hàng của chúng tôi thanh toán bằng chuyển khoản ngân hàng."
-        },
-        {
-          "term": "billing",
-          "partOfSpeech": "NOUN",
-          "meaning": "việc lập hóa đơn, bộ phận thu phí",
-          "example": "Please contact the billing department about the incorrect amount.",
-          "exampleMeaning": "Vui lòng liên hệ bộ phận hóa đơn về số tiền bị tính sai."
-        },
-        {
-          "term": "tax",
-          "partOfSpeech": "NOUN",
-          "meaning": "thuế",
-          "example": "All prices on the website include value-added tax.",
-          "exampleMeaning": "Tất cả giá trên trang web đã bao gồm thuế giá trị gia tăng."
-        },
-        {
-          "term": "in advance",
+          "term": "take a message",
           "partOfSpeech": "PHRASE",
-          "meaning": "trước, sẵn từ trước",
-          "example": "Please let us know in advance if you need an invoice in English.",
-          "exampleMeaning": "Vui lòng báo trước cho chúng tôi nếu bạn cần hóa đơn bằng tiếng Anh."
+          "meaning": "ghi lại lời nhắn",
+          "example": "Ms. Hoa is not at her desk. Can I take a message?",
+          "exampleMeaning": "Chị Hoa không có ở bàn. Tôi có thể ghi lại lời nhắn không?"
         },
         {
-          "term": "issue",
+          "term": "return a call",
+          "partOfSpeech": "PHRASE",
+          "meaning": "gọi lại cho ai",
+          "example": "I'm sorry I didn't return your call yesterday.",
+          "exampleMeaning": "Xin lỗi hôm qua tôi đã không gọi lại cho bạn."
+        },
+        {
+          "term": "get back to",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "liên lạc lại, trả lời lại sau",
+          "example": "I'll check the logs and get back to you this afternoon.",
+          "exampleMeaning": "Tôi sẽ kiểm tra log và trả lời lại bạn chiều nay."
+        },
+        {
+          "term": "caller",
+          "partOfSpeech": "NOUN",
+          "meaning": "người gọi điện",
+          "example": "The caller asked about the delivery date.",
+          "exampleMeaning": "Người gọi hỏi về ngày giao hàng."
+        },
+        {
+          "term": "dial",
           "partOfSpeech": "VERB",
-          "meaning": "phát hành, cấp, xuất",
-          "example": "The accounting team will issue the invoice tomorrow.",
-          "exampleMeaning": "Bộ phận kế toán sẽ xuất hóa đơn vào ngày mai."
+          "meaning": "quay số, bấm số",
+          "example": "Dial 9 first to make an outside call.",
+          "exampleMeaning": "Hãy bấm số 9 trước để gọi ra ngoài."
         },
         {
-          "term": "settle",
+          "term": "put through",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "nối máy, chuyển máy",
+          "example": "Could you put me through to the technical support team?",
+          "exampleMeaning": "Bạn có thể nối máy cho tôi tới đội hỗ trợ kỹ thuật không?"
+        },
+        {
+          "term": "reach",
           "partOfSpeech": "VERB",
-          "meaning": "thanh toán, giải quyết",
-          "example": "Please settle your account before the end of the month.",
-          "exampleMeaning": "Vui lòng thanh toán hết các khoản trong tài khoản trước cuối tháng."
+          "meaning": "liên lạc được với, đạt tới",
+          "example": "I tried to reach the vendor all morning, but the line was busy.",
+          "exampleMeaning": "Tôi cố liên lạc với nhà cung cấp cả buổi sáng nhưng máy bận."
         },
         {
-          "term": "payable",
+          "term": "contact",
+          "partOfSpeech": "VERB",
+          "meaning": "liên hệ",
+          "example": "Please contact the help desk if you cannot access the system.",
+          "exampleMeaning": "Vui lòng liên hệ bộ phận hỗ trợ nếu bạn không thể truy cập hệ thống."
+        },
+        {
+          "term": "acknowledge",
+          "partOfSpeech": "VERB",
+          "meaning": "xác nhận đã nhận, thừa nhận",
+          "example": "Please acknowledge receipt of this email.",
+          "exampleMeaning": "Vui lòng xác nhận đã nhận email này."
+        },
+        {
+          "term": "promptly",
+          "partOfSpeech": "ADVERB",
+          "meaning": "nhanh chóng, kịp thời",
+          "example": "Thank you for replying so promptly.",
+          "exampleMeaning": "Cảm ơn bạn đã trả lời nhanh như vậy."
+        },
+        {
+          "term": "unavailable",
           "partOfSpeech": "ADJECTIVE",
-          "meaning": "phải trả, có thể thanh toán",
-          "example": "The invoice is payable within 30 days.",
-          "exampleMeaning": "Hóa đơn này phải được thanh toán trong vòng 30 ngày."
+          "meaning": "không rảnh, bận",
+          "example": "The director is unavailable this afternoon.",
+          "exampleMeaning": "Giám đốc không rảnh chiều nay."
+        },
+        {
+          "term": "notify",
+          "partOfSpeech": "VERB",
+          "meaning": "thông báo",
+          "example": "We will notify all users before the system maintenance.",
+          "exampleMeaning": "Chúng tôi sẽ thông báo cho tất cả người dùng trước khi bảo trì hệ thống."
+        },
+        {
+          "term": "notification",
+          "partOfSpeech": "NOUN",
+          "meaning": "thông báo, sự thông báo",
+          "example": "You will receive a notification when your request is approved.",
+          "exampleMeaning": "Bạn sẽ nhận được thông báo khi yêu cầu của bạn được phê duyệt."
+        },
+        {
+          "term": "inquiry",
+          "partOfSpeech": "NOUN",
+          "meaning": "câu hỏi, yêu cầu thông tin",
+          "example": "We received several inquiries about the new pricing plan.",
+          "exampleMeaning": "Chúng tôi nhận được một số câu hỏi về gói giá mới."
+        },
+        {
+          "term": "correspondence",
+          "partOfSpeech": "NOUN",
+          "meaning": "thư từ, sự trao đổi thư từ",
+          "example": "Please keep all correspondence with the client in the shared folder.",
+          "exampleMeaning": "Vui lòng lưu tất cả thư từ trao đổi với khách hàng trong thư mục chung."
+        },
+        {
+          "term": "switchboard",
+          "partOfSpeech": "NOUN",
+          "meaning": "tổng đài",
+          "example": "Call the switchboard and ask for the sales department.",
+          "exampleMeaning": "Hãy gọi tổng đài và xin gặp phòng kinh doanh."
+        },
+        {
+          "term": "in person",
+          "partOfSpeech": "PHRASE",
+          "meaning": "trực tiếp, gặp mặt",
+          "example": "I'd prefer to discuss the details in person rather than by phone.",
+          "exampleMeaning": "Tôi muốn thảo luận chi tiết trực tiếp hơn là qua điện thoại."
+        },
+        {
+          "term": "out of the office",
+          "partOfSpeech": "PHRASE",
+          "meaning": "không có mặt ở văn phòng, đi vắng",
+          "example": "I will be out of the office until Monday with limited access to email.",
+          "exampleMeaning": "Tôi sẽ vắng mặt ở văn phòng đến thứ Hai và ít khi kiểm tra email."
+        },
+        {
+          "term": "missed call",
+          "partOfSpeech": "NOUN",
+          "meaning": "cuộc gọi nhỡ",
+          "example": "I had three missed calls from the client during the meeting.",
+          "exampleMeaning": "Tôi có ba cuộc gọi nhỡ từ khách hàng trong lúc họp."
         }
       ]
     }
@@ -300,18 +300,18 @@
   "tenses": [],
   "grammar": [
     {
-      "title": "So sánh hơn và so sánh nhất (Comparatives and superlatives)",
-      "formula": "adj-er / more + adj + than | the + adj-est / the most + adj (+ in/of) | as + adj + as",
-      "description": "So sánh hơn dùng cho hai đối tượng, so sánh nhất dùng cho ba đối tượng trở lên. TOEIC thường cho dấu hiệu than, the, of all, ever để chọn dạng đúng.",
-      "example": "This supplier offers lower prices than the previous one.\n(Nhà cung cấp này đưa ra giá thấp hơn nhà cung cấp trước.)",
-      "details": "## So sánh hơn\n| Tính từ ngắn: adj + -er + than → cheaper than, faster than\n| Tính từ dài: more + adj + than → more expensive than, more reliable than\n| Nhấn mạnh: much / far / even / a lot + so sánh hơn\n> This supplier offers lower prices than the previous one.\n= Nhà cung cấp này đưa ra giá thấp hơn nhà cung cấp trước.\n> The new invoicing system is much faster than the old one.\n= Hệ thống lập hóa đơn mới nhanh hơn nhiều so với hệ thống cũ.\n## So sánh nhất\n| the + adj-est (+ in/of) → the cheapest in the catalog\n| the most + adj → the most reliable vendor\n| one of the + so sánh nhất + N số nhiều\n> This is the most reliable vendor we have ever worked with.\n= Đây là nhà cung cấp đáng tin cậy nhất mà chúng tôi từng hợp tác.\n> Of all the quotations, theirs was the lowest.\n= Trong tất cả các bảng báo giá, báo giá của họ là thấp nhất.\n## So sánh bằng và dạng bất quy tắc\n| as + adj/adv + as ; not as/so + adj + as\n| good → better → the best ; bad → worse → the worst\n| many/much → more → the most ; little → less → the least\n> Our prices are as competitive as those of large retailers.\n= Giá của chúng tôi cạnh tranh không kém các nhà bán lẻ lớn.\n## Lỗi thường gặp\n1. Sai: more cheaper → Đúng: cheaper\n2. Sai: the most cheapest → Đúng: the cheapest\n3. Sai: very better → Đúng: much better\n4. Sai: as faster as → Đúng: as fast as\n## Mẹo làm bài TOEIC\n1. Thấy than phía sau chỗ trống → chọn so sánh hơn\n2. Thấy the ___ + of, in, ever, yet hoặc one of the ___ → chọn so sánh nhất\n3. as ___ as → chọn dạng nguyên; xem động từ để quyết định tính từ hay trạng từ\n4. Trước so sánh hơn chỉ dùng much, far, even, still, a lot, không dùng very\n## Ghi nhớ nhanh\n| ... than → hơn ; the ...est / the most → nhất\n| as ... as → bằng ; much/far + -er → hơn nhiều"
+      "title": "Giới từ by, until, within, during (Prepositions by, until, within and during)",
+      "formula": "by + mốc = trước hoặc muộn nhất lúc | until + mốc = kéo dài đến lúc | within + khoảng = trong vòng | during + N sự kiện = trong suốt",
+      "description": "Bốn giới từ này đều nói về thời gian nhưng khác nghĩa: by là hạn chót, until là hành động kéo dài đến một mốc, within là trong phạm vi một khoảng thời gian, during là trong lúc một sự kiện diễn ra. Đây là bộ đáp án gây nhiễu rất hay gặp trong Part 5.",
+      "example": "Please send me the minutes by Friday.\n(Vui lòng gửi tôi biên bản cuộc họp trước thứ Sáu.)",
+      "details": "## By – hạn chót\n| by + mốc thời gian → trước hoặc muộn nhất vào lúc đó\n- Hay đi với động từ chỉ việc hoàn thành một lần: submit, finish, send, return, complete\n> Please send your availability by 5 p.m. today.\n= Vui lòng gửi lịch trống của bạn trước 5 giờ chiều nay.\n## Until – kéo dài đến mốc\n| until + mốc thời gian → hành động tiếp diễn đến lúc đó rồi dừng\n- Hay đi với động từ kéo dài: wait, stay, remain, keep, be closed, be out of the office\n- not ... until = mãi đến ... mới\n> I will be out of the office until Monday.\n= Tôi sẽ vắng mặt ở văn phòng đến thứ Hai.\n> The report will not be ready until next week.\n= Mãi đến tuần sau báo cáo mới xong.\n## Within – trong vòng một khoảng\n| within + khoảng thời gian: within 24 hours, within two weeks\n- Không dùng within với mốc cụ thể như Friday hay May 3\n> We will get back to you within 24 hours.\n= Chúng tôi sẽ liên lạc lại với bạn trong vòng 24 giờ.\n## During – trong suốt một sự kiện\n| during + danh từ chỉ sự kiện hoặc giai đoạn: during the meeting, during the holiday\n- during trả lời câu hỏi khi nào, for trả lời câu hỏi bao lâu\n- during đi với danh từ, while đi với mệnh đề S + V\n> Please turn off your phone during the briefing.\n= Vui lòng tắt điện thoại trong suốt buổi giao ban.\n> I had three missed calls during the meeting.\n= Tôi có ba cuộc gọi nhỡ trong lúc họp.\n## Lỗi thường gặp\n1. Sai: Submit the form until Friday → Đúng: Submit the form by Friday\n2. Sai: I'll wait here by 6 p.m. → Đúng: I'll wait here until 6 p.m.\n3. Sai: within Friday → Đúng: by Friday hoặc within two days\n4. Sai: during the client was speaking → Đúng: while the client was speaking hoặc during the client's speech\n## Mẹo làm bài TOEIC\n1. Sau chỗ trống là mốc thời gian, động từ là submit, complete, return → chọn by\n2. Động từ kéo dài như remain, stay, wait, be closed → chọn until\n3. Sau chỗ trống là khoảng thời gian có số như 30 days, two hours → chọn within\n4. Sau chỗ trống là danh từ sự kiện như the meeting, the conference, the renovation → chọn during\n## Ghi nhớ nhanh\n| by + mốc = hạn chót ; until + mốc = kéo dài đến\n| within + khoảng = trong vòng ; during + sự kiện = trong suốt\n| during + N ; while + S + V"
     },
     {
-      "title": "Lượng từ với danh từ đếm được và không đếm được (Quantifiers)",
-      "formula": "many/few/a few/several/a number of + N số nhiều | much/little/a little/an amount of + N không đếm được | each/every + N số ít",
-      "description": "Lượng từ phải hợp với loại danh từ đi sau nó: danh từ đếm được số nhiều, không đếm được hay số ít. Đây là dạng câu hỏi ngắn, làm nhanh được trong Part 5.",
-      "example": "We received a large number of inquiries about the discount.\n(Chúng tôi nhận được rất nhiều câu hỏi về chương trình giảm giá.)",
-      "details": "## Với danh từ đếm được số nhiều\n| many, few, a few, several, a number of, both + N số nhiều\n- a few = một vài, đủ dùng ; few = rất ít, gần như không có\n> Several suppliers sent us their quotations.\n= Một vài nhà cung cấp đã gửi bảng báo giá cho chúng tôi.\n## Với danh từ không đếm được\n| much, little, a little, a great deal of, an amount of + N không đếm được\n- Danh từ không đếm được hay gặp: information, equipment, furniture, advice, money, feedback, software, merchandise\n> We don't have much information about the new vendor.\n= Chúng tôi không có nhiều thông tin về nhà cung cấp mới.\n## Each, every, another với số ít\n| each / every / another + N số ít + V số ít\n| each of / one of / some of + the + N số nhiều\n> Every invoice is checked by two accountants.\n= Mỗi hóa đơn đều được hai kế toán kiểm tra.\n> Each of the shipments has a tracking code.\n= Mỗi lô hàng đều có mã theo dõi.\n## Dùng cho cả hai loại\n| some, any, a lot of, lots of, plenty of, most, all + N số nhiều hoặc không đếm được\n> Most customers pay by bank transfer.\n= Hầu hết khách hàng thanh toán bằng chuyển khoản.\n## Lỗi thường gặp\n1. Sai: many equipments → Đúng: much equipment\n2. Sai: every orders → Đúng: every order\n3. Sai: a number of order → Đúng: a number of orders\n4. Phân biệt: a number of + N số nhiều + V số nhiều ; the number of + N số nhiều + V số ít\n## Mẹo làm bài TOEIC\n1. Nhìn danh từ sau chỗ trống: có -s → loại much, little, each, every\n2. Danh từ không đếm được như information, equipment → loại many, few, several\n3. Có of the + N số nhiều → chọn each of, one of, most of ; không có every of\n4. Dùng động từ để kiểm tra: every, each → động từ số ít\n## Ghi nhớ nhanh\n| many/few/several + Ns ; much/little + N không đếm được\n| each/every + N số ít ; each of the + Ns\n| a number of + Ns + V số nhiều ; the number of + Ns + V số ít"
+      "title": "Mệnh đề thời gian tương lai once, as soon as, by the time (Future time clauses)",
+      "formula": "S + will + V + once / as soon as / when / before / until + S + V hiện tại đơn hoặc hiện tại hoàn thành",
+      "description": "Trong mệnh đề bắt đầu bằng once, as soon as, when, before, after, until, by the time, ta dùng thì hiện tại để nói về tương lai, không dùng will. Mệnh đề chính vẫn dùng will, mệnh lệnh hoặc be going to.",
+      "example": "I will call you as soon as the meeting ends.\n(Tôi sẽ gọi cho bạn ngay khi cuộc họp kết thúc.)",
+      "details": "## Cấu trúc chung\n| Mệnh đề chính: will / can / mệnh lệnh + V\n| Mệnh đề thời gian: once / as soon as / when / after / before / until / by the time + S + V hiện tại\n- Hai mệnh đề đổi chỗ được; khi mệnh đề thời gian đứng đầu thì có dấu phẩy\n> As soon as the client arrives, I will notify you.\n= Ngay khi khách hàng đến, tôi sẽ thông báo cho bạn.\n## Once và as soon as\n| once + S + V hiện tại → một khi, sau khi\n| as soon as + S + V hiện tại → ngay khi\n> Once the manager approves the agenda, I will share it with all participants.\n= Sau khi quản lý duyệt chương trình họp, tôi sẽ chia sẻ cho tất cả người tham gia.\n## Hiện tại hoàn thành để nhấn mạnh việc đã xong\n| once / after / when + S + have/has + V3 → khi việc đó đã hoàn tất\n> I'll get back to you when I have checked the logs.\n= Tôi sẽ trả lời lại bạn khi tôi đã kiểm tra xong log.\n## By the time và until\n| By the time + S + V hiện tại, S + will have + V3\n- Mệnh đề chính thường dùng tương lai hoàn thành vì việc xong trước mốc đó\n| until + S + V hiện tại → cho đến khi\n> By the time you arrive, we will have finished the briefing.\n= Khi bạn đến nơi thì chúng tôi đã xong buổi giao ban rồi.\n> Please wait until the chairperson adjourns the meeting.\n= Vui lòng đợi đến khi chủ tọa kết thúc cuộc họp.\n## Lỗi thường gặp\n1. Sai: I will call you when the meeting will end → Đúng: I will call you when the meeting ends\n2. Sai: As soon as she will reply, ... → Đúng: As soon as she replies, ...\n3. Sai: By the time you arrive, we will finish → Đúng: By the time you arrive, we will have finished\n4. Câu hỏi When will the meeting end? vẫn dùng will vì đây là câu hỏi, không phải mệnh đề thời gian\n## Mẹo làm bài TOEIC\n1. Thấy once, as soon as, when, before, until trước chỗ trống và vế còn lại dùng will → chọn hiện tại đơn hoặc hiện tại hoàn thành\n2. Loại ngay các đáp án có will trong mệnh đề thời gian\n3. Thấy by the time + hiện tại ở một vế → vế còn lại thường là will have + V3\n4. Chỗ trống đứng trước một mệnh đề S + V → chọn liên từ once, as soon as, không chọn giới từ during\n## Ghi nhớ nhanh\n| once / as soon as / when / until + hiện tại → nghĩa tương lai\n| mệnh đề thời gian không có will\n| by the time + hiện tại → will have + V3"
     }
   ],
   "exercises": [
@@ -319,124 +319,124 @@
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "Our new supplier offers ___ prices than the previous vendor.",
+      "question": "Please submit your travel report ___ Friday at noon.",
       "options": [
-        "low",
-        "lowest",
-        "lower",
-        "most low"
-      ],
-      "answer": 2,
-      "explanation": "Có than phía sau → so sánh hơn. low là tính từ ngắn nên thêm -er: lower."
-    },
-    {
-      "type": "MCQ",
-      "skill": "GRAMMAR",
-      "toeicPart": 5,
-      "question": "Of all the quotations we received, the one from Delta Tech was the ___.",
-      "options": [
-        "cheaper",
-        "cheapest",
-        "more cheap",
-        "cheaply"
+        "until",
+        "by",
+        "during",
+        "within"
       ],
       "answer": 1,
-      "explanation": "Có of all và the → so sánh nhất của tính từ ngắn cheap: the cheapest."
+      "explanation": "by = trước hoặc muộn nhất vào thời điểm đó, dùng với việc nộp một lần. until dùng cho hành động kéo dài, within cần khoảng thời gian, during cần danh từ sự kiện."
     },
     {
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "We do not have ___ information about the shipment yet.",
+      "question": "The conference room will remain closed ___ next Monday.",
       "options": [
-        "many",
-        "several",
-        "much",
-        "a few"
+        "by",
+        "within",
+        "until",
+        "during"
       ],
       "answer": 2,
-      "explanation": "information là danh từ không đếm được → dùng much. many, several, a few chỉ đi với danh từ đếm được số nhiều."
+      "explanation": "remain closed là trạng thái kéo dài đến một mốc → until. by dùng cho hạn chót, within cần khoảng thời gian, during cần danh từ sự kiện."
     },
     {
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "___ invoice must be approved by the finance manager before payment.",
+      "question": "Mr. Lim will send the action items to everyone as soon as the meeting ___.",
       "options": [
-        "Every",
-        "All",
-        "Many",
-        "Most"
+        "will end",
+        "ends",
+        "ended",
+        "ending"
+      ],
+      "answer": 1,
+      "explanation": "Sau as soon as nói về tương lai ta dùng hiện tại đơn, không dùng will → ends. ended là quá khứ, ending không làm được động từ chính."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "By the time the chairperson arrives, the team ___ the agenda.",
+      "options": [
+        "will have reviewed",
+        "reviews",
+        "has reviewed",
+        "had reviewed"
       ],
       "answer": 0,
-      "explanation": "invoice là danh từ số ít, không có -s → chỉ Every phù hợp. All, Many, Most cần danh từ số nhiều invoices."
+      "explanation": "By the time + hiện tại đơn chỉ mốc tương lai, vế chính diễn tả việc đã xong trước mốc đó → tương lai hoàn thành will have reviewed."
     },
     {
       "type": "MCQ",
       "skill": "VOCAB",
       "toeicPart": 5,
-      "question": "Please pay the ___ balance before March 31 to avoid a late fee.",
+      "question": "Our support team answers every inquiry ___, usually within an hour.",
       "options": [
-        "outstandingly",
-        "outstand",
-        "stand out",
-        "outstanding"
+        "prompt",
+        "promptly",
+        "promptness",
+        "prompter"
       ],
-      "answer": 3,
-      "explanation": "Trước danh từ balance cần tính từ → outstanding = chưa thanh toán."
+      "answer": 1,
+      "explanation": "Câu đã đủ chủ ngữ, động từ answers và tân ngữ every inquiry → cần trạng từ bổ nghĩa cho động từ: promptly."
     },
     {
       "type": "MCQ",
       "skill": "VOCAB",
       "toeicPart": 5,
-      "question": "You will receive an email ___ once your order has been processed.",
+      "question": "Ms. Diaz is ___ this afternoon, so please contact her assistant instead.",
       "options": [
-        "confirm",
-        "confirmed",
-        "confirmation",
-        "confirming"
-      ],
-      "answer": 2,
-      "explanation": "email confirmation là cụm danh từ = thư xác nhận qua email. confirming cần tân ngữ phía sau, các dạng còn lại không hợp vị trí."
-    },
-    {
-      "type": "MCQ",
-      "skill": "LISTENING",
-      "toeicPart": 2,
-      "audioText": "Is the printer paper in stock?",
-      "options": [
-        "The stock price rose.",
-        "Yes, we have plenty.",
-        "Print two copies."
-      ],
-      "answer": 1,
-      "explanation": "Câu hỏi Yes/No về tình trạng còn hàng → Yes, we have plenty. stock và print là bẫy lặp từ."
-    },
-    {
-      "type": "MCQ",
-      "skill": "LISTENING",
-      "toeicPart": 2,
-      "audioText": "How would you like to pay the invoice?",
-      "options": [
-        "By bank transfer.",
-        "About 500 dollars.",
-        "Yes, I'd like that."
+        "unavailable",
+        "adjourned",
+        "acknowledged",
+        "convinced"
       ],
       "answer": 0,
-      "explanation": "How hỏi cách thức → By bank transfer. About 500 dollars trả lời How much; Yes không dùng cho câu hỏi Wh."
+      "explanation": "Ý câu: cô ấy không rảnh nên hãy liên hệ trợ lý → unavailable. Các từ còn lại không hợp nghĩa với chủ ngữ là người."
     },
     {
       "type": "MCQ",
       "skill": "LISTENING",
       "toeicPart": 2,
-      "audioText": "When is the payment due?",
+      "audioText": "Could you put me through to the billing department?",
       "options": [
-        "It costs two hundred dollars.",
-        "Through the online system.",
-        "Next Friday."
+        "Sure, please hold for a moment.",
+        "I put it on your desk.",
+        "It's due on Friday."
       ],
-      "answer": 2,
-      "explanation": "When hỏi thời gian → Next Friday. Đáp án về giá trả lời How much, đáp án về hệ thống trả lời How."
+      "answer": 0,
+      "explanation": "Lời đề nghị nối máy → Sure, please hold for a moment là phản hồi hợp lý. I put it lặp từ put để gây nhiễu, It's due on Friday liên tưởng tới billing."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Why was the budget meeting pushed back?",
+      "options": [
+        "Push the door to open it.",
+        "Because the director is traveling.",
+        "In conference room B."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi Why → trả lời bằng lý do: Because the director is traveling. Push the door lặp từ push, In conference room B trả lời Where."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "When can we expect a response to our inquiry?",
+      "options": [
+        "Within two business days.",
+        "I'm not sure who asked.",
+        "Yes, I responded."
+      ],
+      "answer": 0,
+      "explanation": "Câu hỏi When → Within two business days chỉ thời gian. Yes không trả lời câu hỏi Wh, I'm not sure who asked lạc đề."
     }
   ]
 }

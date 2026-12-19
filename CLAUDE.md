@@ -51,6 +51,11 @@ Những điều cần đọc nhiều file mới thấy:
 - **AI (v1.1)** đi qua `AiGateway`/Spring AI. Chỉ dùng gói free không cần thẻ, nhiều nhà cung cấp xếp thành chuỗi và tự chuyển khi hết lượt hoặc lỗi (kiến trúc 8.6, Q49); chat chỉ gửi 6 tin gần nhất (Q52). Từ vựng và kiểm tra phải chạy được khi AI lỗi. Không gửi `username`, `displayName`, `userId` tới AI. Có hạn mức theo người và trần chi phí hằng ngày.
 - **Frontend.** Component không gọi `fetch` trực tiếp; mọi lời gọi API đi qua `features/<feature>/api.ts` + `hooks.ts` (TanStack Query) + `lib/api/client.ts` (xử lý CSRF, đọc lại cookie `XSRF-TOKEN` trước mỗi request, và ProblemDetail). Kiểu TS sinh từ OpenAPI. Tailwind v4 cấu hình bằng CSS `@theme` trong `src/styles/tokens.css`, không có `tailwind.config.ts`. Token màu theo ngữ nghĩa: khi chuyển HTML Stitch, bỏ tiền tố `light-`/`dark-` (`bg-light-primary` ⇒ `bg-primary`); chế độ tối bằng class `.dark`. Kiểu API sinh bằng `npm run gen:api` (cần backend `dev` chạy) vào `src/lib/api/schema.d.ts`. Không dùng thư viện i18n, chữ gom vào `messages.ts`. Nội dung người dùng và AI chỉ hiển thị dạng văn bản thuần, không dùng `dangerouslySetInnerHTML`, không render Markdown/HTML từ AI.
 
+## Nội dung học (bài học theo buổi)
+
+- `docs/learning/LEARNED_CONTENT.md` ghi lại mọi buổi đã nhập vào app (chủ đề, từ, ngữ pháp, trạng thái) và `docs/learning/learned-terms.txt` là danh sách từ đã học. **Mỗi lần nhập buổi học mới vào app, cập nhật cả hai file** (chủ dự án yêu cầu, 19/12/2026).
+- Bài soạn sẵn chưa nhập ở `database/content/lessons/`; soạn buổi mới thì tránh từ trong `learned-terms.txt` và các điểm ngữ pháp đã học. `LessonContentFilesTest` kiểm từng file qua `ImportValidator`.
+
 ## Quy tắc bắt buộc
 
 - Giao diện tiếng Việt, viết hoa kiểu câu, đúng design system. Mọi màn hình có trạng thái trống, đang tải, lỗi và dùng được bằng bàn phím (WCAG 2.2 AA).

@@ -1,0 +1,781 @@
+abroad
+accident
+account
+across from
+address
+adventure
+advertisement
+agent
+air
+air conditioner
+airport
+alarm
+album
+allergic
+allergy
+ambulance
+ancient
+angry
+animal
+anniversary
+answer the phone
+apartment
+apologize
+apologize for the inconvenience
+apology
+app
+appearance
+application
+apply
+appointment
+arrest
+arrival
+article
+artist
+astronaut
+atm
+attach
+attachment
+attraction
+author
+available
+backpack
+badminton
+baggage
+balloon
+band
+bank
+bark
+bathroom
+battery
+beach
+beard
+bedroom
+beef
+bestseller
+bicycle
+bill
+bird
+birthday
+bite
+bitter
+bleed
+block
+blood
+bloom
+blossom
+board
+boarding pass
+boil
+bonus
+book
+bookmark
+bored
+borrow
+boss
+bottle
+bowl
+box
+branch
+break
+breakdown
+breakfast
+bridge
+building
+bus stop
+busy
+cage
+cake
+calendar
+call back
+camera
+campfire
+campsite
+can
+cancel
+candle
+candy
+cap
+capital
+career
+cart
+cash
+casual
+cat
+cc
+ceiling
+celebrate
+celebration
+chair
+channel
+chapter
+character
+charge
+charger
+cheap
+check in
+check out
+chef
+chicken
+child
+chips
+chocolate
+chop
+chopsticks
+church
+cinema
+city
+click
+climate
+close to
+clothes
+cloudy
+coach
+coat
+coffee
+cold
+collapse
+colleague
+collect
+come up with
+comment
+company
+compass
+complain
+complaint
+computer
+concert
+confirm
+congratulate
+congratulations
+cook
+cookie
+corner
+costume
+cough
+courier
+court
+cover
+cow
+credit card
+crime
+criminal
+cross
+crossroads
+crosswalk
+crowded
+curly
+customer
+customer service
+customs
+cut
+damaged
+daughter
+deadline
+deal with
+decorate
+decoration
+delay
+delicious
+deliver
+delivery
+depart
+department
+departure
+deposit
+dessert
+dig
+dinner
+director
+disappear
+discount
+discover
+discovery
+dish
+dishwasher
+dissatisfied
+doctor
+dog
+doorbell
+double room
+download
+downtown
+draw
+dress
+drink
+drive
+driver
+duty-free
+e-book
+early
+earth
+electrician
+elevator
+emergency
+emergency exit
+employee
+employer
+energy
+engineer
+enjoy
+envelope
+environment
+equipment
+evidence
+exam
+exchange
+excited
+exciting
+exercise
+exhibition
+expensive
+experience
+experiment
+explode
+explosion
+express mail
+extinguisher
+fail
+fan
+fashion
+faucet
+favorite
+feather
+feed
+feedback
+fence
+festival
+fever
+fiction
+file
+fill out
+find out
+fine
+fire
+fire alarm
+fireworks
+first aid
+fish
+fit
+flashlight
+flat tire
+flight
+flood
+floor
+flower
+flu
+folder
+follow
+football
+forecast
+foreign
+forest
+fork
+formal
+forward
+fragile
+free time
+freezer
+fresh
+fridge
+friendly
+front desk
+fruit
+fry
+full-time
+funny
+fur
+furniture
+gallery
+garden
+gardener
+gas station
+gate
+gear
+get a refund
+get lost
+gift
+give up
+glasses
+gloves
+go straight
+graduate
+grandparent
+grass
+gravity
+greenhouse
+grill
+grow
+guest
+guilty
+guitar
+gym
+hang out with friends
+hang up
+happy
+hard-working
+hat
+headache
+headline
+headphones
+health
+healthy
+hear from
+helmet
+highway
+hike
+hiking
+hire
+hobby
+hold on
+holiday
+hometown
+homework
+hoodie
+horse
+hospital
+hot
+hotel
+hotline
+how much
+husband
+ice cream
+in charge of
+in stock
+inbox
+inconvenience
+ingredient
+inject
+injection
+injured
+innocent
+instrument
+interest
+intersection
+interview
+introduce
+invent
+invention
+invitation
+invite
+invoice
+jacket
+jail
+jeans
+job
+journalist
+judge
+juice
+key
+key card
+keyboard
+kitchen
+knife
+lab
+laboratory
+lake
+lamp
+land
+landlord
+lantern
+laptop
+late
+law
+lawyer
+leaf
+leak
+leather
+leave a message
+lemonade
+lesson
+letter
+library
+license
+lift
+link
+listen to music
+live
+living room
+loan
+lobby
+lock
+log in
+log out
+look for
+look forward to
+lose
+luggage
+lunch
+lyrics
+magazine
+mail
+main course
+make a complaint
+manager
+map
+married
+match
+matches
+meal
+medicine
+meet
+meeting
+melody
+memory
+menu
+microwave
+milk
+modern
+money
+moon
+mosquito
+motorbike
+mountain
+mouse
+move
+museum
+music
+name
+nature
+nervous
+news
+newspaper
+next to
+non-fiction
+noodles
+novel
+nurse
+ocean
+office
+older brother
+on foot
+on time
+online
+orbit
+order
+outdoor
+oven
+overtime
+package
+page
+pain
+painful
+paint
+painting
+pan
+parade
+paramedic
+parcel
+parents
+park
+part-time
+party
+pass
+passenger
+passport
+password
+patience
+patient
+pay
+perform
+performance
+personality
+pet
+pharmacy
+phone
+phone call
+piano
+pick
+pick up
+pig
+pill
+pipe
+plan
+planet
+plant
+plastic
+plate
+play games
+player
+plot
+plumber
+poem
+poetry
+police
+police station
+policy
+pollution
+pool
+popcorn
+position
+post
+post office
+postage
+postcode
+postpone
+pot
+power cut
+prescribe
+prescription
+present
+price
+prison
+project
+promotion
+protect
+proud
+publish
+punish
+punishment
+put off
+put on
+rabbit
+radio
+rainy
+raise
+read novels
+receipt
+receive
+reception
+receptionist
+recipe
+recover
+recovery
+recycle
+refrigerator
+refund
+relative
+remind
+rent
+repair
+replace
+reply
+reporter
+reschedule
+rescue
+research
+reservation
+resort
+respond
+response
+responsibility
+rest
+restaurant
+retire
+return
+review
+rice
+rice cooker
+ride
+river
+road
+rocket
+roof
+room service
+root
+rope
+roundabout
+rush hour
+sad
+safe
+safety
+salary
+salty
+sandals
+satellite
+satisfied
+save
+scale
+scared
+scarf
+schedule
+science
+scientist
+score
+screen
+seafood
+search
+season
+seat belt
+security
+security check
+seed
+send
+share
+shelter
+shift
+ship
+shirt
+shop
+shorts
+show
+shy
+sick
+sightseeing
+sign
+signature
+singer
+single room
+size
+skill
+skirt
+sleeping bag
+slim
+smoke
+snack
+sneakers
+social media
+socks
+soda
+sofa
+soil
+solar
+solution
+solve
+son
+song
+sour
+souvenir
+space
+spam
+speed
+spicy
+spoon
+sport
+square
+staff
+stage
+stairs
+stamp
+star
+station
+statue
+steal
+steam
+stir
+stomachache
+store
+storm
+stove
+stream
+striped
+stuck
+student
+study
+stylish
+subject
+subject line
+subscribe
+sugar
+suit
+suitcase
+suite
+sun
+sunny
+surgery
+surprise
+surprised
+sweater
+sweet
+swimming
+t-shirt
+table
+table for two
+tail
+take off
+take photos
+tall
+task
+taste
+taxi
+tea
+teacher
+team
+teamwork
+telescope
+television
+temperature
+tent
+theater
+thief
+thirsty
+ticket
+tight
+tip
+tired
+title
+tool
+tourist
+tower
+tracking number
+traffic
+traffic jam
+traffic light
+trail
+train
+transfer
+trapped
+travel
+treat
+treatment
+tree
+trip
+trousers
+truck
+try on
+turn left
+turn off
+turn on
+turn right
+turn up
+twin room
+umbrella
+under warranty
+universe
+university
+update
+upload
+upset
+urgent
+username
+vacation
+valid
+vegetable
+vehicle
+vet
+view
+viewer
+visa
+voicemail
+waiter
+waitress
+wall
+warm
+warranty
+watch a movie
+water
+way
+weather
+website
+wedding
+weed
+weekend
+weigh
+wet
+wi-fi
+wife
+wifi
+wild
+wildlife
+win
+windy
+wing
+withdraw
+witness
+work
+worried
+writer
+x-ray
+yard
+younger sister
+zip code

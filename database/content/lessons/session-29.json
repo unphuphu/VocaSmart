@@ -5,294 +5,294 @@
   "session": 29,
   "topics": [
     {
-      "name": "Sản xuất & nhà máy",
-      "description": "Từ vựng về nhà máy, dây chuyền sản xuất, máy móc, năng suất và kiểm soát chất lượng.",
+      "name": "Marketing & bán hàng",
+      "description": "Từ vựng về chiến dịch quảng bá, nghiên cứu thị trường, thị phần, đối thủ cạnh tranh và ra mắt sản phẩm.",
       "words": [
         {
-          "term": "manufacture",
+          "term": "advertise",
           "partOfSpeech": "VERB",
-          "meaning": "sản xuất, chế tạo",
-          "example": "The factory manufactures circuit boards for smartphones.",
-          "exampleMeaning": "Nhà máy sản xuất bảng mạch cho điện thoại thông minh."
+          "meaning": "quảng cáo",
+          "example": "We advertise our software mainly on social media.",
+          "exampleMeaning": "Chúng tôi quảng cáo phần mềm chủ yếu trên mạng xã hội."
         },
         {
-          "term": "manufacturer",
+          "term": "market share",
           "partOfSpeech": "NOUN",
-          "meaning": "nhà sản xuất",
-          "example": "We are a leading manufacturer of electronic components.",
-          "exampleMeaning": "Chúng tôi là nhà sản xuất linh kiện điện tử hàng đầu."
+          "meaning": "thị phần",
+          "example": "Our market share in Vietnam grew to 15 percent.",
+          "exampleMeaning": "Thị phần của chúng tôi ở Việt Nam tăng lên 15%."
         },
         {
-          "term": "production",
+          "term": "campaign",
           "partOfSpeech": "NOUN",
-          "meaning": "sự sản xuất, sản lượng",
-          "example": "Production will increase when the new machines arrive.",
-          "exampleMeaning": "Sản lượng sẽ tăng khi máy móc mới đến."
+          "meaning": "chiến dịch",
+          "example": "The marketing campaign increased website traffic by 40 percent.",
+          "exampleMeaning": "Chiến dịch marketing đã làm tăng lượng truy cập trang web 40%."
         },
         {
-          "term": "productivity",
-          "partOfSpeech": "NOUN",
-          "meaning": "năng suất",
-          "example": "The new software has improved productivity by 20 percent.",
-          "exampleMeaning": "Phần mềm mới đã cải thiện năng suất thêm 20%."
-        },
-        {
-          "term": "plant",
-          "partOfSpeech": "NOUN",
-          "meaning": "nhà máy, xưởng",
-          "example": "The company is opening a new plant in Bac Ninh.",
-          "exampleMeaning": "Công ty đang mở một nhà máy mới ở Bắc Ninh."
-        },
-        {
-          "term": "facility",
-          "partOfSpeech": "NOUN",
-          "meaning": "cơ sở, khu sản xuất, cơ sở vật chất",
-          "example": "Visitors must wear a badge at all times inside the facility.",
-          "exampleMeaning": "Khách tham quan phải luôn đeo thẻ khi ở trong khu cơ sở."
-        },
-        {
-          "term": "assembly line",
-          "partOfSpeech": "NOUN",
-          "meaning": "dây chuyền lắp ráp",
-          "example": "Robots now do most of the work on the assembly line.",
-          "exampleMeaning": "Robot giờ đây làm phần lớn công việc trên dây chuyền lắp ráp."
-        },
-        {
-          "term": "equipment",
-          "partOfSpeech": "NOUN",
-          "meaning": "thiết bị",
-          "example": "All equipment must be checked before each shift.",
-          "exampleMeaning": "Tất cả thiết bị phải được kiểm tra trước mỗi ca."
-        },
-        {
-          "term": "machinery",
-          "partOfSpeech": "NOUN",
-          "meaning": "máy móc",
-          "example": "The factory invested in new machinery last year.",
-          "exampleMeaning": "Nhà máy đã đầu tư máy móc mới vào năm ngoái."
-        },
-        {
-          "term": "raw material",
-          "partOfSpeech": "NOUN",
-          "meaning": "nguyên liệu thô",
-          "example": "The price of raw materials has risen sharply.",
-          "exampleMeaning": "Giá nguyên liệu thô đã tăng mạnh."
-        },
-        {
-          "term": "output",
-          "partOfSpeech": "NOUN",
-          "meaning": "sản lượng, đầu ra",
-          "example": "Monthly output reached 50,000 units in October.",
-          "exampleMeaning": "Sản lượng hàng tháng đạt 50.000 đơn vị vào tháng Mười."
-        },
-        {
-          "term": "capacity",
-          "partOfSpeech": "NOUN",
-          "meaning": "công suất, sức chứa",
-          "example": "The plant is operating at full capacity.",
-          "exampleMeaning": "Nhà máy đang hoạt động hết công suất."
-        },
-        {
-          "term": "efficient",
+          "term": "promotional",
           "partOfSpeech": "ADJECTIVE",
-          "meaning": "hiệu quả, tiết kiệm",
-          "example": "The new cooling system is more energy efficient.",
-          "exampleMeaning": "Hệ thống làm mát mới tiết kiệm năng lượng hơn."
+          "meaning": "mang tính quảng bá, khuyến mãi",
+          "example": "Promotional prices are valid until the end of the month.",
+          "exampleMeaning": "Giá khuyến mãi có hiệu lực đến cuối tháng."
         },
         {
-          "term": "efficiency",
-          "partOfSpeech": "NOUN",
-          "meaning": "hiệu suất, sự hiệu quả",
-          "example": "Automation has greatly improved the efficiency of the warehouse.",
-          "exampleMeaning": "Tự động hóa đã cải thiện đáng kể hiệu suất của nhà kho."
-        },
-        {
-          "term": "operate",
+          "term": "target",
           "partOfSpeech": "VERB",
-          "meaning": "vận hành, hoạt động",
-          "example": "Only trained staff may operate this machine.",
-          "exampleMeaning": "Chỉ nhân viên được đào tạo mới được vận hành máy này."
+          "meaning": "nhắm đến, hướng tới",
+          "example": "The new product targets small and medium-sized businesses.",
+          "exampleMeaning": "Sản phẩm mới nhắm đến các doanh nghiệp vừa và nhỏ."
         },
         {
-          "term": "maintenance",
+          "term": "market research",
           "partOfSpeech": "NOUN",
-          "meaning": "sự bảo trì",
-          "example": "The production line will stop for maintenance on Sunday.",
-          "exampleMeaning": "Dây chuyền sản xuất sẽ ngừng để bảo trì vào Chủ nhật."
+          "meaning": "nghiên cứu thị trường",
+          "example": "Market research shows that customers want a simpler interface.",
+          "exampleMeaning": "Nghiên cứu thị trường cho thấy khách hàng muốn giao diện đơn giản hơn."
         },
         {
-          "term": "inspect",
+          "term": "survey",
+          "partOfSpeech": "NOUN",
+          "meaning": "cuộc khảo sát, bản khảo sát",
+          "example": "We sent a short survey to 2,000 users.",
+          "exampleMeaning": "Chúng tôi đã gửi một bản khảo sát ngắn đến 2.000 người dùng."
+        },
+        {
+          "term": "consumer",
+          "partOfSpeech": "NOUN",
+          "meaning": "người tiêu dùng",
+          "example": "Consumers are becoming more interested in online banking.",
+          "exampleMeaning": "Người tiêu dùng ngày càng quan tâm đến ngân hàng trực tuyến."
+        },
+        {
+          "term": "competitor",
+          "partOfSpeech": "NOUN",
+          "meaning": "đối thủ cạnh tranh",
+          "example": "Our main competitor lowered its prices last week.",
+          "exampleMeaning": "Đối thủ cạnh tranh chính của chúng tôi đã giảm giá tuần trước."
+        },
+        {
+          "term": "competitive",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "cạnh tranh, có tính cạnh tranh",
+          "example": "The IT market in Vietnam is highly competitive.",
+          "exampleMeaning": "Thị trường IT ở Việt Nam có tính cạnh tranh rất cao."
+        },
+        {
+          "term": "launch",
           "partOfSpeech": "VERB",
-          "meaning": "kiểm tra, thanh tra",
-          "example": "Technicians inspect the equipment every morning.",
-          "exampleMeaning": "Kỹ thuật viên kiểm tra thiết bị mỗi sáng."
+          "meaning": "ra mắt, tung ra",
+          "example": "The company will launch its new mobile app in March.",
+          "exampleMeaning": "Công ty sẽ ra mắt ứng dụng di động mới vào tháng Ba."
         },
         {
-          "term": "inspection",
+          "term": "brand",
           "partOfSpeech": "NOUN",
-          "meaning": "sự kiểm tra, cuộc thanh tra",
-          "example": "The factory passed the safety inspection last week.",
-          "exampleMeaning": "Nhà máy đã vượt qua đợt kiểm tra an toàn tuần trước."
+          "meaning": "thương hiệu",
+          "example": "A strong brand helps customers trust your product.",
+          "exampleMeaning": "Một thương hiệu mạnh giúp khách hàng tin tưởng sản phẩm của bạn."
         },
         {
-          "term": "quality control",
+          "term": "sales representative",
           "partOfSpeech": "NOUN",
-          "meaning": "kiểm soát chất lượng",
-          "example": "Every product goes through quality control before shipping.",
-          "exampleMeaning": "Mọi sản phẩm đều qua khâu kiểm soát chất lượng trước khi giao."
+          "meaning": "nhân viên kinh doanh, đại diện bán hàng",
+          "example": "A sales representative will contact you to arrange a demo.",
+          "exampleMeaning": "Một nhân viên kinh doanh sẽ liên hệ với bạn để sắp xếp buổi demo."
         },
         {
-          "term": "shift",
+          "term": "demand",
           "partOfSpeech": "NOUN",
-          "meaning": "ca làm việc",
-          "example": "The night shift starts at 10 p.m.",
-          "exampleMeaning": "Ca đêm bắt đầu lúc 10 giờ tối."
+          "meaning": "nhu cầu",
+          "example": "There is a growing demand for cloud services.",
+          "exampleMeaning": "Nhu cầu về dịch vụ đám mây ngày càng tăng."
+        },
+        {
+          "term": "boost",
+          "partOfSpeech": "VERB",
+          "meaning": "thúc đẩy, làm tăng",
+          "example": "The holiday sale helped boost revenue.",
+          "exampleMeaning": "Đợt giảm giá dịp lễ đã giúp thúc đẩy doanh thu."
+        },
+        {
+          "term": "attract",
+          "partOfSpeech": "VERB",
+          "meaning": "thu hút",
+          "example": "The free trial attracted many new customers.",
+          "exampleMeaning": "Bản dùng thử miễn phí đã thu hút nhiều khách hàng mới."
+        },
+        {
+          "term": "potential",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "tiềm năng",
+          "example": "We met several potential clients at the industry fair.",
+          "exampleMeaning": "Chúng tôi đã gặp vài khách hàng tiềm năng tại hội chợ ngành."
+        },
+        {
+          "term": "trend",
+          "partOfSpeech": "NOUN",
+          "meaning": "xu hướng",
+          "example": "AI tools are one of the biggest trends in software development.",
+          "exampleMeaning": "Công cụ AI là một trong những xu hướng lớn nhất trong phát triển phần mềm."
+        },
+        {
+          "term": "commercial",
+          "partOfSpeech": "NOUN",
+          "meaning": "đoạn quảng cáo truyền hình, quảng cáo phát thanh",
+          "example": "The company hired a famous actor to appear in its TV commercial.",
+          "exampleMeaning": "Công ty đã thuê một diễn viên nổi tiếng xuất hiện trong quảng cáo truyền hình của mình."
+        },
+        {
+          "term": "word of mouth",
+          "partOfSpeech": "PHRASE",
+          "meaning": "truyền miệng",
+          "example": "Most of our new clients found us through word of mouth.",
+          "exampleMeaning": "Hầu hết khách hàng mới tìm đến chúng tôi qua hình thức truyền miệng."
         }
       ]
     },
     {
-      "name": "An toàn & quy định",
-      "description": "Từ vựng về quy định an toàn lao động, quy trình khẩn cấp, sự tuân thủ và các hành vi bị cấm.",
+      "name": "Hợp đồng & đàm phán",
+      "description": "Từ vựng về soạn thảo, đàm phán, sửa đổi, gia hạn và chấm dứt hợp đồng với khách hàng và đối tác.",
       "words": [
         {
-          "term": "regulation",
+          "term": "contract",
           "partOfSpeech": "NOUN",
-          "meaning": "quy định, điều lệ",
-          "example": "All employees must follow the company's safety regulations.",
-          "exampleMeaning": "Tất cả nhân viên phải tuân thủ quy định an toàn của công ty."
+          "meaning": "hợp đồng",
+          "example": "The contract covers two years of technical support.",
+          "exampleMeaning": "Hợp đồng bao gồm hai năm hỗ trợ kỹ thuật."
         },
         {
-          "term": "comply with",
-          "partOfSpeech": "PHRASAL_VERB",
-          "meaning": "tuân thủ, làm theo",
-          "example": "Our data center complies with international security standards.",
-          "exampleMeaning": "Trung tâm dữ liệu của chúng tôi tuân thủ các tiêu chuẩn bảo mật quốc tế."
-        },
-        {
-          "term": "compliance",
+          "term": "clause",
           "partOfSpeech": "NOUN",
-          "meaning": "sự tuân thủ",
-          "example": "The legal team checks our compliance with data protection laws.",
-          "exampleMeaning": "Bộ phận pháp lý kiểm tra việc tuân thủ luật bảo vệ dữ liệu của chúng tôi."
+          "meaning": "điều khoản",
+          "example": "Clause 7 explains how either side can end the agreement.",
+          "exampleMeaning": "Điều khoản 7 giải thích cách mỗi bên có thể chấm dứt thỏa thuận."
         },
         {
-          "term": "hazard",
+          "term": "terms and conditions",
           "partOfSpeech": "NOUN",
-          "meaning": "mối nguy hiểm, rủi ro",
-          "example": "Wet floors are a common hazard in factories.",
-          "exampleMeaning": "Sàn ướt là mối nguy hiểm phổ biến trong nhà máy."
+          "meaning": "các điều khoản và điều kiện",
+          "example": "Please read the terms and conditions before you accept the offer.",
+          "exampleMeaning": "Vui lòng đọc các điều khoản và điều kiện trước khi chấp nhận đề nghị."
         },
         {
-          "term": "hazardous",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "nguy hiểm, độc hại",
-          "example": "Hazardous waste must be stored in a separate area.",
-          "exampleMeaning": "Chất thải nguy hại phải được lưu trữ ở khu vực riêng."
-        },
-        {
-          "term": "protective",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "bảo hộ, có tính bảo vệ",
-          "example": "Workers must wear protective glasses in this area.",
-          "exampleMeaning": "Công nhân phải đeo kính bảo hộ ở khu vực này."
-        },
-        {
-          "term": "precaution",
-          "partOfSpeech": "NOUN",
-          "meaning": "biện pháp phòng ngừa",
-          "example": "As a precaution, we back up the database every night.",
-          "exampleMeaning": "Để phòng ngừa, chúng tôi sao lưu cơ sở dữ liệu mỗi đêm."
-        },
-        {
-          "term": "emergency exit",
-          "partOfSpeech": "NOUN",
-          "meaning": "lối thoát hiểm",
-          "example": "Do not block the emergency exits.",
-          "exampleMeaning": "Không được chặn các lối thoát hiểm."
-        },
-        {
-          "term": "evacuate",
+          "term": "negotiate",
           "partOfSpeech": "VERB",
-          "meaning": "sơ tán",
-          "example": "Staff were evacuated from the building during the fire drill.",
-          "exampleMeaning": "Nhân viên được sơ tán khỏi tòa nhà trong buổi diễn tập phòng cháy."
+          "meaning": "đàm phán, thương lượng",
+          "example": "We negotiated a lower price with the vendor.",
+          "exampleMeaning": "Chúng tôi đã thương lượng được mức giá thấp hơn với nhà cung cấp."
         },
         {
-          "term": "procedure",
+          "term": "negotiation",
           "partOfSpeech": "NOUN",
-          "meaning": "quy trình, thủ tục",
-          "example": "Please follow the standard procedure for reporting accidents.",
-          "exampleMeaning": "Vui lòng làm theo quy trình chuẩn để báo cáo tai nạn."
+          "meaning": "cuộc đàm phán, sự thương lượng",
+          "example": "The negotiations lasted three weeks.",
+          "exampleMeaning": "Các cuộc đàm phán kéo dài ba tuần."
         },
         {
-          "term": "mandatory",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "bắt buộc",
-          "example": "Safety training is mandatory for all new employees.",
-          "exampleMeaning": "Đào tạo an toàn là bắt buộc đối với mọi nhân viên mới."
+          "term": "agreement",
+          "partOfSpeech": "NOUN",
+          "meaning": "thỏa thuận, hợp đồng",
+          "example": "The two companies reached an agreement on pricing.",
+          "exampleMeaning": "Hai công ty đã đạt được thỏa thuận về giá."
         },
         {
-          "term": "prohibit",
+          "term": "renew",
           "partOfSpeech": "VERB",
-          "meaning": "cấm",
-          "example": "Smoking is prohibited inside the factory.",
-          "exampleMeaning": "Hút thuốc bị cấm bên trong nhà máy."
+          "meaning": "gia hạn, làm mới",
+          "example": "We decided to renew our software license for another year.",
+          "exampleMeaning": "Chúng tôi quyết định gia hạn giấy phép phần mềm thêm một năm."
         },
         {
-          "term": "permit",
+          "term": "renewal",
           "partOfSpeech": "NOUN",
-          "meaning": "giấy phép",
-          "example": "You need a special permit to enter the server room.",
-          "exampleMeaning": "Bạn cần giấy phép đặc biệt để vào phòng máy chủ."
+          "meaning": "sự gia hạn",
+          "example": "The contract renewal is due in March.",
+          "exampleMeaning": "Việc gia hạn hợp đồng đến hạn vào tháng Ba."
         },
         {
-          "term": "authorized",
+          "term": "expire",
+          "partOfSpeech": "VERB",
+          "meaning": "hết hạn",
+          "example": "Our office lease expires at the end of the year.",
+          "exampleMeaning": "Hợp đồng thuê văn phòng của chúng tôi hết hạn vào cuối năm."
+        },
+        {
+          "term": "draft",
+          "partOfSpeech": "VERB",
+          "meaning": "soạn thảo, phác thảo",
+          "example": "The legal team is drafting a new service agreement.",
+          "exampleMeaning": "Bộ phận pháp lý đang soạn thảo một hợp đồng dịch vụ mới."
+        },
+        {
+          "term": "amend",
+          "partOfSpeech": "VERB",
+          "meaning": "sửa đổi, bổ sung",
+          "example": "Both parties agreed to amend the payment terms.",
+          "exampleMeaning": "Hai bên đồng ý sửa đổi điều khoản thanh toán."
+        },
+        {
+          "term": "binding",
           "partOfSpeech": "ADJECTIVE",
-          "meaning": "được ủy quyền, được phép",
-          "example": "Only authorized personnel may enter the laboratory.",
-          "exampleMeaning": "Chỉ nhân viên được phép mới được vào phòng thí nghiệm."
+          "meaning": "có tính ràng buộc",
+          "example": "The agreement is legally binding once both sides sign it.",
+          "exampleMeaning": "Thỏa thuận có tính ràng buộc pháp lý khi cả hai bên ký."
         },
         {
-          "term": "personnel",
+          "term": "terminate",
+          "partOfSpeech": "VERB",
+          "meaning": "chấm dứt, kết thúc",
+          "example": "Either party may terminate the contract with 30 days' notice.",
+          "exampleMeaning": "Mỗi bên đều có thể chấm dứt hợp đồng khi báo trước 30 ngày."
+        },
+        {
+          "term": "breach",
           "partOfSpeech": "NOUN",
-          "meaning": "nhân sự, toàn thể nhân viên",
-          "example": "All personnel must attend the safety briefing on Monday.",
-          "exampleMeaning": "Toàn bộ nhân sự phải tham dự buổi phổ biến an toàn vào thứ Hai."
+          "meaning": "sự vi phạm, sự phá vỡ",
+          "example": "Late delivery is a breach of the contract.",
+          "exampleMeaning": "Giao hàng trễ là một sự vi phạm hợp đồng."
         },
         {
-          "term": "fire drill",
+          "term": "compromise",
           "partOfSpeech": "NOUN",
-          "meaning": "buổi diễn tập phòng cháy chữa cháy",
-          "example": "We have a fire drill twice a year.",
-          "exampleMeaning": "Chúng tôi diễn tập phòng cháy chữa cháy hai lần một năm."
+          "meaning": "sự thỏa hiệp, giải pháp dung hòa",
+          "example": "After two hours, both sides reached a compromise.",
+          "exampleMeaning": "Sau hai giờ, hai bên đã đạt được một giải pháp dung hòa."
         },
         {
-          "term": "injury",
+          "term": "counteroffer",
           "partOfSpeech": "NOUN",
-          "meaning": "chấn thương, thương tích",
-          "example": "No injuries were reported after the accident.",
-          "exampleMeaning": "Không có thương tích nào được báo cáo sau vụ tai nạn."
+          "meaning": "đề nghị đáp trả, đề nghị ngược lại",
+          "example": "The supplier rejected our first offer and made a counteroffer.",
+          "exampleMeaning": "Nhà cung cấp từ chối đề nghị đầu tiên của chúng tôi và đưa ra đề nghị đáp trả."
         },
         {
-          "term": "violation",
+          "term": "in writing",
+          "partOfSpeech": "PHRASE",
+          "meaning": "bằng văn bản",
+          "example": "Please confirm any changes to the contract in writing.",
+          "exampleMeaning": "Vui lòng xác nhận mọi thay đổi hợp đồng bằng văn bản."
+        },
+        {
+          "term": "mutually",
+          "partOfSpeech": "ADVERB",
+          "meaning": "lẫn nhau, đôi bên",
+          "example": "We hope to find a mutually beneficial solution.",
+          "exampleMeaning": "Chúng tôi hy vọng tìm được giải pháp đôi bên cùng có lợi."
+        },
+        {
+          "term": "proposal",
           "partOfSpeech": "NOUN",
-          "meaning": "sự vi phạm",
-          "example": "Sharing your account with others is a violation of company policy.",
-          "exampleMeaning": "Chia sẻ tài khoản của bạn với người khác là hành vi vi phạm chính sách công ty."
+          "meaning": "bản đề xuất, đề nghị",
+          "example": "The client accepted our proposal for the new website.",
+          "exampleMeaning": "Khách hàng đã chấp nhận bản đề xuất của chúng tôi cho trang web mới."
         },
         {
-          "term": "guideline",
+          "term": "obligation",
           "partOfSpeech": "NOUN",
-          "meaning": "hướng dẫn, nguyên tắc chỉ đạo",
-          "example": "The new guidelines explain how to handle customer data safely.",
-          "exampleMeaning": "Hướng dẫn mới giải thích cách xử lý dữ liệu khách hàng an toàn."
-        },
-        {
-          "term": "adhere to",
-          "partOfSpeech": "PHRASAL_VERB",
-          "meaning": "tuân theo, bám sát",
-          "example": "All contractors must adhere to our safety rules.",
-          "exampleMeaning": "Tất cả nhà thầu phải tuân theo các quy tắc an toàn của chúng tôi."
+          "meaning": "nghĩa vụ, bổn phận",
+          "example": "The vendor has an obligation to fix bugs within 48 hours.",
+          "exampleMeaning": "Nhà cung cấp có nghĩa vụ sửa lỗi trong vòng 48 giờ."
         }
       ]
     }
@@ -300,18 +300,18 @@
   "tenses": [],
   "grammar": [
     {
-      "title": "Tính từ đuôi -ed và -ing (Participial adjectives)",
-      "formula": "Vật, sự việc + be + adj-ing: gây ra cảm xúc | Người + be + adj-ed: cảm thấy | V-ing + N: chủ động | V-ed + N: bị động",
-      "description": "Tính từ đuôi -ing mô tả sự vật gây ra cảm xúc, tính từ đuôi -ed mô tả cảm xúc của người. Khi đứng trước danh từ, V-ing mang nghĩa chủ động còn V-ed mang nghĩa bị động.",
-      "example": "The workers were surprised by the inspection results.\n(Công nhân bất ngờ trước kết quả kiểm tra.)",
-      "details": "## -ing và -ed chỉ cảm xúc\n| sự vật + be + -ing: The results are surprising.\n| người + be + -ed: The staff are surprised.\n- Các cặp hay gặp: interesting/interested, exciting/excited, boring/bored, confusing/confused, satisfying/satisfied, disappointing/disappointed, tiring/tired\n> The new safety procedure is confusing.\n= Quy trình an toàn mới thật khó hiểu.\n> Many workers were confused by the new procedure.\n= Nhiều công nhân cảm thấy bối rối với quy trình mới.\n## -ing và -ed đứng trước danh từ\n| V-ing + N: nghĩa chủ động, danh từ tự thực hiện hành động → rising costs, a growing demand\n| V-ed + N: nghĩa bị động, danh từ chịu tác động → a revised schedule, trained staff, a detailed report\n> Rising costs of raw materials affected our profits.\n= Chi phí nguyên liệu thô tăng đã ảnh hưởng đến lợi nhuận của chúng tôi.\n> Only trained personnel may operate the machine.\n= Chỉ nhân viên đã được đào tạo mới được vận hành máy.\n> Please read the attached document before the inspection.\n= Vui lòng đọc tài liệu đính kèm trước buổi kiểm tra.\n## Lỗi thường gặp\n1. Sai: I am boring with this meeting → Đúng: I am bored with this meeting\n2. Sai: The results were disappointed → Đúng: The results were disappointing\n3. Sai: an attaching file → Đúng: an attached file\n4. Sai: the existed equipment → Đúng: the existing equipment, vì exist không có dạng bị động\n## Mẹo làm bài TOEIC\n1. Chủ ngữ là người và nói về cảm xúc → -ed ; chủ ngữ là vật, sự việc → -ing\n2. Trước danh từ: tự hỏi danh từ tự làm hay bị làm → tự làm chọn -ing, bị làm chọn -ed\n3. Cụm cố định hay gặp: attached file, enclosed document, experienced staff, qualified applicant, leading company, remaining balance, existing customers\n4. Có by + tác nhân phía sau → thường chọn -ed\n## Ghi nhớ nhanh\n| người cảm thấy → -ed ; vật gây ra cảm xúc → -ing\n| N tự làm → V-ing + N ; N bị làm → V-ed + N"
+      "title": "Mệnh đề danh từ that, whether, what (Noun clauses)",
+      "formula": "that + S + V = rằng | whether / if + S + V = có hay không | what + mệnh đề thiếu S hoặc O = điều mà | mệnh đề danh từ làm S, O hoặc bổ ngữ",
+      "description": "Mệnh đề danh từ đóng vai trò như một danh từ: làm chủ ngữ, tân ngữ hoặc bổ ngữ sau be. Chọn that khi nói một ý đầy đủ, whether khi nói có hay không, what khi mệnh đề phía sau còn thiếu một thành phần.",
+      "example": "The client confirmed that the contract will be renewed.\n(Khách hàng đã xác nhận rằng hợp đồng sẽ được gia hạn.)",
+      "details": "## That – rằng\n| S + V + that + S + V đầy đủ\n| It is clear / likely / true + that + S + V\n- Sau that là một câu hoàn chỉnh, không thiếu chủ ngữ hay tân ngữ\n> The lawyer said that the clause is legally binding.\n= Luật sư nói rằng điều khoản đó có tính ràng buộc pháp lý.\n> It is clear that the proposal needs more work.\n= Rõ ràng là bản đề xuất cần chỉnh sửa thêm.\n## Whether – có hay không\n| whether / if + S + V (+ or not)\n- Chỉ dùng whether, không dùng if, sau giới từ và khi mệnh đề làm chủ ngữ\n> We have not decided whether we will renew the contract.\n= Chúng tôi chưa quyết định có gia hạn hợp đồng hay không.\n> The decision depends on whether the supplier accepts our terms.\n= Quyết định phụ thuộc vào việc nhà cung cấp có chấp nhận điều khoản của chúng tôi không.\n## What – điều mà\n| what + S + V khi thiếu tân ngữ | what + V khi thiếu chủ ngữ\n- what = the thing that, mệnh đề sau what luôn thiếu một thành phần\n> What the client wants is a lower price.\n= Điều khách hàng muốn là một mức giá thấp hơn.\n## Mệnh đề danh từ làm chủ ngữ\n| That / Whether / What + S + V + V số ít\n> Whether the deal will close this month is still unclear.\n= Việc thương vụ có chốt trong tháng này hay không vẫn chưa rõ.\n## Lỗi thường gặp\n1. Sai: The result depends on if they agree → Đúng: The result depends on whether they agree\n2. Sai: What the contract says it is clear → Đúng: What the contract says is clear\n3. Nhầm that và what: Sai: That the client wants is a discount → Đúng: What the client wants is a discount\n4. Sai: The manager knows what the deal is fair → Đúng: The manager knows that the deal is fair\n## Mẹo làm bài TOEIC\n1. Sau chỗ trống là câu đầy đủ, nghĩa rằng → that\n2. Ý có hay không, hay đi với or not → whether\n3. Mệnh đề sau chỗ trống thiếu chủ ngữ hoặc tân ngữ → what\n4. Ngay sau giới từ như on, about, of → whether hoặc what, không chọn that hay if\n## Ghi nhớ nhanh\n| that + câu đủ = rằng\n| whether + câu đủ = có hay không\n| what + câu thiếu = điều mà"
     },
     {
-      "title": "Ôn tập chiến lược Part 5 buổi 24–28 (Part 5 review strategy)",
-      "formula": "Xem 4 đáp án → xác định dạng câu → nhìn từ trước và sau chỗ trống → chọn → kiểm tra lại nghĩa",
-      "description": "Tổng hợp quy trình làm nhanh câu hỏi Part 5 với các điểm ngữ pháp đã học từ buổi 24 đến buổi 28. Mục tiêu là trả lời mỗi câu ngữ pháp trong khoảng 20 giây.",
-      "example": "Despite the delay, the customers were satisfied with their order.\n(Mặc dù bị chậm trễ, khách hàng vẫn hài lòng với đơn hàng của họ.)",
-      "details": "## Bước 1: Nhìn 4 đáp án trước\n- Cùng gốc từ, khác đuôi → câu từ loại\n- Toàn giới từ hoặc liên từ → câu giới từ, liên từ\n- Toàn đại từ → câu đại từ\n- Cùng một động từ ở nhiều dạng → câu thì, bị động, V-ing hay to V\n- 4 từ khác nghĩa → câu từ vựng, phải đọc cả câu\n## Bước 2: Từ loại và đại từ quan hệ – buổi 24\n| a/the/my + ___ + giới từ → danh từ ; ___ + N → tính từ ; câu đủ thành phần → trạng từ\n| người + who ; vật + which ; ___ + N + V → whose\n> The applicant gave an impressive presentation.\n= Ứng viên đã có một bài thuyết trình ấn tượng.\n## Bước 3: Giới từ thời gian và bị động – buổi 25\n| submit, finish + by ; remain, wait + until ; within + khoảng thời gian\n| Chủ ngữ là vật và không có tân ngữ sau chỗ trống → be + V3\n> The invoices were sent to the client within two days.\n= Các hóa đơn đã được gửi cho khách hàng trong vòng hai ngày.\n## Bước 4: So sánh và lượng từ – buổi 26\n| than → so sánh hơn ; the ... of, in → so sánh nhất\n| much, little + N không đếm được ; many, few + N số nhiều ; every, each + N số ít\n> This is the most efficient machine in the plant.\n= Đây là chiếc máy hiệu quả nhất trong nhà máy.\n## Bước 5: Điều kiện, V-ing và to V – buổi 27\n| If + hiện tại đơn, will + V ; unless = if not\n| giới từ + V-ing ; plan, decide + to V ; avoid, consider + V-ing\n> If the shipment arrives late, we will contact the supplier.\n= Nếu lô hàng đến trễ, chúng tôi sẽ liên hệ nhà cung cấp.\n## Bước 6: Liên từ, giới từ và đại từ – buổi 28\n| ___ + S + V → because, although ; ___ + N → because of, despite\n| trước N → their, its ; by + ___ → themselves\n> Despite the delay, the customers were satisfied with their order.\n= Mặc dù bị chậm trễ, khách hàng vẫn hài lòng với đơn hàng của họ.\n## Lỗi thường gặp\n1. Đọc và dịch cả câu trước khi xem đáp án → mất thời gian ; hãy xem đáp án trước\n2. Chọn theo cảm giác nghe quen tai → luôn kiểm tra vị trí và dấu hiệu ngữ pháp\n3. Quên kiểm tra số ít, số nhiều của chủ ngữ khi chọn động từ hoặc đại từ\n4. Thấy because và because of cùng nghĩa nhưng không xem phía sau là mệnh đề hay danh từ\n## Mẹo làm bài TOEIC\n1. Câu ngữ pháp tối đa 20 giây, câu từ vựng tối đa 30 giây ; không chắc thì chọn tạm, đánh dấu và đi tiếp\n2. Part 5 có 30 câu, nên làm xong trong khoảng 10 đến 12 phút để dành thời gian cho Part 7\n3. Ghi các câu sai vào sổ lỗi theo nhóm: từ loại, giới từ, bị động, so sánh, đại từ\n4. Với Part 6, dùng cùng quy trình nhưng đọc thêm câu trước và sau để chọn thì và đại từ\n## Ghi nhớ nhanh\n| Đáp án → Dạng câu → Trước và sau chỗ trống → Chọn → Kiểm tra nghĩa\n| Từ loại: nhìn vị trí ; Giới từ hay liên từ: N hay S + V ; Đại từ: vị trí và số ít, số nhiều"
+      "title": "Ôn tập chiến lược Part 5 buổi 25–28 (Part 5 review strategy)",
+      "formula": "Đọc 4 đáp án → xác định dạng câu → nhìn từ quanh chỗ trống → loại đáp án sai ngữ pháp → kiểm tra nghĩa",
+      "description": "Bài này gom các điểm ngữ pháp của buổi 25 đến 28 thành một quy trình làm câu Part 5 nhanh. Mục tiêu là nhận ra dạng câu từ 4 đáp án trong vài giây rồi áp dụng đúng quy tắc.",
+      "example": "Once both parties sign the contract, the vendor will dispatch the order.\n(Sau khi hai bên ký hợp đồng, nhà cung cấp sẽ gửi đơn hàng đi.)",
+      "details": "## Bước 1: Nhìn 4 đáp án để biết dạng câu\n| Cùng gốc từ, khác hậu tố → câu từ loại, buổi 25\n| Cùng một động từ ở dạng số ít, số nhiều hoặc thì khác nhau → hòa hợp chủ ngữ hoặc mệnh đề thời gian, buổi 25 và 26\n| Toàn giới từ → giới từ thời gian hoặc động từ đi với giới từ, buổi 26 và 27\n| Từ nối và liên từ → buổi 27 ; V nguyên mẫu, to V, V3 → thể nhờ bảo hoặc chỉ mục đích, buổi 28\n## Bước 2: Từ loại và hòa hợp\n- a/the + ___ + giới từ → danh từ ; ___ + danh từ → tính từ ; câu đủ thành phần → trạng từ\n- each, every, one of, the number of → động từ số ít\n> The number of signed contracts has increased this quarter.\n= Số hợp đồng đã ký tăng trong quý này.\n## Bước 3: Thời gian\n- by + hạn chót ; until + kéo dài ; within + khoảng ; during + sự kiện\n- once, as soon as, when + hiện tại, không dùng will\n> As soon as the client approves the draft, we will send the final version.\n= Ngay khi khách hàng duyệt bản nháp, chúng tôi sẽ gửi bản cuối cùng.\n## Bước 4: Nối câu và giới từ cố định\n- Đầu câu, có dấu phẩy, nối hai câu → however, therefore, moreover\n- Trước một mệnh đề trong cùng câu → although, because\n- comply with, respond to, depend on, account for\n> The terms were fair. However, the client asked for a longer payment period.\n= Các điều khoản hợp lý. Tuy nhiên, khách hàng đề nghị thời hạn thanh toán dài hơn.\n## Bước 5: Nhờ bảo và mục đích\n- have/get + vật + V3 ; have + người + V ; get + người + to V\n- in order to + V ; so that + S + can/could + V\n> We had the contract reviewed by a lawyer in order to avoid any risk.\n= Chúng tôi đã nhờ luật sư xem xét hợp đồng để tránh mọi rủi ro.\n## Lỗi thường gặp\n1. Đọc cả câu dài trước khi xem đáp án → mất thời gian, hãy xem đáp án trước\n2. Chọn theo cảm giác nghe quen tai mà không kiểm tra vị trí từ\n3. Chia động từ theo danh từ gần nhất thay vì chủ ngữ thật\n4. Quên kiểm tra nghĩa ở câu hỏi từ nối: however và therefore đều đúng ngữ pháp nhưng chỉ một từ đúng nghĩa\n## Mẹo làm bài TOEIC\n1. Câu từ loại và giới từ nên làm trong 10 đến 15 giây\n2. Câu từ vựng hoặc từ nối mới cần đọc cả câu\n3. Không chắc thì loại đáp án sai ngữ pháp trước rồi mới đoán\n4. Đánh dấu câu khó, làm tiếp, quay lại sau nếu còn thời gian\n## Ghi nhớ nhanh\n| Đáp án cùng gốc → từ loại ; is/are → hòa hợp ; giới từ → by/until hoặc cặp cố định\n| once / as soon as + hiện tại ; however + dấu phẩy ; although + mệnh đề\n| have + vật + V3 ; in order to + V ; so that + S + can"
     }
   ],
   "exercises": [
@@ -319,124 +319,124 @@
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "The quality control team checked every product ___ before shipping.",
+      "question": "One of the clauses in the new contract ___ a penalty for late delivery.",
       "options": [
-        "carefully",
-        "careful",
-        "care",
-        "carefulness"
+        "include",
+        "includes",
+        "including",
+        "are included"
       ],
-      "answer": 0,
-      "explanation": "Ôn buổi 24: câu đã đủ chủ ngữ, động từ checked và tân ngữ every product → chỗ trống cần trạng từ bổ nghĩa cho động từ: carefully."
+      "answer": 1,
+      "explanation": "Ôn buổi 25: one of + danh từ số nhiều → động từ số ít theo one: includes. including không làm được động từ chính, are included sai cả số lẫn nghĩa."
     },
     {
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "___ the machine broke down twice, the factory met its production target.",
+      "question": "The current agreement remains valid ___ the end of December.",
       "options": [
-        "Despite",
+        "until",
+        "by",
+        "within",
+        "during"
+      ],
+      "answer": 0,
+      "explanation": "Ôn buổi 26: remains valid là trạng thái kéo dài đến một mốc → until. by dùng cho hạn chót, within cần khoảng thời gian, during cần danh từ sự kiện."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The supplier offered a lower price. ___, we decided to renew the contract for two more years.",
+      "options": [
         "Although",
-        "Because of",
+        "Because",
+        "Therefore",
         "Unless"
       ],
-      "answer": 1,
-      "explanation": "Ôn buổi 28: sau chỗ trống là mệnh đề có động từ broke → cần liên từ. Nghĩa tương phản → Although. Despite và Because of là giới từ."
+      "answer": 2,
+      "explanation": "Ôn buổi 27: chỗ trống đứng đầu câu, có dấu phẩy, câu sau là kết quả của câu trước → Therefore. Although, Because, Unless là liên từ cần mệnh đề theo sau."
     },
     {
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "The new safety guidelines ___ to all personnel last Monday.",
+      "question": "We had a lawyer ___ the contract before both parties signed it.",
       "options": [
-        "sent",
-        "are sending",
-        "send",
-        "were sent"
-      ],
-      "answer": 3,
-      "explanation": "Ôn buổi 25: guidelines là vật được gửi, sau chỗ trống không có tân ngữ → bị động ; có last Monday → quá khứ: were sent."
-    },
-    {
-      "type": "MCQ",
-      "skill": "GRAMMAR",
-      "toeicPart": 5,
-      "question": "Line 3 is the ___ of all the assembly lines in our plant.",
-      "options": [
-        "efficient",
-        "more efficient",
-        "most efficient",
-        "efficiently"
-      ],
-      "answer": 2,
-      "explanation": "Ôn buổi 26: có the và of all → so sánh nhất. efficient là tính từ dài nên dùng the most efficient."
-    },
-    {
-      "type": "MCQ",
-      "skill": "VOCAB",
-      "toeicPart": 5,
-      "question": "All visitors must ___ with the safety regulations while inside the plant.",
-      "options": [
-        "adhere",
-        "follow",
-        "comply",
-        "obey"
-      ],
-      "answer": 2,
-      "explanation": "Chỉ comply đi với giới từ with: comply with = tuân thủ. adhere đi với to ; follow và obey không cần giới từ."
-    },
-    {
-      "type": "MCQ",
-      "skill": "VOCAB",
-      "toeicPart": 5,
-      "question": "Regular ___ of the machinery helps prevent accidents.",
-      "options": [
-        "maintain",
-        "maintenance",
-        "maintained",
-        "maintains"
-      ],
-      "answer": 1,
-      "explanation": "Sau tính từ Regular và trước of cần danh từ làm chủ ngữ → maintenance."
-    },
-    {
-      "type": "MCQ",
-      "skill": "LISTENING",
-      "toeicPart": 2,
-      "audioText": "Who is going to inspect the equipment?",
-      "options": [
-        "Someone from the safety team.",
-        "Yes, I expect so.",
-        "At the end of the shift."
+        "review",
+        "reviewed",
+        "to review",
+        "reviewing"
       ],
       "answer": 0,
-      "explanation": "Who hỏi người → Someone from the safety team. expect là bẫy phát âm gần giống inspect ; At the end of the shift trả lời When."
+      "explanation": "Ôn buổi 28: have + người + V nguyên mẫu → had a lawyer review. to review dùng sau get, reviewed dùng khi tân ngữ là vật."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Both parties must agree to any changes ___ before the contract can be amended.",
+      "options": [
+        "in writing",
+        "word of mouth",
+        "on average",
+        "in bulk"
+      ],
+      "answer": 0,
+      "explanation": "in writing = bằng văn bản, hợp với việc đồng ý thay đổi hợp đồng. Các cụm còn lại không hợp nghĩa."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "The company will ___ its contract with the cleaning service because of repeated breaches.",
+      "options": [
+        "terminate",
+        "launch",
+        "renew",
+        "attract"
+      ],
+      "answer": 0,
+      "explanation": "Vì nhiều lần vi phạm nên công ty sẽ chấm dứt hợp đồng → terminate. renew là gia hạn, trái nghĩa với lý do đưa ra."
     },
     {
       "type": "MCQ",
       "skill": "LISTENING",
       "toeicPart": 2,
-      "audioText": "Is it mandatory to wear protective glasses here?",
+      "audioText": "When does our contract with the vendor expire?",
       "options": [
-        "The glass is broken.",
-        "Yes, at all times.",
-        "I wear size medium."
+        "At the end of March.",
+        "Yes, it's expensive.",
+        "The vendor in Building C."
+      ],
+      "answer": 0,
+      "explanation": "Câu hỏi When → trả lời bằng thời gian: At the end of March. expensive gần âm với expire, câu cuối lặp từ vendor để gây nhiễu."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Should we accept their counteroffer or keep negotiating?",
+      "options": [
+        "Yes, it was offered.",
+        "Let's accept it and move on.",
+        "A counter near the door."
       ],
       "answer": 1,
-      "explanation": "Câu hỏi Yes/No → Yes, at all times. glass và wear là bẫy lặp từ."
+      "explanation": "Câu hỏi lựa chọn A hay B → chọn một phương án: Let's accept it. Câu hỏi lựa chọn không trả lời bằng Yes, counter lặp âm của counteroffer."
     },
     {
       "type": "MCQ",
       "skill": "LISTENING",
       "toeicPart": 2,
-      "audioText": "Where is the nearest emergency exit?",
+      "audioText": "Why did the marketing campaign perform so well?",
       "options": [
-        "It's an emergency.",
-        "Exit the program first.",
-        "Just down the hall on your left."
+        "It starts next week.",
+        "The camping trip was fun.",
+        "It targeted younger consumers."
       ],
       "answer": 2,
-      "explanation": "Where hỏi vị trí → Just down the hall on your left. Hai đáp án còn lại lặp từ emergency và exit để gây nhiễu."
+      "explanation": "Câu hỏi Why → trả lời bằng lý do: chiến dịch nhắm đúng khách hàng trẻ. camping gần âm với campaign, It starts next week trả lời When."
     }
   ]
 }

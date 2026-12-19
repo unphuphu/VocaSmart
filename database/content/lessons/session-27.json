@@ -5,315 +5,313 @@
   "session": 27,
   "topics": [
     {
-      "name": "Công tác & di chuyển",
-      "description": "Từ vựng cho chuyến công tác: lịch trình, sân bay, hành lý, chuyến bay và phương tiện đi lại.",
+      "name": "Mua hàng & đơn đặt hàng",
+      "description": "Từ vựng về đặt hàng, nhà cung cấp, báo giá, tồn kho, gửi hàng và xác nhận hoặc hủy đơn hàng.",
       "words": [
         {
-          "term": "business trip",
-          "partOfSpeech": "NOUN",
-          "meaning": "chuyến công tác",
-          "example": "I'm going on a business trip to Singapore next week.",
-          "exampleMeaning": "Tôi sẽ đi công tác Singapore vào tuần tới."
-        },
-        {
-          "term": "itinerary",
-          "partOfSpeech": "NOUN",
-          "meaning": "lịch trình chuyến đi",
-          "example": "The travel agent emailed me the itinerary for the conference.",
-          "exampleMeaning": "Đại lý du lịch đã gửi email cho tôi lịch trình cho hội nghị."
-        },
-        {
-          "term": "depart",
+          "term": "purchase",
           "partOfSpeech": "VERB",
-          "meaning": "khởi hành, rời đi",
-          "example": "The flight to Tokyo departs at 7:15 a.m.",
-          "exampleMeaning": "Chuyến bay đi Tokyo khởi hành lúc 7 giờ 15 sáng."
+          "meaning": "mua, mua sắm",
+          "example": "The IT department purchased 30 new monitors last month.",
+          "exampleMeaning": "Phòng IT đã mua 30 màn hình mới vào tháng trước."
         },
         {
-          "term": "departure",
+          "term": "place an order",
+          "partOfSpeech": "PHRASE",
+          "meaning": "đặt hàng",
+          "example": "We need to place an order for printer paper before Friday.",
+          "exampleMeaning": "Chúng ta cần đặt hàng giấy in trước thứ Sáu."
+        },
+        {
+          "term": "purchase order",
           "partOfSpeech": "NOUN",
-          "meaning": "sự khởi hành, chuyến đi",
-          "example": "Please arrive at the airport two hours before departure.",
-          "exampleMeaning": "Vui lòng đến sân bay hai giờ trước giờ khởi hành."
+          "meaning": "đơn đặt mua hàng",
+          "example": "Every purchase order needs a reference number.",
+          "exampleMeaning": "Mỗi đơn đặt mua hàng cần có một số tham chiếu."
         },
         {
-          "term": "arrival",
+          "term": "supplier",
           "partOfSpeech": "NOUN",
-          "meaning": "sự đến nơi",
-          "example": "Our driver will meet you at the arrival gate.",
-          "exampleMeaning": "Tài xế của chúng tôi sẽ đón bạn ở cửa đến."
+          "meaning": "nhà cung cấp",
+          "example": "Our main supplier offers free shipping on large orders.",
+          "exampleMeaning": "Nhà cung cấp chính của chúng tôi miễn phí vận chuyển cho các đơn hàng lớn."
         },
         {
-          "term": "destination",
+          "term": "vendor",
           "partOfSpeech": "NOUN",
-          "meaning": "điểm đến",
-          "example": "Bangkok is a popular destination for business conferences.",
-          "exampleMeaning": "Bangkok là điểm đến phổ biến cho các hội nghị kinh doanh."
+          "meaning": "nhà cung cấp, người bán",
+          "example": "The software vendor provides 24-hour technical support.",
+          "exampleMeaning": "Nhà cung cấp phần mềm hỗ trợ kỹ thuật 24 giờ."
         },
         {
-          "term": "boarding pass",
+          "term": "quantity",
           "partOfSpeech": "NOUN",
-          "meaning": "thẻ lên máy bay",
-          "example": "You can show your boarding pass on your phone.",
-          "exampleMeaning": "Bạn có thể xuất trình thẻ lên máy bay trên điện thoại."
+          "meaning": "số lượng",
+          "example": "Please check the quantity before you submit the order.",
+          "exampleMeaning": "Vui lòng kiểm tra số lượng trước khi gửi đơn hàng."
         },
         {
-          "term": "luggage",
+          "term": "out of stock",
+          "partOfSpeech": "PHRASE",
+          "meaning": "hết hàng",
+          "example": "This model is out of stock, but we can order it for you.",
+          "exampleMeaning": "Mẫu này đã hết hàng, nhưng chúng tôi có thể đặt cho bạn."
+        },
+        {
+          "term": "quotation",
           "partOfSpeech": "NOUN",
-          "meaning": "hành lý",
-          "example": "Each passenger may bring one piece of carry-on luggage.",
-          "exampleMeaning": "Mỗi hành khách được mang một kiện hành lý xách tay."
+          "meaning": "bảng báo giá",
+          "example": "We asked three vendors for a quotation for the new servers.",
+          "exampleMeaning": "Chúng tôi đã yêu cầu ba nhà cung cấp gửi báo giá cho các máy chủ mới."
         },
         {
-          "term": "baggage claim",
+          "term": "estimate",
           "partOfSpeech": "NOUN",
-          "meaning": "khu nhận hành lý",
-          "example": "I'll meet you at baggage claim after the flight lands.",
-          "exampleMeaning": "Tôi sẽ gặp bạn ở khu nhận hành lý sau khi máy bay hạ cánh."
+          "meaning": "bản ước tính chi phí, sự ước tính",
+          "example": "The contractor gave us an estimate of $3,000 for the repairs.",
+          "exampleMeaning": "Nhà thầu đưa cho chúng tôi bản ước tính 3.000 đô la cho việc sửa chữa."
         },
         {
-          "term": "check in",
-          "partOfSpeech": "PHRASAL_VERB",
-          "meaning": "làm thủ tục, nhận phòng",
-          "example": "You can check in online 24 hours before your flight.",
-          "exampleMeaning": "Bạn có thể làm thủ tục trực tuyến 24 giờ trước chuyến bay."
+          "term": "in bulk",
+          "partOfSpeech": "PHRASE",
+          "meaning": "với số lượng lớn, mua sỉ",
+          "example": "Buying office supplies in bulk saves the company money.",
+          "exampleMeaning": "Mua văn phòng phẩm với số lượng lớn giúp công ty tiết kiệm tiền."
         },
         {
-          "term": "round-trip",
+          "term": "procurement",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự mua sắm, công tác thu mua",
+          "example": "All purchases over $5,000 must go through the procurement team.",
+          "exampleMeaning": "Mọi khoản mua trên 5.000 đô la phải thông qua bộ phận thu mua."
+        },
+        {
+          "term": "inventory",
+          "partOfSpeech": "NOUN",
+          "meaning": "hàng tồn kho, sự kiểm kê",
+          "example": "We check the inventory of spare parts every month.",
+          "exampleMeaning": "Chúng tôi kiểm tra hàng tồn kho linh kiện dự phòng mỗi tháng."
+        },
+        {
+          "term": "warehouse",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà kho",
+          "example": "The new monitors are stored in the warehouse until Monday.",
+          "exampleMeaning": "Các màn hình mới được cất trong kho đến thứ Hai."
+        },
+        {
+          "term": "shipment",
+          "partOfSpeech": "NOUN",
+          "meaning": "lô hàng, chuyến hàng",
+          "example": "The shipment of network cables arrived two days late.",
+          "exampleMeaning": "Lô hàng cáp mạng đã đến trễ hai ngày."
+        },
+        {
+          "term": "dispatch",
+          "partOfSpeech": "VERB",
+          "meaning": "gửi đi, điều phối",
+          "example": "Orders placed before noon are dispatched the same day.",
+          "exampleMeaning": "Đơn hàng đặt trước buổi trưa được gửi đi trong ngày."
+        },
+        {
+          "term": "catalog",
+          "partOfSpeech": "NOUN",
+          "meaning": "danh mục sản phẩm, ca-ta-lô",
+          "example": "You can find the full price list in our online catalog.",
+          "exampleMeaning": "Bạn có thể tìm bảng giá đầy đủ trong danh mục sản phẩm trực tuyến của chúng tôi."
+        },
+        {
+          "term": "confirmation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự xác nhận, thư xác nhận",
+          "example": "You will receive an order confirmation within one hour.",
+          "exampleMeaning": "Bạn sẽ nhận được thư xác nhận đơn hàng trong vòng một giờ."
+        },
+        {
+          "term": "cancellation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự hủy bỏ",
+          "example": "Cancellations must be made at least 48 hours in advance.",
+          "exampleMeaning": "Việc hủy phải được thực hiện trước ít nhất 48 giờ."
+        },
+        {
+          "term": "wholesale",
           "partOfSpeech": "ADJECTIVE",
-          "meaning": "khứ hồi",
-          "example": "A round-trip ticket to Da Nang costs about three million dong.",
-          "exampleMeaning": "Vé khứ hồi đi Đà Nẵng có giá khoảng ba triệu đồng."
+          "meaning": "bán sỉ, bán buôn",
+          "example": "Wholesale prices are usually lower than retail prices.",
+          "exampleMeaning": "Giá bán sỉ thường thấp hơn giá bán lẻ."
         },
         {
-          "term": "delay",
-          "partOfSpeech": "VERB",
-          "meaning": "trì hoãn, làm chậm",
-          "example": "Our flight was delayed for two hours due to bad weather.",
-          "exampleMeaning": "Chuyến bay của chúng tôi bị hoãn hai giờ do thời tiết xấu."
-        },
-        {
-          "term": "layover",
+          "term": "retailer",
           "partOfSpeech": "NOUN",
-          "meaning": "thời gian quá cảnh, điểm dừng chờ",
-          "example": "There is a three-hour layover in Seoul.",
-          "exampleMeaning": "Có ba giờ quá cảnh ở Seoul."
-        },
-        {
-          "term": "transportation",
-          "partOfSpeech": "NOUN",
-          "meaning": "phương tiện đi lại, sự vận chuyển",
-          "example": "The company will provide transportation from the hotel to the conference center.",
-          "exampleMeaning": "Công ty sẽ bố trí phương tiện đưa đón từ khách sạn đến trung tâm hội nghị."
-        },
-        {
-          "term": "commute",
-          "partOfSpeech": "VERB",
-          "meaning": "đi làm hằng ngày, đi lại giữa nhà và nơi làm",
-          "example": "Many employees commute to the office by motorbike.",
-          "exampleMeaning": "Nhiều nhân viên đi làm bằng xe máy."
-        },
-        {
-          "term": "fare",
-          "partOfSpeech": "NOUN",
-          "meaning": "giá vé, tiền vé",
-          "example": "The taxi fare from the airport is about 200,000 dong.",
-          "exampleMeaning": "Giá taxi từ sân bay khoảng 200.000 đồng."
-        },
-        {
-          "term": "aisle seat",
-          "partOfSpeech": "NOUN",
-          "meaning": "ghế cạnh lối đi",
-          "example": "I always ask for an aisle seat on long flights.",
-          "exampleMeaning": "Tôi luôn xin ghế cạnh lối đi trên các chuyến bay dài."
-        },
-        {
-          "term": "rental car",
-          "partOfSpeech": "NOUN",
-          "meaning": "xe thuê",
-          "example": "We booked a rental car for the three-day visit to the factory.",
-          "exampleMeaning": "Chúng tôi đã đặt một chiếc xe thuê cho chuyến thăm nhà máy ba ngày."
-        },
-        {
-          "term": "passport",
-          "partOfSpeech": "NOUN",
-          "meaning": "hộ chiếu",
-          "example": "Make sure your passport is valid for at least six months.",
-          "exampleMeaning": "Hãy chắc chắn hộ chiếu của bạn còn hạn ít nhất sáu tháng."
-        },
-        {
-          "term": "board",
-          "partOfSpeech": "VERB",
-          "meaning": "lên máy bay, lên tàu xe",
-          "example": "Passengers in rows 20 to 35 may now board the plane.",
-          "exampleMeaning": "Hành khách ở hàng 20 đến 35 bây giờ có thể lên máy bay."
+          "meaning": "nhà bán lẻ",
+          "example": "The retailer sells our products in over 200 stores.",
+          "exampleMeaning": "Nhà bán lẻ đó bán sản phẩm của chúng tôi ở hơn 200 cửa hàng."
         }
       ]
     },
     {
-      "name": "Khách sạn & nhà hàng",
-      "description": "Từ vựng về đặt phòng, nhận và trả phòng, tiện nghi khách sạn, đặt bàn và tiếp khách ở nhà hàng.",
+      "name": "Hóa đơn & thanh toán",
+      "description": "Từ vựng về hạn thanh toán, số dư, phí, phụ phí, sao kê và các hình thức chi trả trong doanh nghiệp.",
       "words": [
         {
-          "term": "accommodation",
+          "term": "payment",
           "partOfSpeech": "NOUN",
-          "meaning": "chỗ ở, nơi lưu trú",
-          "example": "The conference fee includes accommodation for three nights.",
-          "exampleMeaning": "Phí hội nghị đã bao gồm chỗ ở ba đêm."
+          "meaning": "sự thanh toán, khoản thanh toán",
+          "example": "Payment is due within 30 days of the billing date.",
+          "exampleMeaning": "Khoản thanh toán đến hạn trong vòng 30 ngày kể từ ngày lập hóa đơn."
         },
         {
-          "term": "reservation",
+          "term": "down payment",
           "partOfSpeech": "NOUN",
-          "meaning": "sự đặt chỗ, sự đặt phòng",
-          "example": "I made a reservation for six people at 7 p.m.",
-          "exampleMeaning": "Tôi đã đặt bàn cho sáu người lúc 7 giờ tối."
+          "meaning": "khoản trả trước, tiền trả trước",
+          "example": "We made a down payment of 30 percent when we signed the contract.",
+          "exampleMeaning": "Chúng tôi đã trả trước 30% khi ký hợp đồng."
         },
         {
-          "term": "reserve",
-          "partOfSpeech": "VERB",
-          "meaning": "đặt trước, giữ chỗ",
-          "example": "We reserved a meeting room at the hotel for the client presentation.",
-          "exampleMeaning": "Chúng tôi đã đặt trước một phòng họp ở khách sạn cho buổi thuyết trình với khách hàng."
-        },
-        {
-          "term": "book",
-          "partOfSpeech": "VERB",
-          "meaning": "đặt chỗ, đặt phòng",
-          "example": "Please book a hotel near the conference venue.",
-          "exampleMeaning": "Vui lòng đặt khách sạn gần địa điểm hội nghị."
-        },
-        {
-          "term": "check out",
-          "partOfSpeech": "PHRASAL_VERB",
-          "meaning": "trả phòng",
-          "example": "Guests must check out by 12 noon.",
-          "exampleMeaning": "Khách phải trả phòng trước 12 giờ trưa."
-        },
-        {
-          "term": "front desk",
-          "partOfSpeech": "NOUN",
-          "meaning": "quầy lễ tân",
-          "example": "You can leave your luggage at the front desk.",
-          "exampleMeaning": "Bạn có thể gửi hành lý ở quầy lễ tân."
-        },
-        {
-          "term": "amenities",
-          "partOfSpeech": "NOUN",
-          "meaning": "tiện nghi, tiện ích",
-          "example": "The hotel's amenities include a gym, a pool and free Wi-Fi.",
-          "exampleMeaning": "Tiện nghi của khách sạn gồm phòng tập, hồ bơi và Wi-Fi miễn phí."
-        },
-        {
-          "term": "complimentary",
+          "term": "due",
           "partOfSpeech": "ADJECTIVE",
-          "meaning": "miễn phí, tặng kèm",
-          "example": "All guests receive a complimentary breakfast.",
-          "exampleMeaning": "Tất cả khách được tặng bữa sáng miễn phí."
+          "meaning": "đến hạn, phải trả",
+          "example": "The rent for the office is due on the first day of each month.",
+          "exampleMeaning": "Tiền thuê văn phòng đến hạn vào ngày đầu tiên của mỗi tháng."
         },
         {
-          "term": "room service",
+          "term": "overdue",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "quá hạn",
+          "example": "We sent the client a reminder about the overdue payment.",
+          "exampleMeaning": "Chúng tôi đã gửi khách hàng lời nhắc về khoản thanh toán quá hạn."
+        },
+        {
+          "term": "outstanding",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "chưa thanh toán, nổi bật",
+          "example": "Please pay the outstanding amount by the end of the week.",
+          "exampleMeaning": "Vui lòng thanh toán số tiền còn nợ trước cuối tuần."
+        },
+        {
+          "term": "balance",
           "partOfSpeech": "NOUN",
-          "meaning": "dịch vụ phục vụ tại phòng",
-          "example": "I ordered room service because I had to finish my slides.",
-          "exampleMeaning": "Tôi gọi phục vụ tại phòng vì phải làm xong slide."
+          "meaning": "số dư, số tiền còn lại",
+          "example": "The remaining balance will be paid after installation.",
+          "exampleMeaning": "Số tiền còn lại sẽ được thanh toán sau khi lắp đặt."
         },
         {
-          "term": "suite",
+          "term": "amount",
           "partOfSpeech": "NOUN",
-          "meaning": "phòng hạng sang, dãy phòng",
-          "example": "The CEO stayed in a suite on the top floor.",
-          "exampleMeaning": "Giám đốc điều hành ở trong một phòng hạng sang trên tầng cao nhất."
+          "meaning": "số tiền, lượng",
+          "example": "The total amount includes tax and shipping.",
+          "exampleMeaning": "Tổng số tiền đã bao gồm thuế và phí vận chuyển."
         },
         {
-          "term": "cater",
-          "partOfSpeech": "VERB",
-          "meaning": "cung cấp đồ ăn uống, phục vụ tiệc",
-          "example": "A local restaurant will cater the year-end party.",
-          "exampleMeaning": "Một nhà hàng địa phương sẽ cung cấp đồ ăn cho tiệc cuối năm."
-        },
-        {
-          "term": "catering",
+          "term": "fee",
           "partOfSpeech": "NOUN",
-          "meaning": "dịch vụ ăn uống",
-          "example": "The catering for the workshop costs 150,000 dong per person.",
-          "exampleMeaning": "Dịch vụ ăn uống cho buổi hội thảo có giá 150.000 đồng mỗi người."
+          "meaning": "phí, lệ phí",
+          "example": "There is a small fee for late payments.",
+          "exampleMeaning": "Có một khoản phí nhỏ cho các khoản thanh toán trễ."
         },
         {
-          "term": "dine",
-          "partOfSpeech": "VERB",
-          "meaning": "dùng bữa, ăn tối",
-          "example": "We dined with our Japanese partners at a seafood restaurant.",
-          "exampleMeaning": "Chúng tôi đã ăn tối với đối tác Nhật tại một nhà hàng hải sản."
-        },
-        {
-          "term": "cuisine",
+          "term": "surcharge",
           "partOfSpeech": "NOUN",
-          "meaning": "ẩm thực, món ăn",
-          "example": "The hotel restaurant serves traditional Vietnamese cuisine.",
-          "exampleMeaning": "Nhà hàng của khách sạn phục vụ ẩm thực truyền thống Việt Nam."
+          "meaning": "phụ phí",
+          "example": "A 3 percent surcharge applies to payments by credit card.",
+          "exampleMeaning": "Phụ phí 3% được áp dụng cho các khoản thanh toán bằng thẻ tín dụng."
         },
         {
-          "term": "beverage",
+          "term": "itemized",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "ghi chi tiết từng khoản",
+          "example": "Please send us an itemized list of the repair costs.",
+          "exampleMeaning": "Vui lòng gửi chúng tôi danh sách ghi chi tiết từng khoản chi phí sửa chữa."
+        },
+        {
+          "term": "statement",
           "partOfSpeech": "NOUN",
-          "meaning": "đồ uống",
-          "example": "Snacks and beverages will be served during the break.",
-          "exampleMeaning": "Đồ ăn nhẹ và đồ uống sẽ được phục vụ trong giờ giải lao."
+          "meaning": "bản sao kê, bản tuyên bố",
+          "example": "The bank sends us a monthly statement of all transactions.",
+          "exampleMeaning": "Ngân hàng gửi chúng tôi bản sao kê hằng tháng của mọi giao dịch."
         },
         {
-          "term": "appetizer",
+          "term": "installment",
           "partOfSpeech": "NOUN",
-          "meaning": "món khai vị",
-          "example": "We ordered spring rolls as an appetizer.",
-          "exampleMeaning": "Chúng tôi gọi chả giò làm món khai vị."
+          "meaning": "khoản trả góp, đợt thanh toán",
+          "example": "The company paid for the servers in three monthly installments.",
+          "exampleMeaning": "Công ty trả tiền máy chủ thành ba đợt hàng tháng."
         },
         {
-          "term": "bill",
+          "term": "transaction",
           "partOfSpeech": "NOUN",
-          "meaning": "hóa đơn tính tiền, phiếu tính tiền",
-          "example": "Could we have the bill, please?",
-          "exampleMeaning": "Cho chúng tôi xin hóa đơn tính tiền được không?"
+          "meaning": "giao dịch",
+          "example": "Every transaction is recorded in the accounting system.",
+          "exampleMeaning": "Mọi giao dịch đều được ghi lại trong hệ thống kế toán."
         },
         {
-          "term": "tip",
+          "term": "bank transfer",
           "partOfSpeech": "NOUN",
-          "meaning": "tiền boa",
-          "example": "In Japan, leaving a tip is not common.",
-          "exampleMeaning": "Ở Nhật Bản, để lại tiền boa không phổ biến."
+          "meaning": "chuyển khoản ngân hàng",
+          "example": "Most of our clients pay by bank transfer.",
+          "exampleMeaning": "Hầu hết khách hàng của chúng tôi thanh toán bằng chuyển khoản ngân hàng."
         },
         {
-          "term": "venue",
+          "term": "billing",
           "partOfSpeech": "NOUN",
-          "meaning": "địa điểm tổ chức",
-          "example": "The venue for the product launch has not been decided yet.",
-          "exampleMeaning": "Địa điểm tổ chức buổi ra mắt sản phẩm vẫn chưa được quyết định."
+          "meaning": "việc lập hóa đơn, bộ phận thu phí",
+          "example": "Please contact the billing department about the incorrect amount.",
+          "exampleMeaning": "Vui lòng liên hệ bộ phận hóa đơn về số tiền bị tính sai."
         },
         {
-          "term": "fully booked",
+          "term": "tax",
+          "partOfSpeech": "NOUN",
+          "meaning": "thuế",
+          "example": "All prices on the website include value-added tax.",
+          "exampleMeaning": "Tất cả giá trên trang web đã bao gồm thuế giá trị gia tăng."
+        },
+        {
+          "term": "in advance",
           "partOfSpeech": "PHRASE",
-          "meaning": "kín chỗ, hết phòng",
-          "example": "The hotel is fully booked during the conference week.",
-          "exampleMeaning": "Khách sạn đã kín phòng trong tuần hội nghị."
+          "meaning": "trước, sẵn từ trước",
+          "example": "Please let us know in advance if you need the documents in English.",
+          "exampleMeaning": "Vui lòng báo trước cho chúng tôi nếu bạn cần tài liệu bằng tiếng Anh."
+        },
+        {
+          "term": "issue",
+          "partOfSpeech": "VERB",
+          "meaning": "phát hành, cấp, xuất",
+          "example": "The accounting team will issue the documents tomorrow.",
+          "exampleMeaning": "Bộ phận kế toán sẽ xuất chứng từ vào ngày mai."
+        },
+        {
+          "term": "settle",
+          "partOfSpeech": "VERB",
+          "meaning": "thanh toán, giải quyết",
+          "example": "Please settle your account before the end of the month.",
+          "exampleMeaning": "Vui lòng thanh toán hết các khoản trong tài khoản trước cuối tháng."
+        },
+        {
+          "term": "payable",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "phải trả, có thể thanh toán",
+          "example": "The full amount is payable within 30 days.",
+          "exampleMeaning": "Toàn bộ số tiền phải được thanh toán trong vòng 30 ngày."
         }
       ]
     }
   ],
-  "tenses": [
-    "Future Simple"
-  ],
+  "tenses": [],
   "grammar": [
     {
-      "title": "Câu điều kiện loại 1 (First conditional)",
-      "formula": "If + S + V hiện tại đơn, S + will/can/may + V | Unless + S + V = If + S + not V | As long as + S + V = miễn là",
-      "description": "Câu điều kiện loại 1 diễn tả điều có thể xảy ra ở hiện tại hoặc tương lai và kết quả của nó. Mệnh đề if dùng thì hiện tại đơn, không dùng will.",
-      "example": "If the flight is delayed, we will reschedule the meeting.\n(Nếu chuyến bay bị hoãn, chúng tôi sẽ dời lịch cuộc họp.)",
-      "details": "## Cấu trúc cơ bản\n| If + S + V(s/es), S + will + V nguyên mẫu\n| S + will + V + if + S + V(s/es)\n- Mệnh đề if dùng hiện tại đơn dù đang nói về tương lai\n- Khi mệnh đề if đứng đầu câu, có dấu phẩy ngăn cách hai mệnh đề\n> If you book today, you will get a 15 percent discount.\n= Nếu bạn đặt hôm nay, bạn sẽ được giảm giá 15%.\n> We will miss the flight if we don't leave now.\n= Chúng ta sẽ lỡ chuyến bay nếu không đi ngay bây giờ.\n## Mệnh đề chính có thể dùng\n| can / may / should / must + V\n| Câu mệnh lệnh: If you need help, call the front desk.\n> If you need a taxi, please call the front desk.\n= Nếu bạn cần taxi, vui lòng gọi quầy lễ tân.\n## Unless và as long as\n| Unless + S + V khẳng định = If + S + do/does not + V\n| As long as / Provided that + S + V = miễn là, với điều kiện là\n> Unless you check in online, you will have to wait at the counter.\n= Nếu bạn không làm thủ tục trực tuyến, bạn sẽ phải chờ ở quầy.\n> The company will pay for your hotel as long as you keep the receipt.\n= Công ty sẽ chi trả tiền khách sạn miễn là bạn giữ biên lai.\n## Lỗi thường gặp\n1. Sai: If it will rain, we will cancel the trip → Đúng: If it rains, we will cancel the trip\n2. Sai: Unless you don't book early → Đúng: Unless you book early\n3. Sai: If he come late → Đúng: If he comes late\n4. Đừng nhầm in case với if: Take an umbrella in case it rains = mang ô phòng khi trời mưa\n## Mẹo làm bài TOEIC\n1. Mệnh đề còn lại có will hoặc can + V → mệnh đề if chia hiện tại đơn\n2. Chỗ trống nối hai mệnh đề, nghĩa là nếu không → unless\n3. Nghĩa là miễn là, chỉ cần → as long as, provided that\n4. Đáp án will + V nằm trong mệnh đề if gần như luôn sai\n## Ghi nhớ nhanh\n| If + hiện tại đơn, will + V\n| Unless = If not, không thêm not\n| As long as = miễn là"
+      "title": "Từ nối however, therefore, moreover (Transition words)",
+      "formula": "Câu 1. However / Therefore / Moreover, câu 2. | S + V; however, S + V | although / because + S + V, S + V",
+      "description": "Từ nối như however, therefore, moreover, in addition, as a result nối hai câu độc lập và thường đứng đầu câu sau, có dấu phẩy theo sau. Liên từ although, because, while thì nối hai mệnh đề trong cùng một câu.",
+      "example": "The supplier raised its prices. Therefore, we are looking for a new vendor.\n(Nhà cung cấp đã tăng giá. Vì vậy, chúng tôi đang tìm nhà cung cấp mới.)",
+      "details": "## Ba nhóm nghĩa chính\n| Tương phản: however, nevertheless, on the other hand → tuy nhiên\n| Kết quả: therefore, as a result, consequently → vì vậy, do đó\n| Bổ sung: moreover, in addition, furthermore → hơn nữa, ngoài ra\n> The quotation was reasonable. However, the delivery time was too long.\n= Bảng báo giá hợp lý. Tuy nhiên, thời gian giao hàng quá lâu.\n> The payment is overdue. As a result, a late fee has been added.\n= Khoản thanh toán đã quá hạn. Do đó, một khoản phí trả chậm đã được cộng thêm.\n> The vendor offers fast shipping. Moreover, it accepts payment in installments.\n= Nhà cung cấp giao hàng nhanh. Hơn nữa, họ chấp nhận thanh toán trả góp.\n## Vị trí và dấu câu\n| Đầu câu: Câu 1. However, câu 2.\n| Sau dấu chấm phẩy: S + V; therefore, S + V.\n| Giữa câu: S, however, + V\n- Không dùng dấu phẩy đơn thuần để nối hai câu bằng however\n## Từ nối khác liên từ\n| although / though / even though + S + V, S + V → tương phản trong một câu\n| because / since + S + V, S + V → nguyên nhân trong một câu\n| so + S + V → kết quả, đứng giữa câu sau dấu phẩy\n> Although the shipment arrived late, all items were in good condition.\n= Mặc dù lô hàng đến trễ, tất cả món hàng đều trong tình trạng tốt.\n## Lỗi thường gặp\n1. Sai: However the price is high, we will buy it → Đúng: Although the price is high, we will buy it\n2. Sai: The fee is high, however we accept it → Đúng: The fee is high; however, we accept it\n3. Nhầm nghĩa: dùng therefore khi hai câu trái ngược nhau\n4. Thiếu dấu phẩy: Sai: Moreover the supplier ... → Đúng: Moreover, the supplier ...\n## Mẹo làm bài TOEIC\n1. Chỗ trống đứng đầu câu và ngay sau là dấu phẩy rồi một câu đầy đủ → chọn từ nối như however, therefore\n2. Chỗ trống đứng trước một mệnh đề và câu còn một mệnh đề khác phía sau → chọn liên từ although, because\n3. Đọc nghĩa hai câu: trái ngược → however ; nguyên nhân và kết quả → therefore ; thêm ý → moreover\n4. Part 6 rất hay hỏi từ nối giữa hai câu, cần đọc câu đứng trước chỗ trống\n## Ghi nhớ nhanh\n| however = tuy nhiên ; therefore = vì vậy ; moreover = hơn nữa\n| Từ nối + dấu phẩy, đứng đầu câu mới\n| although / because + S + V trong cùng một câu"
     },
     {
-      "title": "Danh động từ và động từ nguyên mẫu có to (Gerunds and infinitives)",
-      "formula": "avoid/consider/finish/suggest + V-ing | plan/decide/want/agree/expect + to V | giới từ + V-ing",
-      "description": "Một số động từ đi với V-ing, một số khác đi với to V, cần học theo nhóm. Sau giới từ luôn dùng V-ing.",
-      "example": "We are considering booking a larger venue.\n(Chúng tôi đang cân nhắc đặt một địa điểm lớn hơn.)",
-      "details": "## Động từ + V-ing\n| avoid, consider, finish, suggest, recommend, mind, postpone, keep, enjoy + V-ing\n> We are considering booking a larger venue.\n= Chúng tôi đang cân nhắc đặt một địa điểm lớn hơn.\n> Would you mind changing my seat to an aisle seat?\n= Bạn có phiền đổi chỗ của tôi sang ghế cạnh lối đi không?\n## Động từ + to V\n| plan, decide, want, hope, agree, expect, need, offer, refuse, promise, afford + to V\n| ask / allow / encourage / require + O + to V\n> The manager decided to cancel the business trip.\n= Quản lý quyết định hủy chuyến công tác.\n> The hotel allows guests to check out late on Sundays.\n= Khách sạn cho phép khách trả phòng muộn vào Chủ nhật.\n## Giới từ + V-ing\n| in, on, at, for, about, without, before, after, by + V-ing\n| look forward to / be used to / be committed to + V-ing, vì to ở đây là giới từ\n> Thank you for choosing our hotel.\n= Cảm ơn bạn đã chọn khách sạn của chúng tôi.\n> We look forward to meeting you in Osaka.\n= Chúng tôi mong được gặp bạn ở Osaka.\n## Lỗi thường gặp\n1. Sai: avoid to travel → Đúng: avoid traveling\n2. Sai: plan visiting → Đúng: plan to visit\n3. Sai: look forward to meet → Đúng: look forward to meeting\n4. Sai: before to leave → Đúng: before leaving\n## Mẹo làm bài TOEIC\n1. Ngay sau giới từ như for, by, without, before, after → chọn V-ing\n2. Nhận ra cụm có to là giới từ: look forward to, be committed to, be dedicated to, in addition to → V-ing\n3. Chỗ trống sau in order, plan, decide, ask + O → to V\n4. Học thuộc nhóm động từ + V-ing ngắn gọn: avoid, consider, finish, suggest, recommend\n## Ghi nhớ nhanh\n| avoid/consider/finish/suggest + V-ing\n| plan/decide/want/agree/expect + to V\n| giới từ + V-ing ; look forward to + V-ing"
+      "title": "Động từ đi với giới từ comply with, respond to, depend on (Verb and preposition collocations)",
+      "formula": "comply with / respond to / depend on / account for / consist of / insist on + N hoặc V-ing",
+      "description": "Nhiều động từ trong TOEIC luôn đi với một giới từ cố định và Part 5 thường bỏ trống chính giới từ đó. Sau giới từ là danh từ hoặc V-ing, không dùng to V.",
+      "example": "The final price depends on the quantity you order.\n(Giá cuối cùng phụ thuộc vào số lượng bạn đặt.)",
+      "details": "## Đi với to\n| respond to, reply to, refer to, object to, contribute to, adapt to\n> Please respond to the supplier's inquiry by Friday.\n= Vui lòng trả lời câu hỏi của nhà cung cấp trước thứ Sáu.\n## Đi với with\n| comply with, deal with, cooperate with, collaborate with, interfere with\n> All purchases must comply with the procurement guidelines.\n= Mọi khoản mua phải tuân thủ hướng dẫn thu mua.\n## Đi với on\n| depend on, rely on, focus on, insist on, concentrate on\n> The final price depends on the quantity.\n= Giá cuối cùng phụ thuộc vào số lượng.\n## Đi với for, of, from\n| apply for, account for, pay for, wait for ; consist of, approve of ; benefit from, result from\n- account for = chiếm tỷ lệ hoặc giải thích cho\n> Shipping costs account for ten percent of the total amount.\n= Chi phí vận chuyển chiếm mười phần trăm tổng số tiền.\n> The order consists of 50 monitors and 50 headsets.\n= Đơn hàng gồm 50 màn hình và 50 tai nghe.\n## Sau giới từ là N hoặc V-ing\n| depend on + N / V-ing ; insist on + V-ing ; result from + N\n> The vendor insisted on receiving a down payment first.\n= Nhà cung cấp nhất quyết đòi nhận khoản trả trước.\n## Lỗi thường gặp\n1. Sai: comply the rules → Đúng: comply with the rules\n2. Sai: respond the email → Đúng: respond to the email\n3. Sai: depend of the price → Đúng: depend on the price\n4. Sai: insist on to pay → Đúng: insist on paying\n## Mẹo làm bài TOEIC\n1. Bốn đáp án là bốn giới từ → nhìn động từ ngay trước chỗ trống và nhớ cặp cố định\n2. Bốn đáp án là bốn động từ khác nhau và sau chỗ trống có giới từ → chọn động từ đi đúng với giới từ đó\n3. Danh từ cùng gốc thường giữ giới từ: compliance with, response to, reliance on\n4. Sau giới từ mà cần động từ → chọn V-ing\n## Ghi nhớ nhanh\n| comply with ; respond to ; depend on ; account for ; consist of\n| compliance with ; response to ; reliance on\n| giới từ + N hoặc V-ing"
     }
   ],
   "exercises": [
@@ -321,124 +319,124 @@
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "If the flight ___ on time, we will arrive in Singapore before noon.",
+      "question": "The supplier's prices are higher than last year. ___, its delivery service is much faster.",
       "options": [
-        "will depart",
-        "departs",
-        "departed",
-        "departing"
-      ],
-      "answer": 1,
-      "explanation": "Câu điều kiện loại 1: mệnh đề chính có will arrive nên mệnh đề if dùng hiện tại đơn → departs."
-    },
-    {
-      "type": "MCQ",
-      "skill": "GRAMMAR",
-      "toeicPart": 5,
-      "question": "___ you check in online, you will need to wait in line at the counter.",
-      "options": [
-        "Unless",
-        "If",
-        "As long as",
-        "Because"
-      ],
-      "answer": 0,
-      "explanation": "Nghĩa đúng: nếu bạn không làm thủ tục trực tuyến thì phải xếp hàng → Unless = If not. If, As long as, Because đều làm câu vô lý."
-    },
-    {
-      "type": "MCQ",
-      "skill": "GRAMMAR",
-      "toeicPart": 5,
-      "question": "The finance team suggested ___ a cheaper hotel near the venue.",
-      "options": [
-        "to book",
-        "book",
-        "booking",
-        "booked"
+        "Because",
+        "Although",
+        "However",
+        "Therefore"
       ],
       "answer": 2,
-      "explanation": "suggest + V-ing → suggested booking. Không dùng suggest to V."
+      "explanation": "Chỗ trống đứng đầu câu, có dấu phẩy và hai câu trái ngược nhau: giá cao hơn nhưng giao nhanh hơn → However. Because và Although là liên từ, không đứng trước dấu phẩy như vậy."
     },
     {
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "We look forward to ___ you at the conference in Osaka.",
+      "question": "___ the shipment arrived two days late, the client did not cancel the order.",
       "options": [
-        "welcome",
-        "to welcome",
-        "welcomed",
-        "welcoming"
+        "However",
+        "Although",
+        "Moreover",
+        "Therefore"
       ],
-      "answer": 3,
-      "explanation": "look forward to + V-ing vì to là giới từ → welcoming. Đây là bẫy rất hay gặp trong email TOEIC."
+      "answer": 1,
+      "explanation": "Chỗ trống đứng trước mệnh đề và câu còn một mệnh đề nữa → cần liên từ. Nghĩa tương phản: hàng đến trễ nhưng không hủy → Although."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "All vendors must comply ___ our new payment policy.",
+      "options": [
+        "to",
+        "on",
+        "with",
+        "for"
+      ],
+      "answer": 2,
+      "explanation": "comply luôn đi với giới từ with: comply with = tuân thủ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The final price of the order depends ___ the quantity and the delivery date.",
+      "options": [
+        "on",
+        "with",
+        "to",
+        "at"
+      ],
+      "answer": 0,
+      "explanation": "depend luôn đi với giới từ on: depend on = phụ thuộc vào."
     },
     {
       "type": "MCQ",
       "skill": "VOCAB",
       "toeicPart": 5,
-      "question": "All guests receive a ___ breakfast during their stay.",
+      "question": "Please pay the ___ balance before the end of the month to avoid a late fee.",
       "options": [
-        "complement",
-        "complimentary",
-        "complimented",
-        "complimenting"
+        "outstanding",
+        "itemized",
+        "wholesale",
+        "complimentary"
       ],
-      "answer": 1,
-      "explanation": "Trước danh từ breakfast cần tính từ mang nghĩa miễn phí → complimentary. complement là động từ hoặc danh từ có nghĩa bổ sung."
+      "answer": 0,
+      "explanation": "outstanding balance = số tiền còn nợ, hợp với ý trả trước cuối tháng để tránh phí trả chậm. Các tính từ còn lại không đi với balance theo nghĩa này."
     },
     {
       "type": "MCQ",
       "skill": "VOCAB",
       "toeicPart": 5,
-      "question": "Please arrive at the gate 30 minutes before ___.",
+      "question": "The ___ of the order was sent to your email address within one hour.",
       "options": [
-        "depart",
-        "departs",
-        "to depart",
-        "departure"
-      ],
-      "answer": 3,
-      "explanation": "Sau giới từ before cần danh từ hoặc V-ing → departure. Các dạng depart, departs, to depart không đứng sau giới từ."
-    },
-    {
-      "type": "MCQ",
-      "skill": "LISTENING",
-      "toeicPart": 2,
-      "audioText": "Where is the baggage claim area?",
-      "options": [
-        "I claimed it yesterday.",
-        "Downstairs, next to exit B.",
-        "Around three bags."
+        "confirm",
+        "confirmation",
+        "confirmed",
+        "confirming"
       ],
       "answer": 1,
-      "explanation": "Where hỏi nơi chốn → Downstairs, next to exit B. claimed là bẫy lặp âm; Around three bags trả lời How many."
+      "explanation": "Sau mạo từ The và trước giới từ of cần danh từ → confirmation. Các đáp án còn lại là động từ hoặc phân từ."
     },
     {
       "type": "MCQ",
       "skill": "LISTENING",
       "toeicPart": 2,
-      "audioText": "Would you like a window seat or an aisle seat?",
+      "audioText": "Has the supplier sent the quotation yet?",
       "options": [
-        "Yes, I would.",
-        "I'll see you there.",
-        "The aisle, please."
-      ],
-      "answer": 2,
-      "explanation": "Câu hỏi lựa chọn A or B → chọn một trong hai: The aisle, please. Yes không trả lời câu hỏi lựa chọn; I'll là bẫy phát âm giống aisle."
-    },
-    {
-      "type": "MCQ",
-      "skill": "LISTENING",
-      "toeicPart": 2,
-      "audioText": "Have you booked the accommodation for the conference?",
-      "options": [
-        "Yes, at a hotel near the venue.",
-        "I read that book last month.",
-        "The conference room is small."
+        "Yes, it arrived this morning.",
+        "A quote from the CEO.",
+        "Fifty units, please."
       ],
       "answer": 0,
-      "explanation": "Câu hỏi Yes/No → Yes, at a hotel near the venue. book ở đáp án B là danh từ quyển sách, bẫy đồng âm với động từ booked."
+      "explanation": "Câu hỏi Yes/No về việc đã gửi chưa → Yes, it arrived this morning. A quote lặp âm của quotation, Fifty units trả lời số lượng."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "How would you like to pay the balance?",
+      "options": [
+        "The balance is on the left.",
+        "By bank transfer, please.",
+        "Yes, I'd like to."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi How hỏi cách thanh toán → By bank transfer. Câu đầu lặp từ balance, Yes không trả lời câu hỏi Wh."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Why is this item out of stock?",
+      "options": [
+        "In the warehouse downstairs.",
+        "I'll take two of them.",
+        "Demand was higher than expected."
+      ],
+      "answer": 2,
+      "explanation": "Câu hỏi Why → trả lời bằng lý do: nhu cầu cao hơn dự kiến. In the warehouse trả lời Where, I'll take two of them không liên quan."
     }
   ]
 }

@@ -5,316 +5,313 @@
   "session": 30,
   "topics": [
     {
-      "name": "Tài chính & ngân sách",
-      "description": "Từ vựng về ngân sách, chi phí, doanh thu, lợi nhuận, đầu tư và phê duyệt chi tiêu trong doanh nghiệp.",
+      "name": "Sản xuất & nhà máy",
+      "description": "Từ vựng về nhà máy, dây chuyền sản xuất, máy móc, tự động hóa, năng suất và kiểm soát chất lượng.",
       "words": [
         {
-          "term": "budget",
-          "partOfSpeech": "NOUN",
-          "meaning": "ngân sách",
-          "example": "The marketing budget for next year has been approved.",
-          "exampleMeaning": "Ngân sách marketing cho năm tới đã được phê duyệt."
-        },
-        {
-          "term": "allocate",
+          "term": "manufacture",
           "partOfSpeech": "VERB",
-          "meaning": "phân bổ",
-          "example": "We allocated 30 percent of the budget to cloud services.",
-          "exampleMeaning": "Chúng tôi đã phân bổ 30% ngân sách cho dịch vụ đám mây."
+          "meaning": "sản xuất, chế tạo",
+          "example": "The factory manufactures circuit boards for smartphones.",
+          "exampleMeaning": "Nhà máy sản xuất bảng mạch cho điện thoại thông minh."
         },
         {
-          "term": "expense",
+          "term": "manufacturer",
           "partOfSpeech": "NOUN",
-          "meaning": "chi phí, khoản chi",
-          "example": "Travel expenses must be approved by your manager.",
-          "exampleMeaning": "Chi phí đi lại phải được quản lý của bạn phê duyệt."
+          "meaning": "nhà sản xuất",
+          "example": "We are a leading manufacturer of electronic parts.",
+          "exampleMeaning": "Chúng tôi là nhà sản xuất linh kiện điện tử hàng đầu."
         },
         {
-          "term": "expenditure",
+          "term": "production",
           "partOfSpeech": "NOUN",
-          "meaning": "tổng chi tiêu, khoản chi tiêu",
-          "example": "Expenditure on IT equipment rose by 15 percent this year.",
-          "exampleMeaning": "Chi tiêu cho thiết bị IT đã tăng 15% trong năm nay."
+          "meaning": "sự sản xuất, sản lượng",
+          "example": "Production will increase when the new machines arrive.",
+          "exampleMeaning": "Sản lượng sẽ tăng khi máy móc mới đến."
         },
         {
-          "term": "revenue",
+          "term": "productivity",
           "partOfSpeech": "NOUN",
-          "meaning": "doanh thu",
-          "example": "Our annual revenue has reached two million dollars.",
-          "exampleMeaning": "Doanh thu hằng năm của chúng tôi đã đạt hai triệu đô la."
+          "meaning": "năng suất",
+          "example": "The new software has improved productivity by 20 percent.",
+          "exampleMeaning": "Phần mềm mới đã cải thiện năng suất thêm 20%."
         },
         {
-          "term": "profit",
+          "term": "component",
           "partOfSpeech": "NOUN",
-          "meaning": "lợi nhuận",
-          "example": "The company made a profit for the first time in three years.",
-          "exampleMeaning": "Công ty có lãi lần đầu tiên sau ba năm."
+          "meaning": "linh kiện, thành phần",
+          "example": "The factory imports most of its electronic components from Korea.",
+          "exampleMeaning": "Nhà máy nhập khẩu phần lớn linh kiện điện tử từ Hàn Quốc."
         },
         {
-          "term": "profitable",
+          "term": "facility",
+          "partOfSpeech": "NOUN",
+          "meaning": "cơ sở, khu sản xuất, cơ sở vật chất",
+          "example": "Visitors must wear a badge at all times inside the facility.",
+          "exampleMeaning": "Khách tham quan phải luôn đeo thẻ khi ở trong khu cơ sở."
+        },
+        {
+          "term": "assembly line",
+          "partOfSpeech": "NOUN",
+          "meaning": "dây chuyền lắp ráp",
+          "example": "Robots now do most of the work on the assembly line.",
+          "exampleMeaning": "Robot giờ đây làm phần lớn công việc trên dây chuyền lắp ráp."
+        },
+        {
+          "term": "automation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự tự động hóa",
+          "example": "Automation has reduced the number of errors on the line.",
+          "exampleMeaning": "Tự động hóa đã giảm số lỗi trên dây chuyền."
+        },
+        {
+          "term": "machinery",
+          "partOfSpeech": "NOUN",
+          "meaning": "máy móc",
+          "example": "The factory invested in new machinery last year.",
+          "exampleMeaning": "Nhà máy đã đầu tư máy móc mới vào năm ngoái."
+        },
+        {
+          "term": "raw material",
+          "partOfSpeech": "NOUN",
+          "meaning": "nguyên liệu thô",
+          "example": "The price of raw materials has risen sharply.",
+          "exampleMeaning": "Giá nguyên liệu thô đã tăng mạnh."
+        },
+        {
+          "term": "output",
+          "partOfSpeech": "NOUN",
+          "meaning": "sản lượng, đầu ra",
+          "example": "Monthly output reached 50,000 units in October.",
+          "exampleMeaning": "Sản lượng hàng tháng đạt 50.000 đơn vị vào tháng Mười."
+        },
+        {
+          "term": "capacity",
+          "partOfSpeech": "NOUN",
+          "meaning": "công suất, sức chứa",
+          "example": "The factory is operating at full capacity.",
+          "exampleMeaning": "Nhà máy đang hoạt động hết công suất."
+        },
+        {
+          "term": "efficient",
           "partOfSpeech": "ADJECTIVE",
-          "meaning": "có lãi, sinh lời",
-          "example": "The new subscription service has been very profitable.",
-          "exampleMeaning": "Dịch vụ thuê bao mới đã mang lại nhiều lợi nhuận."
+          "meaning": "hiệu quả, tiết kiệm",
+          "example": "The new cooling system is more energy efficient.",
+          "exampleMeaning": "Hệ thống làm mát mới tiết kiệm năng lượng hơn."
         },
         {
-          "term": "loss",
+          "term": "efficiency",
           "partOfSpeech": "NOUN",
-          "meaning": "sự thua lỗ, sự mất mát",
-          "example": "The branch reported a loss of $200,000 last year.",
-          "exampleMeaning": "Chi nhánh báo lỗ 200.000 đô la vào năm ngoái."
+          "meaning": "hiệu suất, sự hiệu quả",
+          "example": "The new layout has improved the efficiency of the warehouse.",
+          "exampleMeaning": "Cách bố trí mới đã cải thiện hiệu suất của nhà kho."
         },
         {
-          "term": "cost-effective",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "tiết kiệm chi phí, hiệu quả về chi phí",
-          "example": "Moving to the cloud is more cost-effective than buying new servers.",
-          "exampleMeaning": "Chuyển lên đám mây tiết kiệm chi phí hơn so với mua máy chủ mới."
-        },
-        {
-          "term": "financial",
-          "partOfSpeech": "ADJECTIVE",
-          "meaning": "thuộc về tài chính",
-          "example": "The financial report will be published next week.",
-          "exampleMeaning": "Báo cáo tài chính sẽ được công bố vào tuần tới."
-        },
-        {
-          "term": "fiscal year",
-          "partOfSpeech": "NOUN",
-          "meaning": "năm tài chính",
-          "example": "Our fiscal year ends on March 31.",
-          "exampleMeaning": "Năm tài chính của chúng tôi kết thúc vào ngày 31 tháng 3."
-        },
-        {
-          "term": "forecast",
-          "partOfSpeech": "NOUN",
-          "meaning": "dự báo",
-          "example": "The sales forecast for next quarter looks positive.",
-          "exampleMeaning": "Dự báo doanh số cho quý tới có vẻ khả quan."
-        },
-        {
-          "term": "invest",
+          "term": "operate",
           "partOfSpeech": "VERB",
-          "meaning": "đầu tư",
-          "example": "The company has invested heavily in staff training.",
-          "exampleMeaning": "Công ty đã đầu tư mạnh vào đào tạo nhân viên."
+          "meaning": "vận hành, hoạt động",
+          "example": "Only trained staff may operate this machine.",
+          "exampleMeaning": "Chỉ nhân viên được đào tạo mới được vận hành máy này."
         },
         {
-          "term": "investment",
+          "term": "maintenance",
           "partOfSpeech": "NOUN",
-          "meaning": "sự đầu tư, khoản đầu tư",
-          "example": "The new data center is a long-term investment.",
-          "exampleMeaning": "Trung tâm dữ liệu mới là một khoản đầu tư dài hạn."
+          "meaning": "sự bảo trì",
+          "example": "The production line will stop for maintenance on Sunday.",
+          "exampleMeaning": "Dây chuyền sản xuất sẽ ngừng để bảo trì vào Chủ nhật."
         },
         {
-          "term": "investor",
-          "partOfSpeech": "NOUN",
-          "meaning": "nhà đầu tư",
-          "example": "The startup has attracted several foreign investors.",
-          "exampleMeaning": "Công ty khởi nghiệp đã thu hút một số nhà đầu tư nước ngoài."
-        },
-        {
-          "term": "fund",
+          "term": "inspect",
           "partOfSpeech": "VERB",
-          "meaning": "cấp vốn, tài trợ",
-          "example": "The project is funded by a government grant.",
-          "exampleMeaning": "Dự án được tài trợ bởi một khoản trợ cấp của chính phủ."
+          "meaning": "kiểm tra, thanh tra",
+          "example": "Technicians inspect the machines every morning.",
+          "exampleMeaning": "Kỹ thuật viên kiểm tra máy móc mỗi sáng."
         },
         {
-          "term": "cut back on",
-          "partOfSpeech": "PHRASAL_VERB",
-          "meaning": "cắt giảm",
-          "example": "We need to cut back on unnecessary travel this year.",
-          "exampleMeaning": "Chúng ta cần cắt giảm các chuyến đi không cần thiết trong năm nay."
-        },
-        {
-          "term": "approve",
-          "partOfSpeech": "VERB",
-          "meaning": "phê duyệt, chấp thuận",
-          "example": "The director approved the budget for the new project.",
-          "exampleMeaning": "Giám đốc đã phê duyệt ngân sách cho dự án mới."
-        },
-        {
-          "term": "approval",
+          "term": "inspection",
           "partOfSpeech": "NOUN",
-          "meaning": "sự phê duyệt, sự chấp thuận",
-          "example": "Purchases over $1,000 require the CFO's approval.",
-          "exampleMeaning": "Các khoản mua trên 1.000 đô la cần sự phê duyệt của giám đốc tài chính."
+          "meaning": "sự kiểm tra, cuộc thanh tra",
+          "example": "The factory passed the safety inspection last week.",
+          "exampleMeaning": "Nhà máy đã vượt qua đợt kiểm tra an toàn tuần trước."
         },
         {
-          "term": "audit",
+          "term": "quality control",
           "partOfSpeech": "NOUN",
-          "meaning": "cuộc kiểm toán",
-          "example": "An external audit is carried out every year.",
-          "exampleMeaning": "Một cuộc kiểm toán độc lập được thực hiện hằng năm."
+          "meaning": "kiểm soát chất lượng",
+          "example": "Every product goes through quality control before shipping.",
+          "exampleMeaning": "Mọi sản phẩm đều qua khâu kiểm soát chất lượng trước khi giao."
+        },
+        {
+          "term": "defect",
+          "partOfSpeech": "NOUN",
+          "meaning": "khuyết tật, lỗi sản phẩm",
+          "example": "Each unit is checked for defects before packing.",
+          "exampleMeaning": "Mỗi sản phẩm đều được kiểm tra lỗi trước khi đóng gói."
         }
       ]
     },
     {
-      "name": "Báo cáo & số liệu",
-      "description": "Từ vựng để đọc và mô tả số liệu, biểu đồ, xu hướng tăng giảm trong báo cáo công việc.",
+      "name": "An toàn & quy định",
+      "description": "Từ vựng về quy định an toàn lao động, quy trình sơ tán, sự tuân thủ và các hành vi bị cấm.",
       "words": [
         {
-          "term": "figure",
+          "term": "regulation",
           "partOfSpeech": "NOUN",
-          "meaning": "con số, số liệu",
-          "example": "The sales figures for October were lower than expected.",
-          "exampleMeaning": "Số liệu doanh số tháng Mười thấp hơn dự kiến."
+          "meaning": "quy định, điều lệ",
+          "example": "All employees must follow the company's safety regulations.",
+          "exampleMeaning": "Tất cả nhân viên phải tuân thủ quy định an toàn của công ty."
         },
         {
-          "term": "statistics",
+          "term": "comply with",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "tuân thủ, làm theo",
+          "example": "Our data center complies with international security standards.",
+          "exampleMeaning": "Trung tâm dữ liệu của chúng tôi tuân thủ các tiêu chuẩn bảo mật quốc tế."
+        },
+        {
+          "term": "compliance",
           "partOfSpeech": "NOUN",
-          "meaning": "số liệu thống kê",
-          "example": "According to the latest statistics, mobile users make up 70 percent of our traffic.",
-          "exampleMeaning": "Theo số liệu thống kê mới nhất, người dùng di động chiếm 70% lượng truy cập của chúng tôi."
+          "meaning": "sự tuân thủ",
+          "example": "The legal team checks our compliance with data protection laws.",
+          "exampleMeaning": "Bộ phận pháp lý kiểm tra việc tuân thủ luật bảo vệ dữ liệu của chúng tôi."
         },
         {
-          "term": "chart",
+          "term": "hazard",
           "partOfSpeech": "NOUN",
-          "meaning": "biểu đồ",
-          "example": "The chart shows monthly revenue for the past year.",
-          "exampleMeaning": "Biểu đồ cho thấy doanh thu hằng tháng trong năm qua."
+          "meaning": "mối nguy hiểm, rủi ro",
+          "example": "Wet floors are a common hazard in factories.",
+          "exampleMeaning": "Sàn ướt là mối nguy hiểm phổ biến trong nhà máy."
         },
         {
-          "term": "analyze",
-          "partOfSpeech": "VERB",
-          "meaning": "phân tích",
-          "example": "Our data team analyzes customer behavior every week.",
-          "exampleMeaning": "Nhóm dữ liệu của chúng tôi phân tích hành vi khách hàng hằng tuần."
-        },
-        {
-          "term": "analysis",
-          "partOfSpeech": "NOUN",
-          "meaning": "sự phân tích, bản phân tích",
-          "example": "The analysis shows that most users leave the app after one minute.",
-          "exampleMeaning": "Bản phân tích cho thấy hầu hết người dùng rời ứng dụng sau một phút."
-        },
-        {
-          "term": "analyst",
-          "partOfSpeech": "NOUN",
-          "meaning": "nhà phân tích, chuyên viên phân tích",
-          "example": "She works as a business analyst at a bank.",
-          "exampleMeaning": "Cô ấy làm chuyên viên phân tích nghiệp vụ tại một ngân hàng."
-        },
-        {
-          "term": "rise",
-          "partOfSpeech": "VERB",
-          "meaning": "tăng, tăng lên",
-          "example": "Online sales rose by 25 percent in the third quarter.",
-          "exampleMeaning": "Doanh số trực tuyến đã tăng 25% trong quý ba."
-        },
-        {
-          "term": "decline",
-          "partOfSpeech": "VERB",
-          "meaning": "giảm, suy giảm, từ chối",
-          "example": "The number of complaints has declined since we updated the app.",
-          "exampleMeaning": "Số lượng khiếu nại đã giảm kể từ khi chúng tôi cập nhật ứng dụng."
-        },
-        {
-          "term": "significantly",
-          "partOfSpeech": "ADVERB",
-          "meaning": "đáng kể",
-          "example": "Costs dropped significantly after we automated testing.",
-          "exampleMeaning": "Chi phí đã giảm đáng kể sau khi chúng tôi tự động hóa kiểm thử."
-        },
-        {
-          "term": "slightly",
-          "partOfSpeech": "ADVERB",
-          "meaning": "một chút, nhẹ",
-          "example": "Profits were slightly higher than last year.",
-          "exampleMeaning": "Lợi nhuận cao hơn một chút so với năm ngoái."
-        },
-        {
-          "term": "steadily",
-          "partOfSpeech": "ADVERB",
-          "meaning": "đều đặn, ổn định",
-          "example": "The number of users has grown steadily since 2024.",
-          "exampleMeaning": "Số lượng người dùng đã tăng đều đặn kể từ năm 2024."
-        },
-        {
-          "term": "approximately",
-          "partOfSpeech": "ADVERB",
-          "meaning": "khoảng, xấp xỉ",
-          "example": "The project will cost approximately $80,000.",
-          "exampleMeaning": "Dự án sẽ tốn khoảng 80.000 đô la."
-        },
-        {
-          "term": "percentage",
-          "partOfSpeech": "NOUN",
-          "meaning": "tỷ lệ phần trăm",
-          "example": "A large percentage of our revenue comes from overseas clients.",
-          "exampleMeaning": "Một tỷ lệ lớn doanh thu của chúng tôi đến từ khách hàng nước ngoài."
-        },
-        {
-          "term": "quarter",
-          "partOfSpeech": "NOUN",
-          "meaning": "quý",
-          "example": "Sales were strong in the first quarter.",
-          "exampleMeaning": "Doanh số tốt trong quý một."
-        },
-        {
-          "term": "quarterly",
+          "term": "hazardous",
           "partOfSpeech": "ADJECTIVE",
-          "meaning": "hằng quý, theo quý",
-          "example": "The quarterly report is due next Monday.",
-          "exampleMeaning": "Báo cáo quý đến hạn vào thứ Hai tới."
+          "meaning": "nguy hiểm, độc hại",
+          "example": "Hazardous waste must be stored in a separate area.",
+          "exampleMeaning": "Chất thải nguy hại phải được lưu trữ ở khu vực riêng."
         },
         {
-          "term": "summarize",
-          "partOfSpeech": "VERB",
-          "meaning": "tóm tắt",
-          "example": "Could you summarize the main findings in one slide?",
-          "exampleMeaning": "Bạn có thể tóm tắt các phát hiện chính trong một slide không?"
-        },
-        {
-          "term": "accurate",
+          "term": "protective",
           "partOfSpeech": "ADJECTIVE",
-          "meaning": "chính xác",
-          "example": "Please make sure all the figures in the report are accurate.",
-          "exampleMeaning": "Vui lòng đảm bảo tất cả số liệu trong báo cáo đều chính xác."
+          "meaning": "bảo hộ, có tính bảo vệ",
+          "example": "Workers must wear protective glasses in this area.",
+          "exampleMeaning": "Công nhân phải đeo kính bảo hộ ở khu vực này."
         },
         {
-          "term": "indicate",
+          "term": "precaution",
+          "partOfSpeech": "NOUN",
+          "meaning": "biện pháp phòng ngừa",
+          "example": "As a precaution, we back up the database every night.",
+          "exampleMeaning": "Để phòng ngừa, chúng tôi sao lưu cơ sở dữ liệu mỗi đêm."
+        },
+        {
+          "term": "evacuate",
           "partOfSpeech": "VERB",
-          "meaning": "cho thấy, chỉ ra",
-          "example": "The survey results indicate that users want a dark mode.",
-          "exampleMeaning": "Kết quả khảo sát cho thấy người dùng muốn có chế độ tối."
+          "meaning": "sơ tán",
+          "example": "Staff were evacuated from the building during the fire drill.",
+          "exampleMeaning": "Nhân viên được sơ tán khỏi tòa nhà trong buổi diễn tập phòng cháy."
         },
         {
-          "term": "compared to",
-          "partOfSpeech": "PHRASE",
-          "meaning": "so với",
-          "example": "Compared to last year, our costs are 10 percent lower.",
-          "exampleMeaning": "So với năm ngoái, chi phí của chúng tôi thấp hơn 10%."
+          "term": "evacuation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự sơ tán",
+          "example": "The evacuation took less than five minutes.",
+          "exampleMeaning": "Cuộc sơ tán mất chưa đến năm phút."
         },
         {
-          "term": "on average",
-          "partOfSpeech": "PHRASE",
-          "meaning": "trung bình, tính trung bình",
-          "example": "On average, our support team answers 300 tickets a day.",
-          "exampleMeaning": "Trung bình, đội hỗ trợ của chúng tôi trả lời 300 yêu cầu mỗi ngày."
+          "term": "procedure",
+          "partOfSpeech": "NOUN",
+          "meaning": "quy trình, thủ tục",
+          "example": "Please follow the standard procedure for reporting accidents.",
+          "exampleMeaning": "Vui lòng làm theo quy trình chuẩn để báo cáo tai nạn."
+        },
+        {
+          "term": "mandatory",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "bắt buộc",
+          "example": "Safety training is mandatory for all new employees.",
+          "exampleMeaning": "Đào tạo an toàn là bắt buộc đối với mọi nhân viên mới."
+        },
+        {
+          "term": "prohibit",
+          "partOfSpeech": "VERB",
+          "meaning": "cấm",
+          "example": "Smoking is prohibited inside the factory.",
+          "exampleMeaning": "Hút thuốc bị cấm bên trong nhà máy."
+        },
+        {
+          "term": "permit",
+          "partOfSpeech": "NOUN",
+          "meaning": "giấy phép",
+          "example": "You need a special permit to enter the server room.",
+          "exampleMeaning": "Bạn cần giấy phép đặc biệt để vào phòng máy chủ."
+        },
+        {
+          "term": "authorized",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "được ủy quyền, được phép",
+          "example": "Only authorized personnel may enter the laboratory.",
+          "exampleMeaning": "Chỉ nhân viên được phép mới được vào phòng thí nghiệm."
+        },
+        {
+          "term": "personnel",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhân sự, toàn thể nhân viên",
+          "example": "All personnel must attend the safety briefing on Monday.",
+          "exampleMeaning": "Toàn bộ nhân sự phải tham dự buổi phổ biến an toàn vào thứ Hai."
+        },
+        {
+          "term": "fire drill",
+          "partOfSpeech": "NOUN",
+          "meaning": "buổi diễn tập phòng cháy chữa cháy",
+          "example": "We have a fire drill twice a year.",
+          "exampleMeaning": "Chúng tôi diễn tập phòng cháy chữa cháy hai lần một năm."
+        },
+        {
+          "term": "injury",
+          "partOfSpeech": "NOUN",
+          "meaning": "chấn thương, thương tích",
+          "example": "No injuries were reported after the accident.",
+          "exampleMeaning": "Không có thương tích nào được báo cáo sau vụ tai nạn."
+        },
+        {
+          "term": "violation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự vi phạm",
+          "example": "Sharing your account with others is a violation of company rules.",
+          "exampleMeaning": "Chia sẻ tài khoản của bạn với người khác là hành vi vi phạm quy định công ty."
+        },
+        {
+          "term": "guideline",
+          "partOfSpeech": "NOUN",
+          "meaning": "hướng dẫn, nguyên tắc chỉ đạo",
+          "example": "The new guidelines explain how to handle customer data safely.",
+          "exampleMeaning": "Hướng dẫn mới giải thích cách xử lý dữ liệu khách hàng an toàn."
+        },
+        {
+          "term": "adhere to",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "tuân theo, bám sát",
+          "example": "All contractors must adhere to our safety rules.",
+          "exampleMeaning": "Tất cả nhà thầu phải tuân theo các quy tắc an toàn của chúng tôi."
         }
       ]
     }
   ],
-  "tenses": [
-    "Present Perfect",
-    "Past Simple"
-  ],
+  "tenses": [],
   "grammar": [
     {
-      "title": "So sánh hiện tại hoàn thành và quá khứ đơn (Present perfect vs past simple)",
-      "formula": "Hiện tại hoàn thành: S + have/has + V3 với since, for, already, yet, so far | Quá khứ đơn: S + V2 với yesterday, last, ago, in 2023",
-      "description": "Quá khứ đơn nói về việc đã kết thúc tại một thời điểm xác định trong quá khứ. Hiện tại hoàn thành nói về việc bắt đầu trong quá khứ và còn liên quan đến hiện tại, hoặc không nêu rõ thời điểm.",
-      "example": "Revenue has risen steadily since 2024, but it fell slightly last month.\n(Doanh thu đã tăng đều đặn kể từ năm 2024, nhưng giảm nhẹ vào tháng trước.)",
-      "details": "## Quá khứ đơn\n| S + V2/ed ; S + did not + V\n- Dấu hiệu: yesterday, last week, last month, ago, in 2023, when + mệnh đề quá khứ\n> We launched the app in 2023.\n= Chúng tôi đã ra mắt ứng dụng vào năm 2023.\n> The company made a loss two years ago.\n= Công ty đã thua lỗ hai năm trước.\n## Hiện tại hoàn thành\n| S + have/has + V3/ed ; S + have/has not + V3\n- Dấu hiệu: since, for, already, yet, so far, recently, just, ever, never, over the past + khoảng thời gian\n> The number of users has doubled over the past six months.\n= Số lượng người dùng đã tăng gấp đôi trong sáu tháng qua.\n> We haven't received the audit results yet.\n= Chúng tôi vẫn chưa nhận được kết quả kiểm toán.\n## So sánh trực tiếp\n| I have worked here for three years → vẫn đang làm ở đây\n| I worked there for three years → đã nghỉ, việc đã kết thúc\n> Ms. Lan has been our CFO since 2022.\n= Chị Lan là giám đốc tài chính của chúng tôi từ năm 2022 đến nay.\n## Lỗi thường gặp\n1. Sai: We have launched the app last year → Đúng: We launched the app last year\n2. Sai: Revenue rose since 2024 → Đúng: Revenue has risen since 2024\n3. Sai: I have seen him two days ago → Đúng: I saw him two days ago\n4. since + mốc thời gian như since May ; for + khoảng thời gian như for two months\n## Mẹo làm bài TOEIC\n1. Quét câu tìm trạng từ thời gian trước khi chọn: ago, last, yesterday, in + năm đã qua → quá khứ đơn\n2. since, for, so far, over the past, recently → hiện tại hoàn thành\n3. Chủ ngữ số ít dùng has, số nhiều dùng have ; kiểm tra trước khi chọn\n4. Trong Part 6, đọc câu trước và sau: nếu cả đoạn kể sự việc đã xong → quá khứ đơn\n## Ghi nhớ nhanh\n| mốc xác định trong quá khứ → V2\n| since, for, yet, already, so far → have/has + V3"
+      "title": "Câu giả định sau suggest, recommend, require (Subjunctive after suggest and require)",
+      "formula": "suggest / recommend / require / request / insist + that + S + V nguyên mẫu | It is essential / mandatory + that + S + V nguyên mẫu | that + S + be + V3",
+      "description": "Sau các động từ và tính từ chỉ yêu cầu, đề nghị, mệnh đề that dùng động từ nguyên mẫu, không thêm -s theo chủ ngữ và không chia thì. Với be, ta dùng be cho mọi chủ ngữ.",
+      "example": "The inspector recommended that the machine be checked every week.\n(Thanh tra viên đề nghị máy được kiểm tra hằng tuần.)",
+      "details": "## Sau động từ yêu cầu, đề nghị\n| suggest / recommend / require / request / insist / ask + that + S + V nguyên mẫu\n- Không thêm -s cho he, she, it và không lùi thì dù động từ chính ở quá khứ\n> The manager suggested that each worker wear protective glasses.\n= Quản lý đề nghị mỗi công nhân đeo kính bảo hộ.\n> The regulations require that every visitor register at the gate.\n= Quy định yêu cầu mọi khách tham quan đăng ký ở cổng.\n## Với be\n| that + S + be + V3 hoặc tính từ\n> The supervisor insisted that the area be evacuated immediately.\n= Giám sát viên nhất quyết yêu cầu khu vực được sơ tán ngay lập tức.\n## Sau tính từ quan trọng, cần thiết\n| It is essential / important / necessary / mandatory / vital + that + S + V nguyên mẫu\n> It is mandatory that all personnel attend the fire drill.\n= Toàn bộ nhân sự bắt buộc phải tham gia buổi diễn tập phòng cháy.\n## Phủ định và dạng có should\n| Phủ định: that + S + not + V nguyên mẫu\n- Tiếng Anh Anh hay dùng should + V: recommend that he should check ; trong TOEIC dạng không có should phổ biến hơn\n> We recommend that employees not operate the machine alone.\n= Chúng tôi khuyến nghị nhân viên không vận hành máy một mình.\n## Lỗi thường gặp\n1. Sai: suggested that he checks → Đúng: suggested that he check\n2. Sai: required that the report was submitted → Đúng: required that the report be submitted\n3. Sai: suggest him to follow the rules → Đúng: suggest that he follow the rules\n4. Sai: that she doesn't enter → Đúng: that she not enter\n## Mẹo làm bài TOEIC\n1. Thấy suggest, recommend, require, request, insist hoặc It is essential/mandatory + that + S + ___ → chọn V nguyên mẫu\n2. Có be trong đáp án và chủ ngữ là vật được làm → chọn be + V3\n3. Loại các đáp án có -s, was, were, will\n4. Danh từ cùng gốc cũng dùng được: the requirement that, the recommendation that\n## Ghi nhớ nhanh\n| suggest / require / recommend + that + S + V nguyên mẫu\n| It is essential / mandatory + that + S + V nguyên mẫu\n| be + V3 cho mọi chủ ngữ ; not + V cho phủ định"
     },
     {
-      "title": "Mệnh đề quan hệ rút gọn (Reduced relative clauses)",
-      "formula": "N + V-ing = who/which + V chủ động | N + V3/ed = who/which + be + V3 bị động | the first/only/last + N + to V",
-      "description": "Mệnh đề quan hệ có thể rút gọn bằng cách bỏ đại từ quan hệ và động từ to be. Dạng V-ing mang nghĩa chủ động, dạng V3 mang nghĩa bị động.",
-      "example": "The report submitted yesterday contains several errors.\n(Bản báo cáo được nộp hôm qua có một vài lỗi.)",
-      "details": "## Rút gọn chủ động bằng V-ing\n| N + who/which + V → N + V-ing\n> Employees who work in the finance department must attend the training.\n= Nhân viên làm việc ở phòng tài chính phải tham dự buổi đào tạo.\n> Employees working in the finance department must attend the training.\n= Nhân viên làm việc ở phòng tài chính phải tham dự buổi đào tạo.\n## Rút gọn bị động bằng V3/ed\n| N + which/who + be + V3 → N + V3\n> The figures shown in the chart are approximate.\n= Các số liệu thể hiện trong biểu đồ là số gần đúng.\n> The budget approved by the board will take effect in January.\n= Ngân sách được hội đồng quản trị phê duyệt sẽ có hiệu lực vào tháng Một.\n## Rút gọn bằng to V\n| the first / the second / the last / the only + N + to V\n> She was the first analyst to notice the error.\n= Cô ấy là chuyên viên phân tích đầu tiên phát hiện ra lỗi.\n## Lỗi thường gặp\n1. Sai: the report submitting yesterday → Đúng: the report submitted yesterday\n2. Sai: customers used our app love it → Đúng: customers using our app love it\n3. Sai: the data was collected last month shows a decline → Đúng: the data collected last month shows a decline\n4. Không rút gọn bằng V-ing khi mệnh đề có chủ ngữ riêng: the report which I wrote không thành the report writing\n## Mẹo làm bài TOEIC\n1. Câu đã có động từ chính, chỗ trống đứng ngay sau danh từ → chọn V-ing hoặc V3, không chọn động từ chia thì\n2. Sau chỗ trống có tân ngữ → V-ing ; sau chỗ trống là by hoặc giới từ, không có tân ngữ → V3\n3. Danh từ chỉ vật như report, data, document, figure thường đi với V3\n4. Cụm hay gặp: the attached file, the enclosed invoice, the documents requested, employees wishing to apply\n## Ghi nhớ nhanh\n| N + V-ing = chủ động ; N + V3 = bị động\n| the first, only, last + N + to V"
+      "title": "Mệnh đề phân từ chỉ thời gian, nguyên nhân (Participle clauses)",
+      "formula": "V-ing ..., S + V (chủ động) | Having + V3 ..., S + V (xong trước) | V3 ..., S + V (bị động) | When / Before / After + V-ing, S + V",
+      "description": "Khi hai vế cùng chủ ngữ, có thể rút gọn mệnh đề chỉ thời gian hoặc nguyên nhân thành cụm phân từ đứng đầu câu. Chủ ngữ của vế chính phải là người hoặc vật thực hiện hay chịu hành động trong cụm phân từ.",
+      "example": "Having finished the inspection, the team restarted the assembly line.\n(Sau khi hoàn tất đợt kiểm tra, nhóm đã khởi động lại dây chuyền lắp ráp.)",
+      "details": "## V-ing – chủ động, cùng lúc hoặc nguyên nhân\n| V-ing ..., S + V → chủ ngữ tự làm hành động\n> Knowing the risks, the workers followed every procedure.\n= Vì biết rõ các rủi ro, công nhân đã làm theo mọi quy trình.\n## Having + V3 – việc xảy ra trước\n| Having + V3 ..., S + V → xong việc này rồi mới làm việc kia\n> Having completed the safety training, new staff can enter the facility.\n= Sau khi hoàn thành khóa đào tạo an toàn, nhân viên mới có thể vào khu cơ sở.\n## V3 – bị động\n| V3 ..., S + V → chủ ngữ chịu tác động\n> Located near the port, the factory can ship products quickly.\n= Nằm gần cảng, nhà máy có thể vận chuyển sản phẩm nhanh chóng.\n> Built in 2015, the warehouse needs new machinery.\n= Được xây năm 2015, nhà kho cần máy móc mới.\n## Giữ liên từ để rõ nghĩa\n| When / While / After / Before + V-ing, S + V\n- Hay gặp trong hướng dẫn và thông báo: When operating..., Before entering...\n> When operating the machine, always wear protective gloves.\n= Khi vận hành máy, luôn đeo găng tay bảo hộ.\n## Lỗi thường gặp\n1. Sai chủ ngữ: Having finished the report, the machine was stopped → chủ ngữ vế sau phải là người đã viết báo cáo\n2. Sai: Locating near the port, the factory ... → Đúng: Located near the port, the factory ...\n3. Sai: After finish the inspection → Đúng: After finishing the inspection\n4. Đừng nhầm với mệnh đề quan hệ rút gọn: cụm phân từ ở đây đứng đầu câu, có dấu phẩy và bổ nghĩa cho cả vế sau\n## Mẹo làm bài TOEIC\n1. Chỗ trống đứng đầu câu, trước dấu phẩy, sau đó là S + V → cân nhắc V-ing, V3 hoặc Having V3\n2. Chủ ngữ tự làm → V-ing ; chủ ngữ bị làm → V3\n3. Thấy When, Before, After + ___ + tân ngữ → chọn V-ing\n4. Việc đã xong trước hành động chính → Having + V3\n## Ghi nhớ nhanh\n| V-ing, S + V → chủ động\n| V3, S + V → bị động\n| Having + V3, S + V → xong trước ; When / Before + V-ing"
     }
   ],
   "exercises": [
@@ -322,124 +319,124 @@
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "Our revenue ___ steadily since the new app was launched.",
+      "question": "The safety inspector recommended that the old machinery ___ replaced next year.",
       "options": [
-        "rose",
-        "has risen",
-        "rises",
-        "is rising"
-      ],
-      "answer": 1,
-      "explanation": "Có since + mốc thời gian → hiện tại hoàn thành: has risen. rose là quá khứ đơn, không đi với since."
-    },
-    {
-      "type": "MCQ",
-      "skill": "GRAMMAR",
-      "toeicPart": 5,
-      "question": "The company ___ a loss of $200,000 two years ago.",
-      "options": [
-        "has made",
-        "makes",
-        "made",
-        "has been making"
+        "is",
+        "was",
+        "be",
+        "will be"
       ],
       "answer": 2,
-      "explanation": "Có two years ago là mốc xác định trong quá khứ → quá khứ đơn: made. Hiện tại hoàn thành không đi với ago."
+      "explanation": "Sau recommend that, động từ trong mệnh đề giữ nguyên mẫu; máy móc được thay nên dùng be + V3 → be replaced. Không dùng is, was hay will be."
     },
     {
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "The figures ___ in the quarterly report were checked by the auditors.",
+      "question": "It is mandatory that every visitor ___ a helmet inside the facility.",
       "options": [
-        "presented",
-        "presenting",
-        "are presenting",
-        "presents"
+        "wear",
+        "wears",
+        "wore",
+        "is wearing"
       ],
       "answer": 0,
-      "explanation": "Câu đã có động từ chính were checked. Các số liệu được trình bày, sau chỗ trống không có tân ngữ → rút gọn bị động: presented."
+      "explanation": "Sau It is mandatory that, động từ ở dạng nguyên mẫu dù chủ ngữ là every visitor → wear."
     },
     {
       "type": "MCQ",
       "skill": "GRAMMAR",
       "toeicPart": 5,
-      "question": "Employees ___ to attend the budget meeting should register by Friday.",
+      "question": "___ near the main highway, the new factory can receive raw materials easily.",
       "options": [
-        "wish",
-        "wished",
-        "wishes",
-        "wishing"
+        "Locating",
+        "Located",
+        "Having located",
+        "Locate"
       ],
-      "answer": 3,
-      "explanation": "Động từ chính là should register. Nhân viên tự mong muốn và phía sau có to attend → rút gọn chủ động: wishing = who wish."
+      "answer": 1,
+      "explanation": "Nhà máy được đặt ở gần đường cao tốc, mang nghĩa bị động → dùng V3: Located. Locating và Having located mang nghĩa chủ động."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Before ___ the machine, read the safety guidelines carefully.",
+      "options": [
+        "operate",
+        "operating",
+        "operated",
+        "operation"
+      ],
+      "answer": 1,
+      "explanation": "Sau liên từ Before trong cụm phân từ dùng V-ing, có tân ngữ the machine phía sau → operating. operation là danh từ không nhận tân ngữ trực tiếp."
     },
     {
       "type": "MCQ",
       "skill": "VOCAB",
       "toeicPart": 5,
-      "question": "Please make sure that all the numbers in the report are ___.",
+      "question": "Only ___ personnel may enter the area where hazardous chemicals are stored.",
       "options": [
-        "accuracy",
-        "accurately",
-        "accurate",
-        "accurateness"
+        "authorized",
+        "protective",
+        "efficient",
+        "mandatory"
       ],
-      "answer": 2,
-      "explanation": "Sau động từ be cần tính từ → accurate = chính xác."
+      "answer": 0,
+      "explanation": "authorized personnel = nhân viên được phép. Các tính từ còn lại không hợp nghĩa với việc được vào khu vực."
     },
     {
       "type": "MCQ",
       "skill": "VOCAB",
       "toeicPart": 5,
-      "question": "Sales have increased ___ over the past three quarters.",
+      "question": "The new robots have greatly improved the ___ of the assembly line.",
       "options": [
-        "significantly",
-        "significant",
-        "significance",
-        "signified"
-      ],
-      "answer": 0,
-      "explanation": "Bổ nghĩa cho động từ increased cần trạng từ → significantly = đáng kể."
-    },
-    {
-      "type": "MCQ",
-      "skill": "LISTENING",
-      "toeicPart": 2,
-      "audioText": "Has the budget been approved yet?",
-      "options": [
-        "It's a budget hotel.",
-        "About ten thousand dollars.",
-        "Yes, the director approved it this morning."
+        "efficient",
+        "efficiently",
+        "efficiency",
+        "more efficient"
       ],
       "answer": 2,
-      "explanation": "Câu hỏi Yes/No → Yes, the director approved it this morning. budget hotel là bẫy lặp từ ; About ten thousand dollars trả lời How much."
+      "explanation": "Sau mạo từ the và trước giới từ of cần danh từ → efficiency. efficient là tính từ, efficiently là trạng từ."
     },
     {
       "type": "MCQ",
       "skill": "LISTENING",
       "toeicPart": 2,
-      "audioText": "How much did we spend on advertising last quarter?",
+      "audioText": "Where can I find the safety guidelines?",
       "options": [
-        "About 30 percent of the budget.",
-        "Every quarter.",
-        "Yes, we spent the night there."
-      ],
-      "answer": 0,
-      "explanation": "How much hỏi số tiền → About 30 percent of the budget. Every quarter trả lời How often ; Yes không dùng cho câu hỏi Wh."
-    },
-    {
-      "type": "MCQ",
-      "skill": "LISTENING",
-      "toeicPart": 2,
-      "audioText": "Who analyzed the sales figures?",
-      "options": [
-        "They're on page five.",
-        "An analyst from the finance team.",
-        "Yes, the figures rose."
+        "Yes, they're safe.",
+        "They're posted by the main entrance.",
+        "Every Monday morning."
       ],
       "answer": 1,
-      "explanation": "Who hỏi người → An analyst from the finance team. They're on page five trả lời Where ; Yes không dùng cho câu hỏi Wh."
+      "explanation": "Câu hỏi Where → trả lời bằng nơi chốn. Yes không trả lời câu hỏi Wh, Every Monday morning trả lời When."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Has the factory passed the inspection?",
+      "options": [
+        "Yes, with no violations.",
+        "Please pass the salt.",
+        "The inspector is tall."
+      ],
+      "answer": 0,
+      "explanation": "Câu hỏi Yes/No → Yes, with no violations. pass the salt lặp từ pass, inspector gần âm với inspection để gây nhiễu."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Why was production stopped this morning?",
+      "options": [
+        "About 500 units.",
+        "In the north building.",
+        "A machine needed maintenance."
+      ],
+      "answer": 2,
+      "explanation": "Câu hỏi Why → trả lời bằng lý do: một máy cần bảo trì. About 500 units trả lời How many, In the north building trả lời Where."
     }
   ]
 }
