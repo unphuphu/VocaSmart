@@ -140,7 +140,7 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [ ] Task 62: Màn Luyện tập (`/lessons/:session/practice`) + nút *Luyện tập* ở chi tiết buổi
 - [x] Task 63 (giai đoạn 2): bộ câu tới 120 câu, 9 dạng (gõ từ, nghe chép, xếp câu, Part 5/Part 2 soạn sẵn); nhập `exercises` từ file bài học, migration V10 (19/12/2026)
 - [x] Task 64: Render Free ổn định: health check không kiểm tra database, workflow giữ thức trong giờ học (Q62) (19/12/2026)
-- [ ] Task 65: Trạng thái buổi tự đổi theo luyện tập (đạt 80% ⇒ Đã học) và thẻ *Hôm nay học gì* + *Học tiếp* ở Tổng quan (Q63)
+- [x] Task 65: Trạng thái buổi tự đổi theo luyện tập (đạt 80% ⇒ Đã học) và thẻ *Hôm nay học gì* + *Học tiếp* ở Tổng quan (Q63) (19/12/2026)
 
 **Checkpoint Phase 9 (đạt 16/12/2026, chờ chủ dự án duyệt PR #75–#79):** dán nguyên văn JSON Mistral Buổi 1 và Buổi 20 ⇒ nhập được, xem lại thành bài đầy đủ (từ theo chủ đề, ngữ pháp, thì liên kết), ôn được từ của buổi; Tổng quan hiện "Đang học: Buổi N / 90"; nhập lại không tạo bản sao; hoàn tác xóa đúng.
 
@@ -1172,10 +1172,10 @@ Bối cảnh: Render báo health check quá 5 giây 4 lần (16–18/12/2026), l
 Bối cảnh: bản review ngày 19/12/2026 thấy chỉ Buổi 1–3 được đánh dấu Đã học dù đã nhập 31 buổi, và hơn 800 từ đến hạn. Chủ dự án chọn làm đề xuất 1 (ôn tồn đọng theo lô, tự chuyển Đã học khi luyện tập đạt 80%) và 2 (thẻ Hôm nay học gì, nút Học tiếp).
 
 **Tiêu chí:**
-- [ ] Migration `V11__lesson_practice_result.sql` (`practice_best_percent`, `practiced_at`); `POST /lessons/{session}/practice/finish` chấm lại cả bộ; `PracticeIT`: bộ 20 câu đúng 85% ⇒ Đã học, giữ điểm cao nhất, bộ 10 câu đúng hết không đổi trạng thái, không đổi lịch ôn. `DataIsolationIT` có probe cho endpoint mới.
-- [ ] Mở bộ luyện tập hoặc phiên ôn `LESSON` ⇒ Chưa học thành Đang học (`PracticeIT`, `LessonIT`); `roadmap.resume` (`LessonIT`).
-- [ ] Vitest/MSW: màn kết quả nộp cả bộ và báo buổi chuyển sang Đã học; thẻ Hôm nay học gì (ba việc, đã xong theo mục tiêu ôn và ngày luyện tập, học hết thì mời nhập buổi).
-- [ ] `API_DESCRIPTION.md` mục 13, 14.3; kiến trúc 5.3a, 5.3b, Q63; PRD 4.2, 4.12, 4.13; spec luyện tập.
+- [x] Migration `V11__lesson_practice_result.sql` (`practice_best_percent`, `practiced_at`); `POST /lessons/{session}/practice/finish` chấm lại cả bộ; `PracticeIT`: bộ 20 câu đúng 85% ⇒ Đã học, giữ điểm cao nhất, bộ 10 câu đúng hết không đổi trạng thái, không đổi lịch ôn. `DataIsolationIT` có probe cho endpoint mới.
+- [x] Mở bộ luyện tập hoặc phiên ôn `LESSON` ⇒ Chưa học thành Đang học (`PracticeIT`, `LessonIT`); `roadmap.resume` (`LessonIT`).
+- [x] Vitest/MSW: màn kết quả nộp cả bộ và báo buổi chuyển sang Đã học; thẻ Hôm nay học gì (ba việc, đã xong theo mục tiêu ôn và ngày luyện tập, học hết thì mời nhập buổi).
+- [x] `API_DESCRIPTION.md` mục 13, 14.3; kiến trúc 5.3a, 5.3b, Q63; PRD 4.2, 4.12, 4.13; spec luyện tập.
 
 ---
 
