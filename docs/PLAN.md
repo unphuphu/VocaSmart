@@ -1139,13 +1139,13 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 
 **Tiêu chí:**
 - [x] `PracticeGeneratorTest`: cùng `seed` cho cùng bộ câu; mỗi câu đúng 4 phương án khác nhau và đúng 1 đáp án; từ đồng nghĩa không cùng làm phương án; câu điền trống chỉ khi câu ví dụ chứa từ (hoặc -s/-es); buổi dưới 4 từ ⇒ rỗng.
-- [ ] `PracticeIT`: bộ câu không có đáp án; chấm đúng đúng 1 phương án; luyện không đổi `box`, `next_review_at`; `count` 31 ⇒ 400; câu ngoài bộ ⇒ 404; buổi của người khác ⇒ 404 (chạy trên CI).
+- [x] `PracticeIT`: bộ câu không có đáp án; chấm đúng đúng 1 phương án; luyện không đổi `box`, `next_review_at`; `count` 31 ⇒ 400; câu ngoài bộ ⇒ 404; buổi của người khác ⇒ 404 (chạy trên CI).
 - [x] Cập nhật `API_DESCRIPTION.md` mục 14, kiến trúc 5.3b, Q61, PRD 4.13.
 
 #### Task 62: Màn Luyện tập
 
 **Tiêu chí:**
-- [ ] Vitest/MSW: bắt đầu bộ câu, chọn phương án hiện đúng/sai và câu ví dụ, phím 1–4 và Enter, màn tổng kết có điểm và từ sai; buổi ít từ hiện trạng thái trống; dạng *Nghe* ẩn chữ tới khi trả lời.
+- [x] Vitest/MSW: bắt đầu bộ câu, chọn phương án hiện đúng/sai và câu ví dụ, phím 1–4 và Enter, màn tổng kết có điểm và từ sai; buổi ít từ hiện trạng thái trống; dạng *Nghe* ẩn chữ tới khi trả lời.
 - [ ] Trạng thái trống, đang tải, lỗi; bàn phím; axe.
 
 ---
