@@ -24,7 +24,7 @@ Mở *Nhập bài học* (`/import`), dán nội dung một file hoặc chọn f
 
 ## Trường `exercises` (mở rộng, importer v1 bỏ qua)
 
-Mỗi file có 9 câu luyện tập để dùng cho module Luyện tập theo buổi (`docs/specs/SPEC-lesson-practice.md`): 4 câu ngữ pháp và 2 câu từ loại kiểu TOEIC Part 5, 3 câu nghe hỏi đáp kiểu Part 2. Importer hiện tại bỏ qua trường lạ, nên nhập các file này bây giờ vẫn an toàn.
+Mỗi file có 9 câu luyện tập để dùng cho module Luyện tập theo buổi (`docs/specs/SPEC-lesson-practice.md`): 4 câu ngữ pháp và 2 câu từ loại kiểu TOEIC Part 5, 3 câu nghe hỏi đáp kiểu Part 2. Từ bản Luyện tập 2 (PR #82, migration V10) importer lưu trường này vào bảng `lesson_exercise`; câu lỗi bị bỏ từng câu. Cả 7 file đã nhập vào app ngày 19/12/2026 (mỗi buổi 40 từ, 2 cấu trúc, 9 bài tập).
 
 ```json
 { "type": "MCQ", "skill": "GRAMMAR", "toeicPart": 5,

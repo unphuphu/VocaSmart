@@ -1,19 +1,20 @@
 # Nội dung đã học trên VocaSmart
 
-Tài liệu này ghi lại các buổi đã nhập vào app (trang *Bài học*) để lần sau soạn bài, đối chiếu trùng lặp hay phân tích lộ trình mà không phải đọc lại app hoặc database. Số liệu chụp ngày **19/12/2026** từ app production.
+Tài liệu này ghi lại các buổi đã nhập vào app (trang *Bài học*) để lần sau soạn bài, đối chiếu trùng lặp hay phân tích lộ trình mà không phải đọc lại app hoặc database. Buổi 1–24 chụp ngày **19/12/2026** từ app production; Buổi 25–31 soạn theo lộ trình TOEIC và nhập vào app cùng ngày.
 
 ## Quy tắc cập nhật
 
 - **Mỗi lần nhập một buổi mới vào app, cập nhật tài liệu này trong cùng PR hoặc ngay sau khi nhập:** thêm dòng vào bảng *Tổng quan các buổi*, thêm mục chi tiết của buổi, thêm điểm ngữ pháp vào *Ngữ pháp đã học theo nhóm*, và thêm từ mới vào `docs/learning/learned-terms.txt` (mỗi dòng một từ, chữ thường, sắp xếp A–Z).
 - Trước khi soạn buổi mới: tránh từ có trong `learned-terms.txt` và tránh lấy lại điểm ngữ pháp ở mục *Ngữ pháp đã học theo nhóm* làm bài chính (có thể nhắc lại khi ôn).
-- Bài soạn sẵn chưa nhập nằm ở `database/content/lessons/` (xem mục cuối).
+- File nguồn của các buổi soạn sẵn nằm ở `database/content/lessons/` (xem mục cuối); file nhập kèm trường `exercises` (bài Part 5, Part 2) cho màn Luyện tập.
 
 ## Tổng quan (19/12/2026)
 
-- **24 buổi** đã nhập (Buổi 1 ngày 05/10/2026 → Buổi 24 ngày 17/12/2026), khoảng 3 ngày một buổi.
-- **858 từ** (781 từ khác nhau), **57 điểm ngữ pháp** riêng của buổi, cộng liên kết tới 9 trong 12 thì hệ thống.
-- Trạng thái buổi: **3 Đã học** (Buổi 1–3), 21 Chưa học, 0 Đang học. Tỷ lệ từ *Đã thuộc* của mọi buổi đang là 0%, gần như toàn bộ từ đang đến hạn ôn.
-- Từ Buổi 13 mỗi buổi có 40–60 từ; từ Buổi 16 mỗi buổi 2 điểm ngữ pháp. Chủ đề thiên về tiếng Anh giao tiếp và đời sống (A2–B1), chưa đi vào từ vựng công sở chuyên cho TOEIC.
+- **31 buổi** đã nhập: Buổi 1–24 học từ 05/10/2026 tới 17/12/2026 (khoảng 3 ngày một buổi); Buổi 25–31 nhập ngày 19/12/2026, chưa học.
+- **1138 từ** (1061 từ khác nhau), **71 điểm ngữ pháp** riêng của buổi, cộng liên kết tới 9 trong 12 thì hệ thống.
+- Trạng thái buổi (19/12/2026): **3 Đã học** (Buổi 1–3), 28 Chưa học, 0 Đang học. Tỷ lệ từ *Đã thuộc* của mọi buổi đang là 0%, gần như toàn bộ từ đang đến hạn ôn.
+- Buổi 1–24: từ Buổi 13 mỗi buổi 40–60 từ, từ Buổi 16 mỗi buổi 2 điểm ngữ pháp; chủ đề giao tiếp và đời sống (A2–B1).
+- Buổi 25–31: từ vựng công sở cho TOEIC (2 chủ đề × 20 từ), 2 điểm ngữ pháp Part 5 mỗi buổi, kèm 9 bài tập soạn sẵn (4 ngữ pháp và 2 từ loại kiểu Part 5, 3 câu hỏi đáp Part 2) dùng ở màn Luyện tập.
 
 ## Tổng quan các buổi
 
@@ -43,6 +44,13 @@ Tài liệu này ghi lại các buổi đã nhập vào app (trang *Bài học*)
 | 22 | 01/12 – 03/12 | Chưa học | Khách sạn và nghỉ dưỡng · Sự cố và khẩn cấp | 44 | Câu ước với wish ở hiện tại; Mệnh đề quan hệ rút gọn | – |
 | 23 | 09/12 – 16/12 | Chưa học | Du lịch bụi & cắm trại · Y tế & bệnh viện | 50 | Tường thuật câu hỏi; Hệ thống đại từ bất định some/any/no/every | – |
 | 24 | 17/12 | Chưa học | Vườn và cây cối · Đồ ăn vặt và đồ uống | 43 | Tường thuật mệnh lệnh told, asked; Lượng từ đi với of | – |
+| 25 | 19/12 | Chưa học | Tuyển dụng & phỏng vấn · Lương thưởng & phúc lợi | 40 | Từ loại và hậu tố nhận biết; Hòa hợp chủ ngữ và động từ | – |
+| 26 | 19/12 | Chưa học | Cuộc họp & lịch làm việc · Điện thoại & tin nhắn công việc | 40 | Giới từ by, until, within, during; Mệnh đề thời gian tương lai once, as soon as, by the time | – |
+| 27 | 19/12 | Chưa học | Mua hàng & đơn đặt hàng · Hóa đơn & thanh toán | 40 | Từ nối however, therefore, moreover; Động từ đi với giới từ comply with, respond to, depend on | – |
+| 28 | 19/12 | Chưa học | Công tác & đi lại công việc · Hội nghị & sự kiện | 40 | Thể nhờ bảo have/get something done; Chỉ mục đích so that, in order to, so as to | – |
+| 29 | 19/12 | Chưa học | Marketing & bán hàng · Hợp đồng & đàm phán | 40 | Mệnh đề danh từ that, whether, what; Ôn tập chiến lược Part 5 buổi 25–28 | – |
+| 30 | 19/12 | Chưa học | Sản xuất & nhà máy · An toàn & quy định | 40 | Câu giả định sau suggest, recommend, require; Mệnh đề phân từ chỉ thời gian, nguyên nhân | – |
+| 31 | 19/12 | Chưa học | Tài chính & ngân sách · Báo cáo & số liệu | 40 | Đảo ngữ Should you, Not only, Rarely; So sánh nâng cao the more… the more, twice as… as | – |
 
 ## Ngữ pháp đã học theo nhóm
 
@@ -140,7 +148,24 @@ Tài liệu này ghi lại các buổi đã nhập vào app (trang *Bài học*)
 - Buổi 19: Cấu trúc both, either, neither (Both Either Neither) — `Both A and B + V số nhiều ; Either A or B / Neither A nor B + V theo B`
 - Buổi 8: Lời mời và rủ rê Would you like, Let's, Shall we (Offers and Suggestions) — `Would you like + N/to V? ; Let's + V ; Shall we + V? ; How about + V-ing?`
 
-Chưa học (nên ưu tiên cho TOEIC Part 5): từ loại và hậu tố, hòa hợp chủ ngữ và động từ, giới từ by/until/within/during, mệnh đề thời gian tương lai, từ nối however/therefore, động từ + giới từ, thể nhờ bảo have/get something done, mệnh đề chỉ mục đích, mệnh đề danh từ, câu giả định, mệnh đề phân từ, đảo ngữ, so sánh kép. Bộ Buổi 25–31 soạn sẵn đi theo danh sách này.
+**Ngữ pháp TOEIC Part 5 (Buổi 25–31)**
+
+- Buổi 25: Từ loại và hậu tố nhận biết (Word forms and suffixes) — `a/the/my + (ADJ) + NOUN | ADJ + NOUN | be + ADJ | ADV + VERB | ADV + ADJ`
+- Buổi 25: Hòa hợp chủ ngữ và động từ (Subject-verb agreement) — `each/every + N số ít + V số ít | the number of + N số nhiều + V số ít | a number of + N số nhiều + V số nhiều | one of + N số nhiều + V số ít`
+- Buổi 26: Giới từ by, until, within, during (Prepositions by, until, within and during) — `by + mốc = trước hoặc muộn nhất lúc | until + mốc = kéo dài đến lúc | within + khoảng = trong vòng | during + N sự kiện = trong suốt`
+- Buổi 26: Mệnh đề thời gian tương lai once, as soon as, by the time (Future time clauses) — `S + will + V + once / as soon as / when / before / until + S + V hiện tại đơn hoặc hiện tại hoàn thành`
+- Buổi 27: Từ nối however, therefore, moreover (Transition words) — `Câu 1. However / Therefore / Moreover, câu 2. | S + V; however, S + V | although / because + S + V, S + V`
+- Buổi 27: Động từ đi với giới từ comply with, respond to, depend on (Verb and preposition collocations) — `comply with / respond to / depend on / account for / consist of / insist on + N hoặc V-ing`
+- Buổi 28: Thể nhờ bảo have/get something done (Causative have and get) — `have / get + O vật + V3 | have + O người + V nguyên mẫu | get + O người + to V`
+- Buổi 28: Chỉ mục đích so that, in order to, so as to (Purpose clauses) — `in order to / so as to / to + V nguyên mẫu | so that + S + can / will / could / would + V | in order not to / so as not to + V`
+- Buổi 29: Mệnh đề danh từ that, whether, what (Noun clauses) — `that + S + V = rằng | whether / if + S + V = có hay không | what + mệnh đề thiếu S hoặc O = điều mà | mệnh đề danh từ làm S, O hoặc bổ ngữ`
+- Buổi 29: Ôn tập chiến lược Part 5 buổi 25–28 (Part 5 review strategy) — `Đọc 4 đáp án → xác định dạng câu → nhìn từ quanh chỗ trống → loại đáp án sai ngữ pháp → kiểm tra nghĩa`
+- Buổi 30: Câu giả định sau suggest, recommend, require (Subjunctive after suggest and require) — `suggest / recommend / require / request / insist + that + S + V nguyên mẫu | It is essential / mandatory + that + S + V nguyên mẫu | that + S + be + V3`
+- Buổi 30: Mệnh đề phân từ chỉ thời gian, nguyên nhân (Participle clauses) — `V-ing ..., S + V (chủ động) | Having + V3 ..., S + V (xong trước) | V3 ..., S + V (bị động) | When / Before / After + V-ing, S + V`
+- Buổi 31: Đảo ngữ Should you, Not only, Rarely (Inversion in formal English) — `Should + S + V, ... = If S + V | Not only + trợ động từ + S + V, but S also + V | Rarely / Seldom / Never + trợ động từ + S + V`
+- Buổi 31: So sánh nâng cao the more… the more, twice as… as (Advanced comparisons) — `The + so sánh hơn + S + V, the + so sánh hơn + S + V | twice / three times / half + as + adj + as | much / far / significantly + so sánh hơn`
+
+Gợi ý cho các buổi sau 31: câu điều kiện hỗn hợp và Unless/Provided that, đại từ quan hệ whose/whom trong văn bản, cụm danh từ ghép (Part 6), từ dễ nhầm (affect/effect, rise/raise), ôn tổng hợp Part 5–6 theo đề.
 
 ## Chi tiết từng buổi
 
@@ -330,16 +355,65 @@ Chưa học (nên ưu tiên cho TOEIC Part 5): từ loại và hậu tố, hòa 
 - **Ngữ pháp:** Tường thuật mệnh lệnh told, asked (Reported Commands) — `S + told/asked + O + (not) to V`
 - **Ngữ pháp:** Lượng từ đi với of (Quantifiers With Of) — `some/most/many/all/none + of + the/my + N ; none of + N số nhiều + V số ít`
 
-## Bài soạn sẵn chưa nhập
+### Buổi 25 · 19/12 · Chưa học
 
-File định dạng `vocasmart-import` v1 ở `database/content/lessons/` (chi tiết trong README của thư mục). Không trùng từ nào trong `learned-terms.txt`. Sau khi nhập vào app, chuyển buổi đó lên các mục ở trên.
+- **Tuyển dụng & phỏng vấn** (20 từ): applicant, recruiter, job opening, candidate, qualification, qualified, resume, interviewer, job description, recruit, recruitment, vacancy, requirement, experienced, reference, be responsible for, cover letter, shortlist, impressive, probationary period
+- **Lương thưởng & phúc lợi** (20 từ): paycheck, wage, commission, benefit, compensation, perk, performance review, promote, annual leave, sick leave, health insurance, pension, payroll, deduction, incentive, be entitled to, eligible, eligibility, reimburse, allowance
+- **Ngữ pháp:** Từ loại và hậu tố nhận biết (Word forms and suffixes) — `a/the/my + (ADJ) + NOUN | ADJ + NOUN | be + ADJ | ADV + VERB | ADV + ADJ`
+- **Ngữ pháp:** Hòa hợp chủ ngữ và động từ (Subject-verb agreement) — `each/every + N số ít + V số ít | the number of + N số nhiều + V số ít | a number of + N số nhiều + V số nhiều | one of + N số nhiều + V số ít`
 
-| Buổi | Chủ đề | Ngữ pháp | Số từ |
-|---|---|---|---|
-| 25 | Tuyển dụng & phỏng vấn · Lương thưởng & phúc lợi | Từ loại và hậu tố nhận biết; Hòa hợp chủ ngữ và động từ | 40 |
-| 26 | Cuộc họp & lịch làm việc · Điện thoại & tin nhắn công việc | Giới từ by, until, within, during; Mệnh đề thời gian tương lai once, as soon as, by the time | 40 |
-| 27 | Mua hàng & đơn đặt hàng · Hóa đơn & thanh toán | Từ nối however, therefore, moreover; Động từ đi với giới từ comply with, respond to, depend on | 40 |
-| 28 | Công tác & đi lại công việc · Hội nghị & sự kiện | Thể nhờ bảo have/get something done; Chỉ mục đích so that, in order to, so as to | 40 |
-| 29 | Marketing & bán hàng · Hợp đồng & đàm phán | Mệnh đề danh từ that, whether, what; Ôn tập chiến lược Part 5 buổi 25–28 | 40 |
-| 30 | Sản xuất & nhà máy · An toàn & quy định | Câu giả định sau suggest, recommend, require; Mệnh đề phân từ chỉ thời gian, nguyên nhân | 40 |
-| 31 | Tài chính & ngân sách · Báo cáo & số liệu | Đảo ngữ Should you, Not only, Rarely; So sánh nâng cao the more… the more, twice as… as | 40 |
+### Buổi 26 · 19/12 · Chưa học
+
+- **Cuộc họp & lịch làm việc** (20 từ): agenda, attend, attendee, attendance, adjourn, chairperson, call off, minutes, conference room, participant, briefing, push back, availability, scheduling conflict, time slot, ahead of schedule, behind schedule, wrap up, action item, follow up on
+- **Điện thoại & tin nhắn công việc** (20 từ): extension, take a message, return a call, get back to, caller, dial, put through, reach, contact, acknowledge, promptly, unavailable, notify, notification, inquiry, correspondence, switchboard, in person, out of the office, missed call
+- **Ngữ pháp:** Giới từ by, until, within, during (Prepositions by, until, within and during) — `by + mốc = trước hoặc muộn nhất lúc | until + mốc = kéo dài đến lúc | within + khoảng = trong vòng | during + N sự kiện = trong suốt`
+- **Ngữ pháp:** Mệnh đề thời gian tương lai once, as soon as, by the time (Future time clauses) — `S + will + V + once / as soon as / when / before / until + S + V hiện tại đơn hoặc hiện tại hoàn thành`
+
+### Buổi 27 · 19/12 · Chưa học
+
+- **Mua hàng & đơn đặt hàng** (20 từ): purchase, place an order, purchase order, supplier, vendor, quantity, out of stock, quotation, estimate, in bulk, procurement, inventory, warehouse, shipment, dispatch, catalog, confirmation, cancellation, wholesale, retailer
+- **Hóa đơn & thanh toán** (20 từ): payment, down payment, due, overdue, outstanding, balance, amount, fee, surcharge, itemized, statement, installment, transaction, bank transfer, billing, tax, in advance, issue, settle, payable
+- **Ngữ pháp:** Từ nối however, therefore, moreover (Transition words) — `Câu 1. However / Therefore / Moreover, câu 2. | S + V; however, S + V | although / because + S + V, S + V`
+- **Ngữ pháp:** Động từ đi với giới từ comply with, respond to, depend on (Verb and preposition collocations) — `comply with / respond to / depend on / account for / consist of / insist on + N hoặc V-ing`
+
+### Buổi 28 · 19/12 · Chưa học
+
+- **Công tác & đi lại công việc** (20 từ): business trip, itinerary, travel arrangements, destination, accommodation, expense report, per diem, reimbursable, mileage, shuttle, conference call, site visit, round-trip, layover, transportation, commute, fare, rental car, jet lag, out-of-town
+- **Hội nghị & sự kiện** (20 từ): venue, registration, register, keynote speech, badge, booth, exhibitor, sponsor, trade show, panel discussion, refreshments, catering, organizer, convention, delegate, turnout, banquet, complimentary, host, seminar
+- **Ngữ pháp:** Thể nhờ bảo have/get something done (Causative have and get) — `have / get + O vật + V3 | have + O người + V nguyên mẫu | get + O người + to V`
+- **Ngữ pháp:** Chỉ mục đích so that, in order to, so as to (Purpose clauses) — `in order to / so as to / to + V nguyên mẫu | so that + S + can / will / could / would + V | in order not to / so as not to + V`
+
+### Buổi 29 · 19/12 · Chưa học
+
+- **Marketing & bán hàng** (20 từ): advertise, market share, campaign, promotional, target, market research, survey, consumer, competitor, competitive, launch, brand, sales representative, demand, boost, attract, potential, trend, commercial, word of mouth
+- **Hợp đồng & đàm phán** (20 từ): contract, clause, terms and conditions, negotiate, negotiation, agreement, renew, renewal, expire, draft, amend, binding, terminate, breach, compromise, counteroffer, in writing, mutually, proposal, obligation
+- **Ngữ pháp:** Mệnh đề danh từ that, whether, what (Noun clauses) — `that + S + V = rằng | whether / if + S + V = có hay không | what + mệnh đề thiếu S hoặc O = điều mà | mệnh đề danh từ làm S, O hoặc bổ ngữ`
+- **Ngữ pháp:** Ôn tập chiến lược Part 5 buổi 25–28 (Part 5 review strategy) — `Đọc 4 đáp án → xác định dạng câu → nhìn từ quanh chỗ trống → loại đáp án sai ngữ pháp → kiểm tra nghĩa`
+
+### Buổi 30 · 19/12 · Chưa học
+
+- **Sản xuất & nhà máy** (20 từ): manufacture, manufacturer, production, productivity, component, facility, assembly line, automation, machinery, raw material, output, capacity, efficient, efficiency, operate, maintenance, inspect, inspection, quality control, defect
+- **An toàn & quy định** (20 từ): regulation, comply with, compliance, hazard, hazardous, protective, precaution, evacuate, evacuation, procedure, mandatory, prohibit, permit, authorized, personnel, fire drill, injury, violation, guideline, adhere to
+- **Ngữ pháp:** Câu giả định sau suggest, recommend, require (Subjunctive after suggest and require) — `suggest / recommend / require / request / insist + that + S + V nguyên mẫu | It is essential / mandatory + that + S + V nguyên mẫu | that + S + be + V3`
+- **Ngữ pháp:** Mệnh đề phân từ chỉ thời gian, nguyên nhân (Participle clauses) — `V-ing ..., S + V (chủ động) | Having + V3 ..., S + V (xong trước) | V3 ..., S + V (bị động) | When / Before / After + V-ing, S + V`
+
+### Buổi 31 · 19/12 · Chưa học
+
+- **Tài chính & ngân sách** (20 từ): budget, allocate, expense, expenditure, revenue, profit, profitable, loss, cost-effective, financial, fiscal year, projected, invest, investment, investor, fund, cut back on, approve, approval, audit
+- **Báo cáo & số liệu** (20 từ): figure, statistics, chart, analyze, analysis, analyst, rise, decline, significantly, slightly, steadily, approximately, percentage, quarter, quarterly, summarize, accurate, indicate, compared to, on average
+- **Ngữ pháp:** Đảo ngữ Should you, Not only, Rarely (Inversion in formal English) — `Should + S + V, ... = If S + V | Not only + trợ động từ + S + V, but S also + V | Rarely / Seldom / Never + trợ động từ + S + V`
+- **Ngữ pháp:** So sánh nâng cao the more… the more, twice as… as (Advanced comparisons) — `The + so sánh hơn + S + V, the + so sánh hơn + S + V | twice / three times / half + as + adj + as | much / far / significantly + so sánh hơn`
+
+## File nguồn các buổi soạn sẵn
+
+File định dạng `vocasmart-import` v1 ở `database/content/lessons/` (chi tiết trong README của thư mục), đã nhập vào app ngày 19/12/2026. Buổi soạn mới thì thêm file ở đây, kiểm tra không trùng `learned-terms.txt`, nhập vào app rồi cập nhật các mục ở trên.
+
+| Buổi | Chủ đề | Ngữ pháp | Số từ | Bài tập |
+|---|---|---|---|---|
+| 25 | Tuyển dụng & phỏng vấn · Lương thưởng & phúc lợi | Từ loại và hậu tố nhận biết; Hòa hợp chủ ngữ và động từ | 40 | 9 |
+| 26 | Cuộc họp & lịch làm việc · Điện thoại & tin nhắn công việc | Giới từ by, until, within, during; Mệnh đề thời gian tương lai once, as soon as, by the time | 40 | 9 |
+| 27 | Mua hàng & đơn đặt hàng · Hóa đơn & thanh toán | Từ nối however, therefore, moreover; Động từ đi với giới từ comply with, respond to, depend on | 40 | 9 |
+| 28 | Công tác & đi lại công việc · Hội nghị & sự kiện | Thể nhờ bảo have/get something done; Chỉ mục đích so that, in order to, so as to | 40 | 9 |
+| 29 | Marketing & bán hàng · Hợp đồng & đàm phán | Mệnh đề danh từ that, whether, what; Ôn tập chiến lược Part 5 buổi 25–28 | 40 | 9 |
+| 30 | Sản xuất & nhà máy · An toàn & quy định | Câu giả định sau suggest, recommend, require; Mệnh đề phân từ chỉ thời gian, nguyên nhân | 40 | 9 |
+| 31 | Tài chính & ngân sách · Báo cáo & số liệu | Đảo ngữ Should you, Not only, Rarely; So sánh nâng cao the more… the more, twice as… as | 40 | 9 |
