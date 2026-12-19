@@ -81,6 +81,7 @@ Một file là **một buổi học**. Mistral thường bọc JSON trong khối
 
 - **Tương thích bản thử đầu tiên:** file có `category` + `words` ở cấp ngoài (như 4 file Mistral thử ngày 16/12/2026) được đọc như một chủ đề duy nhất, kèm cảnh báo "Nên tách từ theo chủ đề (`topics`)".
 - Trường lạ được bỏ qua (Mistral thêm trường cũng không hỏng). Mỗi file tối đa 300 từ và 30 cấu trúc; body tối đa 512 KB.
+- Trường thêm `exercises[]` (bài tập kiểu TOEIC soạn sẵn, tối đa 30 câu) được lưu cho màn Luyện tập: định dạng và cách kiểm tra ở `SPEC-lesson-practice.md` (giai đoạn 2). Câu lỗi bị bỏ qua, không làm lỗi cả file; file không có trường này nhập như cũ.
 
 ### Chuẩn hóa và cảnh báo (rút ra khi thử với Mistral ngày 16/12/2026)
 

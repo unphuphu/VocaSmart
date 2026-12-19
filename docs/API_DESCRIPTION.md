@@ -1369,7 +1369,7 @@ Trạng thái mỗi dòng (`status`): `NEW` (sẽ tạo), `WARNING` (sẽ tạo,
 ### 12.2. `POST /api/v1/imports`: nhập
 
 - **Mục đích:** kiểm tra lại từ đầu rồi ghi trong một transaction: tạo hoặc gộp buổi học (`session`), tạo danh mục cho chủ đề chưa có, tạo từ (hộp 0, đến hạn ngay, tính vào ngày học), cập nhật hoặc bỏ qua từ đã có (vẫn gắn vào buổi nếu từ chưa thuộc buổi nào), tạo cấu trúc cá nhân, liên kết thì.
-- **Output `201`:** `{ importId, session, wordsCreated, wordsUpdated, grammarCreated, skipped, tensesLinked }`.
+- **Output `201`:** `{ importId, session, wordsCreated, wordsUpdated, grammarCreated, skipped, tensesLinked, exercisesCreated }`. `exercisesCreated`: số bài tập soạn sẵn (trường `exercises`, xem mục 14 và spec Luyện tập) đã thêm vào buổi; câu lỗi bị bỏ qua, câu đã có trong buổi không thêm lại.
 - **Lỗi:** `400 IMPORT_INVALID` (lỗi cả file, kèm `issues[]`), `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `422 LIMIT_EXCEEDED` (vượt 5.000 từ, 300 danh mục hoặc 200 cấu trúc; không ghi gì), `401`, `403 CSRF_INVALID`.
 
 ### 12.3. `GET /api/v1/imports?page=&size=`: lịch sử nhập
@@ -1378,7 +1378,7 @@ Trạng thái mỗi dòng (`status`): `NEW` (sẽ tạo), `WARNING` (sẽ tạo,
 
 ### 12.4. `DELETE /api/v1/imports/{id}`: hoàn tác
 
-- **Mục đích:** xóa các từ và cấu trúc **do lần nhập này tạo** (từ chỉ được cập nhật thì giữ nguyên nội dung mới), xóa bản ghi lần nhập, và xóa buổi học nếu buổi không còn từ hay cấu trúc nào.
+- **Mục đích:** xóa các từ, cấu trúc và bài tập soạn sẵn **do lần nhập này tạo** (từ chỉ được cập nhật thì giữ nguyên nội dung mới), xóa bản ghi lần nhập, và xóa buổi học nếu buổi không còn từ hay cấu trúc nào.
 - **Output `200`:** `{ deletedWords, deletedGrammar, lessonDeleted }`.
 - **Lỗi:** `404 NOT_FOUND` (không có hoặc của người khác), `401`, `403 CSRF_INVALID`.
 
@@ -1417,19 +1417,25 @@ Buổi học tạo khi nhập bài (mục 12), xem lại thành một bài đầ
 
 ## 14. Luyện tập theo buổi (`/lessons/{session}/practice`)
 
-Câu trắc nghiệm sinh từ các từ của **một buổi** (spec `docs/specs/SPEC-lesson-practice.md`). Không lưu phiên: bộ câu sinh lại được từ `seed` và danh sách từ của buổi (theo thứ tự tạo), nên server chấm mà không cần bảng mới. Luyện tập **không** đổi hộp Leitner, `next_review_at`, streak hay mục tiêu ngày.
+Bộ câu luyện tập trên nội dung của **một buổi** (spec `docs/specs/SPEC-lesson-practice.md`): từ của buổi, câu ví dụ ngữ pháp và bài tập soạn sẵn (trường `exercises` của file nhập). Không lưu phiên: bộ câu sinh lại được từ `seed` và dữ liệu của buổi (thứ tự cố định), nên server chấm mà không cần bảng phiên. Luyện tập **không** đổi hộp Leitner, `next_review_at`, streak hay mục tiêu ngày.
 
-Bốn dạng câu (`type`), xoay vòng: `MEANING` (cho từ, chọn nghĩa), `TERM` (cho nghĩa, chọn từ), `CLOZE` (câu ví dụ có chỗ trống `___`, chọn từ; từ không có nguyên dạng hoặc dạng -s/-es trong câu ví dụ thì thành `MEANING`), `LISTEN` (nghe từ bằng giọng đọc trình duyệt, chọn nghĩa; `prompt` là từ, giao diện ẩn tới khi trả lời). Phương án nhiễu lấy từ các từ khác cùng buổi, ưu tiên cùng từ loại, bỏ từ có cùng nghĩa với đáp án.
+Chín dạng câu (`type`), xếp từ dễ tới khó trong bộ:
+
+- Trắc nghiệm theo từ (cần ít nhất 4 từ khác nhau): `MEANING` (cho từ, chọn nghĩa), `LISTEN` (nghe từ, chọn nghĩa; `prompt` là từ, giao diện ẩn tới khi trả lời), `TERM` (cho nghĩa, chọn từ), `CLOZE` (câu ví dụ có chỗ trống `___`, chọn từ).
+- Bài soạn sẵn: `PART5` (`prompt` là câu có chỗ trống), `PART2` (`prompt` là câu hỏi để giọng đọc trình duyệt đọc, giao diện ẩn tới khi trả lời). 2–4 phương án.
+- Gõ: `SPELL` (`prompt` là nghĩa, gõ từ), `DICTATION` (`prompt` là từ để đọc, giao diện ẩn; gõ lại từ). `hint` là chữ cái đầu và số chữ cái (`c________`).
+- Xếp câu: `ORDER` (`prompt` là nghĩa câu, có thể `null`; `tokens` là các mảnh đã xáo).
 
 ### 14.1. `POST /api/v1/lessons/{session}/practice`: tạo bộ câu
 
 - **Màn hình:** Luyện tập buổi học (`/lessons/:session/practice`).
-- **Input:** `{ "count": 12 }` (1–30, thiếu ⇒ 12; body có thể rỗng).
-- **Output `200`:** `{ session, seed, count, wordCount, questions[] }`, mỗi câu `{ index, type, wordId, prompt, options[] }` (4 phương án, **không có đáp án**). Số câu = `min(count, số từ khác nhau của buổi)`; buổi có dưới 4 từ khác nhau ⇒ `questions` rỗng.
-- **Lỗi:** `400 VALIDATION_ERROR` (`count` ngoài 1–30, `session` ngoài 1–365), `404 NOT_FOUND` (chưa nhập buổi này hoặc buổi của người khác), `401`, `403 CSRF_INVALID`.
+- **Input:** `{ "count": 50 }` (1–120, thiếu ⇒ 20; body có thể rỗng).
+- **Output `200`:** `{ session, seed, count, wordCount, exerciseCount, questions[] }`, mỗi câu `{ index, type, wordId, prompt, hint, options[], tokens[] }` (**không có đáp án**). `wordId` là từ của câu, `null` với `ORDER`, `PART5`, `PART2`; `options` rỗng với dạng gõ và xếp câu; `tokens` chỉ có ở `ORDER`. Buổi ít dữ liệu ⇒ bộ ngắn hơn `count`; buổi không có từ, câu ví dụ hay bài tập ⇒ `questions` rỗng.
+- **Lỗi:** `400 VALIDATION_ERROR` (`count` ngoài 1–120, `session` ngoài 1–365), `404 NOT_FOUND` (chưa nhập buổi này hoặc buổi của người khác), `401`, `403 CSRF_INVALID`.
 
 ### 14.2. `POST /api/v1/lessons/{session}/practice/check`: chấm một câu
 
-- **Input:** `{ "seed": 123456, "count": 12, "index": 3, "choice": 1 }` (`seed`, `count` lấy từ 14.1; `index` 0–29; `choice` 0–3).
-- **Output `200`:** `{ index, correct, answer, term, meaning, example, exampleMeaning }`: `answer` là chỉ số phương án đúng, các trường còn lại là từ gốc để xem lại.
-- **Lỗi:** `404 NOT_FOUND` (buổi không có, của người khác, hoặc `index` không còn trong bộ vì từ của buổi đã thay đổi: client tạo bộ mới), `400 VALIDATION_ERROR`, `401`, `403 CSRF_INVALID`.
+- **Input:** `{ "seed": 123456, "count": 50, "index": 3, "choice": 1 }` cho dạng trắc nghiệm, hoặc `{ "seed": 123456, "count": 50, "index": 40, "answer": "deduction" }` cho dạng gõ và xếp câu (`answer` tối đa 500 ký tự; câu đã xếp nối các mảnh bằng dấu cách). `seed`, `count` lấy từ 14.1; `index` 0–119; `choice` 0–3. Không gửi `choice` lẫn `answer` (bỏ qua) ⇒ chấm sai.
+- **Chấm gõ:** không phân biệt hoa thường, khoảng trắng thừa, dấu gạch nối, nháy cong. `SPELL` nhận cả từ cùng nghĩa trong buổi.
+- **Output `200`:** `{ index, correct, answer, answerText, term, meaning, example, exampleMeaning, explanation }`: `answer` là chỉ số phương án đúng (`null` với dạng gõ, xếp câu), `answerText` là đáp án dạng chữ. Câu theo từ có `term`, `meaning`, `example`, `exampleMeaning` của từ (`explanation` `null`); `ORDER` có `meaning` là nghĩa câu; `PART5`, `PART2` có `explanation` (lời giải trong file, có thể `null`). Trường không áp dụng là `null`.
+- **Lỗi:** `404 NOT_FOUND` (buổi không có, của người khác, hoặc `index` không còn trong bộ vì dữ liệu của buổi đã thay đổi: client tạo bộ mới), `400 VALIDATION_ERROR`, `401`, `403 CSRF_INVALID`.

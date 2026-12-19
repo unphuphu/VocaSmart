@@ -77,15 +77,35 @@ export function deleteLesson(session: number): Promise<void> {
 
 // ------------------------------------------------------------------ luyện tập theo buổi (API_DESCRIPTION mục 14)
 
-export type PracticeType = 'MEANING' | 'TERM' | 'CLOZE' | 'LISTEN'
+export type PracticeType =
+  | 'MEANING'
+  | 'LISTEN'
+  | 'TERM'
+  | 'CLOZE'
+  | 'PART5'
+  | 'PART2'
+  | 'SPELL'
+  | 'DICTATION'
+  | 'ORDER'
+
+/** Dạng trả lời bằng phương án; SPELL, DICTATION gõ chữ, ORDER xếp câu. */
+export const CHOICE_TYPES: readonly PracticeType[] = ['MEANING', 'LISTEN', 'TERM', 'CLOZE', 'PART5', 'PART2']
 
 export interface PracticeQuestion {
   index: number
   type: PracticeType
-  wordId: string
-  /** Từ (MEANING, LISTEN), nghĩa (TERM) hoặc câu có chỗ trống `___` (CLOZE). */
-  prompt: string
+  /** Từ của câu; `null` với ORDER, PART5, PART2. */
+  wordId: string | null
+  /**
+   * Từ (MEANING, LISTEN, DICTATION; LISTEN và DICTATION chỉ đọc bằng giọng nói), nghĩa (TERM, SPELL), câu có chỗ
+   * trống `___` (CLOZE, PART5), câu nghe (PART2, chỉ đọc bằng giọng nói) hoặc nghĩa của câu cần xếp (ORDER).
+   */
+  prompt: string | null
+  /** Chữ cái đầu và số chữ cái (SPELL, DICTATION). */
+  hint: string | null
   options: string[]
+  /** Các mảnh câu đã xáo (ORDER). */
+  tokens: string[]
 }
 
 /** Bộ câu không kèm đáp án; chấm bằng {@link checkPractice} với `seed` và `count` của bộ. */
@@ -94,24 +114,30 @@ export interface PracticeSet {
   seed: number
   count: number
   wordCount: number
+  exerciseCount: number
   questions: PracticeQuestion[]
 }
 
+/** Trắc nghiệm gửi `choice`; gõ từ và xếp câu gửi `answer`; thiếu cả hai là bỏ qua (chấm sai). */
 export interface PracticeCheckRequest {
   seed: number
   count: number
   index: number
-  choice: number
+  choice?: number
+  answer?: string
 }
 
 export interface PracticeCheckResult {
   index: number
   correct: boolean
-  answer: number
-  term: string
-  meaning: string
+  /** Phương án đúng (trắc nghiệm), `null` với dạng gõ và xếp câu. */
+  answer: number | null
+  answerText: string
+  term: string | null
+  meaning: string | null
   example: string | null
   exampleMeaning: string | null
+  explanation: string | null
 }
 
 export function createPractice(session: number, count: number): Promise<PracticeSet> {

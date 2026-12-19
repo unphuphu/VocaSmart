@@ -78,7 +78,7 @@ export function ImportPage() {
       { content: checkedContent, options: options() },
       {
         onSuccess: (result) => {
-          toast(m.done(result.wordsCreated, result.grammarCreated, result.skipped))
+          toast(m.done(result.wordsCreated, result.grammarCreated, result.skipped, result.exercisesCreated))
           void navigate(`/lessons/${result.session}`)
         },
         onError: (error) => setFormError(errorMessage(error)),
