@@ -110,16 +110,18 @@ class LessonIT {
 			.andExpect(jsonPath("$.roadmap.resumeTitle").value("Du lịch bụi & cắm trại"))
 			.andExpect(jsonPath("$.items[1].practiceBestPercent").value(nullValue()))
 			.andExpect(jsonPath("$.items[1].lastPracticedOn").value(nullValue()));
-		mockMvc.perform(a.json(put(BASE + "/23/status"), "{\"status\": \"DONE\"}")).andExpect(status().isOk());
-		mockMvc.perform(get(BASE).with(a.session()))
-			.andExpect(jsonPath("$.roadmap.resume").value(20))
-			.andExpect(jsonPath("$.roadmap.current").value(20));
 
 		mockMvc.perform(get(BASE).param("status", "DONE").with(a.session()))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.items.length()").value(1))
 			.andExpect(jsonPath("$.items[0].session").value(1))
 			.andExpect(jsonPath("$.counts.all").value(3));
+
+		// Không còn buổi Đang học ⇒ Học tiếp là buổi nhỏ nhất Chưa học.
+		mockMvc.perform(a.json(put(BASE + "/23/status"), "{\"status\": \"DONE\"}")).andExpect(status().isOk());
+		mockMvc.perform(get(BASE).with(a.session()))
+			.andExpect(jsonPath("$.roadmap.resume").value(20))
+			.andExpect(jsonPath("$.roadmap.current").value(20));
 	}
 
 	@Test
