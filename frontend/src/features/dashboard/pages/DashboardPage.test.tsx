@@ -261,4 +261,63 @@ describe('DashboardPage', () => {
     const card = await screen.findByRole('region', { name: 'Chưa bắt đầu lộ trình' })
     expect(within(card).getByRole('link', { name: 'Nhập buổi học đầu tiên' })).toHaveAttribute('href', '/import')
   })
+
+  it('thẻ Hôm nay học gì: ôn từ đến hạn, học tiếp buổi nhỏ nhất chưa xong và luyện tập buổi đó', async () => {
+    setup(dashboard({ dueToday: 420, reviewedToday: 12, dailyGoal: 30 }))
+    server.use(
+      ...lessonHandlers([
+        lesson(1, { status: 'DONE' }),
+        lesson(4, { title: 'Nhà cửa', wordCount: 40, dueCount: 38, practiceBestPercent: 72 }),
+        lesson(31, { title: 'Báo cáo' }),
+      ]).handlers,
+    )
+    renderApp('/')
+
+    const card = await screen.findByRole('article', { name: 'Hôm nay học gì' })
+    expect(await within(card).findByRole('link', { name: 'Học tiếp Buổi 4' })).toHaveAttribute('href', '/lessons/4')
+    const tasks = within(card).getByRole('list', { name: 'Hôm nay học gì' })
+    const items = within(tasks).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent('Ôn từ đến hạn (Chưa làm)')
+    expect(items[0]).toHaveTextContent('Còn 420 từ đến hạn, hôm nay đã ôn 12/30 từ.')
+    expect(within(items[0]!).getByRole('link', { name: 'Ôn 50 từ lâu nhất' })).toHaveAttribute(
+      'href',
+      '/review?mode=flashcard',
+    )
+    expect(items[1]).toHaveTextContent('Học Buổi 4: Nhà cửa')
+    expect(items[1]).toHaveTextContent('40 từ mới, 38 từ của buổi đang đến hạn ôn.')
+    expect(items[2]).toHaveTextContent('Luyện tập Buổi 4 (Chưa làm)')
+    expect(items[2]).toHaveTextContent('Điểm cao nhất 72%.')
+    expect(within(items[2]!).getByRole('link', { name: 'Luyện tập' })).toHaveAttribute('href', '/lessons/4/practice')
+    expect(card).toHaveTextContent('0/3 việc đã xong')
+  })
+
+  it('thẻ Hôm nay học gì đánh dấu xong khi đạt mục tiêu ôn và đã luyện tập hôm nay', async () => {
+    setup(dashboard({ dueToday: 5, reviewedToday: 30, dailyGoal: 30 }))
+    server.use(
+      ...lessonHandlers([
+        lesson(4, { status: 'IN_PROGRESS', lastPracticedOn: '2026-12-05', practiceBestPercent: 64 }),
+        lesson(5),
+      ]).handlers,
+    )
+    renderApp('/')
+
+    const card = await screen.findByRole('article', { name: 'Hôm nay học gì' })
+    expect(await within(card).findByText('2/3 việc đã xong')).toBeInTheDocument()
+    const items = within(card).getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('Ôn từ đến hạn (Đã xong)')
+    expect(items[2]).toHaveTextContent('Bạn đã luyện tập hôm nay, điểm cao nhất 64%.')
+  })
+
+  it('học hết các buổi đã nhập thì thẻ Hôm nay học gì mời nhập buổi tiếp theo', async () => {
+    setup(dashboard({ dueToday: 0 }))
+    server.use(...lessonHandlers([lesson(1, { status: 'DONE' })]).handlers)
+    renderApp('/')
+
+    const card = await screen.findByRole('article', { name: 'Hôm nay học gì' })
+    expect(await within(card).findByText('Đã học hết các buổi đã nhập')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Nhập buổi học' })).toHaveAttribute('href', '/import')
+    expect(within(card).queryByRole('link', { name: /Học tiếp/ })).not.toBeInTheDocument()
+    expect(card).toHaveTextContent('Không còn từ nào đến hạn hôm nay.')
+  })
 })

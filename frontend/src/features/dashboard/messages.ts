@@ -55,6 +55,42 @@ export const dashboardMessages = {
     addWord: 'Thêm từ mới',
   },
 
+  today: {
+    title: 'Hôm nay học gì',
+    subtitle: 'Ba việc giúp bạn giữ nhịp lộ trình',
+    progress: (done: number, total: number) => `${done}/${total} việc đã xong`,
+    resume: (n: number) => `Học tiếp Buổi ${n}`,
+    done: 'Đã xong',
+    todo: 'Chưa làm',
+    review: {
+      title: 'Ôn từ đến hạn',
+      due: (due: number, reviewed: number, goal: number) =>
+        `Còn ${due} từ đến hạn, hôm nay đã ôn ${reviewed}/${goal} từ. Mỗi lượt Flashcard lấy 50 từ đến hạn lâu nhất.`,
+      clear: 'Không còn từ nào đến hạn hôm nay.',
+      goalReached: (reviewed: number, goal: number) =>
+        `Đã đạt mục tiêu ${reviewed}/${goal} từ hôm nay. Bạn vẫn có thể ôn thêm lượt nữa.`,
+      action: 'Ôn 50 từ lâu nhất',
+    },
+    lesson: {
+      title: (n: number, title: string) => `Học Buổi ${n}: ${title}`,
+      description: (words: number, due: number) => `${words} từ mới, ${due} từ của buổi đang đến hạn ôn.`,
+      action: 'Mở buổi học',
+      allDoneTitle: 'Đã học hết các buổi đã nhập',
+      allDoneDescription: 'Nhập buổi tiếp theo để tiếp tục lộ trình.',
+      noLessonTitle: 'Chưa có buổi học nào',
+      noLessonDescription: 'Nhập buổi học đầu tiên để bắt đầu lộ trình.',
+      importAction: 'Nhập buổi học',
+    },
+    practice: {
+      title: (n: number) => `Luyện tập Buổi ${n}`,
+      best: (percent: number) => `Điểm cao nhất ${percent}%. Đúng từ 80% ở bộ từ 20 câu thì buổi tự chuyển sang Đã học.`,
+      first: 'Làm một bộ 20, 50 hoặc 80 câu. Đúng từ 80% thì buổi tự chuyển sang Đã học.',
+      doneToday: (percent: number | null) =>
+        percent === null ? 'Bạn đã luyện tập buổi này hôm nay.' : `Bạn đã luyện tập hôm nay, điểm cao nhất ${percent}%.`,
+      action: 'Luyện tập',
+    },
+  },
+
   skills: {
     title: 'Luyện tập kỹ năng',
     comingSoon: 'Sắp ra mắt',

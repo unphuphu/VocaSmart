@@ -77,6 +77,7 @@ Như giai đoạn 1: `POST /lessons/{session}/practice` trả `seed` và câu **
   - `ORDER`: bấm mảnh để thêm vào câu, bấm mảnh trong câu để bỏ, *Xếp lại từ đầu*; đủ mảnh mới *Kiểm tra*.
   - Mọi dạng có *Bỏ qua*. Trả lời xong: phản hồi đúng/sai; câu theo từ hiện từ, nghĩa, câu ví dụ có loa; câu khác hiện đáp án, nghĩa câu hoặc lời giải; focus tới *Câu tiếp theo* (Enter).
 - **Tổng kết:** điểm và phần trăm, điểm theo 4 nhóm (Nhận biết từ, Vận dụng từ, Bài kiểu TOEIC, Gõ từ và xếp câu), danh sách câu sai, *Luyện lại*, *Về buổi học*.
+- **Hoàn thành bộ câu (Q63):** tới màn tổng kết, giao diện nộp cả bộ (`POST /practice/finish`, `API_DESCRIPTION.md` mục 14.3); server chấm lại, lưu điểm cao nhất và ngày luyện tập vào dòng buổi học (V11). Bộ từ 20 câu đúng từ 80% ⇒ buổi chuyển sang *Đã học*, màn tổng kết báo "Bạn đạt từ 80% nên Buổi N đã chuyển sang Đã học."; chưa đạt thì nhắc ngưỡng. Lưu lỗi ⇒ dòng báo lỗi và nút *Lưu lại*. Mở bộ câu làm buổi *Chưa học* thành *Đang học*.
 - **Trạng thái:** đang tải, lỗi, buổi chưa nhập (404), buổi không có nội dung, bộ ngắn hơn số câu chọn, dữ liệu buổi đổi giữa chừng.
 
 ## Đề xuất sau giai đoạn 2

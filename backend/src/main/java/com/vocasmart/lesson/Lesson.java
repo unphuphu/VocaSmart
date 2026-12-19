@@ -48,6 +48,14 @@ public class Lesson {
 	@Column(nullable = false, length = 12)
 	private LessonStatus status;
 
+	/** Điểm cao nhất (0–100) của các bộ luyện tập đã làm xong (V11, Q63); null ⇒ chưa làm xong bộ nào. */
+	@Column(name = "practice_best_percent")
+	private Integer practiceBestPercent;
+
+	/** Lần làm xong bộ luyện tập gần nhất (V11, Q63). */
+	@Column(name = "practiced_at")
+	private Instant practicedAt;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -89,6 +97,30 @@ public class Lesson {
 		this.updatedAt = now;
 	}
 
+	/** Bắt đầu học buổi (mở bộ luyện tập hoặc phiên ôn của buổi): *Chưa học* ⇒ *Đang học*. Trả {@code true} nếu đổi. */
+	public boolean start(Instant now) {
+		if (status != LessonStatus.NOT_STARTED) {
+			return false;
+		}
+		changeStatus(LessonStatus.IN_PROGRESS, now);
+		return true;
+	}
+
+	/**
+	 * Ghi kết quả một bộ luyện tập đã làm xong (Q63): giữ điểm cao nhất, cập nhật lần luyện tập gần nhất; {@code passed}
+	 * thì buổi thành *Đã học*. Trả {@code true} nếu trạng thái đổi.
+	 */
+	public boolean recordPractice(int percent, boolean passed, Instant now) {
+		this.practiceBestPercent = practiceBestPercent == null ? percent : Math.max(practiceBestPercent, percent);
+		this.practicedAt = now;
+		this.updatedAt = now;
+		if (passed && status != LessonStatus.DONE) {
+			this.status = LessonStatus.DONE;
+			return true;
+		}
+		return false;
+	}
+
 	public UUID getId() {
 		return id;
 	}
@@ -115,6 +147,14 @@ public class Lesson {
 
 	public LessonStatus getStatus() {
 		return status;
+	}
+
+	public Integer getPracticeBestPercent() {
+		return practiceBestPercent;
+	}
+
+	public Instant getPracticedAt() {
+		return practicedAt;
 	}
 
 	public Instant getCreatedAt() {

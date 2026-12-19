@@ -117,6 +117,36 @@ public class LessonService {
 		return summaries(userId).stream().filter(l -> l.session() == session).findFirst().orElseThrow();
 	}
 
+	/** Mở bộ luyện tập hoặc phiên ôn của buổi (Q63): buổi *Chưa học* thành *Đang học*. Buổi không có ⇒ 404. */
+	@Transactional
+	public void markStarted(UUID userId, UUID lessonId) {
+		Lesson lesson = lessons.findByIdAndUserId(lessonId, userId).orElseThrow(ApiException::notFound);
+		if (lesson.start(clock.instant())) {
+			lessons.saveAndFlush(lesson);
+		}
+	}
+
+	/**
+	 * Ghi kết quả bộ luyện tập đã làm xong (Q63): điểm cao nhất, ngày luyện tập; {@code passed} ⇒ buổi *Đã học*.
+	 *
+	 * @return {@code true} nếu trạng thái buổi đổi
+	 */
+	@Transactional
+	public boolean recordPractice(UUID userId, int session, int percent, boolean passed) {
+		Lesson lesson = lessons.findByUserIdAndSessionNumber(userId, session).orElseThrow(ApiException::notFound);
+		boolean changed = lesson.recordPractice(percent, passed, clock.instant());
+		lessons.saveAndFlush(lesson);
+		return changed;
+	}
+
+	/** Trạng thái hiện tại của buổi. Buổi không có ⇒ 404. */
+	@Transactional(readOnly = true)
+	public LessonStatus status(UUID userId, int session) {
+		return lessons.findByUserIdAndSessionNumber(userId, session)
+			.map(Lesson::getStatus)
+			.orElseThrow(ApiException::notFound);
+	}
+
 	/** Xóa buổi; từ và cấu trúc giữ nguyên ({@code lesson_id} thành null, V9). */
 	@Transactional
 	public void delete(UUID userId, int session) {
@@ -125,23 +155,27 @@ public class LessonService {
 
 	private List<LessonSummary> summaries(UUID userId) {
 		ZoneId zone = users.findById(userId).map(AppUser::zone).orElseThrow(ApiException::notFound);
-		return lessons.findStats(userId, userTime.startOfTomorrow(zone)).stream().map(LessonService::toSummary).toList();
+		return lessons.findStats(userId, userTime.startOfTomorrow(zone), zone.getId())
+			.stream()
+			.map(LessonService::toSummary)
+			.toList();
 	}
 
 	static LessonSummary toSummary(LessonStats s) {
 		int percent = s.getWordCount() == 0 ? 0 : (int) (s.getMasteredCount() * 100 / s.getWordCount());
 		return new LessonSummary(s.getSessionNumber(), s.getTitle(), date(s.getStudiedFrom()), date(s.getStudiedTo()),
 				LessonStatus.valueOf(s.getStatus()), s.getWordCount(), s.getMasteredCount(), percent, s.getDueCount(),
-				s.getGrammarCount(), s.getTenseCount());
+				s.getGrammarCount(), s.getTenseCount(), s.getPracticeBestPercent(), date(s.getLastPracticedOn()));
 	}
 
 	/**
 	 * Lộ trình suy ra từ các buổi đã nhập (kiến trúc mục 4.5): đang học là buổi lớn nhất chưa *Đã học*, nếu mọi buổi
-	 * đã học thì buổi lớn nhất; tiếp theo là buổi lớn nhất + 1, không quá tổng số buổi.
+	 * đã học thì buổi lớn nhất; tiếp theo là buổi lớn nhất + 1, không quá tổng số buổi. Học tiếp (Q63) là buổi nhỏ nhất
+	 * *Đang học*, không có thì buổi nhỏ nhất *Chưa học*.
 	 */
 	static Roadmap roadmap(List<LessonSummary> sorted, int total) {
 		if (sorted.isEmpty()) {
-			return new Roadmap(null, null, 1, 0, 0, total);
+			return new Roadmap(null, null, 1, 0, 0, total, null, null);
 		}
 		LessonSummary last = sorted.getLast();
 		LessonSummary current = sorted.reversed()
@@ -151,7 +185,13 @@ public class LessonService {
 			.orElse(last);
 		long done = sorted.stream().filter(l -> l.status() == LessonStatus.DONE).count();
 		Integer next = last.session() >= total ? null : last.session() + 1;
-		return new Roadmap(current.session(), current.title(), next, done, sorted.size(), total);
+		LessonSummary resume = sorted.stream()
+			.filter(l -> l.status() == LessonStatus.IN_PROGRESS)
+			.findFirst()
+			.or(() -> sorted.stream().filter(l -> l.status() == LessonStatus.NOT_STARTED).findFirst())
+			.orElse(null);
+		return new Roadmap(current.session(), current.title(), next, done, sorted.size(), total,
+				resume == null ? null : resume.session(), resume == null ? null : resume.title());
 	}
 
 	private static LocalDate date(String value) {

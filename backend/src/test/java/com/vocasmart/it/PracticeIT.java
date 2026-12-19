@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.in;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -12,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -201,6 +203,125 @@ class PracticeIT {
 		mockMvc.perform(b.json(post("/api/v1/lessons/3/practice"), "{}")).andExpect(status().isNotFound());
 	}
 
+	/** Q63: mở bộ câu ⇒ Đang học; làm xong bộ từ 20 câu đúng từ 80% ⇒ Đã học, lưu điểm cao nhất và ngày luyện tập. */
+	@Test
+	void finishingASetRecordsTheScoreAndMarksTheLessonDone() throws Exception {
+		importFile(a, file("mistral-session20-v3-topics.json"));
+		String reviewBefore = nextReviews(a);
+
+		String body = mockMvc.perform(a.json(post("/api/v1/lessons/20/practice"), "{\"count\": 20}"))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		int seed = JsonPath.read(body, "$.seed");
+		List<Map<String, Object>> questions = JsonPath.read(body, "$.questions");
+		assertThat(lessonStatus(a, 20)).isEqualTo("IN_PROGRESS");
+
+		// Nộp trống: 0%, không đạt, buổi vẫn Đang học.
+		mockMvc
+			.perform(a.json(post("/api/v1/lessons/20/practice/finish"),
+					"{\"seed\": %d, \"count\": 20, \"answers\": []}".formatted(seed)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.correct").value(0))
+			.andExpect(jsonPath("$.total").value(20))
+			.andExpect(jsonPath("$.percent").value(0))
+			.andExpect(jsonPath("$.passed").value(false))
+			.andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+			.andExpect(jsonPath("$.statusChanged").value(false));
+
+		// Lấy đáp án qua /check rồi nộp đúng 17/20 câu (85%).
+		List<Map<String, Object>> answers = new ArrayList<>();
+		for (Map<String, Object> q : questions) {
+			int index = (Integer) q.get("index");
+			String result = mockMvc
+				.perform(a.json(post("/api/v1/lessons/20/practice/check"),
+						"{\"seed\": %d, \"count\": 20, \"index\": %d}".formatted(seed, index)))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+			if (index >= 17) {
+				continue;
+			}
+			Map<String, Object> answer = new LinkedHashMap<>();
+			answer.put("index", index);
+			Integer choice = JsonPath.read(result, "$.answer");
+			if (choice != null) {
+				answer.put("choice", choice);
+			}
+			else {
+				answer.put("answer", JsonPath.<String>read(result, "$.answerText"));
+			}
+			answers.add(answer);
+		}
+		Map<String, Object> finish = new LinkedHashMap<>();
+		finish.put("seed", seed);
+		finish.put("count", 20);
+		finish.put("answers", answers);
+		mockMvc.perform(a.json(post("/api/v1/lessons/20/practice/finish"), JSON.writeValueAsString(finish)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.correct").value(17))
+			.andExpect(jsonPath("$.percent").value(85))
+			.andExpect(jsonPath("$.passed").value(true))
+			.andExpect(jsonPath("$.status").value("DONE"))
+			.andExpect(jsonPath("$.statusChanged").value(true));
+
+		mockMvc.perform(get("/api/v1/lessons").with(a.session()))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.items[0].status").value("DONE"))
+			.andExpect(jsonPath("$.items[0].practiceBestPercent").value(85))
+			.andExpect(jsonPath("$.items[0].lastPracticedOn").isNotEmpty());
+		// Nộp lại điểm thấp hơn: giữ điểm cao nhất, buổi vẫn Đã học.
+		mockMvc
+			.perform(a.json(post("/api/v1/lessons/20/practice/finish"),
+					"{\"seed\": %d, \"count\": 20, \"answers\": []}".formatted(seed)))
+			.andExpect(jsonPath("$.status").value("DONE"))
+			.andExpect(jsonPath("$.statusChanged").value(false));
+		mockMvc.perform(get("/api/v1/lessons").with(a.session()))
+			.andExpect(jsonPath("$.items[0].practiceBestPercent").value(85));
+		assertThat(nextReviews(a)).as("luyện tập không đổi lịch ôn").isEqualTo(reviewBefore);
+	}
+
+	/** Q63: bộ dưới 20 câu đúng hết vẫn không đánh dấu Đã học. */
+	@Test
+	void shortSetDoesNotMarkTheLessonDone() throws Exception {
+		importFile(a, file("mistral-session20-v3-topics.json"));
+		String body = mockMvc.perform(a.json(post("/api/v1/lessons/20/practice"), "{\"count\": 10}"))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		int seed = JsonPath.read(body, "$.seed");
+		List<Map<String, Object>> answers = new ArrayList<>();
+		for (int index = 0; index < 10; index++) {
+			String result = mockMvc
+				.perform(a.json(post("/api/v1/lessons/20/practice/check"),
+						"{\"seed\": %d, \"count\": 10, \"index\": %d}".formatted(seed, index)))
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+			Integer choice = JsonPath.read(result, "$.answer");
+			Map<String, Object> answer = new LinkedHashMap<>();
+			answer.put("index", index);
+			if (choice != null) {
+				answer.put("choice", choice);
+			}
+			else {
+				answer.put("answer", JsonPath.<String>read(result, "$.answerText"));
+			}
+			answers.add(answer);
+		}
+		Map<String, Object> finish = Map.of("seed", seed, "count", 10, "answers", answers);
+		mockMvc.perform(a.json(post("/api/v1/lessons/20/practice/finish"), JSON.writeValueAsString(finish)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.percent").value(100))
+			.andExpect(jsonPath("$.passed").value(false))
+			.andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+		mockMvc.perform(a.json(post("/api/v1/lessons/20/practice/finish"),
+				"{\"seed\": 1, \"count\": 121, \"answers\": []}")).andExpect(status().isBadRequest());
+	}
+
 	@Test
 	void sessionWithTooFewWordsGivesTypedQuestionsOnly() throws Exception {
 		importFile(a, """
@@ -262,6 +383,11 @@ class PracticeIT {
 			assertThat(in).as(name).isNotNull();
 			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
 		}
+	}
+
+	private String lessonStatus(Account account, int session) {
+		return jdbc.queryForObject("select status from lesson where user_id = ? and session_number = ?", String.class,
+				account.id(), session);
 	}
 
 	private String nextReviews(Account account) {

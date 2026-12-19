@@ -1388,12 +1388,14 @@ Trạng thái mỗi dòng (`status`): `NEW` (sẽ tạo), `WARNING` (sẽ tạo,
 
 Buổi học tạo khi nhập bài (mục 12), xem lại thành một bài đầy đủ (PRD 4.12, kiến trúc mục 4.5, 5.3a, Q60). Buổi được gọi bằng **số buổi** (`session`, 1–365) trong lộ trình của chính người gọi; số buổi người khác có mà người gọi không có ⇒ `404`.
 
-`LessonSummary`: `{ session, title, studiedFrom, studiedTo, status, wordCount, masteredCount, masteredPercent, dueCount, grammarCount, tenseCount }`. `status`: `NOT_STARTED` (*Chưa học*), `IN_PROGRESS` (*Đang học*), `DONE` (*Đã học*). `masteredPercent` = từ hộp ≥ 3 / tổng số từ, làm tròn xuống; `dueCount` = số từ của buổi đến hạn hôm nay.
+`LessonSummary`: `{ session, title, studiedFrom, studiedTo, status, wordCount, masteredCount, masteredPercent, dueCount, grammarCount, tenseCount, practiceBestPercent, lastPracticedOn }`. `status`: `NOT_STARTED` (*Chưa học*), `IN_PROGRESS` (*Đang học*), `DONE` (*Đã học*). `masteredPercent` = từ hộp ≥ 3 / tổng số từ, làm tròn xuống; `dueCount` = số từ của buổi đến hạn hôm nay. `practiceBestPercent`: điểm luyện tập cao nhất 0–100 (`null` ⇒ chưa làm xong bộ nào); `lastPracticedOn`: ngày làm xong bộ luyện tập gần nhất `YYYY-MM-DD` theo múi giờ người dùng, `null` nếu chưa có (Q63).
+
+Trạng thái tự đổi (Q63): tạo bộ luyện tập (14.1) hoặc phiên ôn phạm vi `LESSON` có từ (4.2) ⇒ buổi *Chưa học* thành *Đang học*; nộp bộ từ 20 câu đúng từ 80% (14.3) ⇒ *Đã học*. Người học vẫn đổi tay được (13.3).
 
 ### 13.1. `GET /api/v1/lessons?status=`: danh sách buổi
 
-- **Màn hình:** Bài học (`/lessons`), thẻ *Lộ trình* ở Tổng quan.
-- **Output `200`:** `{ items[], counts: { all, notStarted, inProgress, done }, roadmap: { current, currentTitle, next, done, imported, total } }`. `items` theo số buổi tăng dần, lọc theo `status` nếu có; `counts` luôn tính trên mọi buổi. `roadmap.current`: buổi lớn nhất chưa *Đã học* (mọi buổi đã học ⇒ buổi lớn nhất; chưa nhập buổi nào ⇒ `null`); `roadmap.next`: buổi lớn nhất đã nhập + 1 (`1` khi chưa có buổi nào, `null` khi đã tới buổi cuối); `roadmap.total`: cấu hình `vocasmart.lessons.roadmap-sessions` (90).
+- **Màn hình:** Bài học (`/lessons`), thẻ *Lộ trình* và thẻ *Hôm nay học gì* ở Tổng quan.
+- **Output `200`:** `{ items[], counts: { all, notStarted, inProgress, done }, roadmap: { current, currentTitle, next, done, imported, total, resume, resumeTitle } }`. `items` theo số buổi tăng dần, lọc theo `status` nếu có; `counts` luôn tính trên mọi buổi. `roadmap.current`: buổi lớn nhất chưa *Đã học* (mọi buổi đã học ⇒ buổi lớn nhất; chưa nhập buổi nào ⇒ `null`); `roadmap.next`: buổi lớn nhất đã nhập + 1 (`1` khi chưa có buổi nào, `null` khi đã tới buổi cuối); `roadmap.total`: cấu hình `vocasmart.lessons.roadmap-sessions` (90); `roadmap.resume`: buổi cho nút *Học tiếp* ở thẻ *Hôm nay học gì* (Q63), là buổi nhỏ nhất *Đang học*, không có thì buổi nhỏ nhất *Chưa học*, `null` khi mọi buổi đã học hoặc chưa nhập buổi nào.
 - **Lỗi:** `400 VALIDATION_ERROR` (`status` sai giá trị), `401`.
 
 ### 13.2. `GET /api/v1/lessons/{session}`: chi tiết buổi
@@ -1417,7 +1419,7 @@ Buổi học tạo khi nhập bài (mục 12), xem lại thành một bài đầ
 
 ## 14. Luyện tập theo buổi (`/lessons/{session}/practice`)
 
-Bộ câu luyện tập trên nội dung của **một buổi** (spec `docs/specs/SPEC-lesson-practice.md`): từ của buổi, câu ví dụ ngữ pháp và bài tập soạn sẵn (trường `exercises` của file nhập). Không lưu phiên: bộ câu sinh lại được từ `seed` và dữ liệu của buổi (thứ tự cố định), nên server chấm mà không cần bảng phiên. Luyện tập **không** đổi hộp Leitner, `next_review_at`, streak hay mục tiêu ngày.
+Bộ câu luyện tập trên nội dung của **một buổi** (spec `docs/specs/SPEC-lesson-practice.md`): từ của buổi, câu ví dụ ngữ pháp và bài tập soạn sẵn (trường `exercises` của file nhập). Không lưu phiên: bộ câu sinh lại được từ `seed` và dữ liệu của buổi (thứ tự cố định), nên server chấm mà không cần bảng phiên. Luyện tập **không** đổi hộp Leitner, `next_review_at`, streak hay mục tiêu ngày; chỉ đổi trạng thái buổi và điểm luyện tập của buổi (Q63, mục 13).
 
 Chín dạng câu (`type`), xếp từ dễ tới khó trong bộ:
 
@@ -1430,6 +1432,7 @@ Chín dạng câu (`type`), xếp từ dễ tới khó trong bộ:
 
 - **Màn hình:** Luyện tập buổi học (`/lessons/:session/practice`).
 - **Input:** `{ "count": 50 }` (1–120, thiếu ⇒ 20; body có thể rỗng).
+- **Tác dụng phụ:** buổi *Chưa học* thành *Đang học* (Q63).
 - **Output `200`:** `{ session, seed, count, wordCount, exerciseCount, questions[] }`, mỗi câu `{ index, type, wordId, prompt, hint, options[], tokens[] }` (**không có đáp án**). `wordId` là từ của câu, `null` với `ORDER`, `PART5`, `PART2`; `options` rỗng với dạng gõ và xếp câu; `tokens` chỉ có ở `ORDER`. Buổi ít dữ liệu ⇒ bộ ngắn hơn `count`; buổi không có từ, câu ví dụ hay bài tập ⇒ `questions` rỗng.
 - **Lỗi:** `400 VALIDATION_ERROR` (`count` ngoài 1–120, `session` ngoài 1–365), `404 NOT_FOUND` (chưa nhập buổi này hoặc buổi của người khác), `401`, `403 CSRF_INVALID`.
 
@@ -1439,3 +1442,11 @@ Chín dạng câu (`type`), xếp từ dễ tới khó trong bộ:
 - **Chấm gõ:** không phân biệt hoa thường, khoảng trắng thừa, dấu gạch nối, nháy cong. `SPELL` nhận cả từ cùng nghĩa trong buổi.
 - **Output `200`:** `{ index, correct, answer, answerText, term, meaning, example, exampleMeaning, explanation }`: `answer` là chỉ số phương án đúng (`null` với dạng gõ, xếp câu), `answerText` là đáp án dạng chữ. Câu theo từ có `term`, `meaning`, `example`, `exampleMeaning` của từ (`explanation` `null`); `ORDER` có `meaning` là nghĩa câu; `PART5`, `PART2` có `explanation` (lời giải trong file, có thể `null`). Trường không áp dụng là `null`.
 - **Lỗi:** `404 NOT_FOUND` (buổi không có, của người khác, hoặc `index` không còn trong bộ vì dữ liệu của buổi đã thay đổi: client tạo bộ mới), `400 VALIDATION_ERROR`, `401`, `403 CSRF_INVALID`.
+
+### 14.3. `POST /api/v1/lessons/{session}/practice/finish`: nộp bộ câu đã làm xong (Q63)
+
+- **Màn hình:** màn kết quả của Luyện tập buổi học (gọi một lần khi tới màn kết quả; lỗi thì có nút *Lưu lại*).
+- **Input:** `{ "seed": 123456, "count": 50, "answers": [ { "index": 0, "choice": 1 }, { "index": 40, "answer": "deduction" } ] }`. Mỗi câu trả lời theo quy ước của 14.2; câu không có trong `answers` hoặc không có `choice` lẫn `answer` là bỏ qua (sai). `answers` tối đa 120 phần tử; `index` trùng thì lấy phần tử sau; `index` ngoài bộ bị bỏ qua.
+- **Xử lý:** server sinh lại bộ câu, chấm lại mọi câu (không tin điểm của client), ghi `practiceBestPercent` (giữ điểm cao nhất) và ngày luyện tập. Bộ có **từ 20 câu** và đúng **từ 80%** ⇒ buổi thành *Đã học*. Điểm thấp hơn không hạ trạng thái.
+- **Output `200`:** `{ correct, total, percent, passed, status, statusChanged }`: `total` là số câu thật của bộ (có thể ít hơn `count`), `percent` = `correct * 100 / total` làm tròn xuống, `passed` đạt ngưỡng trên, `status` trạng thái buổi sau khi ghi, `statusChanged` `true` nếu lần nộp này chuyển buổi sang *Đã học*.
+- **Lỗi:** `400 VALIDATION_ERROR` (`count` ngoài 1–120, `answers` thiếu hoặc quá 120 phần tử, `index` ngoài 0–119, `choice` ngoài 0–3), `404 NOT_FOUND` (buổi không có hoặc của người khác), `401`, `403 CSRF_INVALID`.

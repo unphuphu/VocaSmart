@@ -21,6 +21,10 @@ export interface LessonSummary {
   dueCount: number
   grammarCount: number
   tenseCount: number
+  /** Điểm luyện tập cao nhất (0–100); `null` khi chưa làm xong bộ nào (Q63). */
+  practiceBestPercent: number | null
+  /** Ngày luyện tập gần nhất `YYYY-MM-DD` theo múi giờ người dùng; `null` khi chưa luyện tập. */
+  lastPracticedOn: string | null
 }
 
 export interface Roadmap {
@@ -32,6 +36,9 @@ export interface Roadmap {
   done: number
   imported: number
   total: number
+  /** Buổi để *Học tiếp*: buổi nhỏ nhất Đang học, không có thì buổi nhỏ nhất Chưa học; `null` khi đã học hết (Q63). */
+  resume: number | null
+  resumeTitle: string | null
 }
 
 export interface LessonList {
@@ -140,10 +147,32 @@ export interface PracticeCheckResult {
   explanation: string | null
 }
 
+/** Nộp cả bộ khi làm xong (Q63); câu không có trong `answers` là bỏ qua. */
+export interface PracticeFinishRequest {
+  seed: number
+  count: number
+  answers: { index: number; choice?: number; answer?: string }[]
+}
+
+export interface PracticeFinishResult {
+  correct: number
+  total: number
+  percent: number
+  /** Bộ từ 20 câu và đúng từ 80%. */
+  passed: boolean
+  status: LessonStatus
+  /** `true` khi lần nộp này chuyển buổi sang Đã học. */
+  statusChanged: boolean
+}
+
 export function createPractice(session: number, count: number): Promise<PracticeSet> {
   return apiRequest<PracticeSet>(`${BASE}/${session}/practice`, { method: 'POST', body: { count } })
 }
 
 export function checkPractice(session: number, body: PracticeCheckRequest): Promise<PracticeCheckResult> {
   return apiRequest<PracticeCheckResult>(`${BASE}/${session}/practice/check`, { method: 'POST', body })
+}
+
+export function finishPractice(session: number, body: PracticeFinishRequest): Promise<PracticeFinishResult> {
+  return apiRequest<PracticeFinishResult>(`${BASE}/${session}/practice/finish`, { method: 'POST', body })
 }

@@ -1,7 +1,14 @@
 import { http, HttpResponse } from 'msw'
 
 import type { ImportBatch, ImportPreview } from '@/features/importing/api'
-import type { LessonDetail, LessonList, LessonSummary, PracticeSet } from '@/features/lessons/api'
+import type {
+  LessonDetail,
+  LessonList,
+  LessonSummary,
+  PracticeFinishRequest,
+  PracticeFinishResult,
+  PracticeSet,
+} from '@/features/lessons/api'
 
 export function lesson(session: number, overrides: Partial<LessonSummary> = {}): LessonSummary {
   return {
@@ -16,6 +23,8 @@ export function lesson(session: number, overrides: Partial<LessonSummary> = {}):
     dueCount: 2,
     grammarCount: 1,
     tenseCount: 0,
+    practiceBestPercent: null,
+    lastPracticedOn: null,
     ...overrides,
   }
 }
@@ -24,6 +33,8 @@ export function lessonList(items: LessonSummary[], total = 90): LessonList {
   const sorted = [...items].sort((a, b) => a.session - b.session)
   const open = [...sorted].reverse().find((l) => l.status !== 'DONE') ?? sorted.at(-1)
   const last = sorted.at(-1)
+  const resume =
+    sorted.find((l) => l.status === 'IN_PROGRESS') ?? sorted.find((l) => l.status === 'NOT_STARTED') ?? null
   return {
     items: sorted,
     counts: {
@@ -39,6 +50,8 @@ export function lessonList(items: LessonSummary[], total = 90): LessonList {
       done: sorted.filter((l) => l.status === 'DONE').length,
       imported: sorted.length,
       total,
+      resume: resume?.session ?? null,
+      resumeTitle: resume?.title ?? null,
     },
   }
 }
@@ -333,13 +346,33 @@ interface CheckBody {
 const typedKey = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ')
 
 /** Backend giả của API luyện tập; `answers[index]` là phương án đúng; `staleFrom` ⇒ từ câu đó trả 404. */
-export function practiceHandlers(set: PracticeSet, answers: number[] = [1, 2, 0], staleFrom?: number) {
+export function practiceHandlers(
+  set: PracticeSet,
+  answers: number[] = [1, 2, 0],
+  staleFrom?: number,
+  finishResult: Partial<PracticeFinishResult> = {},
+) {
   const createBodies: unknown[] = []
   const checkBodies: CheckBody[] = []
+  const finishBodies: PracticeFinishRequest[] = []
   return {
     createBodies,
     checkBodies,
+    finishBodies,
     handlers: [
+      http.post('/api/v1/lessons/:session/practice/finish', async ({ request }) => {
+        const body = (await request.json()) as PracticeFinishRequest
+        finishBodies.push(body)
+        return HttpResponse.json({
+          correct: 0,
+          total: set.questions.length,
+          percent: 0,
+          passed: false,
+          status: 'IN_PROGRESS',
+          statusChanged: false,
+          ...finishResult,
+        } satisfies PracticeFinishResult)
+      }),
       http.post('/api/v1/lessons/:session/practice', async ({ request }) => {
         createBodies.push(await request.json())
         return HttpResponse.json(set)

@@ -18,6 +18,7 @@ import com.vocasmart.common.error.ApiException;
 import com.vocasmart.common.error.ErrorCode;
 import com.vocasmart.common.time.UserTimeService;
 import com.vocasmart.domain.review.WordStatus;
+import com.vocasmart.lesson.LessonService;
 import com.vocasmart.review.ReviewWordRepository.CategoryCountRow;
 import com.vocasmart.review.dto.CreateSessionRequest;
 import com.vocasmart.review.dto.CurrentItem;
@@ -55,14 +56,18 @@ public class ReviewSessionService {
 
 	private final Clock clock;
 
+	private final LessonService lessons;
+
 	ReviewSessionService(ReviewSessionRepository sessions, ReviewSessionItemRepository items,
-			ReviewWordRepository wordQueries, AppUserRepository users, UserTimeService userTime, Clock clock) {
+			ReviewWordRepository wordQueries, AppUserRepository users, UserTimeService userTime, Clock clock,
+			LessonService lessons) {
 		this.sessions = sessions;
 		this.items = items;
 		this.wordQueries = wordQueries;
 		this.users = users;
 		this.userTime = userTime;
 		this.clock = clock;
+		this.lessons = lessons;
 	}
 
 	/** Các lựa chọn ở ô "Phạm vi" của một chế độ, kèm số từ phiên sẽ có. */
@@ -116,6 +121,10 @@ public class ReviewSessionService {
 				: wordQueries.lessonSession(userId, lessonId).orElseThrow(ApiException::notFound);
 
 		List<UUID> wordIds = selectWords(userId, mode, scope, categoryId, lessonId, day(user.zone()));
+		if (lessonId != null && !wordIds.isEmpty()) {
+			// Ôn theo buổi (Q63): buổi Chưa học thành Đang học.
+			lessons.markStarted(userId, lessonId);
+		}
 		if (wordIds.isEmpty()) {
 			return new ReviewSessionView(null, mode, scope, categoryId, categoryName, null, 0, 0, 0, null, List.of(),
 					List.of(), stats(List.of()), lessonId, lessonSession);
