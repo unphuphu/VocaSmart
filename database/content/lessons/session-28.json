@@ -1,0 +1,442 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 28,
+  "topics": [
+    {
+      "name": "Công tác & đi lại công việc",
+      "description": "Từ vựng cho thủ tục chuyến công tác: lịch trình, chỗ ở, phụ cấp, báo cáo chi phí, xe đưa đón và họp từ xa.",
+      "words": [
+        {
+          "term": "business trip",
+          "partOfSpeech": "NOUN",
+          "meaning": "chuyến công tác",
+          "example": "I'm going on a business trip to Singapore next week.",
+          "exampleMeaning": "Tôi sẽ đi công tác Singapore vào tuần tới."
+        },
+        {
+          "term": "itinerary",
+          "partOfSpeech": "NOUN",
+          "meaning": "lịch trình chuyến đi",
+          "example": "The travel agency emailed me the itinerary for the conference.",
+          "exampleMeaning": "Đại lý du lịch đã gửi email cho tôi lịch trình cho hội nghị."
+        },
+        {
+          "term": "travel arrangements",
+          "partOfSpeech": "NOUN",
+          "meaning": "việc sắp xếp chuyến đi",
+          "example": "My assistant will take care of the travel arrangements.",
+          "exampleMeaning": "Trợ lý của tôi sẽ lo việc sắp xếp chuyến đi."
+        },
+        {
+          "term": "destination",
+          "partOfSpeech": "NOUN",
+          "meaning": "điểm đến",
+          "example": "Bangkok is a popular destination for business conferences.",
+          "exampleMeaning": "Bangkok là điểm đến phổ biến cho các hội nghị kinh doanh."
+        },
+        {
+          "term": "accommodation",
+          "partOfSpeech": "NOUN",
+          "meaning": "chỗ ở, nơi lưu trú",
+          "example": "The conference fee includes accommodation for three nights.",
+          "exampleMeaning": "Phí hội nghị đã bao gồm chỗ ở ba đêm."
+        },
+        {
+          "term": "expense report",
+          "partOfSpeech": "NOUN",
+          "meaning": "báo cáo chi phí",
+          "example": "Submit your expense report within five days of returning from your trip.",
+          "exampleMeaning": "Hãy nộp báo cáo chi phí trong vòng năm ngày sau khi đi công tác về."
+        },
+        {
+          "term": "per diem",
+          "partOfSpeech": "NOUN",
+          "meaning": "phụ cấp công tác theo ngày",
+          "example": "The per diem for trips to Singapore is 80 dollars.",
+          "exampleMeaning": "Phụ cấp công tác theo ngày cho chuyến đi Singapore là 80 đô la."
+        },
+        {
+          "term": "reimbursable",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "được hoàn trả",
+          "example": "Taxi fares to the airport are reimbursable.",
+          "exampleMeaning": "Tiền taxi ra sân bay được hoàn trả."
+        },
+        {
+          "term": "mileage",
+          "partOfSpeech": "NOUN",
+          "meaning": "số dặm đã đi, phụ cấp quãng đường",
+          "example": "Record your mileage if you drive your own car to the client's office.",
+          "exampleMeaning": "Hãy ghi lại số dặm bạn đi nếu bạn lái xe riêng đến văn phòng khách hàng."
+        },
+        {
+          "term": "shuttle",
+          "partOfSpeech": "NOUN",
+          "meaning": "xe đưa đón",
+          "example": "A free shuttle runs between the hotel and the convention center.",
+          "exampleMeaning": "Có xe đưa đón miễn phí chạy giữa khách sạn và trung tâm hội nghị."
+        },
+        {
+          "term": "conference call",
+          "partOfSpeech": "NOUN",
+          "meaning": "cuộc gọi hội nghị, cuộc họp qua điện thoại",
+          "example": "We have a conference call with the Tokyo office at 9 a.m.",
+          "exampleMeaning": "Chúng tôi có cuộc họp qua điện thoại với văn phòng Tokyo lúc 9 giờ sáng."
+        },
+        {
+          "term": "site visit",
+          "partOfSpeech": "NOUN",
+          "meaning": "chuyến khảo sát thực tế, chuyến thăm cơ sở",
+          "example": "The engineers made a site visit to the new data center.",
+          "exampleMeaning": "Các kỹ sư đã đến khảo sát thực tế trung tâm dữ liệu mới."
+        },
+        {
+          "term": "round-trip",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "khứ hồi",
+          "example": "A round-trip ticket to Da Nang costs about three million dong.",
+          "exampleMeaning": "Vé khứ hồi đi Đà Nẵng có giá khoảng ba triệu đồng."
+        },
+        {
+          "term": "layover",
+          "partOfSpeech": "NOUN",
+          "meaning": "thời gian quá cảnh, điểm dừng chờ",
+          "example": "There is a three-hour layover in Seoul.",
+          "exampleMeaning": "Có ba giờ quá cảnh ở Seoul."
+        },
+        {
+          "term": "transportation",
+          "partOfSpeech": "NOUN",
+          "meaning": "phương tiện đi lại, sự vận chuyển",
+          "example": "The company will provide transportation from the hotel to the conference center.",
+          "exampleMeaning": "Công ty sẽ bố trí phương tiện đưa đón từ khách sạn đến trung tâm hội nghị."
+        },
+        {
+          "term": "commute",
+          "partOfSpeech": "VERB",
+          "meaning": "đi làm hằng ngày, đi lại giữa nhà và nơi làm",
+          "example": "Many employees commute to the office by motorbike.",
+          "exampleMeaning": "Nhiều nhân viên đi làm bằng xe máy."
+        },
+        {
+          "term": "fare",
+          "partOfSpeech": "NOUN",
+          "meaning": "giá vé, tiền vé",
+          "example": "The taxi fare from the airport is about 200,000 dong.",
+          "exampleMeaning": "Giá taxi từ sân bay khoảng 200.000 đồng."
+        },
+        {
+          "term": "rental car",
+          "partOfSpeech": "NOUN",
+          "meaning": "xe thuê",
+          "example": "We booked a rental car for the three-day visit to the factory.",
+          "exampleMeaning": "Chúng tôi đã đặt một chiếc xe thuê cho chuyến thăm nhà máy ba ngày."
+        },
+        {
+          "term": "jet lag",
+          "partOfSpeech": "NOUN",
+          "meaning": "mệt mỏi do lệch múi giờ",
+          "example": "I still had jet lag on the first day of the conference.",
+          "exampleMeaning": "Tôi vẫn còn mệt do lệch múi giờ vào ngày đầu của hội nghị."
+        },
+        {
+          "term": "out-of-town",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "ở nơi khác, từ nơi khác đến",
+          "example": "We booked rooms for our out-of-town guests.",
+          "exampleMeaning": "Chúng tôi đã đặt phòng cho các vị khách từ nơi khác đến."
+        }
+      ]
+    },
+    {
+      "name": "Hội nghị & sự kiện",
+      "description": "Từ vựng về tổ chức hội nghị, hội chợ thương mại và sự kiện: địa điểm, đăng ký, diễn giả, gian hàng và nhà tài trợ.",
+      "words": [
+        {
+          "term": "venue",
+          "partOfSpeech": "NOUN",
+          "meaning": "địa điểm tổ chức",
+          "example": "The venue for the product launch has not been decided yet.",
+          "exampleMeaning": "Địa điểm tổ chức buổi ra mắt sản phẩm vẫn chưa được quyết định."
+        },
+        {
+          "term": "registration",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự đăng ký, quầy đăng ký",
+          "example": "Registration opens at 8 a.m. in the main lobby.",
+          "exampleMeaning": "Quầy đăng ký mở lúc 8 giờ sáng ở sảnh chính."
+        },
+        {
+          "term": "register",
+          "partOfSpeech": "VERB",
+          "meaning": "đăng ký",
+          "example": "More than 500 people have registered for the summit.",
+          "exampleMeaning": "Hơn 500 người đã đăng ký tham dự hội nghị thượng đỉnh."
+        },
+        {
+          "term": "keynote speech",
+          "partOfSpeech": "NOUN",
+          "meaning": "bài phát biểu chính, bài phát biểu khai mạc",
+          "example": "The CEO will give the keynote speech on the first morning.",
+          "exampleMeaning": "Giám đốc điều hành sẽ có bài phát biểu chính vào buổi sáng đầu tiên."
+        },
+        {
+          "term": "badge",
+          "partOfSpeech": "NOUN",
+          "meaning": "thẻ đeo, phù hiệu",
+          "example": "Please wear your badge at all times inside the venue.",
+          "exampleMeaning": "Vui lòng luôn đeo thẻ khi ở trong địa điểm tổ chức."
+        },
+        {
+          "term": "booth",
+          "partOfSpeech": "NOUN",
+          "meaning": "gian hàng, quầy",
+          "example": "Visit our booth to try the new app.",
+          "exampleMeaning": "Hãy ghé gian hàng của chúng tôi để dùng thử ứng dụng mới."
+        },
+        {
+          "term": "exhibitor",
+          "partOfSpeech": "NOUN",
+          "meaning": "đơn vị trưng bày, người triển lãm",
+          "example": "Over 120 exhibitors will display their products at the fair.",
+          "exampleMeaning": "Hơn 120 đơn vị trưng bày sẽ giới thiệu sản phẩm tại hội chợ."
+        },
+        {
+          "term": "sponsor",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà tài trợ",
+          "example": "Our company is a gold sponsor of the tech conference.",
+          "exampleMeaning": "Công ty chúng tôi là nhà tài trợ vàng của hội nghị công nghệ."
+        },
+        {
+          "term": "trade show",
+          "partOfSpeech": "NOUN",
+          "meaning": "hội chợ thương mại, triển lãm thương mại",
+          "example": "We met several new suppliers at the trade show in Singapore.",
+          "exampleMeaning": "Chúng tôi đã gặp vài nhà cung cấp mới tại hội chợ thương mại ở Singapore."
+        },
+        {
+          "term": "panel discussion",
+          "partOfSpeech": "NOUN",
+          "meaning": "buổi thảo luận chuyên đề",
+          "example": "The panel discussion on AI attracted a large audience.",
+          "exampleMeaning": "Buổi thảo luận chuyên đề về AI thu hút đông khán giả."
+        },
+        {
+          "term": "refreshments",
+          "partOfSpeech": "NOUN",
+          "meaning": "đồ ăn nhẹ và nước uống",
+          "example": "Refreshments will be served during the break.",
+          "exampleMeaning": "Đồ ăn nhẹ và nước uống sẽ được phục vụ trong giờ nghỉ."
+        },
+        {
+          "term": "catering",
+          "partOfSpeech": "NOUN",
+          "meaning": "dịch vụ ăn uống",
+          "example": "The catering for the workshop costs 150,000 dong per person.",
+          "exampleMeaning": "Dịch vụ ăn uống cho buổi hội thảo có giá 150.000 đồng mỗi người."
+        },
+        {
+          "term": "organizer",
+          "partOfSpeech": "NOUN",
+          "meaning": "người tổ chức, ban tổ chức",
+          "example": "The organizers sent all speakers a detailed program.",
+          "exampleMeaning": "Ban tổ chức đã gửi cho tất cả diễn giả một chương trình chi tiết."
+        },
+        {
+          "term": "convention",
+          "partOfSpeech": "NOUN",
+          "meaning": "hội nghị lớn, đại hội",
+          "example": "The annual software convention takes place in Da Nang.",
+          "exampleMeaning": "Hội nghị phần mềm thường niên diễn ra ở Đà Nẵng."
+        },
+        {
+          "term": "delegate",
+          "partOfSpeech": "NOUN",
+          "meaning": "đại biểu, người đại diện",
+          "example": "Delegates from ten countries attended the summit.",
+          "exampleMeaning": "Đại biểu từ mười quốc gia đã tham dự hội nghị thượng đỉnh."
+        },
+        {
+          "term": "turnout",
+          "partOfSpeech": "NOUN",
+          "meaning": "số người tham dự, lượng người đến",
+          "example": "The turnout for the job fair was higher than expected.",
+          "exampleMeaning": "Số người đến hội chợ việc làm cao hơn dự kiến."
+        },
+        {
+          "term": "banquet",
+          "partOfSpeech": "NOUN",
+          "meaning": "tiệc chiêu đãi, đại tiệc",
+          "example": "The conference ends with a banquet for all speakers.",
+          "exampleMeaning": "Hội nghị kết thúc bằng một bữa tiệc chiêu đãi cho tất cả diễn giả."
+        },
+        {
+          "term": "complimentary",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "miễn phí, tặng kèm",
+          "example": "All attendees receive a complimentary lunch.",
+          "exampleMeaning": "Tất cả người tham dự được tặng bữa trưa miễn phí."
+        },
+        {
+          "term": "host",
+          "partOfSpeech": "VERB",
+          "meaning": "đăng cai, tổ chức",
+          "example": "Hanoi will host the regional IT summit next year.",
+          "exampleMeaning": "Hà Nội sẽ đăng cai hội nghị IT khu vực vào năm tới."
+        },
+        {
+          "term": "seminar",
+          "partOfSpeech": "NOUN",
+          "meaning": "hội thảo chuyên đề",
+          "example": "She led a seminar on cloud security.",
+          "exampleMeaning": "Cô ấy dẫn dắt một buổi hội thảo chuyên đề về bảo mật đám mây."
+        }
+      ]
+    }
+  ],
+  "tenses": [],
+  "grammar": [
+    {
+      "title": "Thể nhờ bảo have/get something done (Causative have and get)",
+      "formula": "have / get + O vật + V3 | have + O người + V nguyên mẫu | get + O người + to V",
+      "description": "Thể nhờ bảo diễn tả việc nhờ hoặc thuê người khác làm việc gì cho mình. Khi tân ngữ là vật được làm, ta dùng have hoặc get + vật + V3; khi tân ngữ là người làm, dùng have + người + V nguyên mẫu hoặc get + người + to V.",
+      "example": "I had my travel documents checked by the HR team.\n(Tôi đã nhờ nhóm nhân sự kiểm tra giấy tờ đi công tác.)",
+      "details": "## Tân ngữ là vật: have/get + O + V3\n| have / get + something + V3 (+ by someone)\n- Nhấn mạnh kết quả, không quan trọng ai làm\n> We are having the conference badges printed this week.\n= Chúng tôi đang cho in thẻ hội nghị trong tuần này.\n> You should get your expense report approved before Friday.\n= Bạn nên nhờ duyệt báo cáo chi phí trước thứ Sáu.\n## Tân ngữ là người: have + O + V nguyên mẫu\n| have + someone + V nguyên mẫu\n> I'll have my assistant book a shuttle to the venue.\n= Tôi sẽ nhờ trợ lý đặt xe đưa đón đến địa điểm tổ chức.\n## Tân ngữ là người: get + O + to V\n| get + someone + to V\n> Can you get the organizer to send us the itinerary?\n= Bạn có thể nhờ ban tổ chức gửi cho chúng ta lịch trình không?\n## Chia thì ở have/get\n- have/get chia theo thì của câu: had ... done, will have ... done, is having ... done\n- Có thể đứng sau must, need to, should: need to have the car repaired\n> We need to have the rental car cleaned before we return it.\n= Chúng ta cần cho rửa xe thuê trước khi trả.\n## Lỗi thường gặp\n1. Sai: I had my report check → Đúng: I had my report checked\n2. Sai: She got the organizer send the list → Đúng: She got the organizer to send the list\n3. Sai: We had the assistant to book the hotel → Đúng: We had the assistant book the hotel\n4. Phân biệt với bị động thường: The report was checked là bị động, còn I had the report checked là nhờ người khác làm\n## Mẹo làm bài TOEIC\n1. Thấy have/has/had/get + danh từ chỉ vật + ___ → chọn V3\n2. Thấy have + người + ___ → chọn V nguyên mẫu ; get + người + ___ → chọn to V\n3. Hỏi chính mình: tân ngữ tự làm hành động hay được làm? Được làm → V3\n4. Câu có by + người sau chỗ trống → gần như chắc chắn là V3\n## Ghi nhớ nhanh\n| have / get + vật + V3\n| have + người + V nguyên mẫu\n| get + người + to V"
+    },
+    {
+      "title": "Chỉ mục đích so that, in order to, so as to (Purpose clauses)",
+      "formula": "in order to / so as to / to + V nguyên mẫu | so that + S + can / will / could / would + V | in order not to / so as not to + V",
+      "description": "Dùng in order to, so as to hoặc to + V để nói mục đích khi hai vế cùng chủ ngữ. Dùng so that + mệnh đề có can, will, could, would khi cần một chủ ngữ mới hoặc nói về khả năng.",
+      "example": "We booked the shuttle early so that all delegates could arrive on time.\n(Chúng tôi đặt xe đưa đón sớm để tất cả đại biểu có thể đến đúng giờ.)",
+      "details": "## In order to, so as to + V\n| S + V + in order to / so as to + V nguyên mẫu\n- Trang trọng hơn to + V, hay gặp trong email và thông báo\n> Please register online in order to receive your badge.\n= Vui lòng đăng ký trực tuyến để nhận thẻ tham dự.\n## Dạng phủ định\n| in order not to / so as not to + V\n- not đứng ngay trước to\n> Leave early so as not to miss the keynote speech.\n= Hãy đi sớm để không lỡ bài phát biểu chính.\n## So that + mệnh đề\n| S + V + so that + S + can / will + V khi câu ở hiện tại hoặc tương lai\n| S + V quá khứ + so that + S + could / would + V\n- Dùng khi chủ ngữ hai vế khác nhau\n> We sent the itinerary early so that the delegates could plan their trip.\n= Chúng tôi gửi lịch trình sớm để các đại biểu có thể lên kế hoạch cho chuyến đi.\n> I'll keep all my taxi slips so that the company can reimburse me.\n= Tôi sẽ giữ tất cả hóa đơn taxi để công ty có thể hoàn tiền cho tôi.\n## Phân biệt với for\n| for + N: for the conference, for a meeting\n| to + V: to attend the conference\n- Không dùng for + V nguyên mẫu để chỉ mục đích\n## Lỗi thường gặp\n1. Sai: in order to attending → Đúng: in order to attend\n2. Thiếu modal: so that we attend → nên dùng so that we can attend\n3. Sai: I came here for meet the sponsor → Đúng: I came here to meet the sponsor\n4. Sai: in order that to save money → Đúng: in order to save money\n## Mẹo làm bài TOEIC\n1. Sau chỗ trống là V nguyên mẫu → in order to hoặc so as to ; sau chỗ trống là S + can/could → so that\n2. Đáp án gồm so that, in order to, because, for: xem ngay sau chỗ trống là động từ, mệnh đề hay danh từ\n3. Sau in order to luôn là V nguyên mẫu, không phải V-ing hay V3\n4. Trong mệnh đề so that hay có can hoặc could: chọn đáp án có modal\n## Ghi nhớ nhanh\n| in order to / so as to + V\n| so that + S + can / could + V\n| for + N ; to + V"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Ms. Ito had the travel agency ___ her flight to Osaka.",
+      "options": [
+        "change",
+        "changed",
+        "to change",
+        "changing"
+      ],
+      "answer": 0,
+      "explanation": "have + người + V nguyên mẫu: had the travel agency change = nhờ đại lý du lịch đổi chuyến bay. to change dùng sau get, không dùng sau have."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Please get your expense report ___ by your manager before you submit it to finance.",
+      "options": [
+        "approve",
+        "approved",
+        "to approve",
+        "approving"
+      ],
+      "answer": 1,
+      "explanation": "get + vật + V3: báo cáo chi phí được quản lý duyệt, lại có by your manager phía sau → approved."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The organizers opened a second entrance ___ reduce waiting times at registration.",
+      "options": [
+        "so that",
+        "in order to",
+        "because",
+        "for"
+      ],
+      "answer": 1,
+      "explanation": "Sau chỗ trống là động từ nguyên mẫu reduce → in order to. so that và because cần mệnh đề S + V, for không đi với V nguyên mẫu."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "We booked a shuttle for the delegates ___ they could reach the venue on time.",
+      "options": [
+        "in order to",
+        "so as to",
+        "so that",
+        "for"
+      ],
+      "answer": 2,
+      "explanation": "Sau chỗ trống là mệnh đề có chủ ngữ mới they và could → so that. in order to và so as to phải đi với V nguyên mẫu."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Employees on business trips receive a daily ___ to cover meals and local transportation.",
+      "options": [
+        "per diem",
+        "layover",
+        "turnout",
+        "booth"
+      ],
+      "answer": 0,
+      "explanation": "per diem = phụ cấp công tác theo ngày, dùng để chi tiền ăn và đi lại. Các danh từ còn lại không hợp nghĩa."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Mileage is ___ only if you use your own car for a site visit.",
+      "options": [
+        "reimbursable",
+        "reimburse",
+        "reimbursement",
+        "reimbursing"
+      ],
+      "answer": 0,
+      "explanation": "Sau be cần tính từ mô tả chủ ngữ Mileage → reimbursable = được hoàn trả. reimburse là động từ, reimbursement là danh từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Who is organizing the shuttle to the convention center?",
+      "options": [
+        "Ms. Kim from the events team.",
+        "It's well organized.",
+        "About twenty minutes."
+      ],
+      "answer": 0,
+      "explanation": "Câu hỏi Who → trả lời bằng người. It's well organized lặp từ organize để gây nhiễu, About twenty minutes trả lời How long."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Did you submit your expense report?",
+      "options": [
+        "The report was long.",
+        "Not yet, I'm still collecting my taxi slips.",
+        "It's an expensive trip."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi Yes/No → Not yet kèm lý do là câu trả lời hợp lý. Câu đầu lặp từ report, expensive gần âm với expense để gây nhiễu."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Where is the sponsor booth located?",
+      "options": [
+        "Yes, they sponsored it.",
+        "Ten thousand dollars.",
+        "Near the main entrance."
+      ],
+      "answer": 2,
+      "explanation": "Câu hỏi Where → trả lời bằng nơi chốn: Near the main entrance. Yes không trả lời câu hỏi Wh, Ten thousand dollars trả lời How much."
+    }
+  ]
+}

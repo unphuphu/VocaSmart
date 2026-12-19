@@ -1,0 +1,442 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 25,
+  "topics": [
+    {
+      "name": "Tuyển dụng & phỏng vấn",
+      "description": "Từ vựng về quy trình tuyển dụng, hồ sơ ứng tuyển và buổi phỏng vấn, gồm các cặp từ loại hay gặp trong Part 5.",
+      "words": [
+        {
+          "term": "applicant",
+          "partOfSpeech": "NOUN",
+          "meaning": "người nộp đơn, ứng viên",
+          "example": "We received more than 50 applicants for the backend developer position.",
+          "exampleMeaning": "Chúng tôi nhận được hơn 50 người nộp đơn cho vị trí lập trình viên backend."
+        },
+        {
+          "term": "recruiter",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà tuyển dụng, chuyên viên tuyển dụng",
+          "example": "A recruiter from a tech company contacted me last week.",
+          "exampleMeaning": "Một chuyên viên tuyển dụng từ một công ty công nghệ đã liên hệ tôi tuần trước."
+        },
+        {
+          "term": "job opening",
+          "partOfSpeech": "NOUN",
+          "meaning": "vị trí tuyển dụng, việc làm đang tuyển",
+          "example": "There are three job openings in our data team.",
+          "exampleMeaning": "Có ba vị trí đang tuyển trong nhóm dữ liệu của chúng tôi."
+        },
+        {
+          "term": "candidate",
+          "partOfSpeech": "NOUN",
+          "meaning": "ứng viên",
+          "example": "The hiring manager will interview three candidates this afternoon.",
+          "exampleMeaning": "Quản lý tuyển dụng sẽ phỏng vấn ba ứng viên chiều nay."
+        },
+        {
+          "term": "qualification",
+          "partOfSpeech": "NOUN",
+          "meaning": "bằng cấp, trình độ chuyên môn",
+          "example": "Candidates must have a degree in computer science or equivalent qualifications.",
+          "exampleMeaning": "Ứng viên phải có bằng khoa học máy tính hoặc trình độ tương đương."
+        },
+        {
+          "term": "qualified",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "đủ tiêu chuẩn, có năng lực",
+          "example": "We are looking for a qualified developer with five years of Java experience.",
+          "exampleMeaning": "Chúng tôi đang tìm một lập trình viên đủ năng lực với năm năm kinh nghiệm Java."
+        },
+        {
+          "term": "resume",
+          "partOfSpeech": "NOUN",
+          "meaning": "sơ yếu lý lịch, CV",
+          "example": "Please send your resume and a cover letter to the HR department.",
+          "exampleMeaning": "Vui lòng gửi CV và thư xin việc đến phòng nhân sự."
+        },
+        {
+          "term": "interviewer",
+          "partOfSpeech": "NOUN",
+          "meaning": "người phỏng vấn",
+          "example": "The interviewer asked me to explain a recent project.",
+          "exampleMeaning": "Người phỏng vấn yêu cầu tôi giải thích một dự án gần đây."
+        },
+        {
+          "term": "job description",
+          "partOfSpeech": "NOUN",
+          "meaning": "bản mô tả công việc",
+          "example": "Please read the job description carefully before you apply.",
+          "exampleMeaning": "Vui lòng đọc kỹ bản mô tả công việc trước khi ứng tuyển."
+        },
+        {
+          "term": "recruit",
+          "partOfSpeech": "VERB",
+          "meaning": "tuyển dụng, tuyển mộ",
+          "example": "We recruit most of our interns from local universities.",
+          "exampleMeaning": "Chúng tôi tuyển phần lớn thực tập sinh từ các trường đại học địa phương."
+        },
+        {
+          "term": "recruitment",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự tuyển dụng, công tác tuyển dụng",
+          "example": "The recruitment process usually takes about four weeks.",
+          "exampleMeaning": "Quy trình tuyển dụng thường mất khoảng bốn tuần."
+        },
+        {
+          "term": "vacancy",
+          "partOfSpeech": "NOUN",
+          "meaning": "vị trí còn trống, chỗ trống",
+          "example": "There is a vacancy for a QA tester in our Hanoi office.",
+          "exampleMeaning": "Có một vị trí kiểm thử viên còn trống ở văn phòng Hà Nội của chúng tôi."
+        },
+        {
+          "term": "requirement",
+          "partOfSpeech": "NOUN",
+          "meaning": "yêu cầu, điều kiện bắt buộc",
+          "example": "Fluency in English is a requirement for this position.",
+          "exampleMeaning": "Thành thạo tiếng Anh là yêu cầu bắt buộc cho vị trí này."
+        },
+        {
+          "term": "experienced",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "có kinh nghiệm, dày dạn",
+          "example": "We need an experienced project manager to lead the new team.",
+          "exampleMeaning": "Chúng tôi cần một quản lý dự án có kinh nghiệm để dẫn dắt nhóm mới."
+        },
+        {
+          "term": "reference",
+          "partOfSpeech": "NOUN",
+          "meaning": "người giới thiệu, thư giới thiệu, sự tham khảo",
+          "example": "Please provide two references from your previous employers.",
+          "exampleMeaning": "Vui lòng cung cấp hai người giới thiệu từ các nơi bạn từng làm việc."
+        },
+        {
+          "term": "be responsible for",
+          "partOfSpeech": "PHRASE",
+          "meaning": "chịu trách nhiệm về",
+          "example": "The successful candidate will be responsible for maintaining our payment system.",
+          "exampleMeaning": "Ứng viên trúng tuyển sẽ chịu trách nhiệm bảo trì hệ thống thanh toán của chúng tôi."
+        },
+        {
+          "term": "cover letter",
+          "partOfSpeech": "NOUN",
+          "meaning": "thư xin việc",
+          "example": "A short cover letter helps the recruiter understand your goals.",
+          "exampleMeaning": "Một lá thư xin việc ngắn giúp nhà tuyển dụng hiểu mục tiêu của bạn."
+        },
+        {
+          "term": "shortlist",
+          "partOfSpeech": "VERB",
+          "meaning": "đưa vào danh sách rút gọn, chọn vào vòng trong",
+          "example": "Only five applicants were shortlisted for the final interview.",
+          "exampleMeaning": "Chỉ năm ứng viên được chọn vào vòng phỏng vấn cuối."
+        },
+        {
+          "term": "impressive",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "ấn tượng, gây ấn tượng",
+          "example": "Her portfolio of mobile apps was very impressive.",
+          "exampleMeaning": "Bộ sưu tập ứng dụng di động của cô ấy rất ấn tượng."
+        },
+        {
+          "term": "probationary period",
+          "partOfSpeech": "NOUN",
+          "meaning": "thời gian thử việc",
+          "example": "New employees have a two-month probationary period.",
+          "exampleMeaning": "Nhân viên mới có thời gian thử việc hai tháng."
+        }
+      ]
+    },
+    {
+      "name": "Lương thưởng & phúc lợi",
+      "description": "Từ vựng về lương, hoa hồng, nghỉ phép, bảo hiểm, khấu trừ và các chế độ phúc lợi của nhân viên.",
+      "words": [
+        {
+          "term": "paycheck",
+          "partOfSpeech": "NOUN",
+          "meaning": "phiếu lương, tiền lương mỗi kỳ",
+          "example": "Employees receive their paycheck on the last Friday of each month.",
+          "exampleMeaning": "Nhân viên nhận lương vào thứ Sáu cuối cùng của mỗi tháng."
+        },
+        {
+          "term": "wage",
+          "partOfSpeech": "NOUN",
+          "meaning": "tiền công, lương theo giờ",
+          "example": "The minimum wage will increase next year.",
+          "exampleMeaning": "Lương tối thiểu sẽ tăng vào năm tới."
+        },
+        {
+          "term": "commission",
+          "partOfSpeech": "NOUN",
+          "meaning": "tiền hoa hồng, ủy ban",
+          "example": "Our sales staff earn a commission on every contract they close.",
+          "exampleMeaning": "Nhân viên kinh doanh của chúng tôi nhận hoa hồng trên mỗi hợp đồng họ chốt."
+        },
+        {
+          "term": "benefit",
+          "partOfSpeech": "NOUN",
+          "meaning": "phúc lợi, lợi ích",
+          "example": "Our benefits include health insurance and free English classes.",
+          "exampleMeaning": "Phúc lợi của chúng tôi bao gồm bảo hiểm sức khỏe và lớp tiếng Anh miễn phí."
+        },
+        {
+          "term": "compensation",
+          "partOfSpeech": "NOUN",
+          "meaning": "chế độ đãi ngộ, thù lao, tiền bồi thường",
+          "example": "The compensation package includes a base wage, bonuses and stock options.",
+          "exampleMeaning": "Gói đãi ngộ bao gồm lương cơ bản, thưởng và quyền chọn cổ phiếu."
+        },
+        {
+          "term": "perk",
+          "partOfSpeech": "NOUN",
+          "meaning": "đặc quyền, phúc lợi thêm",
+          "example": "Free parking is one of the perks of working here.",
+          "exampleMeaning": "Đỗ xe miễn phí là một trong những đặc quyền khi làm việc ở đây."
+        },
+        {
+          "term": "performance review",
+          "partOfSpeech": "NOUN",
+          "meaning": "buổi đánh giá hiệu quả công việc",
+          "example": "Your performance review is scheduled for next Thursday.",
+          "exampleMeaning": "Buổi đánh giá hiệu quả công việc của bạn được lên lịch vào thứ Năm tới."
+        },
+        {
+          "term": "promote",
+          "partOfSpeech": "VERB",
+          "meaning": "thăng chức, quảng bá",
+          "example": "Mr. Tanaka was promoted to head of the IT department.",
+          "exampleMeaning": "Ông Tanaka được thăng chức làm trưởng phòng IT."
+        },
+        {
+          "term": "annual leave",
+          "partOfSpeech": "NOUN",
+          "meaning": "nghỉ phép năm",
+          "example": "Full-time employees receive 12 days of annual leave per year.",
+          "exampleMeaning": "Nhân viên toàn thời gian được 12 ngày nghỉ phép năm mỗi năm."
+        },
+        {
+          "term": "sick leave",
+          "partOfSpeech": "NOUN",
+          "meaning": "nghỉ ốm",
+          "example": "Please inform your team leader before taking sick leave.",
+          "exampleMeaning": "Vui lòng báo cho trưởng nhóm trước khi nghỉ ốm."
+        },
+        {
+          "term": "health insurance",
+          "partOfSpeech": "NOUN",
+          "meaning": "bảo hiểm y tế, bảo hiểm sức khỏe",
+          "example": "The company pays for health insurance for all permanent staff.",
+          "exampleMeaning": "Công ty chi trả bảo hiểm y tế cho toàn bộ nhân viên chính thức."
+        },
+        {
+          "term": "pension",
+          "partOfSpeech": "NOUN",
+          "meaning": "lương hưu, quỹ hưu trí",
+          "example": "Part of your wage goes into a pension plan every month.",
+          "exampleMeaning": "Một phần tiền lương của bạn được đóng vào quỹ hưu trí mỗi tháng."
+        },
+        {
+          "term": "payroll",
+          "partOfSpeech": "NOUN",
+          "meaning": "bảng lương, bộ phận tính lương",
+          "example": "Please contact payroll if your paycheck is incorrect.",
+          "exampleMeaning": "Vui lòng liên hệ bộ phận tính lương nếu phiếu lương của bạn bị sai."
+        },
+        {
+          "term": "deduction",
+          "partOfSpeech": "NOUN",
+          "meaning": "khoản khấu trừ, sự khấu trừ",
+          "example": "Tax and insurance deductions are listed on your payslip.",
+          "exampleMeaning": "Các khoản khấu trừ thuế và bảo hiểm được liệt kê trên phiếu lương của bạn."
+        },
+        {
+          "term": "incentive",
+          "partOfSpeech": "NOUN",
+          "meaning": "khoản khuyến khích, động lực",
+          "example": "The company offers a cash incentive to employees who pass the TOEIC test.",
+          "exampleMeaning": "Công ty có khoản thưởng khuyến khích cho nhân viên thi đỗ TOEIC."
+        },
+        {
+          "term": "be entitled to",
+          "partOfSpeech": "PHRASE",
+          "meaning": "được hưởng, có quyền được",
+          "example": "After one year, you are entitled to an extra day of leave.",
+          "exampleMeaning": "Sau một năm, bạn được hưởng thêm một ngày phép."
+        },
+        {
+          "term": "eligible",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "đủ điều kiện, đủ tư cách",
+          "example": "Only full-time employees are eligible for the year-end reward.",
+          "exampleMeaning": "Chỉ nhân viên toàn thời gian mới đủ điều kiện nhận thưởng cuối năm."
+        },
+        {
+          "term": "eligibility",
+          "partOfSpeech": "NOUN",
+          "meaning": "tính đủ điều kiện, tư cách",
+          "example": "Check the HR portal to confirm your eligibility for remote work.",
+          "exampleMeaning": "Hãy kiểm tra cổng nhân sự để xác nhận bạn có đủ điều kiện làm việc từ xa không."
+        },
+        {
+          "term": "reimburse",
+          "partOfSpeech": "VERB",
+          "meaning": "hoàn trả, bồi hoàn chi phí",
+          "example": "The company will reimburse you for the cost of the certification exam.",
+          "exampleMeaning": "Công ty sẽ hoàn trả cho bạn chi phí kỳ thi chứng chỉ."
+        },
+        {
+          "term": "allowance",
+          "partOfSpeech": "NOUN",
+          "meaning": "phụ cấp, trợ cấp",
+          "example": "Staff receive a monthly lunch allowance of 900,000 dong.",
+          "exampleMeaning": "Nhân viên nhận phụ cấp ăn trưa 900.000 đồng mỗi tháng."
+        }
+      ]
+    }
+  ],
+  "tenses": [],
+  "grammar": [
+    {
+      "title": "Từ loại và hậu tố nhận biết (Word forms and suffixes)",
+      "formula": "a/the/my + (ADJ) + NOUN | ADJ + NOUN | be + ADJ | ADV + VERB | ADV + ADJ",
+      "description": "Nhận biết danh từ, động từ, tính từ, trạng từ qua hậu tố và vị trí trong câu. Đây là dạng câu hỏi xuất hiện nhiều nhất trong TOEIC Part 5.",
+      "example": "The applicant gave an impressive presentation.\n(Ứng viên đã có một bài thuyết trình ấn tượng.)",
+      "details": "## Hậu tố danh từ\n| -tion / -sion / -ment / -ance / -ence / -ity / -ness → DANH TỪ\n| -er / -or / -ant / -ee / -ist → danh từ chỉ NGƯỜI\n- Ví dụ: qualification, recruitment, performance, eligibility → vật, việc; applicant, recruiter, interviewer → người\n> The recruitment of new staff will begin next month.\n= Việc tuyển dụng nhân viên mới sẽ bắt đầu vào tháng tới.\n## Hậu tố tính từ và trạng từ\n| -ive / -able / -ible / -ful / -al / -ous / -ent → TÍNH TỪ\n| tính từ + -ly → TRẠNG TỪ\n- Ví dụ: impressive, eligible, successful, financial, various, efficient\n- effective → effectively, careful → carefully, successful → successfully\n> The new payroll system works effectively.\n= Hệ thống tính lương mới hoạt động hiệu quả.\n## Hậu tố động từ\n| -ize / -ise / -ify / -en / -ate → ĐỘNG TỪ\n- Ví dụ: organize, simplify, strengthen, evaluate\n## Quy tắc vị trí\n| a / an / the / my / their + (ADJ) + NOUN\n| be / become / seem / remain + ADJ\n| ADV + VERB hoặc VERB + tân ngữ + ADV\n| very / highly / extremely + ADJ\n- Sau mạo từ hoặc tính từ sở hữu mà chưa có danh từ → cần DANH TỪ\n- Đứng trước danh từ để mô tả nó → cần TÍNH TỪ\n- Bổ nghĩa cho động từ, tính từ hoặc cả câu → cần TRẠNG TỪ\n> Our team carefully reviewed every resume.\n= Nhóm chúng tôi đã xem xét cẩn thận mọi CV.\n> She is highly qualified for the position.\n= Cô ấy có trình độ rất phù hợp cho vị trí này.\n> We were impressed by the candidate's experience with cloud systems.\n= Chúng tôi ấn tượng với kinh nghiệm của ứng viên về hệ thống đám mây.\n## Lỗi thường gặp\n1. Sai: an impress candidate → Đúng: an impressive candidate\n2. Sai: She works very effective → Đúng: She works very effectively\n3. Nhầm người và vật: Sai: The recruitment called me → Đúng: The recruiter called me\n4. Một số từ đuôi -ly là tính từ, không phải trạng từ: friendly, costly, timely, likely\n## Mẹo làm bài TOEIC\n1. Nếu 4 đáp án cùng gốc từ như apply, applicant, application, applicable → đây là câu từ loại, chỉ cần nhìn từ ngay trước và ngay sau chỗ trống\n2. the/a/my + ___ + giới từ hoặc động từ → chọn danh từ\n3. ___ + danh từ → tính từ ; be + ___ → tính từ\n4. Câu đã đủ chủ ngữ, động từ, tân ngữ → chỗ trống gần như chắc chắn là trạng từ\n5. Giữa danh từ chỉ người và chỉ vật, xem động từ đi kèm: chỉ người mới submit, call, apply\n## Ghi nhớ nhanh\n| a/the/my + ___ → N ; ___ + N → Adj\n| be + ___ → Adj ; ___ + V hoặc Adj → Adv\n| -tion -ment -ance -ity → N ; -ive -able -ful -al → Adj ; -ly → Adv ; -ize -ify → V"
+    },
+    {
+      "title": "Hòa hợp chủ ngữ và động từ (Subject-verb agreement)",
+      "formula": "each/every + N số ít + V số ít | the number of + N số nhiều + V số ít | a number of + N số nhiều + V số nhiều | one of + N số nhiều + V số ít",
+      "description": "Động từ phải chia theo chủ ngữ chính, không theo danh từ đứng gần nó nhất. TOEIC Part 5 hay gài các cụm each, every, the number of, one of và cụm giới từ chen giữa chủ ngữ và động từ.",
+      "example": "The number of applicants has doubled this year.\n(Số lượng ứng viên đã tăng gấp đôi trong năm nay.)",
+      "details": "## Each, every – luôn số ít\n| each / every + N số ít + V số ít\n| each of + the/my + N số nhiều + V số ít\n> Every candidate receives a job description before the interview.\n= Mỗi ứng viên đều nhận bản mô tả công việc trước buổi phỏng vấn.\n> Each of the recruiters has a list of shortlisted applicants.\n= Mỗi chuyên viên tuyển dụng đều có một danh sách ứng viên vào vòng trong.\n## The number of và a number of\n| the number of + N số nhiều + V số ít → con số, số lượng\n| a number of + N số nhiều + V số nhiều → nhiều, một số\n> The number of job openings has increased since January.\n= Số lượng vị trí tuyển dụng đã tăng kể từ tháng Một.\n> A number of employees are eligible for the new allowance.\n= Nhiều nhân viên đủ điều kiện nhận khoản phụ cấp mới.\n## One of + N số nhiều + V số ít\n| one of the + N số nhiều + V số ít\n> One of our perks is free health insurance.\n= Một trong những phúc lợi của chúng tôi là bảo hiểm y tế miễn phí.\n## Cụm chen giữa chủ ngữ và động từ\n- Bỏ qua cụm giới từ of..., with..., in... hoặc mệnh đề who/which để tìm chủ ngữ chính\n- along with, as well as, together with không làm chủ ngữ thành số nhiều\n> The list of qualified candidates is on the HR portal.\n= Danh sách ứng viên đủ tiêu chuẩn có trên cổng nhân sự.\n> The manager, along with two recruiters, interviews every applicant.\n= Quản lý cùng với hai chuyên viên tuyển dụng phỏng vấn mọi ứng viên.\n## Danh từ tập hợp\n| committee / team / department / company + V số ít khi nói cả nhóm như một đơn vị\n- people và police luôn đi với động từ số nhiều\n> The hiring committee meets every Thursday.\n= Hội đồng tuyển dụng họp vào mỗi thứ Năm.\n## Lỗi thường gặp\n1. Sai: Every employees receive a paycheck → Đúng: Every employee receives a paycheck\n2. Sai: The number of perks are limited → Đúng: The number of perks is limited\n3. Sai: One of the candidates have experience → Đúng: One of the candidates has experience\n4. Chia theo danh từ gần nhất: Sai: The cost of the benefits are high → Đúng: The cost of the benefits is high\n## Mẹo làm bài TOEIC\n1. Khi 4 đáp án là cùng một động từ ở các dạng is/are, has/have, có -s hoặc không -s → câu hỏi hòa hợp chủ ngữ\n2. Gạch bỏ cụm of + N, with + N, mệnh đề who/which để tìm chủ ngữ thật\n3. Thấy the number of → động từ số ít ; thấy a number of → động từ số nhiều\n4. Thấy each, every, one of → động từ số ít\n5. Đáp án đúng phải hợp cả số và thì của câu\n## Ghi nhớ nhanh\n| each / every / one of / the number of → V số ít\n| a number of + N số nhiều → V số nhiều\n| N + of + N → chia theo danh từ đầu tiên"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Ms. Park gave an ___ presentation during her second interview.",
+      "options": [
+        "impress",
+        "impressive",
+        "impression",
+        "impressively"
+      ],
+      "answer": 1,
+      "explanation": "Sau mạo từ an và trước danh từ presentation cần một tính từ → impressive. impression là danh từ, impressively là trạng từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "All ___ must submit their documents before the deadline.",
+      "options": [
+        "applies",
+        "applicable",
+        "applications",
+        "applicants"
+      ],
+      "answer": 3,
+      "explanation": "Chỗ trống làm chủ ngữ nên cần danh từ. Chủ ngữ phải là người vì tự submit their documents → applicants = các ứng viên."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The number of job openings in the IT department ___ risen sharply this year.",
+      "options": [
+        "have",
+        "has",
+        "having",
+        "to have"
+      ],
+      "answer": 1,
+      "explanation": "Chủ ngữ là the number of = số lượng, luôn đi với động từ số ít → has risen. Không chia theo job openings."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "One of the new perks ___ a free gym membership for all full-time employees.",
+      "options": [
+        "include",
+        "including",
+        "includes",
+        "are including"
+      ],
+      "answer": 2,
+      "explanation": "one of + danh từ số nhiều → động từ chia số ít theo one: includes. include và are including là dạng số nhiều, including không làm được động từ chính."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Only full-time staff are ___ for the annual performance award.",
+      "options": [
+        "eligibility",
+        "eligible",
+        "eligibilities",
+        "electing"
+      ],
+      "answer": 1,
+      "explanation": "Sau be cần tính từ; cụm be eligible for = đủ điều kiện nhận. eligibility là danh từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "The company will ___ employees for travel costs related to training courses.",
+      "options": [
+        "refer",
+        "recruit",
+        "reimburse",
+        "require"
+      ],
+      "answer": 2,
+      "explanation": "Cấu trúc reimburse someone for something = hoàn trả cho ai chi phí gì. Các động từ còn lại không đi với for travel costs theo nghĩa này."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Who is responsible for recruiting new developers?",
+      "options": [
+        "Ms. Chen in HR.",
+        "Yes, they're new.",
+        "By next Monday."
+      ],
+      "answer": 0,
+      "explanation": "Câu hỏi Who → trả lời bằng người. Yes không trả lời câu hỏi Wh, By next Monday trả lời câu hỏi When."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Have you sent your resume to the recruiter?",
+      "options": [
+        "She's a new recruit.",
+        "Yes, this morning.",
+        "At the front entrance."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi Yes/No → Yes, this morning là hợp lý. recruit là bẫy từ gần giống recruiter; At the front entrance trả lời Where."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "When will I receive my first paycheck?",
+      "options": [
+        "A check for the lunch.",
+        "Yes, it was paid.",
+        "On the 25th of next month."
+      ],
+      "answer": 2,
+      "explanation": "Câu hỏi When → cần mốc thời gian: On the 25th of next month. A check lặp âm của paycheck để gây nhiễu, Yes không trả lời câu hỏi Wh."
+    }
+  ]
+}

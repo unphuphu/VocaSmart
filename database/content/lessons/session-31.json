@@ -1,0 +1,442 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 31,
+  "topics": [
+    {
+      "name": "Tài chính & ngân sách",
+      "description": "Từ vựng về ngân sách, chi phí, doanh thu, lợi nhuận, đầu tư và phê duyệt chi tiêu trong doanh nghiệp.",
+      "words": [
+        {
+          "term": "budget",
+          "partOfSpeech": "NOUN",
+          "meaning": "ngân sách",
+          "example": "The marketing budget for next year has been approved.",
+          "exampleMeaning": "Ngân sách marketing cho năm tới đã được phê duyệt."
+        },
+        {
+          "term": "allocate",
+          "partOfSpeech": "VERB",
+          "meaning": "phân bổ",
+          "example": "We allocated 30 percent of the budget to cloud services.",
+          "exampleMeaning": "Chúng tôi đã phân bổ 30% ngân sách cho dịch vụ đám mây."
+        },
+        {
+          "term": "expense",
+          "partOfSpeech": "NOUN",
+          "meaning": "chi phí, khoản chi",
+          "example": "Travel expenses must be approved by your manager.",
+          "exampleMeaning": "Chi phí đi lại phải được quản lý của bạn phê duyệt."
+        },
+        {
+          "term": "expenditure",
+          "partOfSpeech": "NOUN",
+          "meaning": "tổng chi tiêu, khoản chi tiêu",
+          "example": "Expenditure on IT hardware rose by 15 percent this year.",
+          "exampleMeaning": "Chi tiêu cho phần cứng IT đã tăng 15% trong năm nay."
+        },
+        {
+          "term": "revenue",
+          "partOfSpeech": "NOUN",
+          "meaning": "doanh thu",
+          "example": "Our annual revenue has reached two million dollars.",
+          "exampleMeaning": "Doanh thu hằng năm của chúng tôi đã đạt hai triệu đô la."
+        },
+        {
+          "term": "profit",
+          "partOfSpeech": "NOUN",
+          "meaning": "lợi nhuận",
+          "example": "The company made a profit for the first time in three years.",
+          "exampleMeaning": "Công ty có lãi lần đầu tiên sau ba năm."
+        },
+        {
+          "term": "profitable",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "có lãi, sinh lời",
+          "example": "The new subscription service has been very profitable.",
+          "exampleMeaning": "Dịch vụ thuê bao mới đã mang lại nhiều lợi nhuận."
+        },
+        {
+          "term": "loss",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự thua lỗ, sự mất mát",
+          "example": "The Da Nang office reported a loss of $200,000 last year.",
+          "exampleMeaning": "Văn phòng Đà Nẵng báo lỗ 200.000 đô la vào năm ngoái."
+        },
+        {
+          "term": "cost-effective",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "tiết kiệm chi phí, hiệu quả về chi phí",
+          "example": "Moving to the cloud is more cost-effective than buying new servers.",
+          "exampleMeaning": "Chuyển lên đám mây tiết kiệm chi phí hơn so với mua máy chủ mới."
+        },
+        {
+          "term": "financial",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "thuộc về tài chính",
+          "example": "The financial report will be published next week.",
+          "exampleMeaning": "Báo cáo tài chính sẽ được công bố vào tuần tới."
+        },
+        {
+          "term": "fiscal year",
+          "partOfSpeech": "NOUN",
+          "meaning": "năm tài chính",
+          "example": "Our fiscal year ends on March 31.",
+          "exampleMeaning": "Năm tài chính của chúng tôi kết thúc vào ngày 31 tháng 3."
+        },
+        {
+          "term": "projected",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "dự kiến, theo dự báo",
+          "example": "Projected revenue for next year is three million dollars.",
+          "exampleMeaning": "Doanh thu dự kiến cho năm tới là ba triệu đô la."
+        },
+        {
+          "term": "invest",
+          "partOfSpeech": "VERB",
+          "meaning": "đầu tư",
+          "example": "The company has invested heavily in staff training.",
+          "exampleMeaning": "Công ty đã đầu tư mạnh vào đào tạo nhân viên."
+        },
+        {
+          "term": "investment",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự đầu tư, khoản đầu tư",
+          "example": "The new data center is a long-term investment.",
+          "exampleMeaning": "Trung tâm dữ liệu mới là một khoản đầu tư dài hạn."
+        },
+        {
+          "term": "investor",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà đầu tư",
+          "example": "The startup has attracted several foreign investors.",
+          "exampleMeaning": "Công ty khởi nghiệp đã thu hút một số nhà đầu tư nước ngoài."
+        },
+        {
+          "term": "fund",
+          "partOfSpeech": "VERB",
+          "meaning": "cấp vốn, tài trợ",
+          "example": "The project is funded by a government grant.",
+          "exampleMeaning": "Dự án được tài trợ bởi một khoản trợ cấp của chính phủ."
+        },
+        {
+          "term": "cut back on",
+          "partOfSpeech": "PHRASAL_VERB",
+          "meaning": "cắt giảm",
+          "example": "We need to cut back on unnecessary travel this year.",
+          "exampleMeaning": "Chúng ta cần cắt giảm các chuyến đi không cần thiết trong năm nay."
+        },
+        {
+          "term": "approve",
+          "partOfSpeech": "VERB",
+          "meaning": "phê duyệt, chấp thuận",
+          "example": "The director approved the budget for the new project.",
+          "exampleMeaning": "Giám đốc đã phê duyệt ngân sách cho dự án mới."
+        },
+        {
+          "term": "approval",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự phê duyệt, sự chấp thuận",
+          "example": "Purchases over $1,000 require the CFO's approval.",
+          "exampleMeaning": "Các khoản mua trên 1.000 đô la cần sự phê duyệt của giám đốc tài chính."
+        },
+        {
+          "term": "audit",
+          "partOfSpeech": "NOUN",
+          "meaning": "cuộc kiểm toán",
+          "example": "An external audit is carried out every year.",
+          "exampleMeaning": "Một cuộc kiểm toán độc lập được thực hiện hằng năm."
+        }
+      ]
+    },
+    {
+      "name": "Báo cáo & số liệu",
+      "description": "Từ vựng để đọc và mô tả số liệu, biểu đồ, xu hướng tăng giảm trong báo cáo công việc.",
+      "words": [
+        {
+          "term": "figure",
+          "partOfSpeech": "NOUN",
+          "meaning": "con số, số liệu",
+          "example": "The sales figures for October were lower than expected.",
+          "exampleMeaning": "Số liệu doanh số tháng Mười thấp hơn dự kiến."
+        },
+        {
+          "term": "statistics",
+          "partOfSpeech": "NOUN",
+          "meaning": "số liệu thống kê",
+          "example": "According to the latest statistics, mobile users make up 70 percent of our traffic.",
+          "exampleMeaning": "Theo số liệu thống kê mới nhất, người dùng di động chiếm 70% lượng truy cập của chúng tôi."
+        },
+        {
+          "term": "chart",
+          "partOfSpeech": "NOUN",
+          "meaning": "biểu đồ",
+          "example": "The chart shows monthly revenue for the past year.",
+          "exampleMeaning": "Biểu đồ cho thấy doanh thu hằng tháng trong năm qua."
+        },
+        {
+          "term": "analyze",
+          "partOfSpeech": "VERB",
+          "meaning": "phân tích",
+          "example": "Our data team analyzes customer behavior every week.",
+          "exampleMeaning": "Nhóm dữ liệu của chúng tôi phân tích hành vi khách hàng hằng tuần."
+        },
+        {
+          "term": "analysis",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự phân tích, bản phân tích",
+          "example": "The analysis shows that most users leave the app after one minute.",
+          "exampleMeaning": "Bản phân tích cho thấy hầu hết người dùng rời ứng dụng sau một phút."
+        },
+        {
+          "term": "analyst",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà phân tích, chuyên viên phân tích",
+          "example": "She works as a business analyst at a bank.",
+          "exampleMeaning": "Cô ấy làm chuyên viên phân tích nghiệp vụ tại một ngân hàng."
+        },
+        {
+          "term": "rise",
+          "partOfSpeech": "VERB",
+          "meaning": "tăng, tăng lên",
+          "example": "Online sales rose by 25 percent in the third quarter.",
+          "exampleMeaning": "Doanh số trực tuyến đã tăng 25% trong quý ba."
+        },
+        {
+          "term": "decline",
+          "partOfSpeech": "VERB",
+          "meaning": "giảm, suy giảm, từ chối",
+          "example": "The number of support tickets has declined since we updated the app.",
+          "exampleMeaning": "Số lượng yêu cầu hỗ trợ đã giảm kể từ khi chúng tôi cập nhật ứng dụng."
+        },
+        {
+          "term": "significantly",
+          "partOfSpeech": "ADVERB",
+          "meaning": "đáng kể",
+          "example": "Costs dropped significantly after we automated testing.",
+          "exampleMeaning": "Chi phí đã giảm đáng kể sau khi chúng tôi tự động hóa kiểm thử."
+        },
+        {
+          "term": "slightly",
+          "partOfSpeech": "ADVERB",
+          "meaning": "một chút, nhẹ",
+          "example": "Profits were slightly higher than last year.",
+          "exampleMeaning": "Lợi nhuận cao hơn một chút so với năm ngoái."
+        },
+        {
+          "term": "steadily",
+          "partOfSpeech": "ADVERB",
+          "meaning": "đều đặn, ổn định",
+          "example": "The number of users has grown steadily since 2024.",
+          "exampleMeaning": "Số lượng người dùng đã tăng đều đặn kể từ năm 2024."
+        },
+        {
+          "term": "approximately",
+          "partOfSpeech": "ADVERB",
+          "meaning": "khoảng, xấp xỉ",
+          "example": "The project will cost approximately $80,000.",
+          "exampleMeaning": "Dự án sẽ tốn khoảng 80.000 đô la."
+        },
+        {
+          "term": "percentage",
+          "partOfSpeech": "NOUN",
+          "meaning": "tỷ lệ phần trăm",
+          "example": "A large percentage of our revenue comes from overseas clients.",
+          "exampleMeaning": "Một tỷ lệ lớn doanh thu của chúng tôi đến từ khách hàng nước ngoài."
+        },
+        {
+          "term": "quarter",
+          "partOfSpeech": "NOUN",
+          "meaning": "quý",
+          "example": "Sales were strong in the first quarter.",
+          "exampleMeaning": "Doanh số tốt trong quý một."
+        },
+        {
+          "term": "quarterly",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "hằng quý, theo quý",
+          "example": "The quarterly report is due next Monday.",
+          "exampleMeaning": "Báo cáo quý đến hạn vào thứ Hai tới."
+        },
+        {
+          "term": "summarize",
+          "partOfSpeech": "VERB",
+          "meaning": "tóm tắt",
+          "example": "Could you summarize the main findings in one slide?",
+          "exampleMeaning": "Bạn có thể tóm tắt các phát hiện chính trong một slide không?"
+        },
+        {
+          "term": "accurate",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "chính xác",
+          "example": "Please make sure all the figures in the report are accurate.",
+          "exampleMeaning": "Vui lòng đảm bảo tất cả số liệu trong báo cáo đều chính xác."
+        },
+        {
+          "term": "indicate",
+          "partOfSpeech": "VERB",
+          "meaning": "cho thấy, chỉ ra",
+          "example": "The survey results indicate that users want a dark mode.",
+          "exampleMeaning": "Kết quả khảo sát cho thấy người dùng muốn có chế độ tối."
+        },
+        {
+          "term": "compared to",
+          "partOfSpeech": "PHRASE",
+          "meaning": "so với",
+          "example": "Compared to last year, our costs are 10 percent lower.",
+          "exampleMeaning": "So với năm ngoái, chi phí của chúng tôi thấp hơn 10%."
+        },
+        {
+          "term": "on average",
+          "partOfSpeech": "PHRASE",
+          "meaning": "trung bình, tính trung bình",
+          "example": "On average, our support team answers 300 tickets a day.",
+          "exampleMeaning": "Trung bình, đội hỗ trợ của chúng tôi trả lời 300 yêu cầu mỗi ngày."
+        }
+      ]
+    }
+  ],
+  "tenses": [],
+  "grammar": [
+    {
+      "title": "Đảo ngữ Should you, Not only, Rarely (Inversion in formal English)",
+      "formula": "Should + S + V, ... = If S + V | Not only + trợ động từ + S + V, but S also + V | Rarely / Seldom / Never + trợ động từ + S + V",
+      "description": "Đảo ngữ đưa trợ động từ lên trước chủ ngữ để câu trang trọng hoặc nhấn mạnh hơn. Trong email và thông báo TOEIC, mẫu Should you have any questions là dạng gặp nhiều nhất.",
+      "example": "Should you have any questions about the budget, please contact the finance team.\n(Nếu bạn có bất kỳ câu hỏi nào về ngân sách, vui lòng liên hệ bộ phận tài chính.)",
+      "details": "## Should + S + V – thay cho if\n| Should + S + V nguyên mẫu, mệnh lệnh hoặc S + will + V\n- Should you need = If you need ; dùng nhiều ở cuối email trang trọng\n> Should you need further information, please contact our analyst.\n= Nếu bạn cần thêm thông tin, vui lòng liên hệ chuyên viên phân tích của chúng tôi.\n## Not only ... but also\n| Not only + trợ động từ + S + V, but + S + also + V\n| S + V + not only A but also B → không đảo ngữ khi not only đứng giữa câu\n> Not only did revenue rise, but costs also fell.\n= Không chỉ doanh thu tăng mà chi phí cũng giảm.\n> The new system is not only accurate but also cost-effective.\n= Hệ thống mới không chỉ chính xác mà còn tiết kiệm chi phí.\n## Rarely, Seldom, Never\n| Rarely / Seldom / Never + do/does/did/have/has + S + V\n> Rarely has the company made such a large profit.\n= Hiếm khi công ty có được khoản lợi nhuận lớn như vậy.\n## Only after, Only when\n| Only after / Only when + mệnh đề, trợ động từ + S + V\n> Only after the audit was completed did the director approve the budget.\n= Chỉ sau khi cuộc kiểm toán hoàn tất, giám đốc mới phê duyệt ngân sách.\n## Lỗi thường gặp\n1. Sai: Should you have any questions, please contacting us → Đúng: please contact us\n2. Sai: Should you has any questions → Đúng: Should you have any questions\n3. Sai: Not only revenue rose → Đúng: Not only did revenue rise\n4. Sai: Rarely the company makes a loss → Đúng: Rarely does the company make a loss\n## Mẹo làm bài TOEIC\n1. Câu bắt đầu bằng ___ + you + V nguyên mẫu, vế sau là please → chọn Should\n2. Thấy but also ở vế sau → vế trước thường có Not only\n3. Sau Rarely, Seldom, Never đầu câu → chọn đáp án có trợ động từ đứng trước chủ ngữ\n4. Sau Should you, động từ luôn ở dạng nguyên mẫu, không chia theo chủ ngữ\n## Ghi nhớ nhanh\n| Should you + V, please + V = If you ...\n| Not only + trợ động từ + S + V, but S also + V\n| Rarely / Seldom / Never + trợ động từ + S + V"
+    },
+    {
+      "title": "So sánh nâng cao the more… the more, twice as… as (Advanced comparisons)",
+      "formula": "The + so sánh hơn + S + V, the + so sánh hơn + S + V | twice / three times / half + as + adj + as | much / far / significantly + so sánh hơn",
+      "description": "Phần này mở rộng so sánh cơ bản để mô tả số liệu: so sánh kép càng... càng, so sánh bội số gấp hai, gấp ba và trạng từ nhấn mạnh mức chênh lệch. Đây là cách diễn đạt rất hay gặp trong báo cáo và biểu đồ.",
+      "example": "The more data we analyze, the more accurate our projections become.\n(Chúng ta phân tích càng nhiều dữ liệu, dự báo càng chính xác.)",
+      "details": "## So sánh kép càng... càng\n| The + so sánh hơn + S + V, the + so sánh hơn + S + V\n| The more / the less + N + S + V, the + so sánh hơn + S + V\n> The earlier we submit the budget, the sooner it will be approved.\n= Chúng ta nộp ngân sách càng sớm thì nó càng được duyệt sớm.\n> The more clients we have, the higher our revenue is.\n= Chúng ta càng có nhiều khách hàng thì doanh thu càng cao.\n## So sánh bội số\n| twice / three times / half + as + adj/adv + as\n| twice / three times + the + N + of: twice the amount of last year\n> Revenue this quarter is twice as high as last quarter.\n= Doanh thu quý này cao gấp đôi quý trước.\n> The new office spent three times the amount of the old one.\n= Văn phòng mới đã chi gấp ba số tiền của văn phòng cũ.\n## Nhấn mạnh mức độ chênh lệch\n| much / far / significantly / considerably / slightly + so sánh hơn\n- Không dùng very trước so sánh hơn\n> Costs were significantly lower than expected.\n= Chi phí thấp hơn đáng kể so với dự kiến.\n## Lỗi thường gặp\n1. Sai: The more we save, more we invest → Đúng: The more we save, the more we invest\n2. Sai: twice higher than → TOEIC ưu tiên twice as high as\n3. Sai: very higher → Đúng: much higher hoặc significantly higher\n4. Sai: The most we sell, the most we earn → Đúng: The more we sell, the more we earn\n## Mẹo làm bài TOEIC\n1. Câu có The + so sánh hơn ở vế đầu → vế sau cũng cần the + so sánh hơn\n2. Thấy twice, three times, half trước chỗ trống → as + tính từ nguyên dạng + as\n3. Trước so sánh hơn mà cần từ nhấn mạnh → chọn much, far, significantly, không chọn very\n4. Đọc kỹ than và as: as ... as đi với twice, than đi với so sánh hơn\n## Ghi nhớ nhanh\n| The + so sánh hơn ..., the + so sánh hơn ...\n| twice / three times + as + adj + as\n| much / far / significantly + so sánh hơn"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "___ you have any questions about the quarterly report, please contact Ms. Tran.",
+      "options": [
+        "Should",
+        "Unless",
+        "Whether",
+        "Had"
+      ],
+      "answer": 0,
+      "explanation": "Đảo ngữ Should you + V nguyên mẫu = If you have, vế sau là please contact. Unless sai nghĩa, Whether không mở đầu điều kiện, Had cần V3 phía sau."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "Not only ___ revenue increase last year, but expenses also declined.",
+      "options": [
+        "was",
+        "has",
+        "did",
+        "does"
+      ],
+      "answer": 2,
+      "explanation": "Not only đầu câu → đảo trợ động từ lên trước chủ ngữ; động từ increase nguyên mẫu và có last year → did."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The more accurate our figures are, ___ our budget planning becomes.",
+      "options": [
+        "the easy",
+        "the easier",
+        "easier",
+        "the easiest"
+      ],
+      "answer": 1,
+      "explanation": "So sánh kép: The + so sánh hơn ..., the + so sánh hơn ... → the easier. Thiếu the hoặc dùng so sánh nhất đều sai."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "This year's marketing budget is twice as ___ as last year's.",
+      "options": [
+        "large",
+        "larger",
+        "largest",
+        "largely"
+      ],
+      "answer": 0,
+      "explanation": "Cấu trúc twice as + tính từ nguyên dạng + as → large. Không dùng dạng so sánh hơn hay so sánh nhất giữa as ... as."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "The company has ___ 20 percent of its budget to staff training.",
+      "options": [
+        "allocated",
+        "analyzed",
+        "indicated",
+        "summarized"
+      ],
+      "answer": 0,
+      "explanation": "allocate + số tiền + to + mục đích = phân bổ ngân sách cho việc gì. Các động từ còn lại không đi với to staff training theo nghĩa này."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Online sales have grown ___ since the new website was launched.",
+      "options": [
+        "steady",
+        "steadily",
+        "steadiness",
+        "steadier"
+      ],
+      "answer": 1,
+      "explanation": "Bổ nghĩa cho động từ have grown cần trạng từ → steadily. steady là tính từ, steadiness là danh từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Has the budget for next year been approved?",
+      "options": [
+        "Not yet, the director is still reviewing it.",
+        "A budget hotel near the station.",
+        "It proves nothing."
+      ],
+      "answer": 0,
+      "explanation": "Câu hỏi Yes/No → Not yet kèm lý do là hợp lý. budget hotel lặp từ budget, proves gần âm với approved để gây nhiễu."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "How much did profits rise in the third quarter?",
+      "options": [
+        "A quarter past two.",
+        "By about twelve percent.",
+        "Yes, they rose early."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi How much hỏi mức tăng → By about twelve percent. A quarter past two lặp từ quarter, Yes không trả lời câu hỏi Wh."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Who prepared these sales figures?",
+      "options": [
+        "Last Tuesday.",
+        "Yes, they're accurate.",
+        "An analyst in the finance team."
+      ],
+      "answer": 2,
+      "explanation": "Câu hỏi Who → trả lời bằng người: An analyst in the finance team. Last Tuesday trả lời When, Yes không trả lời câu hỏi Wh."
+    }
+  ]
+}

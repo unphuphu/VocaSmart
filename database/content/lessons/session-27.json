@@ -1,0 +1,442 @@
+{
+  "format": "vocasmart-import",
+  "version": 1,
+  "source": "claude",
+  "session": 27,
+  "topics": [
+    {
+      "name": "Mua hàng & đơn đặt hàng",
+      "description": "Từ vựng về đặt hàng, nhà cung cấp, báo giá, tồn kho, gửi hàng và xác nhận hoặc hủy đơn hàng.",
+      "words": [
+        {
+          "term": "purchase",
+          "partOfSpeech": "VERB",
+          "meaning": "mua, mua sắm",
+          "example": "The IT department purchased 30 new monitors last month.",
+          "exampleMeaning": "Phòng IT đã mua 30 màn hình mới vào tháng trước."
+        },
+        {
+          "term": "place an order",
+          "partOfSpeech": "PHRASE",
+          "meaning": "đặt hàng",
+          "example": "We need to place an order for printer paper before Friday.",
+          "exampleMeaning": "Chúng ta cần đặt hàng giấy in trước thứ Sáu."
+        },
+        {
+          "term": "purchase order",
+          "partOfSpeech": "NOUN",
+          "meaning": "đơn đặt mua hàng",
+          "example": "Every purchase order needs a reference number.",
+          "exampleMeaning": "Mỗi đơn đặt mua hàng cần có một số tham chiếu."
+        },
+        {
+          "term": "supplier",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà cung cấp",
+          "example": "Our main supplier offers free shipping on large orders.",
+          "exampleMeaning": "Nhà cung cấp chính của chúng tôi miễn phí vận chuyển cho các đơn hàng lớn."
+        },
+        {
+          "term": "vendor",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà cung cấp, người bán",
+          "example": "The software vendor provides 24-hour technical support.",
+          "exampleMeaning": "Nhà cung cấp phần mềm hỗ trợ kỹ thuật 24 giờ."
+        },
+        {
+          "term": "quantity",
+          "partOfSpeech": "NOUN",
+          "meaning": "số lượng",
+          "example": "Please check the quantity before you submit the order.",
+          "exampleMeaning": "Vui lòng kiểm tra số lượng trước khi gửi đơn hàng."
+        },
+        {
+          "term": "out of stock",
+          "partOfSpeech": "PHRASE",
+          "meaning": "hết hàng",
+          "example": "This model is out of stock, but we can order it for you.",
+          "exampleMeaning": "Mẫu này đã hết hàng, nhưng chúng tôi có thể đặt cho bạn."
+        },
+        {
+          "term": "quotation",
+          "partOfSpeech": "NOUN",
+          "meaning": "bảng báo giá",
+          "example": "We asked three vendors for a quotation for the new servers.",
+          "exampleMeaning": "Chúng tôi đã yêu cầu ba nhà cung cấp gửi báo giá cho các máy chủ mới."
+        },
+        {
+          "term": "estimate",
+          "partOfSpeech": "NOUN",
+          "meaning": "bản ước tính chi phí, sự ước tính",
+          "example": "The contractor gave us an estimate of $3,000 for the repairs.",
+          "exampleMeaning": "Nhà thầu đưa cho chúng tôi bản ước tính 3.000 đô la cho việc sửa chữa."
+        },
+        {
+          "term": "in bulk",
+          "partOfSpeech": "PHRASE",
+          "meaning": "với số lượng lớn, mua sỉ",
+          "example": "Buying office supplies in bulk saves the company money.",
+          "exampleMeaning": "Mua văn phòng phẩm với số lượng lớn giúp công ty tiết kiệm tiền."
+        },
+        {
+          "term": "procurement",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự mua sắm, công tác thu mua",
+          "example": "All purchases over $5,000 must go through the procurement team.",
+          "exampleMeaning": "Mọi khoản mua trên 5.000 đô la phải thông qua bộ phận thu mua."
+        },
+        {
+          "term": "inventory",
+          "partOfSpeech": "NOUN",
+          "meaning": "hàng tồn kho, sự kiểm kê",
+          "example": "We check the inventory of spare parts every month.",
+          "exampleMeaning": "Chúng tôi kiểm tra hàng tồn kho linh kiện dự phòng mỗi tháng."
+        },
+        {
+          "term": "warehouse",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà kho",
+          "example": "The new monitors are stored in the warehouse until Monday.",
+          "exampleMeaning": "Các màn hình mới được cất trong kho đến thứ Hai."
+        },
+        {
+          "term": "shipment",
+          "partOfSpeech": "NOUN",
+          "meaning": "lô hàng, chuyến hàng",
+          "example": "The shipment of network cables arrived two days late.",
+          "exampleMeaning": "Lô hàng cáp mạng đã đến trễ hai ngày."
+        },
+        {
+          "term": "dispatch",
+          "partOfSpeech": "VERB",
+          "meaning": "gửi đi, điều phối",
+          "example": "Orders placed before noon are dispatched the same day.",
+          "exampleMeaning": "Đơn hàng đặt trước buổi trưa được gửi đi trong ngày."
+        },
+        {
+          "term": "catalog",
+          "partOfSpeech": "NOUN",
+          "meaning": "danh mục sản phẩm, ca-ta-lô",
+          "example": "You can find the full price list in our online catalog.",
+          "exampleMeaning": "Bạn có thể tìm bảng giá đầy đủ trong danh mục sản phẩm trực tuyến của chúng tôi."
+        },
+        {
+          "term": "confirmation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự xác nhận, thư xác nhận",
+          "example": "You will receive an order confirmation within one hour.",
+          "exampleMeaning": "Bạn sẽ nhận được thư xác nhận đơn hàng trong vòng một giờ."
+        },
+        {
+          "term": "cancellation",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự hủy bỏ",
+          "example": "Cancellations must be made at least 48 hours in advance.",
+          "exampleMeaning": "Việc hủy phải được thực hiện trước ít nhất 48 giờ."
+        },
+        {
+          "term": "wholesale",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "bán sỉ, bán buôn",
+          "example": "Wholesale prices are usually lower than retail prices.",
+          "exampleMeaning": "Giá bán sỉ thường thấp hơn giá bán lẻ."
+        },
+        {
+          "term": "retailer",
+          "partOfSpeech": "NOUN",
+          "meaning": "nhà bán lẻ",
+          "example": "The retailer sells our products in over 200 stores.",
+          "exampleMeaning": "Nhà bán lẻ đó bán sản phẩm của chúng tôi ở hơn 200 cửa hàng."
+        }
+      ]
+    },
+    {
+      "name": "Hóa đơn & thanh toán",
+      "description": "Từ vựng về hạn thanh toán, số dư, phí, phụ phí, sao kê và các hình thức chi trả trong doanh nghiệp.",
+      "words": [
+        {
+          "term": "payment",
+          "partOfSpeech": "NOUN",
+          "meaning": "sự thanh toán, khoản thanh toán",
+          "example": "Payment is due within 30 days of the billing date.",
+          "exampleMeaning": "Khoản thanh toán đến hạn trong vòng 30 ngày kể từ ngày lập hóa đơn."
+        },
+        {
+          "term": "down payment",
+          "partOfSpeech": "NOUN",
+          "meaning": "khoản trả trước, tiền trả trước",
+          "example": "We made a down payment of 30 percent when we signed the contract.",
+          "exampleMeaning": "Chúng tôi đã trả trước 30% khi ký hợp đồng."
+        },
+        {
+          "term": "due",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "đến hạn, phải trả",
+          "example": "The rent for the office is due on the first day of each month.",
+          "exampleMeaning": "Tiền thuê văn phòng đến hạn vào ngày đầu tiên của mỗi tháng."
+        },
+        {
+          "term": "overdue",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "quá hạn",
+          "example": "We sent the client a reminder about the overdue payment.",
+          "exampleMeaning": "Chúng tôi đã gửi khách hàng lời nhắc về khoản thanh toán quá hạn."
+        },
+        {
+          "term": "outstanding",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "chưa thanh toán, nổi bật",
+          "example": "Please pay the outstanding amount by the end of the week.",
+          "exampleMeaning": "Vui lòng thanh toán số tiền còn nợ trước cuối tuần."
+        },
+        {
+          "term": "balance",
+          "partOfSpeech": "NOUN",
+          "meaning": "số dư, số tiền còn lại",
+          "example": "The remaining balance will be paid after installation.",
+          "exampleMeaning": "Số tiền còn lại sẽ được thanh toán sau khi lắp đặt."
+        },
+        {
+          "term": "amount",
+          "partOfSpeech": "NOUN",
+          "meaning": "số tiền, lượng",
+          "example": "The total amount includes tax and shipping.",
+          "exampleMeaning": "Tổng số tiền đã bao gồm thuế và phí vận chuyển."
+        },
+        {
+          "term": "fee",
+          "partOfSpeech": "NOUN",
+          "meaning": "phí, lệ phí",
+          "example": "There is a small fee for late payments.",
+          "exampleMeaning": "Có một khoản phí nhỏ cho các khoản thanh toán trễ."
+        },
+        {
+          "term": "surcharge",
+          "partOfSpeech": "NOUN",
+          "meaning": "phụ phí",
+          "example": "A 3 percent surcharge applies to payments by credit card.",
+          "exampleMeaning": "Phụ phí 3% được áp dụng cho các khoản thanh toán bằng thẻ tín dụng."
+        },
+        {
+          "term": "itemized",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "ghi chi tiết từng khoản",
+          "example": "Please send us an itemized list of the repair costs.",
+          "exampleMeaning": "Vui lòng gửi chúng tôi danh sách ghi chi tiết từng khoản chi phí sửa chữa."
+        },
+        {
+          "term": "statement",
+          "partOfSpeech": "NOUN",
+          "meaning": "bản sao kê, bản tuyên bố",
+          "example": "The bank sends us a monthly statement of all transactions.",
+          "exampleMeaning": "Ngân hàng gửi chúng tôi bản sao kê hằng tháng của mọi giao dịch."
+        },
+        {
+          "term": "installment",
+          "partOfSpeech": "NOUN",
+          "meaning": "khoản trả góp, đợt thanh toán",
+          "example": "The company paid for the servers in three monthly installments.",
+          "exampleMeaning": "Công ty trả tiền máy chủ thành ba đợt hàng tháng."
+        },
+        {
+          "term": "transaction",
+          "partOfSpeech": "NOUN",
+          "meaning": "giao dịch",
+          "example": "Every transaction is recorded in the accounting system.",
+          "exampleMeaning": "Mọi giao dịch đều được ghi lại trong hệ thống kế toán."
+        },
+        {
+          "term": "bank transfer",
+          "partOfSpeech": "NOUN",
+          "meaning": "chuyển khoản ngân hàng",
+          "example": "Most of our clients pay by bank transfer.",
+          "exampleMeaning": "Hầu hết khách hàng của chúng tôi thanh toán bằng chuyển khoản ngân hàng."
+        },
+        {
+          "term": "billing",
+          "partOfSpeech": "NOUN",
+          "meaning": "việc lập hóa đơn, bộ phận thu phí",
+          "example": "Please contact the billing department about the incorrect amount.",
+          "exampleMeaning": "Vui lòng liên hệ bộ phận hóa đơn về số tiền bị tính sai."
+        },
+        {
+          "term": "tax",
+          "partOfSpeech": "NOUN",
+          "meaning": "thuế",
+          "example": "All prices on the website include value-added tax.",
+          "exampleMeaning": "Tất cả giá trên trang web đã bao gồm thuế giá trị gia tăng."
+        },
+        {
+          "term": "in advance",
+          "partOfSpeech": "PHRASE",
+          "meaning": "trước, sẵn từ trước",
+          "example": "Please let us know in advance if you need the documents in English.",
+          "exampleMeaning": "Vui lòng báo trước cho chúng tôi nếu bạn cần tài liệu bằng tiếng Anh."
+        },
+        {
+          "term": "issue",
+          "partOfSpeech": "VERB",
+          "meaning": "phát hành, cấp, xuất",
+          "example": "The accounting team will issue the documents tomorrow.",
+          "exampleMeaning": "Bộ phận kế toán sẽ xuất chứng từ vào ngày mai."
+        },
+        {
+          "term": "settle",
+          "partOfSpeech": "VERB",
+          "meaning": "thanh toán, giải quyết",
+          "example": "Please settle your account before the end of the month.",
+          "exampleMeaning": "Vui lòng thanh toán hết các khoản trong tài khoản trước cuối tháng."
+        },
+        {
+          "term": "payable",
+          "partOfSpeech": "ADJECTIVE",
+          "meaning": "phải trả, có thể thanh toán",
+          "example": "The full amount is payable within 30 days.",
+          "exampleMeaning": "Toàn bộ số tiền phải được thanh toán trong vòng 30 ngày."
+        }
+      ]
+    }
+  ],
+  "tenses": [],
+  "grammar": [
+    {
+      "title": "Từ nối however, therefore, moreover (Transition words)",
+      "formula": "Câu 1. However / Therefore / Moreover, câu 2. | S + V; however, S + V | although / because + S + V, S + V",
+      "description": "Từ nối như however, therefore, moreover, in addition, as a result nối hai câu độc lập và thường đứng đầu câu sau, có dấu phẩy theo sau. Liên từ although, because, while thì nối hai mệnh đề trong cùng một câu.",
+      "example": "The supplier raised its prices. Therefore, we are looking for a new vendor.\n(Nhà cung cấp đã tăng giá. Vì vậy, chúng tôi đang tìm nhà cung cấp mới.)",
+      "details": "## Ba nhóm nghĩa chính\n| Tương phản: however, nevertheless, on the other hand → tuy nhiên\n| Kết quả: therefore, as a result, consequently → vì vậy, do đó\n| Bổ sung: moreover, in addition, furthermore → hơn nữa, ngoài ra\n> The quotation was reasonable. However, the delivery time was too long.\n= Bảng báo giá hợp lý. Tuy nhiên, thời gian giao hàng quá lâu.\n> The payment is overdue. As a result, a late fee has been added.\n= Khoản thanh toán đã quá hạn. Do đó, một khoản phí trả chậm đã được cộng thêm.\n> The vendor offers fast shipping. Moreover, it accepts payment in installments.\n= Nhà cung cấp giao hàng nhanh. Hơn nữa, họ chấp nhận thanh toán trả góp.\n## Vị trí và dấu câu\n| Đầu câu: Câu 1. However, câu 2.\n| Sau dấu chấm phẩy: S + V; therefore, S + V.\n| Giữa câu: S, however, + V\n- Không dùng dấu phẩy đơn thuần để nối hai câu bằng however\n## Từ nối khác liên từ\n| although / though / even though + S + V, S + V → tương phản trong một câu\n| because / since + S + V, S + V → nguyên nhân trong một câu\n| so + S + V → kết quả, đứng giữa câu sau dấu phẩy\n> Although the shipment arrived late, all items were in good condition.\n= Mặc dù lô hàng đến trễ, tất cả món hàng đều trong tình trạng tốt.\n## Lỗi thường gặp\n1. Sai: However the price is high, we will buy it → Đúng: Although the price is high, we will buy it\n2. Sai: The fee is high, however we accept it → Đúng: The fee is high; however, we accept it\n3. Nhầm nghĩa: dùng therefore khi hai câu trái ngược nhau\n4. Thiếu dấu phẩy: Sai: Moreover the supplier ... → Đúng: Moreover, the supplier ...\n## Mẹo làm bài TOEIC\n1. Chỗ trống đứng đầu câu và ngay sau là dấu phẩy rồi một câu đầy đủ → chọn từ nối như however, therefore\n2. Chỗ trống đứng trước một mệnh đề và câu còn một mệnh đề khác phía sau → chọn liên từ although, because\n3. Đọc nghĩa hai câu: trái ngược → however ; nguyên nhân và kết quả → therefore ; thêm ý → moreover\n4. Part 6 rất hay hỏi từ nối giữa hai câu, cần đọc câu đứng trước chỗ trống\n## Ghi nhớ nhanh\n| however = tuy nhiên ; therefore = vì vậy ; moreover = hơn nữa\n| Từ nối + dấu phẩy, đứng đầu câu mới\n| although / because + S + V trong cùng một câu"
+    },
+    {
+      "title": "Động từ đi với giới từ comply with, respond to, depend on (Verb and preposition collocations)",
+      "formula": "comply with / respond to / depend on / account for / consist of / insist on + N hoặc V-ing",
+      "description": "Nhiều động từ trong TOEIC luôn đi với một giới từ cố định và Part 5 thường bỏ trống chính giới từ đó. Sau giới từ là danh từ hoặc V-ing, không dùng to V.",
+      "example": "The final price depends on the quantity you order.\n(Giá cuối cùng phụ thuộc vào số lượng bạn đặt.)",
+      "details": "## Đi với to\n| respond to, reply to, refer to, object to, contribute to, adapt to\n> Please respond to the supplier's inquiry by Friday.\n= Vui lòng trả lời câu hỏi của nhà cung cấp trước thứ Sáu.\n## Đi với with\n| comply with, deal with, cooperate with, collaborate with, interfere with\n> All purchases must comply with the procurement guidelines.\n= Mọi khoản mua phải tuân thủ hướng dẫn thu mua.\n## Đi với on\n| depend on, rely on, focus on, insist on, concentrate on\n> The final price depends on the quantity.\n= Giá cuối cùng phụ thuộc vào số lượng.\n## Đi với for, of, from\n| apply for, account for, pay for, wait for ; consist of, approve of ; benefit from, result from\n- account for = chiếm tỷ lệ hoặc giải thích cho\n> Shipping costs account for ten percent of the total amount.\n= Chi phí vận chuyển chiếm mười phần trăm tổng số tiền.\n> The order consists of 50 monitors and 50 headsets.\n= Đơn hàng gồm 50 màn hình và 50 tai nghe.\n## Sau giới từ là N hoặc V-ing\n| depend on + N / V-ing ; insist on + V-ing ; result from + N\n> The vendor insisted on receiving a down payment first.\n= Nhà cung cấp nhất quyết đòi nhận khoản trả trước.\n## Lỗi thường gặp\n1. Sai: comply the rules → Đúng: comply with the rules\n2. Sai: respond the email → Đúng: respond to the email\n3. Sai: depend of the price → Đúng: depend on the price\n4. Sai: insist on to pay → Đúng: insist on paying\n## Mẹo làm bài TOEIC\n1. Bốn đáp án là bốn giới từ → nhìn động từ ngay trước chỗ trống và nhớ cặp cố định\n2. Bốn đáp án là bốn động từ khác nhau và sau chỗ trống có giới từ → chọn động từ đi đúng với giới từ đó\n3. Danh từ cùng gốc thường giữ giới từ: compliance with, response to, reliance on\n4. Sau giới từ mà cần động từ → chọn V-ing\n## Ghi nhớ nhanh\n| comply with ; respond to ; depend on ; account for ; consist of\n| compliance with ; response to ; reliance on\n| giới từ + N hoặc V-ing"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The supplier's prices are higher than last year. ___, its delivery service is much faster.",
+      "options": [
+        "Because",
+        "Although",
+        "However",
+        "Therefore"
+      ],
+      "answer": 2,
+      "explanation": "Chỗ trống đứng đầu câu, có dấu phẩy và hai câu trái ngược nhau: giá cao hơn nhưng giao nhanh hơn → However. Because và Although là liên từ, không đứng trước dấu phẩy như vậy."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "___ the shipment arrived two days late, the client did not cancel the order.",
+      "options": [
+        "However",
+        "Although",
+        "Moreover",
+        "Therefore"
+      ],
+      "answer": 1,
+      "explanation": "Chỗ trống đứng trước mệnh đề và câu còn một mệnh đề nữa → cần liên từ. Nghĩa tương phản: hàng đến trễ nhưng không hủy → Although."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "All vendors must comply ___ our new payment policy.",
+      "options": [
+        "to",
+        "on",
+        "with",
+        "for"
+      ],
+      "answer": 2,
+      "explanation": "comply luôn đi với giới từ with: comply with = tuân thủ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "GRAMMAR",
+      "toeicPart": 5,
+      "question": "The final price of the order depends ___ the quantity and the delivery date.",
+      "options": [
+        "on",
+        "with",
+        "to",
+        "at"
+      ],
+      "answer": 0,
+      "explanation": "depend luôn đi với giới từ on: depend on = phụ thuộc vào."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "Please pay the ___ balance before the end of the month to avoid a late fee.",
+      "options": [
+        "outstanding",
+        "itemized",
+        "wholesale",
+        "complimentary"
+      ],
+      "answer": 0,
+      "explanation": "outstanding balance = số tiền còn nợ, hợp với ý trả trước cuối tháng để tránh phí trả chậm. Các tính từ còn lại không đi với balance theo nghĩa này."
+    },
+    {
+      "type": "MCQ",
+      "skill": "VOCAB",
+      "toeicPart": 5,
+      "question": "The ___ of the order was sent to your email address within one hour.",
+      "options": [
+        "confirm",
+        "confirmation",
+        "confirmed",
+        "confirming"
+      ],
+      "answer": 1,
+      "explanation": "Sau mạo từ The và trước giới từ of cần danh từ → confirmation. Các đáp án còn lại là động từ hoặc phân từ."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Has the supplier sent the quotation yet?",
+      "options": [
+        "Yes, it arrived this morning.",
+        "A quote from the CEO.",
+        "Fifty units, please."
+      ],
+      "answer": 0,
+      "explanation": "Câu hỏi Yes/No về việc đã gửi chưa → Yes, it arrived this morning. A quote lặp âm của quotation, Fifty units trả lời số lượng."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "How would you like to pay the balance?",
+      "options": [
+        "The balance is on the left.",
+        "By bank transfer, please.",
+        "Yes, I'd like to."
+      ],
+      "answer": 1,
+      "explanation": "Câu hỏi How hỏi cách thanh toán → By bank transfer. Câu đầu lặp từ balance, Yes không trả lời câu hỏi Wh."
+    },
+    {
+      "type": "MCQ",
+      "skill": "LISTENING",
+      "toeicPart": 2,
+      "audioText": "Why is this item out of stock?",
+      "options": [
+        "In the warehouse downstairs.",
+        "I'll take two of them.",
+        "Demand was higher than expected."
+      ],
+      "answer": 2,
+      "explanation": "Câu hỏi Why → trả lời bằng lý do: nhu cầu cao hơn dự kiến. In the warehouse trả lời Where, I'll take two of them không liên quan."
+    }
+  ]
+}
