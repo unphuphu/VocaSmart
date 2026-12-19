@@ -128,8 +128,8 @@ export const importMessages = {
   submitting: 'Đang nhập…',
   nothingToImport: 'Không có mục nào để nhập.',
   cancel: 'Làm lại',
-  done: (words: number, grammar: number, skipped: number) =>
-    `Đã nhập ${words} từ, ${grammar} cấu trúc${skipped > 0 ? `, bỏ qua ${skipped}` : ''}.`,
+  done: (words: number, grammar: number, skipped: number, exercises = 0) =>
+    `Đã nhập ${words} từ, ${grammar} cấu trúc${exercises > 0 ? `, ${exercises} bài tập` : ''}${skipped > 0 ? `, bỏ qua ${skipped}` : ''}.`,
   history: {
     heading: 'Lịch sử nhập',
     empty: 'Chưa có lần nhập nào.',

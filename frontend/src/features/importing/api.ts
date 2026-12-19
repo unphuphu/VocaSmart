@@ -122,6 +122,8 @@ export interface ImportResult {
   grammarCreated: number
   skipped: number
   tensesLinked: number
+  /** Bài tập soạn sẵn (trường `exercises` của file) đã thêm vào buổi. */
+  exercisesCreated: number
 }
 
 export interface ImportBatch {

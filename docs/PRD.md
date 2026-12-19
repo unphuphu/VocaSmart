@@ -235,6 +235,18 @@ Chủ dự án học với gia sư AI (Mistral) theo lộ trình 90 buổi; sau 
 *   **Ôn theo buổi:** nút *Ôn từ của buổi này* mở phiên Flashcard hoặc Gõ nghĩa chỉ gồm từ của buổi; màn Kiểm tra có thêm phạm vi *Theo buổi học*.
 *   **Xóa buổi** giữ nguyên từ và cấu trúc (vẫn ôn, tìm kiếm được). Từ và cấu trúc nhập vào sửa, xóa như dữ liệu thêm tay.
 
+### 4.13. Luyện tập theo buổi (Practice)
+Spec: `docs/specs/SPEC-lesson-practice.md`.
+*   **Mở từ chi tiết buổi:** nút *Luyện tập* mở `/lessons/:session/practice`. Chọn số câu: 20 (khoảng 10 phút), 50 (khoảng 25 phút, mặc định) hoặc 80 (khoảng 40 phút), tối đa 120. Một bộ dài đủ cho 30–45 phút luyện tập.
+*   **Nội dung:** từ của buổi, câu ví dụ ngữ pháp của buổi và bài tập kiểu TOEIC soạn sẵn trong file bài học (trường `exercises`, nhập cùng bài học).
+*   **Dạng bài, từ dễ tới khó:**
+    *   *Nhận biết:* chọn nghĩa của từ; nghe từ (giọng đọc trình duyệt, chữ ẩn) rồi chọn nghĩa.
+    *   *Vận dụng:* chọn từ theo nghĩa; điền từ vào câu ví dụ (kiểu Part 5); bài Part 5 soạn sẵn (ngữ pháp, từ loại, có lời giải); bài Part 2 soạn sẵn (nghe câu hỏi, chọn câu đáp).
+    *   *Sản sinh:* gõ từ theo nghĩa (có gợi ý chữ cái đầu); nghe rồi gõ lại từ; xếp các từ thành câu ví dụ đúng.
+*   **Phản hồi ngay:** đúng/sai, đáp án, câu ví dụ hoặc lời giải; phím 1–4 để chọn, Enter để kiểm tra và sang câu sau, có *Bỏ qua*. Hết bộ: điểm, điểm theo nhóm bài, danh sách câu sai, nút *Luyện lại* và *Về buổi học*.
+*   **Không ảnh hưởng lịch ôn:** luyện tập là thực hành thêm, không đổi hộp ôn tập, streak hay mục tiêu ngày.
+*   Đây là ngoại lệ có chủ đích với câu "ứng dụng không có dạng trắc nghiệm nhiều lựa chọn" ở mục 4.2: trắc nghiệm chỉ có trong Luyện tập theo buổi, màn Kiểm tra vẫn gõ nghĩa.
+
 ---
 
 ## 5. Thiết kế & Mỹ thuật (Visuals & Art Style)

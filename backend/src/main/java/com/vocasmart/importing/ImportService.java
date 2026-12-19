@@ -36,6 +36,7 @@ import com.vocasmart.domain.importing.ImportPreview.WordPreview;
 import com.vocasmart.domain.importing.ImportValidator;
 import com.vocasmart.domain.importing.RawImport;
 import com.vocasmart.domain.importing.RowStatus;
+import com.vocasmart.domain.practice.ExerciseValidator;
 import com.vocasmart.grammar.GrammarService;
 import com.vocasmart.grammar.ImportedRule;
 import com.vocasmart.grammar.TenseRef;
@@ -47,6 +48,7 @@ import com.vocasmart.importing.dto.ImportResultResponse;
 import com.vocasmart.importing.dto.UndoImportResponse;
 import com.vocasmart.lesson.Lesson;
 import com.vocasmart.lesson.LessonService;
+import com.vocasmart.practice.LessonExerciseService;
 import com.vocasmart.user.AppUser;
 import com.vocasmart.user.AppUserRepository;
 import com.vocasmart.vocabulary.CategoryService;
@@ -83,17 +85,21 @@ public class ImportService {
 
 	private final LessonService lessons;
 
+	private final LessonExerciseService exercises;
+
 	private final AppUserRepository users;
 
 	private final Clock clock;
 
 	ImportService(ImportBatchRepository batches, CategoryService categories, WordService words,
-			GrammarService grammar, LessonService lessons, AppUserRepository users, Clock clock) {
+			GrammarService grammar, LessonService lessons, LessonExerciseService exercises, AppUserRepository users,
+			Clock clock) {
 		this.batches = batches;
 		this.categories = categories;
 		this.words = words;
 		this.grammar = grammar;
 		this.lessons = lessons;
+		this.exercises = exercises;
 		this.users = users;
 		this.clock = clock;
 	}
@@ -202,6 +208,9 @@ public class ImportService {
 		}
 		int rulesCreated = grammar.importRules(userId, newRules, lesson.getId(), batch.getId());
 		grammar.attachExisting(userId, existingRuleKeys, lesson.getId());
+		// Trường mở rộng "exercises" (SPEC-lesson-practice.md): câu lỗi bị bỏ qua, không làm hỏng lần nhập.
+		int exercisesCreated = exercises.importExercises(userId, lesson.getId(), batch.getId(),
+				ExerciseValidator.validate(rawExercises(prepared.json())));
 
 		Map<String, UUID> tenseIds = grammar.tenses(userId)
 			.stream()
@@ -213,7 +222,7 @@ public class ImportService {
 		batch.recordCounts(wordResult.created(), wordResult.updated(), rulesCreated, totalSkipped);
 		batches.saveAndFlush(batch);
 		return new ImportResultResponse(batch.getId(), p.session(), wordResult.created(), wordResult.updated(),
-				rulesCreated, totalSkipped, linked.size());
+				rulesCreated, totalSkipped, linked.size(), exercisesCreated);
 	}
 
 	@Transactional(readOnly = true)
@@ -254,7 +263,7 @@ public class ImportService {
 	private record Target(UUID categoryId, String name) {
 	}
 
-	private record Prepared(ImportPreview preview, Map<String, Target> targets, String contentHash) {
+	private record Prepared(ImportPreview preview, Map<String, Target> targets, String contentHash, String json) {
 	}
 
 	private Prepared prepare(UUID userId, ImportRequest request) {
@@ -264,7 +273,7 @@ public class ImportService {
 		RawImport.File file = json.flatMap(ImportService::parse).orElse(null);
 		if (file == null) {
 			return new Prepared(ImportPreview.invalid(List.of(ImportIssue.of(ImportIssueCode.NOT_JSON))), Map.of(),
-					"");
+					"", null);
 		}
 		String hash = hash(json.get());
 		List<ExistingContent.Tense> tenses = grammar.tenses(userId)
@@ -275,7 +284,7 @@ public class ImportService {
 		// Lượt 1 chỉ để lấy tên chủ đề đã chuẩn hóa; lượt 2 có dữ liệu đã có để đánh dấu Trùng.
 		ImportPreview names = ImportValidator.validate(file, validatorOptions, ExistingContent.empty(tenses));
 		if (!names.fileValid()) {
-			return new Prepared(names, Map.of(), hash);
+			return new Prepared(names, Map.of(), hash, json.get());
 		}
 		Map<String, UUID> overrides = new HashMap<>();
 		if (options.topicCategories() != null) {
@@ -303,7 +312,7 @@ public class ImportService {
 			}
 		}
 		ExistingContent existing = new ExistingContent(termsByTopic, grammar.customTitleKeys(userId), tenses);
-		return new Prepared(ImportValidator.validate(file, validatorOptions, existing), targets, hash);
+		return new Prepared(ImportValidator.validate(file, validatorOptions, existing), targets, hash, json.get());
 	}
 
 	private static Optional<RawImport.File> parse(String json) {
@@ -313,6 +322,53 @@ public class ImportService {
 		catch (JacksonException ex) {
 			return Optional.empty();
 		}
+	}
+
+	/**
+	 * Đọc mảng {@code exercises} (nếu có) mà không dùng kiểu cố định: trường sai kiểu thành {@code null} để
+	 * {@link ExerciseValidator} bỏ câu đó, thay vì làm hỏng cả file.
+	 */
+	static List<ExerciseValidator.Raw> rawExercises(String json) {
+		JsonNode root;
+		try {
+			root = json == null ? null : JSON.readTree(json);
+		}
+		catch (JacksonException ex) {
+			return List.of();
+		}
+		JsonNode list = root == null ? null : root.get("exercises");
+		if (list == null || !list.isArray()) {
+			return List.of();
+		}
+		List<ExerciseValidator.Raw> result = new ArrayList<>();
+		for (int i = 0; i < list.size(); i++) {
+			JsonNode e = list.get(i);
+			if (e == null || !e.isObject()) {
+				continue;
+			}
+			List<String> options = null;
+			JsonNode o = e.get("options");
+			if (o != null && o.isArray()) {
+				options = new ArrayList<>();
+				for (int j = 0; j < o.size(); j++) {
+					options.add(o.get(j).isString() ? o.get(j).asString() : null);
+				}
+			}
+			result.add(new ExerciseValidator.Raw(string(e, "type"), string(e, "skill"), integer(e, "toeicPart"),
+					string(e, "question"), string(e, "audioText"), options, integer(e, "answer"),
+					string(e, "explanation")));
+		}
+		return result;
+	}
+
+	private static String string(JsonNode node, String field) {
+		JsonNode value = node.get(field);
+		return value != null && value.isString() ? value.asString() : null;
+	}
+
+	private static Integer integer(JsonNode node, String field) {
+		JsonNode value = node.get(field);
+		return value != null && value.isInt() ? value.asInt() : null;
 	}
 
 	/** SHA-256 của JSON đã chuẩn hóa (bỏ khoảng trắng thừa), để nhận ra file đã nhập dù định dạng khác. */

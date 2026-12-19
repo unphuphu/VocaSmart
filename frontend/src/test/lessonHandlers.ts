@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import type { ImportBatch, ImportPreview } from '@/features/importing/api'
-import type { LessonDetail, LessonList, LessonSummary } from '@/features/lessons/api'
+import type { LessonDetail, LessonList, LessonSummary, PracticeSet } from '@/features/lessons/api'
 
 export function lesson(session: number, overrides: Partial<LessonSummary> = {}): LessonSummary {
   return {
@@ -260,7 +260,7 @@ export function importHandlers(preview: ImportPreview = previewResponse(), histo
       http.post('/api/v1/imports', async ({ request }) => {
         commitBodies.push(await request.json())
         return HttpResponse.json(
-          { importId: 'imp-1', session: preview.session, wordsCreated: 2, wordsUpdated: 0, grammarCreated: 0, skipped: 1, tensesLinked: 1 },
+          { importId: 'imp-1', session: preview.session, wordsCreated: 2, wordsUpdated: 0, grammarCreated: 0, skipped: 1, tensesLinked: 1, exercisesCreated: 0 },
           { status: 201 },
         )
       }),
@@ -274,6 +274,106 @@ export function importHandlers(preview: ImportPreview = previewResponse(), histo
       http.get('/api/v1/categories/options', () =>
         HttpResponse.json([{ id: 'cat-tech', name: 'Công nghệ', wordCount: 3, dueCount: 0 }]),
       ),
+    ],
+  }
+}
+
+/** Bộ câu mẫu: 3 câu, đáp án ở `answers` (theo `index`), chấm như server. */
+export function practiceSet(overrides: Partial<PracticeSet> = {}): PracticeSet {
+  return {
+    session: 20,
+    seed: 777,
+    count: 50,
+    wordCount: 45,
+    exerciseCount: 2,
+    questions: [
+      { index: 0, type: 'MEANING', wordId: 'w1', prompt: 'laptop', hint: null, tokens: [], options: ['bưu kiện', 'máy tính xách tay', 'màn hình', 'bàn phím'] },
+      { index: 1, type: 'CLOZE', wordId: 'w2', prompt: 'The ___ is still on the way.', hint: null, tokens: [], options: ['screen', 'keyboard', 'parcel', 'laptop'] },
+      { index: 2, type: 'LISTEN', wordId: 'w3', prompt: 'keyboard', hint: null, tokens: [], options: ['bàn phím', 'màn hình', 'bưu kiện', 'máy tính xách tay'] },
+    ],
+    ...overrides,
+  }
+}
+
+/** Bộ câu có đủ các dạng không phải trắc nghiệm theo từ: Part 5, Part 2, gõ từ, nghe chép, xếp câu. */
+export function mixedPracticeSet(): PracticeSet {
+  return practiceSet({
+    count: 20,
+    questions: [
+      { index: 0, type: 'PART5', wordId: null, prompt: 'All ___ must sign the form.', hint: null, tokens: [], options: ['apply', 'applicable', 'applications', 'applicants'] },
+      { index: 1, type: 'PART2', wordId: null, prompt: 'Where is the interview?', hint: null, tokens: [], options: ['In room 5.', 'At ten.', 'Yes, I did.'] },
+      { index: 2, type: 'SPELL', wordId: 'w2', prompt: 'bưu kiện', hint: 'p_____', tokens: [], options: [] },
+      { index: 3, type: 'DICTATION', wordId: 'w3', prompt: 'keyboard', hint: 'k_______', tokens: [], options: [] },
+      { index: 4, type: 'ORDER', wordId: null, prompt: 'Vui lòng ký hợp đồng hôm nay.', hint: null, tokens: ['today.', 'sign', 'Please', 'contract', 'the'], options: [] },
+    ],
+  })
+}
+
+const PRACTICE_WORDS: Record<string, { term: string; meaning: string; example: string }> = {
+  w1: { term: 'laptop', meaning: 'máy tính xách tay', example: 'My laptop battery is dead.' },
+  w2: { term: 'parcel', meaning: 'bưu kiện', example: 'The parcel is still on the way.' },
+  w3: { term: 'keyboard', meaning: 'bàn phím', example: 'Some keys on my keyboard do not work.' },
+}
+
+/** Đáp án của {@link mixedPracticeSet}: trắc nghiệm theo chỉ số, còn lại theo chữ. */
+const MIXED: Record<string, { answer: number | null; answerText: string; meaning: string | null; explanation: string | null }> = {
+  'All ___ must sign the form.': { answer: 3, answerText: 'applicants', meaning: null, explanation: 'Cần danh từ chỉ người.' },
+  'Where is the interview?': { answer: 0, answerText: 'In room 5.', meaning: null, explanation: null },
+  'Vui lòng ký hợp đồng hôm nay.': { answer: null, answerText: 'Please sign the contract today.', meaning: 'Vui lòng ký hợp đồng hôm nay.', explanation: null },
+}
+
+interface CheckBody {
+  seed: number
+  count: number
+  index: number
+  choice?: number
+  answer?: string
+}
+
+const typedKey = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ')
+
+/** Backend giả của API luyện tập; `answers[index]` là phương án đúng; `staleFrom` ⇒ từ câu đó trả 404. */
+export function practiceHandlers(set: PracticeSet, answers: number[] = [1, 2, 0], staleFrom?: number) {
+  const createBodies: unknown[] = []
+  const checkBodies: CheckBody[] = []
+  return {
+    createBodies,
+    checkBodies,
+    handlers: [
+      http.post('/api/v1/lessons/:session/practice', async ({ request }) => {
+        createBodies.push(await request.json())
+        return HttpResponse.json(set)
+      }),
+      http.post('/api/v1/lessons/:session/practice/check', async ({ request }) => {
+        const body = (await request.json()) as CheckBody
+        checkBodies.push(body)
+        if (staleFrom !== undefined && body.index >= staleFrom) {
+          return HttpResponse.json({ status: 404, code: 'NOT_FOUND', title: 'NOT_FOUND' }, { status: 404 })
+        }
+        const question = set.questions[body.index]!
+        if (question.wordId === null) {
+          const expected = MIXED[question.prompt!]!
+          const correct =
+            expected.answer === null
+              ? body.answer !== undefined && typedKey(body.answer) === typedKey(expected.answerText)
+              : body.choice === expected.answer
+          return HttpResponse.json({ index: body.index, correct, term: null, example: null, exampleMeaning: null, ...expected })
+        }
+        const word = PRACTICE_WORDS[question.wordId]!
+        const choice = question.options.length > 0
+        const answer = choice ? answers[body.index]! : null
+        return HttpResponse.json({
+          index: body.index,
+          correct: choice ? body.choice === answer : body.answer !== undefined && typedKey(body.answer) === word.term,
+          answer,
+          answerText: choice ? question.options[answer!]! : word.term,
+          term: word.term,
+          meaning: word.meaning,
+          example: word.example,
+          exampleMeaning: null,
+          explanation: null,
+        })
+      }),
     ],
   }
 }

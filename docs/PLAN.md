@@ -135,6 +135,11 @@ Checkpoint 5 đạt. Cảnh báo chunk > 500 kB của `npm run build` đã có t
 - [x] Task 59: API bài học + phạm vi ôn `LESSON` (16/12/2026)
 - [x] Task 60: Màn Học theo buổi (`/lessons`, `/lessons/:session`) + thẻ Lộ trình ở Tổng quan (16/12/2026)
 
+### Phase 10 — Luyện tập theo buổi (`docs/specs/SPEC-lesson-practice.md`, chờ chủ dự án duyệt)
+- [x] Task 61: Domain `PracticeGenerator` + API `POST /lessons/{session}/practice`, `/practice/check` (Q61) (19/12/2026)
+- [ ] Task 62: Màn Luyện tập (`/lessons/:session/practice`) + nút *Luyện tập* ở chi tiết buổi
+- [x] Task 63 (giai đoạn 2): bộ câu tới 120 câu, 9 dạng (gõ từ, nghe chép, xếp câu, Part 5/Part 2 soạn sẵn); nhập `exercises` từ file bài học, migration V10 (19/12/2026)
+
 **Checkpoint Phase 9 (đạt 16/12/2026, chờ chủ dự án duyệt PR #75–#79):** dán nguyên văn JSON Mistral Buổi 1 và Buổi 20 ⇒ nhập được, xem lại thành bài đầy đủ (từ theo chủ đề, ngữ pháp, thì liên kết), ôn được từ của buổi; Tổng quan hiện "Đang học: Buổi N / 90"; nhập lại không tạo bản sao; hoàn tác xóa đúng.
 
 **Checkpoint v1.1:** đạt tiêu chí nghiệm thu PRD 8, 9, 11; tắt AI thì phần từ vựng và kiểm tra vẫn chạy; hết mọi nhà cung cấp free thì báo "Tạm hết lượt, quay lại sau".
@@ -1126,6 +1131,30 @@ Nguồn: `docs/specs/SPEC-day-lessons-import.md` (3 câu hỏi mở đã chốt 
 **Kiểm chứng:** FE `lint`/`typecheck`/`test`/`build`; Playwright. **Quy mô:** M.
 
 **Tiến độ (16/12/2026, Task 58 + 60, PR #79):** Stitch không có trong phiên làm việc nên ba màn tự thiết kế theo `DESIGN.md` và token; đã dựng bản build và chụp màn hình bằng Chrome để rà bố cục. `features/importing` (`ImportPage`, xem trước theo chủ đề có chọn danh mục đích, lịch sử + hoàn tác), `features/lessons` (`LessonsPage` có khối Lộ trình và thẻ mờ buổi chưa nhập, `LessonDetailPage` có số liệu, trạng thái buổi, ôn Flashcard/gõ nghĩa phạm vi `LESSON`, từ theo chủ đề, ngữ pháp dựng bằng `GrammarLesson`, thì đã học, mục lục, buổi trước/sau, xóa buổi), thẻ Lộ trình ở Tổng quan, mục menu *Bài học*. Kiểu TS của API mới viết tay theo DTO (chưa chạy `gen:api`). `StatusBadge` thêm tông `error`, `warning` (tông `success` cũ không đạt tương phản AA nên nhãn mới không dùng). Vitest 405/405; Playwright `lessons.spec.ts` (nhập file Mistral thật → xem buổi → ôn `1 / 45`, axe 3 màn) xanh trên CI.
+
+
+### Phase 10 — Luyện tập theo buổi
+
+#### Task 61: Domain `PracticeGenerator` và API luyện tập
+
+**Tiêu chí:**
+- [x] `PracticeGeneratorTest`: cùng `seed` cho cùng bộ câu; mỗi câu đúng 4 phương án khác nhau và đúng 1 đáp án; từ đồng nghĩa không cùng làm phương án; câu điền trống chỉ khi câu ví dụ chứa từ (hoặc -s/-es); buổi dưới 4 từ ⇒ rỗng.
+- [x] `PracticeIT`: bộ câu không có đáp án; chấm đúng đúng 1 phương án; luyện không đổi `box`, `next_review_at`; `count` 31 ⇒ 400; câu ngoài bộ ⇒ 404; buổi của người khác ⇒ 404 (chạy trên CI).
+- [x] Cập nhật `API_DESCRIPTION.md` mục 14, kiến trúc 5.3b, Q61, PRD 4.13.
+
+#### Task 62: Màn Luyện tập
+
+**Tiêu chí:**
+- [x] Vitest/MSW: bắt đầu bộ câu, chọn phương án hiện đúng/sai và câu ví dụ, phím 1–4 và Enter, màn tổng kết có điểm và từ sai; buổi ít từ hiện trạng thái trống; dạng *Nghe* ẩn chữ tới khi trả lời.
+- [ ] Trạng thái trống, đang tải, lỗi; bàn phím; axe.
+
+#### Task 63: Luyện tập giai đoạn 2 (bộ dài, nhiều dạng, bài soạn sẵn)
+
+**Tiêu chí:**
+- [x] `PracticeGeneratorTest`, `ExerciseValidatorTest`: 9 dạng, ba bậc theo thứ tự, mỗi bài soạn sẵn một lần, chấm gõ bỏ qua hoa thường/khoảng trắng/gạch nối, `SPELL` nhận từ đồng nghĩa, `ORDER` 4–14 mảnh và đã xáo, bài soạn sẵn lỗi bị bỏ từng câu.
+- [x] `PracticeIT`: gõ chấm theo chữ, bỏ qua là sai; buổi 2 từ chỉ có dạng gõ; `count` 121 ⇒ 400; bài soạn sẵn nhập từ file, không trùng khi nhập lại, mất khi hoàn tác, A/B. `ImportIT`, `DataIsolationIT` vẫn xanh (chạy trên CI).
+- [x] Vitest/MSW: Part 5 có lời giải, Part 2 ẩn câu hỏi, gõ từ có gợi ý và Enter, nghe chép bỏ qua, xếp câu bấm/bỏ mảnh, tổng kết theo nhóm bài.
+- [x] Migration `V10__lesson_exercise.sql`; cập nhật spec, `API_DESCRIPTION.md` mục 12.2 và 14, kiến trúc 4.4, 5.3b, Q61, PRD 4.13.
 
 ---
 

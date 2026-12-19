@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
+  checkPractice,
+  createPractice,
   deleteLesson,
   fetchLesson,
   fetchLessons,
   updateLessonStatus,
   type LessonDetail,
   type LessonStatus,
+  type PracticeCheckRequest,
 } from '@/features/lessons/api'
 
 export const lessonKeys = {
@@ -54,4 +57,13 @@ export function useDeleteLesson() {
     mutationFn: deleteLesson,
     onSuccess: () => queryClient.invalidateQueries(),
   })
+}
+
+/** Tạo bộ câu luyện tập mới (mỗi lần một `seed` mới). Không làm mới dữ liệu khác vì luyện tập không đổi lịch ôn. */
+export function useCreatePractice(session: number) {
+  return useMutation({ mutationFn: (count: number) => createPractice(session, count) })
+}
+
+export function useCheckPractice(session: number) {
+  return useMutation({ mutationFn: (body: PracticeCheckRequest) => checkPractice(session, body) })
 }
