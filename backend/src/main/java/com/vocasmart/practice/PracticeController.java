@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.vocasmart.common.security.CurrentUser;
 import com.vocasmart.practice.dto.PracticeCheckRequest;
 import com.vocasmart.practice.dto.PracticeCheckResult;
+import com.vocasmart.practice.dto.PracticeFinishRequest;
+import com.vocasmart.practice.dto.PracticeFinishResult;
 import com.vocasmart.practice.dto.PracticeRequest;
 import com.vocasmart.practice.dto.PracticeSet;
 
@@ -40,6 +42,12 @@ class PracticeController {
 	PracticeCheckResult check(@CurrentUser UUID userId, @PathVariable @Min(1) @Max(365) int session,
 			@Valid @RequestBody PracticeCheckRequest request) {
 		return practice.check(userId, session, request);
+	}
+
+	@PostMapping("/finish")
+	PracticeFinishResult finish(@CurrentUser UUID userId, @PathVariable @Min(1) @Max(365) int session,
+			@Valid @RequestBody PracticeFinishRequest request) {
+		return practice.finish(userId, session, request);
 	}
 
 }

@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { Page } from '@/app/layout/Page'
@@ -13,11 +13,12 @@ import {
   CHOICE_TYPES,
   type PracticeCheckRequest,
   type PracticeCheckResult,
+  type PracticeFinishRequest,
   type PracticeQuestion,
   type PracticeSet,
   type PracticeType,
 } from '@/features/lessons/api'
-import { useCheckPractice, useCreatePractice, useLesson } from '@/features/lessons/hooks'
+import { useCheckPractice, useCreatePractice, useFinishPractice, useLesson } from '@/features/lessons/hooks'
 import { lessonMessages } from '@/features/lessons/messages'
 import { ApiError } from '@/lib/api/client'
 import { errorMessage } from '@/lib/errors'
@@ -185,6 +186,8 @@ function PracticeSetup({
 interface Answer {
   /** Phương án đã chọn (trắc nghiệm), `null` với dạng gõ, xếp câu hoặc khi bỏ qua. */
   choice: number | null
+  /** Chữ đã gõ hoặc câu đã xếp, `null` với trắc nghiệm hoặc khi bỏ qua; gửi lại khi nộp cả bộ (Q63). */
+  text: string | null
   result: PracticeCheckResult
 }
 
@@ -214,7 +217,10 @@ function PracticeRun({
       const body: PracticeCheckRequest = { seed: practice.seed, count: practice.count, index: question.index, ...reply }
       check.mutate(body, {
         onSuccess: (result) =>
-          setAnswers((prev) => ({ ...prev, [question.index]: { choice: reply.choice ?? null, result } })),
+          setAnswers((prev) => ({
+            ...prev,
+            [question.index]: { choice: reply.choice ?? null, text: reply.answer ?? null, result },
+          })),
         onError: (error) => {
           if (error instanceof ApiError && error.status === 404) setStale(true)
           else toast(errorMessage(error))
@@ -619,6 +625,56 @@ function Feedback({ result }: { result: PracticeCheckResult }) {
   )
 }
 
+/** Dòng trạng thái lưu kết quả (Q63): đang lưu, lỗi kèm nút lưu lại, buổi vừa chuyển sang Đã học hoặc gợi ý ngưỡng. */
+function PracticeSaveStatus({
+  session,
+  finish,
+  onRetry,
+}: {
+  session: number
+  finish: ReturnType<typeof useFinishPractice>
+  onRetry: () => void
+}) {
+  if (finish.isError) {
+    return (
+      <p role="alert" className="flex flex-wrap items-center gap-2 font-body text-body-md text-error">
+        {m.saveFailed}
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-md font-label text-label-lg text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {m.saveRetry}
+        </button>
+      </p>
+    )
+  }
+  const result = finish.data
+  const text = !result
+    ? m.saving
+    : result.statusChanged
+      ? m.markedDone(session)
+      : result.status === 'DONE'
+        ? m.alreadyDone(session)
+        : m.passHint
+  return (
+    <p
+      role="status"
+      className={cn(
+        'flex items-center gap-1.5 font-body text-body-md',
+        result?.statusChanged ? 'text-primary' : 'text-on-surface-variant',
+      )}
+    >
+      {result?.statusChanged && (
+        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+          task_alt
+        </span>
+      )}
+      {text}
+    </p>
+  )
+}
+
 function PracticeSummary({
   practice,
   answers,
@@ -638,6 +694,34 @@ function PracticeSummary({
   const correct = answered.filter((x) => x.answer.result.correct).length
   const percent = Math.floor((correct / total) * 100)
   const mistakes = answered.filter((x) => !x.answer.result.correct)
+  const finish = useFinishPractice(practice.session)
+  const { mutate: submitFinish } = finish
+  const finishBody = useMemo<PracticeFinishRequest>(
+    () => ({
+      seed: practice.seed,
+      count: practice.count,
+      answers: practice.questions.flatMap((question) => {
+        const answer = answers[question.index]
+        if (!answer) return []
+        return [
+          {
+            index: question.index,
+            ...(answer.choice !== null ? { choice: answer.choice } : {}),
+            ...(answer.text !== null ? { answer: answer.text } : {}),
+          },
+        ]
+      }),
+    }),
+    [practice, answers],
+  )
+  const save = useCallback(() => submitFinish(finishBody), [submitFinish, finishBody])
+  // Nộp một lần khi tới màn kết quả (StrictMode gọi effect hai lần nên giữ cờ).
+  const sent = useRef(false)
+  useEffect(() => {
+    if (sent.current) return
+    sent.current = true
+    save()
+  }, [save])
   const groups = (Object.keys(m.groups) as Group[])
     .map((group) => {
       const inGroup = answered.filter((x) => groupOf(x.question.type) === group)
@@ -657,6 +741,7 @@ function PracticeSummary({
           </h2>
           <p className="font-body text-body-lg text-on-surface">{m.score(correct, total)}</p>
           <p className="font-body text-body-md text-on-surface-variant">{m.praise(percent)}</p>
+          <PracticeSaveStatus session={practice.session} finish={finish} onRetry={save} />
         </div>
         <span className="font-headline text-headline-lg text-primary tabular-nums">{m.percent(percent)}</span>
       </div>

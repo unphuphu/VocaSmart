@@ -77,6 +77,7 @@ Thanh điều hướng bên trái gồm 7 mục theo thứ tự: **Tổng quan**
 ### 4.2. Trang tổng quan học tập (Dashboard)
 *   **Lời chào:** "Chào {tên}, hôm nay có {N} từ cần ôn" kèm ngày hiện tại.
 *   **Tiến độ ngày:** "{đã ôn} / {mục tiêu} từ hôm nay", mục tiêu mặc định 25 từ.
+*   **Thẻ Hôm nay học gì (Q63):** ba việc trong ngày kèm dấu đã xong: *Ôn từ đến hạn* (số từ đến hạn và đã ôn so với mục tiêu; nút *Ôn 50 từ lâu nhất* mở Flashcard, mỗi lượt lấy 50 từ đến hạn lâu nhất để giảm dần tồn đọng), *Học Buổi N* (buổi nhỏ nhất *Đang học*, không có thì buổi nhỏ nhất *Chưa học*) và *Luyện tập Buổi N* (xong khi đã làm xong một bộ hôm nay, có điểm cao nhất). Nút *Học tiếp Buổi N* mở buổi đó. Học hết các buổi đã nhập thì mời nhập buổi tiếp theo.
 *   **Khối Kiểm tra từ mới:** Chip chế độ (Flashcard, Theo ngày, Theo tuần, Ngẫu nhiên, Theo danh mục), thẻ flashcard mẫu, nút *Bắt đầu ôn Flashcard* và *Làm bài kiểm tra* (mở chế độ gõ nghĩa *Theo ngày*; ứng dụng không có dạng trắc nghiệm nhiều lựa chọn).
 *   **Khối Luyện tập kỹ năng:** 4 thẻ dẫn tới Ngữ pháp, Dịch, Shadowing, Chat AI, mỗi thẻ có một dòng trạng thái thật (ví dụ "Đang học: Hiện tại hoàn thành 8/12 thì"). Ở v1.0, thẻ Dịch, Shadowing, Chat AI hiện "Sắp ra mắt".
 *   **Danh mục từ mới:** Danh sách danh mục kèm số từ cần ôn và tổng số từ, link *Quản lý* và nút *Tạo danh mục mới*.
@@ -232,6 +233,7 @@ Chủ dự án học với gia sư AI (Mistral) theo lộ trình 90 buổi; sau 
 *   **Lộ trình:** đầu trang *Bài học* và thẻ *Lộ trình* ở Tổng quan hiện "Đang học: Buổi N / 90" và buổi tiếp theo cần nhập. Tiến độ tính theo **buổi đã nhập**, không theo ngày lịch, vì một buổi có thể kéo dài nhiều ngày.
 *   **Danh sách buổi:** thẻ theo thứ tự buổi: số buổi, ngày học, tên các chủ đề, số từ, số cấu trúc, % từ đã thuộc, trạng thái buổi (*Chưa học*, *Đang học*, *Đã học*). Buổi còn thiếu giữa hai buổi đã nhập hiện thẻ mờ "Chưa nhập". Lọc theo trạng thái.
 *   **Chi tiết buổi:** một bài học đầy đủ gồm *Từ mới* (nhóm theo chủ đề, có phát âm, từ loại, nghĩa, câu ví dụ, trạng thái từ), *Ngữ pháp* (toàn bộ bài học chi tiết, hiển thị như màn Chi tiết ngữ pháp) và *Thì đã học trong buổi* (liên kết tới trang thì). Có mục lục, nút buổi trước/sau và ba nút trạng thái buổi.
+*   **Trạng thái tự đổi (Q63):** mở bộ luyện tập hoặc phiên ôn của buổi ⇒ *Chưa học* thành *Đang học*; làm xong bộ luyện tập từ 20 câu đúng từ 80% ⇒ *Đã học*. Người học vẫn bấm ba nút trạng thái để đổi tay.
 *   **Ôn theo buổi:** nút *Ôn từ của buổi này* mở phiên Flashcard hoặc Gõ nghĩa chỉ gồm từ của buổi; màn Kiểm tra có thêm phạm vi *Theo buổi học*.
 *   **Xóa buổi** giữ nguyên từ và cấu trúc (vẫn ôn, tìm kiếm được). Từ và cấu trúc nhập vào sửa, xóa như dữ liệu thêm tay.
 
@@ -244,7 +246,7 @@ Spec: `docs/specs/SPEC-lesson-practice.md`.
     *   *Vận dụng:* chọn từ theo nghĩa; điền từ vào câu ví dụ (kiểu Part 5); bài Part 5 soạn sẵn (ngữ pháp, từ loại, có lời giải); bài Part 2 soạn sẵn (nghe câu hỏi, chọn câu đáp).
     *   *Sản sinh:* gõ từ theo nghĩa (có gợi ý chữ cái đầu); nghe rồi gõ lại từ; xếp các từ thành câu ví dụ đúng.
 *   **Phản hồi ngay:** đúng/sai, đáp án, câu ví dụ hoặc lời giải; phím 1–4 để chọn, Enter để kiểm tra và sang câu sau, có *Bỏ qua*. Hết bộ: điểm, điểm theo nhóm bài, danh sách câu sai, nút *Luyện lại* và *Về buổi học*.
-*   **Không ảnh hưởng lịch ôn:** luyện tập là thực hành thêm, không đổi hộp ôn tập, streak hay mục tiêu ngày.
+*   **Không ảnh hưởng lịch ôn:** luyện tập là thực hành thêm, không đổi hộp ôn tập, streak hay mục tiêu ngày. Làm xong bộ thì lưu điểm cao nhất của buổi và có thể chuyển buổi sang *Đã học* (mục 4.12, Q63).
 *   Đây là ngoại lệ có chủ đích với câu "ứng dụng không có dạng trắc nghiệm nhiều lựa chọn" ở mục 4.2: trắc nghiệm chỉ có trong Luyện tập theo buổi, màn Kiểm tra vẫn gõ nghĩa.
 
 ---

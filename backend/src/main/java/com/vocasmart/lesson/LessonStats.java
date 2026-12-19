@@ -27,4 +27,9 @@ interface LessonStats {
 
 	long getTenseCount();
 
+	Integer getPracticeBestPercent();
+
+	/** Ngày luyện tập gần nhất theo múi giờ người dùng, {@code YYYY-MM-DD} hoặc null. */
+	String getLastPracticedOn();
+
 }

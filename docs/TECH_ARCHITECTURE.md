@@ -418,11 +418,11 @@ erDiagram
 | Import | `POST /imports/preview` | `{ content, options }` (chuỗi JSON thô) ⇒ kết quả kiểm tra từng dòng, không ghi DB |
 | | `POST /imports` | Cùng body; kiểm tra lại rồi ghi trong một transaction ⇒ `importId`, `session`, số đếm. Lỗi cả file ⇒ `400 IMPORT_INVALID` |
 | | `GET /imports?page=&size=`, `DELETE /imports/{id}` | Lịch sử nhập; hoàn tác |
-| Lesson | `GET /lessons?status=` | Danh sách buổi + `counts` + `roadmap { current, next, done, total }` |
+| Lesson | `GET /lessons?status=` | Danh sách buổi + `counts` + `roadmap { current, next, done, total, resume }`; mỗi buổi có `practiceBestPercent`, `lastPracticedOn` (Q63) |
 | | `GET /lessons/{session}` | Chi tiết: chủ đề (danh mục + từ), cấu trúc kèm `details`, thì liên kết, `prevSession`, `nextSession` |
 | | `PUT /lessons/{session}/status`, `DELETE /lessons/{session}` | Đổi trạng thái; xóa buổi (giữ từ và cấu trúc) |
 | Review | `POST /review-sessions` | Thêm `scope = LESSON` + `lessonId` (chế độ `FLASHCARD`, `DAILY`); `ReviewSessionView` thêm `lessonId`, `lessonSession` |
-| Dashboard | *(không đổi)* | Thẻ *Lộ trình* ở Tổng quan đọc `roadmap` của `GET /lessons` |
+| Dashboard | *(không đổi)* | Thẻ *Lộ trình* và thẻ *Hôm nay học gì* (Q63) ở Tổng quan đọc `GET /lessons` cùng `GET /dashboard` |
 
 ### 5.3b. Endpoint Luyện tập theo buổi (Q61)
 
@@ -430,6 +430,7 @@ erDiagram
 |---|---|
 | `POST /lessons/{session}/practice` | `{ count? }` (1–120, mặc định 20) ⇒ `{ session, seed, count, wordCount, exerciseCount, questions[] }`, câu không kèm đáp án |
 | `POST /lessons/{session}/practice/check` | `{ seed, count, index, choice? , answer? }` ⇒ `{ correct, answer, answerText, term, meaning, example, exampleMeaning, explanation }` |
+| `POST /lessons/{session}/practice/finish` | `{ seed, count, answers[] }` ⇒ `{ correct, total, percent, passed, status, statusChanged }` (Q63): chấm lại cả bộ, lưu điểm cao nhất và ngày luyện tập; bộ ≥ 20 câu đúng ≥ 80% ⇒ buổi *Đã học* |
 
 Không có bảng phiên: `PracticeGenerator` (domain, hàm thuần) sinh lại cùng bộ câu từ `seed` và dữ liệu của buổi (từ theo thứ tự tạo, câu ví dụ ngữ pháp, bài tập soạn sẵn `lesson_exercise` theo `position`), nên server chấm mà không lưu phiên. Chín dạng câu chia ba bậc (nhận biết, vận dụng kèm bài soạn sẵn Part 5/Part 2, gõ và xếp câu). `ExerciseValidator` (hàm thuần) lọc trường `exercises` khi nhập, câu lỗi bị bỏ, không làm hỏng lần nhập. Luyện tập không đổi Leitner, streak, mục tiêu ngày.
 
@@ -1258,4 +1259,5 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q59 | Thống nhất giao diện thêm từ và tạo danh mục: mọi nút *Thêm từ mới* mở trang Thêm từ mới theo danh mục (`/words/new?categoryId=`), bỏ hộp thoại thêm nhanh ở Topbar (màn Dịch vẫn giữ hộp thoại điền sẵn). Tạo danh mục dùng cùng hộp thoại với Sửa (tên + mô tả), bỏ trang `category-create.html`; `/categories/new` mở hộp thoại đó trên màn Quản lý danh mục. Đóng câu hỏi mở UI-03 (15/12/2026, chủ dự án quyết định) |
 | Q61 | Luyện tập theo buổi (spec `docs/specs/SPEC-lesson-practice.md`): bộ câu sinh bằng `PracticeGenerator` (hàm thuần, xác định theo `seed`); chấm ở server bằng cách sinh lại bộ câu, **không lưu phiên**; không đổi lịch ôn, streak, mục tiêu ngày. Giai đoạn 2 (chủ dự án yêu cầu bộ đủ 30–45 phút, nhiều dạng): tới 120 câu, 9 dạng gồm gõ từ, nghe chép, xếp câu và bài soạn sẵn Part 5/Part 2; trường `exercises` của file nhập lưu ở bảng `lesson_exercise` (migration V10), là trường thêm của định dạng v1 nên file cũ vẫn nhập được (19/12/2026) |
 | Q62 | Render Free: health check `/actuator/health` không kiểm tra database (`management.health.db.enabled=false`) vì chờ pool sau khởi động lạnh làm Render khởi động lại instance (4 lần ngày 16–18/12); thêm workflow `keep-warm.yml` gọi health mỗi 10 phút trong 06:00–22:59 giờ Việt Nam để tránh khởi động lạnh, vẫn trong 750 giờ miễn phí. Bỏ workflow khi lên Starter (19/12/2026, chủ dự án yêu cầu sửa) |
+| Q63 | Trạng thái buổi tự đổi và thẻ *Hôm nay học gì*: mở bộ luyện tập hoặc phiên ôn `LESSON` ⇒ *Chưa học* thành *Đang học*; nộp bộ luyện tập (`POST /practice/finish`, server chấm lại cả bộ) từ 20 câu đúng từ 80% ⇒ *Đã học*. Bảng `lesson` thêm `practice_best_percent`, `practiced_at` (migration V11), vẫn không lưu phiên. Tổng quan có thẻ *Hôm nay học gì*: ôn từ đến hạn (Flashcard lấy 50 từ đến hạn lâu nhất), học tiếp `roadmap.resume` (buổi nhỏ nhất Đang học, rồi Chưa học), luyện tập buổi đó; không đổi `GET /dashboard` (19/12/2026, chủ dự án chọn đề xuất 1 và 2 của bản review) |
 | Q60 | Nhập bài học từ JSON và Học theo buổi (Phase 9, spec `docs/specs/SPEC-day-lessons-import.md`): định dạng `vocasmart-import` v1, một file một buổi; mỗi chủ đề từ vựng là một danh mục; từ và cấu trúc gắn buổi qua `lesson_id` (không qua danh mục), xóa buổi không xóa từ; buổi liên kết tới 12 thì qua `lesson_tense`; lộ trình tính theo **buổi đã nhập**, không theo ngày lịch (một buổi có thể kéo dài nhiều ngày), tổng số buổi trong cấu hình `vocasmart.lessons.roadmap-sessions` (90); thêm phạm vi ôn `LESSON`; nâng hạn mức danh mục từ 100 lên 300 (90 buổi × 2 chủ đề). Thay câu PRD Q9 "không có nhập/xuất" (16/12/2026, chủ dự án quyết định) |

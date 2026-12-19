@@ -9,11 +9,13 @@ import { DashboardCategories } from '@/features/dashboard/components/DashboardCa
 import { DashboardRoadmap } from '@/features/dashboard/components/DashboardRoadmap'
 import { ReviewCard } from '@/features/dashboard/components/ReviewCard'
 import { SkillModules } from '@/features/dashboard/components/SkillModules'
+import { TodayPlan } from '@/features/dashboard/components/TodayPlan'
 import { useDashboard } from '@/features/dashboard/hooks'
 import { dashboardMessages as m } from '@/features/dashboard/messages'
 
 /**
- * Chuyển từ `.stitch/designs/dashboard.html` (PRD 4.2, kiến trúc 7.6): lời chào và ngày, khối Kiểm tra từ mới, Luyện
+ * Chuyển từ `.stitch/designs/dashboard.html` (PRD 4.2, kiến trúc 7.6): lời chào và ngày, thẻ Hôm nay học gì (Q63, không
+ * có trong Stitch), khối Kiểm tra từ mới, Luyện
  * tập kỹ năng (8 cột); Danh mục từ mới và Lịch học tập (4 cột). Mọi số lấy từ `GET /dashboard` và
  * `GET /dashboard/calendar`, không dùng số mẫu của Stitch. Streak nằm ở Topbar (`/auth/me`).
  */
@@ -39,6 +41,7 @@ export function DashboardPage() {
           <div className="col-span-8 flex flex-col gap-6">
             {data ? (
               <>
+                <TodayPlan data={data} />
                 <ReviewCard data={data} />
                 <SkillModules grammar={data.grammar} />
               </>

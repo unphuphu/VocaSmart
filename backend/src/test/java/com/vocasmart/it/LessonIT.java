@@ -104,7 +104,16 @@ class LessonIT {
 			.andExpect(jsonPath("$.roadmap.currentTitle").value("Du lịch bụi & cắm trại"))
 			.andExpect(jsonPath("$.roadmap.next").value(24))
 			.andExpect(jsonPath("$.roadmap.done").value(1))
-			.andExpect(jsonPath("$.roadmap.imported").value(3));
+			.andExpect(jsonPath("$.roadmap.imported").value(3))
+			// Học tiếp (Q63): buổi nhỏ nhất Đang học (23) đứng trước buổi Chưa học (20).
+			.andExpect(jsonPath("$.roadmap.resume").value(23))
+			.andExpect(jsonPath("$.roadmap.resumeTitle").value("Du lịch bụi & cắm trại"))
+			.andExpect(jsonPath("$.items[1].practiceBestPercent").value(nullValue()))
+			.andExpect(jsonPath("$.items[1].lastPracticedOn").value(nullValue()));
+		mockMvc.perform(a.json(put(BASE + "/23/status"), "{\"status\": \"DONE\"}")).andExpect(status().isOk());
+		mockMvc.perform(get(BASE).with(a.session()))
+			.andExpect(jsonPath("$.roadmap.resume").value(20))
+			.andExpect(jsonPath("$.roadmap.current").value(20));
 
 		mockMvc.perform(get(BASE).param("status", "DONE").with(a.session()))
 			.andExpect(status().isOk())
@@ -187,6 +196,11 @@ class LessonIT {
 		String sessionId = JsonPath.read(flashcard, "$.id");
 		List<String> terms = JsonPath.read(flashcard, "$.items[*].term");
 		assertThat(terms).hasSize(45).doesNotContain("name");
+		// Q63: ôn theo buổi ⇒ buổi Chưa học thành Đang học; buổi khác giữ nguyên.
+		assertThat(jdbc.queryForList("select session_number, status from lesson where user_id = ? order by 1",
+				a.id()))
+			.extracting(row -> row.get("status"))
+			.containsExactly("NOT_STARTED", "IN_PROGRESS");
 
 		mockMvc.perform(get("/api/v1/review-sessions/" + sessionId).with(a.session()))
 			.andExpect(status().isOk())

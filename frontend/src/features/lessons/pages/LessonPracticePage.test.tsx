@@ -3,15 +3,21 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { signedInHandlers } from '@/test/authHandlers'
+import type { PracticeFinishResult } from '@/features/lessons/api'
 import { lesson, lessonDetail, lessonHandlers, mixedPracticeSet, practiceHandlers, practiceSet } from '@/test/lessonHandlers'
 import { currentUrl, renderApp } from '@/test/renderApp'
 import { server } from '@/test/server'
 
 const summary = lesson(20, { title: 'Máy tính & Internet · Bưu điện & gửi hàng', wordCount: 45 })
 
-function setup(set = practiceSet(), answers?: number[], staleFrom?: number) {
+function setup(
+  set = practiceSet(),
+  answers?: number[],
+  staleFrom?: number,
+  finishResult: Partial<PracticeFinishResult> = {},
+) {
   const lessons = lessonHandlers([summary], { 20: lessonDetail(summary) })
-  const practice = practiceHandlers(set, answers, staleFrom)
+  const practice = practiceHandlers(set, answers, staleFrom, finishResult)
   server.use(...signedInHandlers(), ...lessons.handlers, ...practice.handlers)
   return practice
 }
@@ -72,6 +78,7 @@ describe('LessonPracticePage', () => {
     expect(await screen.findByRole('heading', { name: 'Kết quả luyện tập' })).toBeInTheDocument()
     expect(screen.getByText('Bạn đúng 2 / 3 câu')).toBeInTheDocument()
     expect(screen.getByText('66%')).toBeInTheDocument()
+    expect(await screen.findByText('Đúng từ 80% ở bộ từ 20 câu thì buổi tự chuyển sang Đã học.')).toBeInTheDocument()
     const groups = screen.getByRole('list', { name: 'Theo nhóm bài' })
     expect(within(groups).getByText('Nhận biết từ').nextSibling).toHaveTextContent('2 / 2')
     expect(within(groups).getByText('Vận dụng từ').nextSibling).toHaveTextContent('0 / 1')
@@ -81,6 +88,38 @@ describe('LessonPracticePage', () => {
 
     await user.click(screen.getByRole('link', { name: 'Về buổi học' }))
     expect(currentUrl(router)).toBe('/lessons/20')
+  })
+
+  it('làm xong bộ thì nộp cả bộ để lưu điểm, báo khi buổi chuyển sang Đã học', async () => {
+    const api = setup(practiceSet(), undefined, undefined, {
+      correct: 3,
+      percent: 100,
+      passed: true,
+      status: 'DONE',
+      statusChanged: true,
+    })
+    renderApp('/lessons/20/practice')
+    const user = userEvent.setup()
+    await startPractice(user)
+
+    for (const key of ['2', '1', '1']) {
+      await user.keyboard(key)
+      await screen.findByRole('button', { name: /Câu tiếp theo|Xem kết quả/ })
+      await user.keyboard('{Enter}')
+    }
+
+    expect(await screen.findByText('Bạn đạt từ 80% nên Buổi 20 đã chuyển sang Đã học.')).toBeInTheDocument()
+    expect(api.finishBodies).toEqual([
+      {
+        seed: 777,
+        count: 50,
+        answers: [
+          { index: 0, choice: 1 },
+          { index: 1, choice: 0 },
+          { index: 2, choice: 0 },
+        ],
+      },
+    ])
   })
 
   it('làm được bài Part 5, Part 2, gõ từ, nghe chép và xếp câu', async () => {

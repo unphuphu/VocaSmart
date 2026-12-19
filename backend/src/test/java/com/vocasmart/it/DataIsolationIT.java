@@ -81,7 +81,8 @@ class DataIsolationIT {
 			"PUT /api/v1/lessons/{session}/status",
 			"DELETE /api/v1/lessons/{session}",
 			"POST /api/v1/lessons/{session}/practice",
-			"POST /api/v1/lessons/{session}/practice/check");
+			"POST /api/v1/lessons/{session}/practice/check",
+			"POST /api/v1/lessons/{session}/practice/finish");
 
 	/** Endpoint không nhận ID tài nguyên nào: chỉ đọc/ghi dữ liệu của người đang đăng nhập (hoặc không cần đăng nhập). */
 	private static final Map<String, String> EXEMPT = Map.ofEntries(
@@ -359,6 +360,9 @@ class DataIsolationIT {
 				new Probe("POST /api/v1/lessons/{session}/practice/check", "chấm câu luyện tập buổi 7 chỉ B có",
 						a.json(post("/api/v1/lessons/7/practice/check"),
 								"{\"seed\": 1, \"count\": 4, \"index\": 0, \"choice\": 0}")),
+				new Probe("POST /api/v1/lessons/{session}/practice/finish", "nộp bộ luyện tập buổi 7 chỉ B có",
+						a.json(post("/api/v1/lessons/7/practice/finish"),
+								"{\"seed\": 1, \"count\": 4, \"answers\": []}")),
 				new Probe("POST /api/v1/review-sessions", "ôn theo buổi học của B",
 						a.json(post("/api/v1/review-sessions"), """
 								{"mode": "FLASHCARD", "scope": "LESSON", "lessonId": "%s"}""".formatted(bLesson))));

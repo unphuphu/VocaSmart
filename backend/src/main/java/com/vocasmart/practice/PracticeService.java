@@ -18,6 +18,8 @@ import com.vocasmart.grammar.dto.GrammarTopicResponse;
 import com.vocasmart.lesson.LessonService;
 import com.vocasmart.practice.dto.PracticeCheckRequest;
 import com.vocasmart.practice.dto.PracticeCheckResult;
+import com.vocasmart.practice.dto.PracticeFinishRequest;
+import com.vocasmart.practice.dto.PracticeFinishResult;
 import com.vocasmart.practice.dto.PracticeSet;
 import com.vocasmart.vocabulary.WordService;
 import com.vocasmart.vocabulary.dto.WordResponse;
@@ -25,10 +27,17 @@ import com.vocasmart.vocabulary.dto.WordResponse;
 /**
  * Luyện tập theo buổi, không lưu phiên: bộ câu sinh lại được từ {@code seed} và dữ liệu của buổi (từ, câu ví dụ ngữ
  * pháp, bài tập soạn sẵn, đều theo thứ tự cố định), nên chấm ở server mà không cần bảng phiên. Luyện tập không đổi lịch
- * ôn Leitner, streak hay mục tiêu ngày.
+ * ôn Leitner, streak hay mục tiêu ngày. Làm xong một bộ (Q63) chỉ ghi điểm cao nhất, ngày luyện tập và có thể đánh dấu
+ * buổi *Đã học*.
  */
 @Service
 public class PracticeService {
+
+	/** Ngưỡng đánh dấu buổi *Đã học* khi làm xong bộ câu (Q63). */
+	public static final int PASS_PERCENT = 80;
+
+	/** Bộ câu ngắn hơn không đủ để đánh dấu *Đã học* (bằng bộ nhỏ nhất ở màn Luyện tập). */
+	public static final int PASS_MIN_QUESTIONS = 20;
 
 	private final LessonService lessons;
 
@@ -48,9 +57,11 @@ public class PracticeService {
 		this.exercises = exercises;
 	}
 
-	@Transactional(readOnly = true)
+	/** Tạo bộ câu; buổi *Chưa học* thành *Đang học* (Q63). */
+	@Transactional
 	public PracticeSet create(UUID userId, int session, int count) {
 		Content content = content(userId, session);
+		lessons.markStarted(userId, content.lessonId());
 		int seed = random.nextInt(1, Integer.MAX_VALUE);
 		List<PracticeGenerator.Question> questions = generate(content, seed, count);
 		return new PracticeSet(session, seed, count, content.words().size(), content.exercises().size(),
@@ -84,7 +95,37 @@ public class PracticeService {
 				q.explanation());
 	}
 
-	private record Content(List<WordResponse> words, List<PracticeGenerator.Sentence> sentences,
+	/**
+	 * Làm xong bộ câu (Q63): chấm lại mọi câu, ghi điểm cao nhất và ngày luyện tập; bộ từ {@value #PASS_MIN_QUESTIONS}
+	 * câu đúng từ {@value #PASS_PERCENT}% ⇒ buổi *Đã học*. Câu ngoài bộ trong {@code answers} bị bỏ qua.
+	 */
+	@Transactional
+	public PracticeFinishResult finish(UUID userId, int session, PracticeFinishRequest request) {
+		Content content = content(userId, session);
+		List<PracticeGenerator.Question> questions = generate(content, request.seed(), request.count());
+		Map<Integer, PracticeFinishRequest.Answer> byIndex = request.answers()
+			.stream()
+			.collect(Collectors.toMap(PracticeFinishRequest.Answer::index, Function.identity(), (a, b) -> b));
+		int correct = 0;
+		for (PracticeGenerator.Question q : questions) {
+			PracticeFinishRequest.Answer a = byIndex.get(q.index());
+			if (a != null && q.isCorrect(a.choice(), a.answer())) {
+				correct++;
+			}
+		}
+		int total = questions.size();
+		int percent = total == 0 ? 0 : correct * 100 / total;
+		boolean passed = passed(total, percent);
+		boolean changed = lessons.recordPractice(userId, session, percent, passed);
+		return new PracticeFinishResult(correct, total, percent, passed, lessons.status(userId, session), changed);
+	}
+
+	/** Đạt ngưỡng *Đã học* (Q63). */
+	static boolean passed(int total, int percent) {
+		return total >= PASS_MIN_QUESTIONS && percent >= PASS_PERCENT;
+	}
+
+	private record Content(UUID lessonId, List<WordResponse> words, List<PracticeGenerator.Sentence> sentences,
 			List<LessonExercise> exercises) {
 	}
 
@@ -97,7 +138,8 @@ public class PracticeService {
 			}
 			sentences.addAll(PracticeGenerator.sentencesFromDetails(topic.details()));
 		}
-		return new Content(words.listInLesson(userId, lessonId), sentences, exercises.listInLesson(userId, lessonId));
+		return new Content(lessonId, words.listInLesson(userId, lessonId), sentences,
+				exercises.listInLesson(userId, lessonId));
 	}
 
 	private static List<PracticeGenerator.Question> generate(Content content, long seed, int count) {

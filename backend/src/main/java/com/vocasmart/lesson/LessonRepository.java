@@ -21,7 +21,10 @@ interface LessonRepository extends UserOwnedRepository<Lesson, UUID> {
 
 	List<Lesson> findByUserIdOrderBySessionNumberAsc(UUID userId);
 
-	/** Mọi buổi của người dùng kèm số liệu, theo số buổi tăng dần (một truy vấn, không N+1). */
+	/**
+	 * Mọi buổi của người dùng kèm số liệu, theo số buổi tăng dần (một truy vấn, không N+1). {@code zone}: múi giờ người
+	 * dùng (ngày luyện tập gần nhất).
+	 */
 	@Query(nativeQuery = true, value = """
 			select l.id as id, l.session_number as sessionNumber, l.title as title,
 			       cast(l.studied_from as text) as studiedFrom, cast(l.studied_to as text) as studiedTo,
@@ -33,12 +36,15 @@ interface LessonRepository extends UserOwnedRepository<Lesson, UUID> {
 			                                     and w.next_review_at < :before) as dueCount,
 			       (select count(*) from grammar_topic g where g.lesson_id = l.id
 			                                              and g.owner_user_id = l.user_id) as grammarCount,
-			       (select count(*) from lesson_tense lt where lt.lesson_id = l.id) as tenseCount
+			       (select count(*) from lesson_tense lt where lt.lesson_id = l.id) as tenseCount,
+			       l.practice_best_percent as practiceBestPercent,
+			       cast(cast(l.practiced_at at time zone :zone as date) as text) as lastPracticedOn
 			from lesson l
 			where l.user_id = :userId
 			order by l.session_number
 			""")
-	List<LessonStats> findStats(@Param("userId") UUID userId, @Param("before") Instant before);
+	List<LessonStats> findStats(@Param("userId") UUID userId, @Param("before") Instant before,
+			@Param("zone") String zone);
 
 	/** Liên kết buổi với một thì hệ thống; đã có thì bỏ qua. Chỉ liên kết buổi của chính {@code userId}. */
 	@Modifying
