@@ -422,6 +422,15 @@ erDiagram
 | Review | `POST /review-sessions` | Thêm `scope = LESSON` + `lessonId` (chế độ `FLASHCARD`, `DAILY`); `ReviewSessionView` thêm `lessonId`, `lessonSession` |
 | Dashboard | *(không đổi)* | Thẻ *Lộ trình* ở Tổng quan đọc `roadmap` của `GET /lessons` |
 
+### 5.3b. Endpoint Luyện tập theo buổi (Q61)
+
+| Method & đường dẫn | Mô tả |
+|---|---|
+| `POST /lessons/{session}/practice` | `{ count? }` (1–30, mặc định 12) ⇒ `{ session, seed, count, wordCount, questions[] }`, câu không kèm đáp án |
+| `POST /lessons/{session}/practice/check` | `{ seed, count, index, choice }` ⇒ `{ correct, answer, term, meaning, example, exampleMeaning }` |
+
+Không có bảng mới: `PracticeGenerator` (domain, hàm thuần) sinh lại cùng bộ câu từ `seed` và danh sách từ của buổi theo thứ tự tạo, nên server chấm mà không lưu phiên. Luyện tập không đổi Leitner, streak, mục tiêu ngày.
+
 ### 5.4. Quy tắc riêng cho màn Kiểm tra
 - **Gõ nghĩa:** `GET /review-sessions/{id}` không trả nghĩa của từ hiện tại, chỉ trả `term`, `partOfSpeech`, `categoryName`, `example` (nút *Gợi ý*). Nghĩa đúng chỉ có trong response của `POST /answers`. Chấm bài luôn ở backend.
 - **Flashcard:** trả kèm nghĩa và câu ví dụ để lật thẻ ngay.
@@ -1243,4 +1252,5 @@ Chốt qua buổi phỏng vấn ngày 04/12/2026 với chủ dự án.
 | Q57 | Chat sửa lỗi câu của người học: AI trả khối `<correction>` trong cùng câu trả lời (không thêm lời gọi), lưu ở `chat_message.correction` của tin USER (V8), gửi event SSE `correction`, FE hiện ô *Sửa lỗi câu* dưới bong bóng người học. Thay quy tắc "không sửa ngữ pháp trừ khi được hỏi" và mục PRD 8.1 #4 phần Chat (08/12/2026, chủ dự án yêu cầu) |
 | Q58 | Chat ghi nhớ hội thoại: lời chào đầu và memo mới nhất (AI tự viết khối `<memo>` mỗi lượt, lưu `chat_message.memo`) đưa vào system prompt, kèm quy tắc không chào lại/không hỏi lại; vẫn chỉ gửi 6 tin gần nhất (Q52). Sửa lỗi AI chào lại và quay về câu đầu sau 6–7 câu (08/12/2026, chủ dự án yêu cầu giữ tiết kiệm token) |
 | Q59 | Thống nhất giao diện thêm từ và tạo danh mục: mọi nút *Thêm từ mới* mở trang Thêm từ mới theo danh mục (`/words/new?categoryId=`), bỏ hộp thoại thêm nhanh ở Topbar (màn Dịch vẫn giữ hộp thoại điền sẵn). Tạo danh mục dùng cùng hộp thoại với Sửa (tên + mô tả), bỏ trang `category-create.html`; `/categories/new` mở hộp thoại đó trên màn Quản lý danh mục. Đóng câu hỏi mở UI-03 (15/12/2026, chủ dự án quyết định) |
+| Q61 | Luyện tập theo buổi (spec `docs/specs/SPEC-lesson-practice.md`): trắc nghiệm 4 phương án sinh từ từ của buổi bằng `PracticeGenerator` (hàm thuần, xác định theo `seed`); chấm ở server bằng cách sinh lại bộ câu, **không lưu phiên** và không có migration; không đổi lịch ôn, streak, mục tiêu ngày. Bài tập soạn sẵn (`exercises` trong file nhập) để giai đoạn 2, cần migration riêng (19/12/2026, đề xuất, chờ chủ dự án duyệt) |
 | Q60 | Nhập bài học từ JSON và Học theo buổi (Phase 9, spec `docs/specs/SPEC-day-lessons-import.md`): định dạng `vocasmart-import` v1, một file một buổi; mỗi chủ đề từ vựng là một danh mục; từ và cấu trúc gắn buổi qua `lesson_id` (không qua danh mục), xóa buổi không xóa từ; buổi liên kết tới 12 thì qua `lesson_tense`; lộ trình tính theo **buổi đã nhập**, không theo ngày lịch (một buổi có thể kéo dài nhiều ngày), tổng số buổi trong cấu hình `vocasmart.lessons.roadmap-sessions` (90); thêm phạm vi ôn `LESSON`; nâng hạn mức danh mục từ 100 lên 300 (90 buổi × 2 chủ đề). Thay câu PRD Q9 "không có nhập/xuất" (16/12/2026, chủ dự án quyết định) |

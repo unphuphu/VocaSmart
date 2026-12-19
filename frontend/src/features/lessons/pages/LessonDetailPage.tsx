@@ -288,6 +288,12 @@ function LessonHeader({ detail }: { detail: LessonDetail }) {
           })}
         </div>
         <div className="flex flex-wrap gap-3">
+          <Link to={`/lessons/${lesson.session}/practice`} className={secondaryButton}>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              quiz
+            </span>
+            <span className="font-label text-label-lg">{m.practice}</span>
+          </Link>
           <button
             type="button"
             className={cn(secondaryButton, 'disabled:opacity-60')}

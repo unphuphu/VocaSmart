@@ -74,3 +74,50 @@ export function updateLessonStatus(session: number, status: LessonStatus): Promi
 export function deleteLesson(session: number): Promise<void> {
   return apiRequest<void>(`${BASE}/${session}`, { method: 'DELETE' })
 }
+
+// ------------------------------------------------------------------ luyện tập theo buổi (API_DESCRIPTION mục 14)
+
+export type PracticeType = 'MEANING' | 'TERM' | 'CLOZE' | 'LISTEN'
+
+export interface PracticeQuestion {
+  index: number
+  type: PracticeType
+  wordId: string
+  /** Từ (MEANING, LISTEN), nghĩa (TERM) hoặc câu có chỗ trống `___` (CLOZE). */
+  prompt: string
+  options: string[]
+}
+
+/** Bộ câu không kèm đáp án; chấm bằng {@link checkPractice} với `seed` và `count` của bộ. */
+export interface PracticeSet {
+  session: number
+  seed: number
+  count: number
+  wordCount: number
+  questions: PracticeQuestion[]
+}
+
+export interface PracticeCheckRequest {
+  seed: number
+  count: number
+  index: number
+  choice: number
+}
+
+export interface PracticeCheckResult {
+  index: number
+  correct: boolean
+  answer: number
+  term: string
+  meaning: string
+  example: string | null
+  exampleMeaning: string | null
+}
+
+export function createPractice(session: number, count: number): Promise<PracticeSet> {
+  return apiRequest<PracticeSet>(`${BASE}/${session}/practice`, { method: 'POST', body: { count } })
+}
+
+export function checkPractice(session: number, body: PracticeCheckRequest): Promise<PracticeCheckResult> {
+  return apiRequest<PracticeCheckResult>(`${BASE}/${session}/practice/check`, { method: 'POST', body })
+}

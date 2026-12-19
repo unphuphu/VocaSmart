@@ -1414,3 +1414,22 @@ Buổi học tạo khi nhập bài (mục 12), xem lại thành một bài đầ
 
 - **Mục đích:** xóa buổi khỏi lộ trình; **từ và cấu trúc giữ nguyên** (vẫn ôn, tìm kiếm được), liên kết thì bị xóa theo. Muốn xóa cả từ thì hoàn tác lần nhập (mục 12.4).
 - **Output:** `204`. **Lỗi:** `404 NOT_FOUND`, `401`, `403 CSRF_INVALID`.
+
+## 14. Luyện tập theo buổi (`/lessons/{session}/practice`)
+
+Câu trắc nghiệm sinh từ các từ của **một buổi** (spec `docs/specs/SPEC-lesson-practice.md`). Không lưu phiên: bộ câu sinh lại được từ `seed` và danh sách từ của buổi (theo thứ tự tạo), nên server chấm mà không cần bảng mới. Luyện tập **không** đổi hộp Leitner, `next_review_at`, streak hay mục tiêu ngày.
+
+Bốn dạng câu (`type`), xoay vòng: `MEANING` (cho từ, chọn nghĩa), `TERM` (cho nghĩa, chọn từ), `CLOZE` (câu ví dụ có chỗ trống `___`, chọn từ; từ không có nguyên dạng hoặc dạng -s/-es trong câu ví dụ thì thành `MEANING`), `LISTEN` (nghe từ bằng giọng đọc trình duyệt, chọn nghĩa; `prompt` là từ, giao diện ẩn tới khi trả lời). Phương án nhiễu lấy từ các từ khác cùng buổi, ưu tiên cùng từ loại, bỏ từ có cùng nghĩa với đáp án.
+
+### 14.1. `POST /api/v1/lessons/{session}/practice`: tạo bộ câu
+
+- **Màn hình:** Luyện tập buổi học (`/lessons/:session/practice`).
+- **Input:** `{ "count": 12 }` (1–30, thiếu ⇒ 12; body có thể rỗng).
+- **Output `200`:** `{ session, seed, count, wordCount, questions[] }`, mỗi câu `{ index, type, wordId, prompt, options[] }` (4 phương án, **không có đáp án**). Số câu = `min(count, số từ khác nhau của buổi)`; buổi có dưới 4 từ khác nhau ⇒ `questions` rỗng.
+- **Lỗi:** `400 VALIDATION_ERROR` (`count` ngoài 1–30, `session` ngoài 1–365), `404 NOT_FOUND` (chưa nhập buổi này hoặc buổi của người khác), `401`, `403 CSRF_INVALID`.
+
+### 14.2. `POST /api/v1/lessons/{session}/practice/check`: chấm một câu
+
+- **Input:** `{ "seed": 123456, "count": 12, "index": 3, "choice": 1 }` (`seed`, `count` lấy từ 14.1; `index` 0–29; `choice` 0–3).
+- **Output `200`:** `{ index, correct, answer, term, meaning, example, exampleMeaning }`: `answer` là chỉ số phương án đúng, các trường còn lại là từ gốc để xem lại.
+- **Lỗi:** `404 NOT_FOUND` (buổi không có, của người khác, hoặc `index` không còn trong bộ vì từ của buổi đã thay đổi: client tạo bộ mới), `400 VALIDATION_ERROR`, `401`, `403 CSRF_INVALID`.

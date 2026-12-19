@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import type { ImportBatch, ImportPreview } from '@/features/importing/api'
-import type { LessonDetail, LessonList, LessonSummary } from '@/features/lessons/api'
+import type { LessonDetail, LessonList, LessonSummary, PracticeSet } from '@/features/lessons/api'
 
 export function lesson(session: number, overrides: Partial<LessonSummary> = {}): LessonSummary {
   return {
@@ -274,6 +274,63 @@ export function importHandlers(preview: ImportPreview = previewResponse(), histo
       http.get('/api/v1/categories/options', () =>
         HttpResponse.json([{ id: 'cat-tech', name: 'Công nghệ', wordCount: 3, dueCount: 0 }]),
       ),
+    ],
+  }
+}
+
+/** Bộ câu mẫu: 3 câu, đáp án ở `answers` (theo `index`), chấm như server. */
+export function practiceSet(overrides: Partial<PracticeSet> = {}): PracticeSet {
+  return {
+    session: 20,
+    seed: 777,
+    count: 10,
+    wordCount: 45,
+    questions: [
+      { index: 0, type: 'MEANING', wordId: 'w1', prompt: 'laptop', options: ['bưu kiện', 'máy tính xách tay', 'màn hình', 'bàn phím'] },
+      { index: 1, type: 'CLOZE', wordId: 'w2', prompt: 'The ___ is still on the way.', options: ['screen', 'keyboard', 'parcel', 'laptop'] },
+      { index: 2, type: 'LISTEN', wordId: 'w3', prompt: 'keyboard', options: ['bàn phím', 'màn hình', 'bưu kiện', 'máy tính xách tay'] },
+    ],
+    ...overrides,
+  }
+}
+
+const PRACTICE_WORDS: Record<string, { term: string; meaning: string; example: string }> = {
+  w1: { term: 'laptop', meaning: 'máy tính xách tay', example: 'My laptop battery is dead.' },
+  w2: { term: 'parcel', meaning: 'bưu kiện', example: 'The parcel is still on the way.' },
+  w3: { term: 'keyboard', meaning: 'bàn phím', example: 'Some keys on my keyboard do not work.' },
+}
+
+/** Backend giả của API luyện tập; `answers[index]` là phương án đúng; `staleFrom` ⇒ từ câu đó trả 404. */
+export function practiceHandlers(set: PracticeSet, answers: number[] = [1, 2, 0], staleFrom?: number) {
+  const createBodies: unknown[] = []
+  const checkBodies: { seed: number; count: number; index: number; choice: number }[] = []
+  return {
+    createBodies,
+    checkBodies,
+    handlers: [
+      http.post('/api/v1/lessons/:session/practice', async ({ request }) => {
+        createBodies.push(await request.json())
+        return HttpResponse.json(set)
+      }),
+      http.post('/api/v1/lessons/:session/practice/check', async ({ request }) => {
+        const body = (await request.json()) as { seed: number; count: number; index: number; choice: number }
+        checkBodies.push(body)
+        if (staleFrom !== undefined && body.index >= staleFrom) {
+          return HttpResponse.json({ status: 404, code: 'NOT_FOUND', title: 'NOT_FOUND' }, { status: 404 })
+        }
+        const question = set.questions[body.index]!
+        const word = PRACTICE_WORDS[question.wordId]!
+        const answer = answers[body.index]!
+        return HttpResponse.json({
+          index: body.index,
+          correct: body.choice === answer,
+          answer,
+          term: word.term,
+          meaning: word.meaning,
+          example: word.example,
+          exampleMeaning: null,
+        })
+      }),
     ],
   }
 }

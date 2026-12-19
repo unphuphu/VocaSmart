@@ -101,6 +101,14 @@ public class LessonService {
 				grammar.listInLesson(userId, lesson.getId()), grammar.tensesOfLesson(userId, lesson.getId()));
 	}
 
+	/** Id của buổi theo số buổi (luyện tập theo buổi); chưa nhập ⇒ 404. */
+	@Transactional(readOnly = true)
+	public UUID lessonId(UUID userId, int session) {
+		return lessons.findByUserIdAndSessionNumber(userId, session)
+			.map(Lesson::getId)
+			.orElseThrow(ApiException::notFound);
+	}
+
 	@Transactional
 	public LessonSummary updateStatus(UUID userId, int session, LessonStatus status) {
 		Lesson lesson = lessons.findByUserIdAndSessionNumber(userId, session).orElseThrow(ApiException::notFound);

@@ -14,6 +14,7 @@ import { GrammarFormPage } from '@/features/grammar/pages/GrammarFormPage'
 import { GrammarListPage } from '@/features/grammar/pages/GrammarListPage'
 import { ImportPage } from '@/features/importing/pages/ImportPage'
 import { LessonDetailPage } from '@/features/lessons/pages/LessonDetailPage'
+import { LessonPracticePage } from '@/features/lessons/pages/LessonPracticePage'
 import { LessonsPage } from '@/features/lessons/pages/LessonsPage'
 import { ReviewPage } from '@/features/review/pages/ReviewPage'
 import { ReviewSummaryPage } from '@/features/review/pages/ReviewSummaryPage'
@@ -56,6 +57,7 @@ export const routes: RouteObject[] = [
           { path: '/import', element: <ImportPage /> },
           { path: '/lessons', element: <LessonsPage /> },
           { path: '/lessons/:session', element: <LessonDetailPage /> },
+          { path: '/lessons/:session/practice', element: <LessonPracticePage /> },
           { element: <FeatureRoute feature="translation" />, children: [{ path: '/translate', element: <TranslatePage /> }] },
           { element: <FeatureRoute feature="shadowing" />, children: [{ path: '/shadowing', element: <ShadowingPage /> }] },
           { element: <FeatureRoute feature="chat" />, 
