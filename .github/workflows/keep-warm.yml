@@ -1,0 +1,32 @@
+# Giữ backend Render Free không ngủ trong giờ học (kiến trúc mục 13.3, Q62).
+# Render Free ngủ sau 15 phút không có request; lần mở app đầu tiên sau đó phải chờ khoảng 50–60 giây.
+# Gọi /actuator/health mỗi 10 phút từ 06:00 đến 22:59 giờ Việt Nam (23:00–15:59 UTC), khoảng 17 giờ/ngày, tức dưới 530 giờ/tháng,
+# nằm trong 750 giờ miễn phí mỗi tháng của Render. Ngoài khung giờ này Render vẫn ngủ như cũ.
+# GitHub có thể chạy lịch trễ vài phút lúc đông; trễ quá 15 phút thì lần mở app kế tiếp vẫn phải chờ khởi động.
+name: Keep warm
+
+on:
+  schedule:
+    - cron: '*/10 23 * * *'
+    - cron: '*/10 0-15 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-warm
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Gọi health check của backend
+        # URL Render không phải bí mật (đã ghi trong frontend/vercel.json). Chờ tới 120 giây cho trường hợp đang khởi động lạnh.
+        # Không làm job đỏ khi Render lỗi: lỗi đã có email cảnh báo của Render, job này chỉ để giữ máy thức.
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 --retry 2 --retry-delay 10 \
+            https://vocasmart.onrender.com/actuator/health || true)
+          echo "Health check trả HTTP ${code}"
